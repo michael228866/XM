@@ -1,0 +1,236 @@
+{
+  "csv_sources": [
+    {
+      "path": "數據/gemini_trade_history.csv",
+      "sha256": "ab48e7289409100a232e5415083d29c8314e4279256009cc9a51e0ad5f0fe440",
+      "rows": 430,
+      "gemini_rows": 430,
+      "ids_not_in_current_csv": 0
+    },
+    {
+      "path": "數據/forward_reports/20261027_forward_ledger_verification_v2/inputs/deals_000.csv",
+      "sha256": "0c350fdd94d3ad8ae57d2123054aa62597ebc71c34db7cd0a97d357c241ad81c",
+      "rows": 252,
+      "gemini_rows": 252,
+      "ids_not_in_current_csv": 0
+    },
+    {
+      "path": "數據/forward_reports/20261027_forward_ledger_verification_v2_r2/inputs/deals_000.csv",
+      "sha256": "0c350fdd94d3ad8ae57d2123054aa62597ebc71c34db7cd0a97d357c241ad81c",
+      "rows": 252,
+      "gemini_rows": 252,
+      "ids_not_in_current_csv": 0
+    },
+    {
+      "path": "數據/forward_reports/20261027_forward_ledger_verification_v2_r2/reproduced/inputs/deals_000.csv",
+      "sha256": "0c350fdd94d3ad8ae57d2123054aa62597ebc71c34db7cd0a97d357c241ad81c",
+      "rows": 252,
+      "gemini_rows": 252,
+      "ids_not_in_current_csv": 0
+    },
+    {
+      "path": "數據/forward_reports/20261029_forward_data_quality_v4/inputs/deals_000.csv",
+      "sha256": "0c350fdd94d3ad8ae57d2123054aa62597ebc71c34db7cd0a97d357c241ad81c",
+      "rows": 252,
+      "gemini_rows": 252,
+      "ids_not_in_current_csv": 0
+    },
+    {
+      "path": "數據/forward_reports/20261029_forward_data_quality_v4/reproduced/inputs/deals_000.csv",
+      "sha256": "0c350fdd94d3ad8ae57d2123054aa62597ebc71c34db7cd0a97d357c241ad81c",
+      "rows": 252,
+      "gemini_rows": 252,
+      "ids_not_in_current_csv": 0
+    },
+    {
+      "path": "數據/forward_reports/20261029_forward_edge_diagnosis_v3/evidence/002_gemini_trade_history.csv",
+      "sha256": "e755a89b90e5851ad603399a28b58aea95597c3cc9aa59833e6a2e83e59d15ba",
+      "rows": 190,
+      "gemini_rows": 190,
+      "ids_not_in_current_csv": 0
+    },
+    {
+      "path": "數據/forward_reports/20261029_forward_edge_diagnosis_v3/reproduced/evidence/002_gemini_trade_history.csv",
+      "sha256": "e755a89b90e5851ad603399a28b58aea95597c3cc9aa59833e6a2e83e59d15ba",
+      "rows": 190,
+      "gemini_rows": 190,
+      "ids_not_in_current_csv": 0
+    },
+    {
+      "path": "數據/forward_reports/20261029_forward_edge_diagnosis_v3/reproduced/v2/inputs/deals_000.csv",
+      "sha256": "0c350fdd94d3ad8ae57d2123054aa62597ebc71c34db7cd0a97d357c241ad81c",
+      "rows": 252,
+      "gemini_rows": 252,
+      "ids_not_in_current_csv": 0
+    },
+    {
+      "path": "數據/forward_reports/20261029_forward_edge_diagnosis_v3/v2/inputs/deals_000.csv",
+      "sha256": "0c350fdd94d3ad8ae57d2123054aa62597ebc71c34db7cd0a97d357c241ad81c",
+      "rows": 252,
+      "gemini_rows": 252,
+      "ids_not_in_current_csv": 0
+    },
+    {
+      "path": "數據/training_runs/20260903T005405Z_gemini_incumbent_robustness_v1/input_snapshots/gemini_trade_history.csv",
+      "sha256": "e755a89b90e5851ad603399a28b58aea95597c3cc9aa59833e6a2e83e59d15ba",
+      "rows": 190,
+      "gemini_rows": 190,
+      "ids_not_in_current_csv": 0
+    }
+  ],
+  "csv_union_unique_gemini_deals": 430,
+  "current_csv_deals": 430,
+  "missing_current_csv_deals": 0,
+  "additional_deal_net": "0",
+  "conflicts": [],
+  "earlier_workbooks": [
+    {
+      "path": "Trading_Records.xlsx",
+      "headers": [
+        "Time",
+        "Symbol",
+        "Action",
+        "Lots",
+        "Price",
+        "SL",
+        "TP",
+        "Comment",
+        "Profit ($)"
+      ],
+      "numeric_profit_rows": 15,
+      "profit_sum": "-185.36",
+      "values": [
+        {
+          "time": "2026-03-24 02:43:40",
+          "action": "CLOSE_SELL",
+          "pnl": "-77.53"
+        },
+        {
+          "time": "2026-03-24 06:06:13",
+          "action": "CLOSE_SELL",
+          "pnl": "57.55"
+        },
+        {
+          "time": "2026-03-24 06:52:32",
+          "action": "CLOSE_SELL",
+          "pnl": "-54.18"
+        },
+        {
+          "time": "2026-03-24 08:27:44",
+          "action": "CLOSE_SELL",
+          "pnl": "41.15"
+        },
+        {
+          "time": "2026-03-24 10:30:33",
+          "action": "CLOSE_SELL",
+          "pnl": "-19.67"
+        },
+        {
+          "time": "2026-03-24 14:22:09",
+          "action": "CLOSE_SELL",
+          "pnl": "-30.3"
+        },
+        {
+          "time": "2026-03-24 18:55:59",
+          "action": "CLOSE_SELL",
+          "pnl": "-32.61"
+        },
+        {
+          "time": "2026-03-24 19:01:42",
+          "action": "CLOSE_SELL",
+          "pnl": "33.45"
+        },
+        {
+          "time": "2026-03-24 21:34:22",
+          "action": "CLOSE_SELL",
+          "pnl": "54.09"
+        },
+        {
+          "time": "2026-03-25 04:24:01",
+          "action": "CLOSE_SELL",
+          "pnl": "-38.4"
+        },
+        {
+          "time": "2026-03-25 07:16:20",
+          "action": "CLOSE_SELL",
+          "pnl": "-32.87"
+        },
+        {
+          "time": "2026-03-25 11:03:46",
+          "action": "CLOSE_BUY",
+          "pnl": "-19.56"
+        },
+        {
+          "time": "2026-03-25 13:17:34",
+          "action": "CLOSE_BUY",
+          "pnl": "-16.62"
+        },
+        {
+          "time": "2026-03-25 17:38:12",
+          "action": "CLOSE_BUY",
+          "pnl": "-18.3"
+        },
+        {
+          "time": "2026-03-25 20:31:44",
+          "action": "CLOSE_BUY",
+          "pnl": "-31.56"
+        }
+      ],
+      "attribution": "Earlier trading workbook; not proven Gemini magic/model; never add to Gemini automatically."
+    },
+    {
+      "path": "V8_Trading_Records.xlsx",
+      "headers": [
+        "Time",
+        "Symbol",
+        "Action",
+        "Lots",
+        "Price",
+        "SL",
+        "TP",
+        "Profit ($)",
+        "Comment"
+      ],
+      "numeric_profit_rows": 7,
+      "profit_sum": "-70.80000000000001",
+      "values": [
+        {
+          "time": "2026-03-27 13:34:28",
+          "action": "CLOSE_SELL",
+          "pnl": "-31.18"
+        },
+        {
+          "time": "2026-03-27 22:03:35",
+          "action": "CLOSE_SELL",
+          "pnl": "-2.05"
+        },
+        {
+          "time": "2026-03-27 22:12:24",
+          "action": "CLOSE_SELL",
+          "pnl": "-9.85"
+        },
+        {
+          "time": "2026-03-28 01:27:23",
+          "action": "CLOSE_BUY",
+          "pnl": "-61.88"
+        },
+        {
+          "time": "2026-03-31 03:00:49",
+          "action": "CLOSE_BUY",
+          "pnl": "-63.74"
+        },
+        {
+          "time": "2026-04-01 10:36:26",
+          "action": "CLOSE_BUY",
+          "pnl": "96.70999999999999"
+        },
+        {
+          "time": "2026-04-01 10:36:26",
+          "action": "CLOSE_BUY",
+          "pnl": "1.19"
+        }
+      ],
+      "attribution": "Earlier trading workbook; not proven Gemini magic/model; never add to Gemini automatically."
+    }
+  ]
+}

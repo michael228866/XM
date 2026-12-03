@@ -35,6 +35,6 @@ assert facts['ppo_files']==13 and facts['unique_ppo_weights']==9 and facts['lear
 assert facts['PPO_root_input_files']==21
 if text.count('```')%2:issues.append({'markdown':'unbalanced fences'})
 status=subprocess.check_output(['git','-C',str(ROOT/'數據'),'status','--porcelain','-uall']).decode('utf-8',errors='replace')
-out={'report':str(P),'bytes':P.stat().st_size,'lines':len(text.splitlines()),'local_links_checked':len(links),'line_references_checked':len(refs),'issues':issues,'facts':facts,'research_source_hashes':sourcecheck,'ppo_hash_checks':modelchecks,'git_status_at_end':status,'research_execution':'No project imports, predictions, MT5, runner, training, strategy evaluations or backtests executed.'}
+out={'report':str(P),'bytes':P.stat().st_size,'lines':len(text.splitlines()),'local_links_checked':len(links),'line_references_checked':len(refs),'issues':issues,'facts':facts,'research_source_hashes':sourcecheck,'ppo_hash_checks':modelchecks,'git_status_at_end':status,'research_execution':'User explicitly authorized read-only history/account queries on an existing Demo MT5 terminal for the PnL supplement; no new terminal launch, orders, transfers, strategy/model imports, predictions, runner starts, training or backtests.'}
 (OUT/'report_validation.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
 print(json.dumps({k:v for k,v in out.items() if k not in ['git_status_at_end','research_source_hashes','ppo_hash_checks']},ensure_ascii=False,indent=2))

@@ -1,8 +1,8 @@
 {
   "original_report": "D:\\XM\\presentation\\XM_強化學習完整研究歷程與證據.md",
-  "original_sha256": "c38e7cf4ff4c2ac962c570de065812f636d64fce2fd1d2c3fa42b5a7f47a50f5",
+  "original_sha256": "81cdd16bde96f522b639305e79a4ee85f881c79e6e5338062c816638ccdd8f9b",
   "published_report": "XM_強化學習完整研究歷程與證據.md",
-  "published_sha256": "97e29bb47f54c6ddb274b547bb19a8d8a3dc3abe6ece4fc5bc8f672bd45f3a13",
+  "published_sha256": "6270756652d4c3ed58afab44a7f506d3b76b34834fd94b605edfee9d7cb615eb",
   "copied_references": [
     {
       "original_path": "D:\\XM\\爬蟲.py",
@@ -305,5 +305,35 @@
     "D:\\XM\\數據\\數據集\\XPTUSD#_M6_202101040100_202605281624.csv",
     "D:\\XM\\數據\\數據集\\XPTUSD#_Monthly_202101010000_202605010000.csv",
     "D:\\XM\\數據\\數據集\\XPTUSD#_Weekly_202101030000_202605240000.csv"
-  ]
+  ],
+  "gemini_pnl_supplement": {
+    "asof": "2026-12-03T10:17:47.063436+00:00",
+    "authorization": "User explicitly authorized read-only query of existing Demo terminal and publication of all redacted records.",
+    "private_raw_snapshot_sha256": "3ea06229d07647ce55dbf7e355277ee1e390cc40401250041b1863066833b92b",
+    "private_raw_retention": "Local forward_reports only; account/server fields not uploaded.",
+    "summary_json": "presentation/_rl_audit/gemini_broker_pnl_20261203.json",
+    "all_account_net_usd": "-3489.33",
+    "named_gemini_lineage_net_usd": "-444.53",
+    "current_gemini_magic_net_usd": "-172.91",
+    "detail_files": [
+      {
+        "file": "broker_all_deals_20261203.csv",
+        "rows": 1294,
+        "sha256": "ed98160a567bf83fdb53007ca786a12ccd248758a82033d8be06ca5d98e56dbb",
+        "bytes": 210032
+      },
+      {
+        "file": "broker_closed_positions_20261203.csv",
+        "rows": 639,
+        "sha256": "8ee31a970ed0ba2cf074ed59c19c4c86fd1b9289115af6c7286342b819e96dd6",
+        "bytes": 123352
+      },
+      {
+        "file": "broker_balance_adjustments_20261203.csv",
+        "rows": 16,
+        "sha256": "37326434719288ff6c49b98995711001eebcdb4e317c2a660c821ccc5891805d",
+        "bytes": 2410
+      }
+    ]
+  }
 }

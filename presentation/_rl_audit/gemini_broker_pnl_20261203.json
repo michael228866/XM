@@ -1,0 +1,565 @@
+{
+  "queried_at_utc": "2026-12-03T10:17:47.063436+00:00",
+  "currency": "USD",
+  "account_type": "Demo",
+  "requested_history_start_utc": "2000-01-01T00:00:00+00:00",
+  "earliest_returned_deal_utc": "2025-12-29T17:37:04+00:00",
+  "latest_returned_deal_utc": "2026-12-03T04:14:29+00:00",
+  "deal_rows": 1294,
+  "trading_deal_rows": 1278,
+  "current_balance": "1767.33",
+  "current_equity": "1767.33",
+  "current_credit": "0.0",
+  "current_floating_pnl": "0.0",
+  "current_positions": 0,
+  "gemini_current_floating_pnl": "0",
+  "gemini_position_basis": "GOLD# positions whose opening deal magic is 20260514; include every exit on those positions, even another magic.",
+  "gemini": {
+    "closed_positions": 215,
+    "net_pnl": "-172.91",
+    "gross_winning_pnl": "1833.77",
+    "gross_losing_pnl": "2006.68",
+    "wins": 123,
+    "losses": 92,
+    "breakeven": 0,
+    "win_rate": 0.5720930232558139,
+    "profit_factor": "0.9138327984531664241433611737"
+  },
+  "gemini_accounting_states": {
+    "complete": 215
+  },
+  "gemini_unresolved_positions": [],
+  "gemini_deal_net": "-172.91",
+  "gemini_deal_rows": 430,
+  "gemini_first_entry_utc": "2026-05-15T03:26:00+00:00",
+  "gemini_last_exit_utc": "2026-12-03T04:14:29+00:00",
+  "gemini_monthly_utc": {
+    "2026-05": {
+      "closed_positions": 28,
+      "net_pnl": "115.95",
+      "gross_winning_pnl": "283.03",
+      "gross_losing_pnl": "167.08",
+      "wins": 21,
+      "losses": 7,
+      "breakeven": 0,
+      "win_rate": 0.75,
+      "profit_factor": "1.693978932248024898252334211"
+    },
+    "2026-06": {
+      "closed_positions": 51,
+      "net_pnl": "-155.48",
+      "gross_winning_pnl": "504.39",
+      "gross_losing_pnl": "659.87",
+      "wins": 27,
+      "losses": 24,
+      "breakeven": 0,
+      "win_rate": 0.5294117647058824,
+      "profit_factor": "0.7643778319972115719762983618"
+    },
+    "2026-07": {
+      "closed_positions": 13,
+      "net_pnl": "99.80",
+      "gross_winning_pnl": "175.16",
+      "gross_losing_pnl": "75.36",
+      "wins": 10,
+      "losses": 3,
+      "breakeven": 0,
+      "win_rate": 0.7692307692307693,
+      "profit_factor": "2.324309978768577494692144374"
+    },
+    "2026-08": {
+      "closed_positions": 1,
+      "net_pnl": "8.03",
+      "gross_winning_pnl": "8.03",
+      "gross_losing_pnl": "0",
+      "wins": 1,
+      "losses": 0,
+      "breakeven": 0,
+      "win_rate": 1.0,
+      "profit_factor": null
+    },
+    "2026-09": {
+      "closed_positions": 3,
+      "net_pnl": "5.16",
+      "gross_winning_pnl": "15.02",
+      "gross_losing_pnl": "9.86",
+      "wins": 2,
+      "losses": 1,
+      "breakeven": 0,
+      "win_rate": 0.6666666666666666,
+      "profit_factor": "1.523326572008113590263691684"
+    },
+    "2026-10": {
+      "closed_positions": 30,
+      "net_pnl": "-29.09",
+      "gross_winning_pnl": "135.42",
+      "gross_losing_pnl": "164.51",
+      "wins": 15,
+      "losses": 15,
+      "breakeven": 0,
+      "win_rate": 0.5,
+      "profit_factor": "0.8231718436569205519421311774"
+    },
+    "2026-11": {
+      "closed_positions": 76,
+      "net_pnl": "-175.06",
+      "gross_winning_pnl": "634.02",
+      "gross_losing_pnl": "809.08",
+      "wins": 41,
+      "losses": 35,
+      "breakeven": 0,
+      "win_rate": 0.5394736842105263,
+      "profit_factor": "0.7836307905275127305087259604"
+    },
+    "2026-12": {
+      "closed_positions": 13,
+      "net_pnl": "-42.22",
+      "gross_winning_pnl": "78.70",
+      "gross_losing_pnl": "120.92",
+      "wins": 6,
+      "losses": 7,
+      "breakeven": 0,
+      "win_rate": 0.46153846153846156,
+      "profit_factor": "0.6508435329143235196824346675"
+    }
+  },
+  "csv_comparison": {
+    "csv_deal_rows": 430,
+    "broker_gemini_deals_absent_from_csv": 0,
+    "missing_deal_net": "0",
+    "positions_with_missing_csv_deals": {
+      "closed_positions": 0,
+      "net_pnl": "0",
+      "gross_winning_pnl": "0",
+      "gross_losing_pnl": "0",
+      "wins": 0,
+      "losses": 0,
+      "breakeven": 0,
+      "win_rate": null,
+      "profit_factor": null
+    },
+    "matched_numeric_mismatches": 0,
+    "csv_deal_ids_absent_from_broker": 0
+  },
+  "all_trading": {
+    "closed_positions": 639,
+    "net_pnl": "-3489.33",
+    "gross_winning_pnl": "9012.85",
+    "gross_losing_pnl": "12502.18",
+    "wins": 288,
+    "losses": 350,
+    "breakeven": 1,
+    "win_rate": 0.4507042253521127,
+    "profit_factor": "0.7209022746433022080949082480"
+  },
+  "all_trading_accounting_states": {
+    "complete": 639
+  },
+  "all_trading_deal_net": "-3489.33",
+  "trading_by_deal_magic": {
+    "0": {
+      "deal_rows": 15,
+      "deal_net": "251.03"
+    },
+    "20260410": {
+      "deal_rows": 219,
+      "deal_net": "125.90"
+    },
+    "20260510": {
+      "deal_rows": 57,
+      "deal_net": "-268.62"
+    },
+    "20260511": {
+      "deal_rows": 80,
+      "deal_net": "-70.12"
+    },
+    "20260512": {
+      "deal_rows": 2,
+      "deal_net": "-33.40"
+    },
+    "20260513": {
+      "deal_rows": 18,
+      "deal_net": "-118.83"
+    },
+    "20260514": {
+      "deal_rows": 430,
+      "deal_net": "-172.91"
+    },
+    "234000": {
+      "deal_rows": 9,
+      "deal_net": "-546.53"
+    },
+    "888888": {
+      "deal_rows": 13,
+      "deal_net": "-168.70"
+    },
+    "999888": {
+      "deal_rows": 435,
+      "deal_net": "-2487.15"
+    }
+  },
+  "nontrading_by_deal_type": {
+    "2": {
+      "rows": 16,
+      "net": "5256.66"
+    }
+  },
+  "all_deal_cash_sum": "1767.33",
+  "balance_minus_all_deal_cash_sum": "0.00",
+  "nontrading_comments": {
+    "Deposit for: [redacted]": 1,
+    "SetCustomBalance": 15
+  },
+  "private_snapshot_path": "數據\\forward_reports\\gemini_live_accounting_20261203T101747Z\\broker_snapshot.json",
+  "private_snapshot_sha256": "3ea06229d07647ce55dbf7e355277ee1e390cc40401250041b1863066833b92b",
+  "terminal_process_set_unchanged": true,
+  "limitations": [
+    "Current Demo account only; other accounts are outside query.",
+    "Magic identifies program convention, not every historical model version.",
+    "Full returned broker history checked; cannot prove broker has never purged data.",
+    "No orders, transfers, training, replay, restart or setting changes performed."
+  ],
+  "trading_by_opening_position_magic": {
+    "0": {
+      "closed_positions": 3,
+      "net_pnl": "14.77",
+      "gross_winning_pnl": "14.77",
+      "gross_losing_pnl": "0",
+      "wins": 3,
+      "losses": 0,
+      "breakeven": 0,
+      "win_rate": 1.0,
+      "profit_factor": null,
+      "entry_first_utc": "2025-12-31T19:50:21+00:00",
+      "entry_last_utc": "2025-12-31T19:51:09+00:00",
+      "opening_comments": {
+        "": 3
+      }
+    },
+    "20260410": {
+      "closed_positions": 110,
+      "net_pnl": "139.49",
+      "gross_winning_pnl": "601.77",
+      "gross_losing_pnl": "462.28",
+      "wins": 43,
+      "losses": 67,
+      "breakeven": 0,
+      "win_rate": 0.39090909090909093,
+      "profit_factor": "1.301743532058492688413948256",
+      "entry_first_utc": "2026-04-14T04:07:53+00:00",
+      "entry_last_utc": "2026-05-07T16:32:56+00:00",
+      "opening_comments": {
+        "V8_RAMPAGE": 1,
+        "V8_LIVE_TP": 10,
+        "V8_QUICK_SCALP": 1,
+        "V8_HF_FIX": 98
+      }
+    },
+    "20260510": {
+      "closed_positions": 29,
+      "net_pnl": "-271.62",
+      "gross_winning_pnl": "86.01",
+      "gross_losing_pnl": "357.63",
+      "wins": 8,
+      "losses": 21,
+      "breakeven": 0,
+      "win_rate": 0.27586206896551724,
+      "profit_factor": "0.2404999580572099656069121718",
+      "entry_first_utc": "2026-05-11T01:02:01+00:00",
+      "entry_last_utc": "2026-05-12T01:48:01+00:00",
+      "opening_comments": {
+        "Gemini AI V3.6": 26,
+        "Gemini AI V4.1": 3
+      }
+    },
+    "20260511": {
+      "closed_positions": 40,
+      "net_pnl": "-70.12",
+      "gross_winning_pnl": "258.57",
+      "gross_losing_pnl": "328.69",
+      "wins": 11,
+      "losses": 28,
+      "breakeven": 1,
+      "win_rate": 0.275,
+      "profit_factor": "0.7866682892695244759499832669",
+      "entry_first_utc": "2026-05-12T07:54:00+00:00",
+      "entry_last_utc": "2026-05-12T16:55:00+00:00",
+      "opening_comments": {
+        "Sniper V5": 40
+      }
+    },
+    "20260512": {
+      "closed_positions": 1,
+      "net_pnl": "-33.40",
+      "gross_winning_pnl": "0",
+      "gross_losing_pnl": "33.40",
+      "wins": 0,
+      "losses": 1,
+      "breakeven": 0,
+      "win_rate": 0.0,
+      "profit_factor": "0E+2",
+      "entry_first_utc": "2026-05-07T17:00:07+00:00",
+      "entry_last_utc": "2026-05-07T17:00:07+00:00",
+      "opening_comments": {
+        "V26.2_PRO": 1
+      }
+    },
+    "20260513": {
+      "closed_positions": 10,
+      "net_pnl": "-91.71",
+      "gross_winning_pnl": "36.23",
+      "gross_losing_pnl": "127.94",
+      "wins": 1,
+      "losses": 9,
+      "breakeven": 0,
+      "win_rate": 0.1,
+      "profit_factor": "0.2831796154447397217445677661",
+      "entry_first_utc": "2026-05-07T17:17:23+00:00",
+      "entry_last_utc": "2026-05-08T18:23:24+00:00",
+      "opening_comments": {
+        "V31_2_MASTER": 10
+      }
+    },
+    "20260514": {
+      "closed_positions": 215,
+      "net_pnl": "-172.91",
+      "gross_winning_pnl": "1833.77",
+      "gross_losing_pnl": "2006.68",
+      "wins": 123,
+      "losses": 92,
+      "breakeven": 0,
+      "win_rate": 0.5720930232558139,
+      "profit_factor": "0.9138327984531664241433611737",
+      "entry_first_utc": "2026-05-15T03:26:00+00:00",
+      "entry_last_utc": "2026-12-03T03:58:00+00:00",
+      "opening_comments": {
+        "BarrierLive": 215
+      }
+    },
+    "234000": {
+      "closed_positions": 5,
+      "net_pnl": "-405.73",
+      "gross_winning_pnl": "140.80",
+      "gross_losing_pnl": "546.53",
+      "wins": 1,
+      "losses": 4,
+      "breakeven": 0,
+      "win_rate": 0.2,
+      "profit_factor": "0.2576253819552449087881726529",
+      "entry_first_utc": "2025-12-30T08:35:01+00:00",
+      "entry_last_utc": "2025-12-31T07:00:02+00:00",
+      "opening_comments": {
+        "Auto Bot": 3,
+        "H1 MACD Bot": 2
+      }
+    },
+    "888888": {
+      "closed_positions": 8,
+      "net_pnl": "-101.35",
+      "gross_winning_pnl": "97.90",
+      "gross_losing_pnl": "199.25",
+      "wins": 2,
+      "losses": 6,
+      "breakeven": 0,
+      "win_rate": 0.25,
+      "profit_factor": "0.4913425345043914680050188206",
+      "entry_first_utc": "2026-03-26T11:00:02+00:00",
+      "entry_last_utc": "2026-04-01T03:18:34+00:00",
+      "opening_comments": {
+        "V8_Initial": 6,
+        "V8_Addon": 2
+      }
+    },
+    "999888": {
+      "closed_positions": 218,
+      "net_pnl": "-2496.75",
+      "gross_winning_pnl": "5943.03",
+      "gross_losing_pnl": "8439.78",
+      "wins": 96,
+      "losses": 122,
+      "breakeven": 0,
+      "win_rate": 0.44036697247706424,
+      "profit_factor": "0.7041688290453068681885072834",
+      "entry_first_utc": "2026-02-24T18:11:03+00:00",
+      "entry_last_utc": "2026-03-25T15:03:21+00:00",
+      "opening_comments": {
+        "M1_HF_Trader": 132,
+        "M5_HighWin_Trade": 3,
+        "EMA_Aggressive": 2,
+        "M5_Standard_Trad": 65,
+        "M5_Pullback": 16
+      }
+    }
+  },
+  "all_trading_monthly_utc": {
+    "2025-12": {
+      "closed_positions": 8,
+      "net_pnl": "-390.96",
+      "gross_winning_pnl": "155.57",
+      "gross_losing_pnl": "546.53",
+      "wins": 4,
+      "losses": 4,
+      "breakeven": 0,
+      "win_rate": 0.5,
+      "profit_factor": "0.2846504309004080288364774120"
+    },
+    "2026-02": {
+      "closed_positions": 138,
+      "net_pnl": "-2281.84",
+      "gross_winning_pnl": "5281.26",
+      "gross_losing_pnl": "7563.10",
+      "wins": 65,
+      "losses": 73,
+      "breakeven": 0,
+      "win_rate": 0.47101449275362317,
+      "profit_factor": "0.6982930279911676428977535667"
+    },
+    "2026-03": {
+      "closed_positions": 85,
+      "net_pnl": "-383.61",
+      "gross_winning_pnl": "661.77",
+      "gross_losing_pnl": "1045.38",
+      "wins": 31,
+      "losses": 54,
+      "breakeven": 0,
+      "win_rate": 0.36470588235294116,
+      "profit_factor": "0.6330425299890948745910577972"
+    },
+    "2026-04": {
+      "closed_positions": 111,
+      "net_pnl": "200.78",
+      "gross_winning_pnl": "693.61",
+      "gross_losing_pnl": "492.83",
+      "wins": 43,
+      "losses": 68,
+      "breakeven": 0,
+      "win_rate": 0.38738738738738737,
+      "profit_factor": "1.407402146784895400036523751"
+    },
+    "2026-05": {
+      "closed_positions": 110,
+      "net_pnl": "-344.84",
+      "gross_winning_pnl": "669.90",
+      "gross_losing_pnl": "1014.74",
+      "wins": 43,
+      "losses": 66,
+      "breakeven": 1,
+      "win_rate": 0.39090909090909093,
+      "profit_factor": "0.6601691073575497171689299722"
+    },
+    "2026-06": {
+      "closed_positions": 51,
+      "net_pnl": "-155.48",
+      "gross_winning_pnl": "504.39",
+      "gross_losing_pnl": "659.87",
+      "wins": 27,
+      "losses": 24,
+      "breakeven": 0,
+      "win_rate": 0.5294117647058824,
+      "profit_factor": "0.7643778319972115719762983618"
+    },
+    "2026-07": {
+      "closed_positions": 13,
+      "net_pnl": "99.80",
+      "gross_winning_pnl": "175.16",
+      "gross_losing_pnl": "75.36",
+      "wins": 10,
+      "losses": 3,
+      "breakeven": 0,
+      "win_rate": 0.7692307692307693,
+      "profit_factor": "2.324309978768577494692144374"
+    },
+    "2026-08": {
+      "closed_positions": 1,
+      "net_pnl": "8.03",
+      "gross_winning_pnl": "8.03",
+      "gross_losing_pnl": "0",
+      "wins": 1,
+      "losses": 0,
+      "breakeven": 0,
+      "win_rate": 1.0,
+      "profit_factor": null
+    },
+    "2026-09": {
+      "closed_positions": 3,
+      "net_pnl": "5.16",
+      "gross_winning_pnl": "15.02",
+      "gross_losing_pnl": "9.86",
+      "wins": 2,
+      "losses": 1,
+      "breakeven": 0,
+      "win_rate": 0.6666666666666666,
+      "profit_factor": "1.523326572008113590263691684"
+    },
+    "2026-10": {
+      "closed_positions": 30,
+      "net_pnl": "-29.09",
+      "gross_winning_pnl": "135.42",
+      "gross_losing_pnl": "164.51",
+      "wins": 15,
+      "losses": 15,
+      "breakeven": 0,
+      "win_rate": 0.5,
+      "profit_factor": "0.8231718436569205519421311774"
+    },
+    "2026-11": {
+      "closed_positions": 76,
+      "net_pnl": "-175.06",
+      "gross_winning_pnl": "634.02",
+      "gross_losing_pnl": "809.08",
+      "wins": 41,
+      "losses": 35,
+      "breakeven": 0,
+      "win_rate": 0.5394736842105263,
+      "profit_factor": "0.7836307905275127305087259604"
+    },
+    "2026-12": {
+      "closed_positions": 13,
+      "net_pnl": "-42.22",
+      "gross_winning_pnl": "78.70",
+      "gross_losing_pnl": "120.92",
+      "wins": 6,
+      "losses": 7,
+      "breakeven": 0,
+      "win_rate": 0.46153846153846156,
+      "profit_factor": "0.6508435329143235196824346675"
+    }
+  },
+  "currency_digits": 2,
+  "cash_adjustments_by_comment": {
+    "Deposit for: [redacted]": {
+      "rows": 1,
+      "net": "1000.00"
+    },
+    "SetCustomBalance": {
+      "rows": 15,
+      "net": "4256.66"
+    }
+  },
+  "named_gemini_lineage": {
+    "basis": "Opening comments explicitly Gemini AI V3.6/V4.1 (magic 20260510) plus current Gemini BarrierLive (20260514).",
+    "closed_positions": 244,
+    "net_pnl": "-444.53",
+    "not_included": "Other magic/version names are separately disclosed; source/program identity is not inferred."
+  },
+  "published_detail_files": [
+    {
+      "file": "broker_all_deals_20261203.csv",
+      "rows": 1294,
+      "sha256": "ed98160a567bf83fdb53007ca786a12ccd248758a82033d8be06ca5d98e56dbb",
+      "bytes": 210032
+    },
+    {
+      "file": "broker_closed_positions_20261203.csv",
+      "rows": 639,
+      "sha256": "8ee31a970ed0ba2cf074ed59c19c4c86fd1b9289115af6c7286342b819e96dd6",
+      "bytes": 123352
+    },
+    {
+      "file": "broker_balance_adjustments_20261203.csv",
+      "rows": 16,
+      "sha256": "37326434719288ff6c49b98995711001eebcdb4e317c2a660c821ccc5891805d",
+      "bytes": 2410
+    }
+  ]
+}

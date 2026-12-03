@@ -1,0 +1,239 @@
+{
+  "generated_at_utc": "2026-12-03T10:10:07.920993+00:00",
+  "source": "數據\\gemini_trade_history.csv",
+  "source_sha256": "ab48e7289409100a232e5415083d29c8314e4279256009cc9a51e0ad5f0fe440",
+  "source_bytes": 63030,
+  "source_stat_unchanged_during_read": true,
+  "all_deal_rows": 430,
+  "selected_deal_rows": 430,
+  "symbol": "GOLD#",
+  "magic": "20260514",
+  "deal_time_first_legacy": "2026-05-15T11:26:00",
+  "deal_time_last_utc": "2026-12-03T04:14:29+00:00",
+  "duplicate_deals": 0,
+  "conflicting_duplicate_ids": [],
+  "accounting_states": {
+    "complete": 215
+  },
+  "strict_states": {
+    "Unknown": 215
+  },
+  "summary": {
+    "closed_positions": 215,
+    "net_pnl": "-172.91",
+    "gross_winning_pnl": "1833.77",
+    "gross_losing_pnl": "2006.68",
+    "wins": 123,
+    "losses": 92,
+    "breakeven": 0,
+    "profit_factor": "0.9138327984531664241433611737",
+    "win_rate": 0.5720930232558139
+  },
+  "monthly_by_recorded_exit_month": {
+    "2026-05": {
+      "closed_positions": 28,
+      "net_pnl": "115.95",
+      "gross_winning_pnl": "283.03",
+      "gross_losing_pnl": "167.08",
+      "wins": 21,
+      "losses": 7,
+      "breakeven": 0,
+      "profit_factor": "1.693978932248024898252334211",
+      "win_rate": 0.75
+    },
+    "2026-06": {
+      "closed_positions": 51,
+      "net_pnl": "-155.48",
+      "gross_winning_pnl": "504.39",
+      "gross_losing_pnl": "659.87",
+      "wins": 27,
+      "losses": 24,
+      "breakeven": 0,
+      "profit_factor": "0.7643778319972115719762983618",
+      "win_rate": 0.5294117647058824
+    },
+    "2026-07": {
+      "closed_positions": 13,
+      "net_pnl": "99.80",
+      "gross_winning_pnl": "175.16",
+      "gross_losing_pnl": "75.36",
+      "wins": 10,
+      "losses": 3,
+      "breakeven": 0,
+      "profit_factor": "2.324309978768577494692144374",
+      "win_rate": 0.7692307692307693
+    },
+    "2026-08": {
+      "closed_positions": 1,
+      "net_pnl": "8.03",
+      "gross_winning_pnl": "8.03",
+      "gross_losing_pnl": "0",
+      "wins": 1,
+      "losses": 0,
+      "breakeven": 0,
+      "profit_factor": null,
+      "win_rate": 1.0
+    },
+    "2026-09": {
+      "closed_positions": 3,
+      "net_pnl": "5.16",
+      "gross_winning_pnl": "15.02",
+      "gross_losing_pnl": "9.86",
+      "wins": 2,
+      "losses": 1,
+      "breakeven": 0,
+      "profit_factor": "1.523326572008113590263691684",
+      "win_rate": 0.6666666666666666
+    },
+    "2026-10": {
+      "closed_positions": 30,
+      "net_pnl": "-29.09",
+      "gross_winning_pnl": "135.42",
+      "gross_losing_pnl": "164.51",
+      "wins": 15,
+      "losses": 15,
+      "breakeven": 0,
+      "profit_factor": "0.8231718436569205519421311774",
+      "win_rate": 0.5
+    },
+    "2026-11": {
+      "closed_positions": 76,
+      "net_pnl": "-175.06",
+      "gross_winning_pnl": "634.02",
+      "gross_losing_pnl": "809.08",
+      "wins": 41,
+      "losses": 35,
+      "breakeven": 0,
+      "profit_factor": "0.7836307905275127305087259604",
+      "win_rate": 0.5394736842105263
+    },
+    "2026-12": {
+      "closed_positions": 13,
+      "net_pnl": "-42.22",
+      "gross_winning_pnl": "78.70",
+      "gross_losing_pnl": "120.92",
+      "wins": 6,
+      "losses": 7,
+      "breakeven": 0,
+      "profit_factor": "0.6508435329143235196824346675",
+      "win_rate": 0.46153846153846156
+    }
+  },
+  "time_partitions": {
+    "recorded_clock_unknown_timezone": {
+      "closed_positions": 37,
+      "net_pnl": "160.02",
+      "gross_winning_pnl": "408.37",
+      "gross_losing_pnl": "248.35",
+      "wins": 27,
+      "losses": 10,
+      "breakeven": 0,
+      "profit_factor": "1.644332595127843768874572176",
+      "win_rate": 0.7297297297297297
+    },
+    "UTC": {
+      "closed_positions": 178,
+      "net_pnl": "-332.93",
+      "gross_winning_pnl": "1425.40",
+      "gross_losing_pnl": "1758.33",
+      "wins": 96,
+      "losses": 82,
+      "breakeven": 0,
+      "profit_factor": "0.8106555652238203295172123549",
+      "win_rate": 0.5393258426966292
+    }
+  },
+  "unique_raw_deal_net": "-172.91",
+  "closed_net_plus_other_observed_net": "-172.91",
+  "other_positions": [],
+  "costs_by_field": {
+    "profit": "-172.91",
+    "commission": "0.0",
+    "swap": "0.0",
+    "fee": "0.0"
+  },
+  "runtime_crosscheck": {
+    "capture_files": [
+      {
+        "path": "數據\\runtime_logs\\demo_foundation_v1\\20261031T184531637103Z_b5bd7551f98e42389d2d1162611d8c73\\deals.jsonl",
+        "sha256": "48bd980908a94f9475514062d9446feff20e349555fff0c86052a80636e91e08",
+        "rows_gold": 18
+      },
+      {
+        "path": "數據\\runtime_logs\\demo_foundation_v1\\20261103T043531563772Z_fad5dd48f72041e89c6e8c593b025545\\deals.jsonl",
+        "sha256": "50c34db39b1eeba8caae23ee360441bc6169d3b5aa68db7a9ba4df18ee8cc053",
+        "rows_gold": 16
+      },
+      {
+        "path": "數據\\runtime_logs\\demo_foundation_v1\\20261103T155053642063Z_b6276a9d1cb44b7ea8abc43d210b3b9d\\deals.jsonl",
+        "sha256": "18a787be69d1c7305ece3ef0c87fb25a801acf78f324f04f2571924b25df6fc1",
+        "rows_gold": 16
+      },
+      {
+        "path": "數據\\runtime_logs\\demo_foundation_v1\\20261104T160130112587Z_fe61740bf9ba463293abb4e0c77b2cf4\\deals.jsonl",
+        "sha256": "f5589e6bbe8e5e4b97703c1457cf230633bc63d68e0c45e57a543ba63d5dc6fb",
+        "rows_gold": 64
+      },
+      {
+        "path": "數據\\runtime_logs\\demo_foundation_v1\\20261115T174213233576Z_2711840d9d0640f9b7f4a67c00b2739c\\deals.jsonl",
+        "sha256": "895a49b65d5fc21cade4762939b032de958bc1713f34b68f2c2250c7f1e23dbd",
+        "rows_gold": 92
+      },
+      {
+        "path": "數據\\runtime_logs\\demo_foundation_v1\\20261122T033438054531Z_4bf4c9dce7dd44678773726a426b0313\\deals.jsonl",
+        "sha256": "ae691d2f031ff3151761301a4bf552f08db718122aa9d62b47953861924f8d5b",
+        "rows_gold": 78
+      },
+      {
+        "path": "數據\\runtime_logs\\demo_foundation_v1\\20261124T023452837056Z_8909453cc25c4c888a90d8973e4ec169\\deals.jsonl",
+        "sha256": "2c2ea4ea9861437fd03f85ba7018eec9d1af2d376a42479794610f6e71cebfdd",
+        "rows_gold": 100
+      },
+      {
+        "path": "數據\\runtime_logs\\demo_foundation_v1\\20261127T201032101474Z_11448f0f72d94265a3056c273a76c908\\deals.jsonl",
+        "sha256": "a1ea5a80c3b3e3d959e03f1df71c430ebb6225e27a01726ec327cf1c71dbb0c4",
+        "rows_gold": 126
+      }
+    ],
+    "matching_csv_deal_rows": 196,
+    "runtime_known_identity_scopes": 1,
+    "currencies": [
+      "USD"
+    ],
+    "fully_covered_closed_positions": 98,
+    "mismatch_count": 0,
+    "extra_captured_exits_for_csv_positions": 0,
+    "extra_captured_exit_net": "0",
+    "parse_errors": [],
+    "covered_closed_metrics": {
+      "closed_positions": 98,
+      "net_pnl": "-237.11",
+      "gross_winning_pnl": "743.89",
+      "gross_losing_pnl": "981.00",
+      "wins": 51,
+      "losses": 47,
+      "breakeven": 0,
+      "profit_factor": "0.7582976554536187563710499490",
+      "win_rate": 0.5204081632653061
+    },
+    "uncovered_closed_metrics": {
+      "closed_positions": 117,
+      "net_pnl": "64.20",
+      "gross_winning_pnl": "1089.88",
+      "gross_losing_pnl": "1025.68",
+      "wins": 72,
+      "losses": 45,
+      "breakeven": 0,
+      "profit_factor": "1.062592621480383745417674128",
+      "win_rate": 0.6153846153846154
+    },
+    "covered_first_entry": "2026-10-19T04:13:00+00:00",
+    "covered_last_exit": "2026-12-03T04:14:29+00:00"
+  },
+  "limitations": [
+    "CSV has no account/server/currency; runtime identity applies only to matching captured deal IDs.",
+    "No MT5 connection; latest saved closed deal is cutoff, not a live account query.",
+    "No floating PnL or unrecorded trades; exclude deposits and other magic numbers.",
+    "Historical strategy versions under one magic are aggregated; not PPO results."
+  ]
+}

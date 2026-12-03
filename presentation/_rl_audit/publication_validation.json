@@ -1,8 +1,17 @@
 {
-  "checked_local_links": 90,
+  "checked_local_links": 94,
   "missing_links": [],
-  "copied_reference_files": 16,
-  "local_only_sources": 203,
-  "package_files": 54,
-  "report_sha256": "97e29bb47f54c6ddb274b547bb19a8d8a3dc3abe6ece4fc5bc8f672bd45f3a13"
+  "report_sha256": "6270756652d4c3ed58afab44a7f506d3b76b34834fd94b605edfee9d7cb615eb",
+  "all_account_closed_positions": 639,
+  "all_account_trade_net_usd": "-3489.33",
+  "named_gemini_closed_positions": 244,
+  "named_gemini_net_usd": "-444.53",
+  "current_gemini_closed_positions": 215,
+  "current_gemini_net_usd": "-172.91",
+  "published_deal_rows": 1294,
+  "published_cash_adjustments": 16,
+  "balance_reconciliation_difference_usd": "0.00",
+  "account_identifier_redaction": "PASS",
+  "raw_snapshot_uploaded": false,
+  "package_files": 72
 }

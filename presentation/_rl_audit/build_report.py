@@ -499,6 +499,8 @@ add(table(['時間／證據種類','規則／資料／執行線','監督式線',
  ['2026/11（歷史文件）','規則、H1、成本機制與假說帳本','XGB／LSTM 比較與資料治理','沒有新 PPO 成品證據','不把其他模型或不交易閘門當 RL 演算法']]))
 add('## 14. 待本人補充的具體問題\n\n下列問題不阻擋本份文件交付；回答後才能把技術推論改成第一人稱經歷。\n\n1. **2025 年原始 Excel**：第一份檔名、來源、約取得月份、是否有其他電腦／雲端備份；當時第一個 ML 程式和模型是哪個？\n2. **第一次想做 RL 的原因**：是交易不出手、平倉／持有難處理、分類準確率與實際 PnL 不一致，還是想試新方法？現有程式只能證明你多做了決策層，不能代替本人動機。\n3. **5/12–5/13 中間原碼／對話**：4→3 action、Box 0–1→±inf、balanced-target、supervised reward、take-profit、SL0.2 各次修改前後檔與當時說明。\n4. **failed_close 到底怎樣失敗**：模型從不選 close、action 對應錯誤、平倉損益未結算，或其他？最好有 stdout、action counts、交易 CSV。\n5. **regressed／flat**：三份位元相同持平圖是真的三次重畫，或保留舊圖？對應模型、專家、資料、exit rule 與交易數是什麼？\n6. **候選分數**：R08 30 萬步的 val／test／主模型比較、R09 最終分數、18:53 那組專家後來是否完成 PPO？零 byte log 之外是否有終端截圖？\n7. **硬體與時間**：當時 GPU 型號、CPU、是否換 CUDA／Torch、是否曾 OOM／停頓、實際 timer／工作管理員或訓練畫面。不能用現在硬體反推。\n8. **是否還有其他 RL 演算法**：DQN、SAC、A2C 或自寫 Q-learning 的程式／雲端 notebook／舊硬碟；目前專案沒有足夠證據。\n9. **何時決定降低 PPO 優先度**：目前只看得出同晚 return／barrier 接續，與後來 runner 採監督式策略；缺「正式決定放棄／暫停 RL」的日期與本人敘述。\n10. **任何 PPO Demo／實盤嘗試**：需要 policy hash、專家 hash、runner 程式、帳本／版本對應；不能拿早期 Excel 或後來 Gemini 交易當作 PPO 實績。')
 add('## 15. 供內部技術分享使用的敘事邊界\n\n以下是可直接採用、但不冒充本人未留下感受的第一人稱技術敘事：\n\n> 我在 2025 年開始取得行情並嘗試分析，這個起點有我的回憶；目前找回的 2025 年末 CSV 與程式也支持那時已經做資料工作。到了 2026 年 5 月，我同時留下 Random Forest、XGBoost、LightGBM 和 PPO 的不同研究線。PPO 不是只換一個模型：我需要自己定義狀態、動作、成本、持倉和獎勵。\n>\n> 最早找回的 PPO 訓練是在 5 月 12 日晚間。隔天我反覆改四動作與三動作、專家訊號、獎勵和退出條件，也試過續訓。保存的資料裡有標成退化的版本，以及整段資金不變的圖。多訓練一百萬步沒有留下必然更好的證據；最終模型也不一定是驗證最佳的模型。\n>\n> 同一組權重還出現不同資金曲線，提醒我模型檔本身不夠：專家、資料、退出條件和測試版本都需要一起保存。後來的研究繼續做報酬回歸、barrier、meta overlay、walk-forward、成本和 forward 對帳。這一年多留下的，是不斷把資料、目標、決策、執行和驗證拆清楚的過程，還不能講成已經找到穩定取勝的方法。\n\n不宜用於簡報的說法：「2025 就開始 PPO」、「訓練 13 次」、「200 萬步證明學得更好」、「持平圖證明零交易」、「Torch 有 CUDA 就代表全程 GPU」、「5 月 18 日才開始研究」、「高報酬圖等於策略驗證」、「其他類別出現在函式庫就代表自己研究過」。\n\n若需要呈現數字，優先用可查的 8 個保存工作階段、9 組權重、7,528,448 新增環境步、4 種不同曲線、M1 4,204,595 rows，並在講者備註保留計數與因果限制。')
+if (OUT/'gemini_pnl_section_20261203.md').exists():
+ add((OUT/'gemini_pnl_section_20261203.md').read_text(encoding='utf-8'))
 add('## 附錄 A. 證據索引與可重查位置\n\n路徑均相對 `D:\\XM`。程式行號採原始檔 splitlines 計數；ZIP／Excel 使用內部 entry、JSON key 或 worksheet row，不虛構文字行號。Git blob 行號可由保存的純文字抽出檔重查。')
 sources=[
  ('A01','2025 行情分析入口','爬蟲.py',1,35),('A02','規則回測','回測.py',1,70),('A03','參數搜尋與彙整','chatgpt.py',1,60),
@@ -523,5 +525,10 @@ items=[('inventory.json','全部檔案、目錄、大小、時間、排除標記
 items.extend([('encoding_followup.json','121 份 log、48 份 UTF-16 文字與 42 個 Git UTF-16 blob 的解碼補查'),('old_model_headers.json','7 份舊 XGBoost JSON 的目標、特徵數與樹數')])
 add(table(['調查產物','內容'],[[f'[{n}](_rl_audit/{quote(n)})',desc] for n,desc in items]))
 add('調查的可重現邏輯在 `_rl_audit/investigate.py`、`count_market.py`、`inspect_artifacts.py`、`model_detail.py`、`deep_git.py`、`inspect_pyc310.py`、`complete_coverage.py`、`build_report.py`。其中 `inspect_pyc310.py` 只適用現有 Python 3.10；沒有安裝、更新或修改任何環境。\n\n驗證項目：產物存在、Markdown 連結目的地存在、引用行號在原檔範圍內、9 組模型／8 組 start_time／總步數去重邏輯一致、13 份 PPO 原檔 SHA 與讀取時一致、4 份 RL 原碼 SHA 與初始搜尋一致、所有 CSV 的大小與 mtime 未變。結果另見 `_rl_audit/report_validation.json`。\n\n沒有執行研究測試套件、模型預測、訓練、策略評估或回測；它們不屬本次只讀考古的驗證範圍。未能確認的歷史結果依上述限制保留，沒有以新跑的數字冒充舊結果。')
-DEST.write_text('\n\n'.join(texts)+'\n',encoding='utf-8')
+if (OUT/'broker_all_positions_appendix_20261203.md').exists():
+ add((OUT/'broker_all_positions_appendix_20261203.md').read_text(encoding='utf-8'))
+report_text='\n\n'.join(texts)+'\n'
+if (OUT/'gemini_broker_pnl_20261203.json').exists():
+ report_text=report_text.replace('## 1. 證據規則、調查範圍與限制','**實際交易損益更新（2026-12-03）**：唯讀查詢既有 Demo 終端後，全帳戶 639 筆完整平倉合計 **淨虧 3,489.33 美元**。明確標記 Gemini AI 舊版加 BarrierLive 的 244 筆合計 **淨虧 444.53 美元**；只算現存 Gemini magic 的 215 筆則為 **淨虧 172.91 美元**。三者是包含關係，不能相加；帳務等式、每版歸屬與月表見第 16 節。\n\n## 1. 證據規則、調查範圍與限制',1)
+DEST.write_text(report_text,encoding='utf-8')
 print('REPORT',DEST,'bytes',DEST.stat().st_size,'lines',len(DEST.read_text(encoding='utf-8').splitlines()))
