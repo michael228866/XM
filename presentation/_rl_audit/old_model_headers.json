@@ -1,0 +1,305 @@
+[
+  {
+    "path": "數據/_archive_20260514/old_models/gemini_v41_10y.json",
+    "objectives": [
+      "multi:softprob"
+    ],
+    "parameters": {
+      "num_feature": [
+        "12",
+        "12",
+        "12",
+        "12",
+        "12",
+        "12"
+      ],
+      "num_class": [
+        "3",
+        "3"
+      ],
+      "num_trees": [
+        "3000"
+      ]
+    },
+    "learner_marker": true
+  },
+  {
+    "path": "數據/_archive_20260514/old_models/gold_barrier_xgb.json",
+    "objectives": [
+      "multi:softprob"
+    ],
+    "parameters": {
+      "num_feature": [
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31"
+      ],
+      "num_class": [
+        "3",
+        "3"
+      ],
+      "num_trees": [
+        "1350"
+      ]
+    },
+    "learner_marker": true
+  },
+  {
+    "path": "數據/_archive_20260514/old_models/gold_return_xgb.json",
+    "objectives": [
+      "reg:squarederror"
+    ],
+    "parameters": {
+      "num_feature": [
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31"
+      ],
+      "num_class": [
+        "0"
+      ],
+      "num_trees": [
+        "600"
+      ]
+    },
+    "learner_marker": true
+  },
+  {
+    "path": "數據/_archive_20260514/old_models/model_dir_v45.json",
+    "objectives": [
+      "multi:softprob"
+    ],
+    "parameters": {
+      "num_feature": [
+        "13",
+        "13",
+        "13",
+        "13",
+        "13"
+      ],
+      "num_class": [
+        "3",
+        "3"
+      ],
+      "num_trees": [
+        "3000"
+      ]
+    },
+    "learner_marker": true
+  },
+  {
+    "path": "數據/_archive_20260514/old_models/model_sniper_v45.json",
+    "objectives": [
+      "binary:logistic"
+    ],
+    "parameters": {
+      "num_feature": [
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13",
+        "13"
+      ],
+      "num_class": [
+        "0"
+      ],
+      "num_trees": [
+        "600"
+      ]
+    },
+    "learner_marker": true
+  },
+  {
+    "path": "數據/_archive_20260514/old_models/sniper_v5_dir.json",
+    "objectives": [
+      "multi:softprob"
+    ],
+    "parameters": {
+      "num_feature": [
+        "31",
+        "31",
+        "31",
+        "31",
+        "31"
+      ],
+      "num_class": [
+        "3",
+        "3"
+      ],
+      "num_trees": [
+        "3000"
+      ]
+    },
+    "learner_marker": true
+  },
+  {
+    "path": "數據/_archive_20260514/old_models/sniper_v5_win.json",
+    "objectives": [
+      "binary:logistic"
+    ],
+    "parameters": {
+      "num_feature": [
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31",
+        "31"
+      ],
+      "num_class": [
+        "0"
+      ],
+      "num_trees": [
+        "800"
+      ]
+    },
+    "learner_marker": true
+  }
+]

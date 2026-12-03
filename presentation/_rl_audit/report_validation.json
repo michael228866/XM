@@ -1,0 +1,97 @@
+{
+  "report": "D:\\XM\\presentation\\XM_強化學習完整研究歷程與證據.md",
+  "bytes": 233601,
+  "lines": 3799,
+  "local_links_checked": 303,
+  "line_references_checked": 55,
+  "issues": [],
+  "facts": {
+    "ppo_files": 13,
+    "unique_ppo_weights": 9,
+    "learn_start_times": 8,
+    "incremental_steps": 7528448,
+    "market_format_files": 155,
+    "PPO_root_input_files": 21,
+    "market_synthetic_files": 3,
+    "market_non_synthetic_unique": 131,
+    "csv_size_mtime_unchanged": true
+  },
+  "research_source_hashes": [
+    {
+      "path": "數據/drl_trading_v2.py",
+      "unchanged": true,
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/drl_train_candidate.py",
+      "unchanged": true,
+      "sha256": "8452fe54921dad32d9af0f77b203b78d67bed765eb4e832f39f2c8ed171fd762"
+    },
+    {
+      "path": "數據/drl_backtest.py",
+      "unchanged": true,
+      "sha256": "e2e508dd17ab16960c455f8de3ec3114dd17e56c562e3bb04b4aefc980984eea"
+    },
+    {
+      "path": "數據/_archive_20260514/legacy_scripts/drl_trading_v1.py",
+      "unchanged": true,
+      "sha256": "eed5a121017991f4c7297788e5a38fb86e2d09044d33b11557d0fdd7483e3e99"
+    }
+  ],
+  "ppo_hash_checks": [
+    {
+      "path": "數據/gold_ppo_commander.zip",
+      "unchanged": true
+    },
+    {
+      "path": "數據/_archive_20260514/backups/backup_20260513_091815/gold_ppo_commander.zip",
+      "unchanged": true
+    },
+    {
+      "path": "數據/_archive_20260514/backups/backup_best_sl02_20260513_141604/gold_ppo_commander.zip",
+      "unchanged": true
+    },
+    {
+      "path": "數據/_archive_20260514/backups/backup_continue_20260513_110846/gold_ppo_commander.zip",
+      "unchanged": true
+    },
+    {
+      "path": "數據/_archive_20260514/backups/backup_failed_close_20260513_095553/gold_ppo_commander.zip",
+      "unchanged": true
+    },
+    {
+      "path": "數據/_archive_20260514/backups/backup_pre_balanced_target_20260513_115908/gold_ppo_commander.zip",
+      "unchanged": true
+    },
+    {
+      "path": "數據/_archive_20260514/backups/backup_pre_candidate_20260513_185152/gold_ppo_commander.zip",
+      "unchanged": true
+    },
+    {
+      "path": "數據/_archive_20260514/backups/backup_pre_supervised_reward_20260513_123711/gold_ppo_commander.zip",
+      "unchanged": true
+    },
+    {
+      "path": "數據/_archive_20260514/backups/backup_pre_takeprofit_20260513_131511/gold_ppo_commander.zip",
+      "unchanged": true
+    },
+    {
+      "path": "數據/_archive_20260514/backups/backup_regressed_20260513_114535/gold_ppo_commander.zip",
+      "unchanged": true
+    },
+    {
+      "path": "數據/_archive_20260514/backups/backup_regressed_sl02train_20260513_145258/gold_ppo_commander.zip",
+      "unchanged": true
+    },
+    {
+      "path": "數據/_archive_20260514/candidate_models/gold_ppo_candidate_20260513_185636.zip",
+      "unchanged": true
+    },
+    {
+      "path": "數據/_archive_20260514/candidate_models/gold_ppo_candidate_best_20260513_185636.zip",
+      "unchanged": true
+    }
+  ],
+  "git_status_at_end": "?? CLAUDE_RESEARCH_REVIEW_FOLLOWUP_2026_11_17.md\n?? gemini_clean.py\n?? gemini_param_sweep_v1.py\n?? training_runs/20261202T081926Z_gemini_param_sweep_v1/candidates.csv\n?? training_runs/20261202T081926Z_gemini_param_sweep_v1/metrics.json\n?? training_runs/20261202T081926Z_gemini_param_sweep_v1/report.md\n?? \"\\344\\277\\256\\346\\224\\271\\346\\204\\217\\350\\246\\213.md\"\n",
+  "research_execution": "No project imports, predictions, MT5, runner, training, strategy evaluations or backtests executed."
+}

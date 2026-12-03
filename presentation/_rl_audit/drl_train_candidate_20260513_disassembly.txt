@@ -1,0 +1,1594 @@
+  1           0 LOAD_CONST               0 (0)
+              2 LOAD_CONST               1 (None)
+              4 IMPORT_NAME              0 (os)
+              6 STORE_NAME               0 (os)
+
+  2           8 LOAD_CONST               0 (0)
+             10 LOAD_CONST               1 (None)
+             12 IMPORT_NAME              1 (shutil)
+             14 STORE_NAME               1 (shutil)
+
+  3          16 LOAD_CONST               0 (0)
+             18 LOAD_CONST               2 (('datetime',))
+             20 IMPORT_NAME              2 (datetime)
+             22 IMPORT_FROM              2 (datetime)
+             24 STORE_NAME               2 (datetime)
+             26 POP_TOP
+
+  5          28 LOAD_NAME                0 (os)
+             30 LOAD_ATTR                3 (environ)
+             32 LOAD_METHOD              4 (setdefault)
+             34 LOAD_CONST               3 ('LOKY_MAX_CPU_COUNT')
+             36 LOAD_NAME                5 (str)
+             38 LOAD_NAME                0 (os)
+             40 LOAD_METHOD              6 (cpu_count)
+             42 CALL_METHOD              0
+             44 JUMP_IF_TRUE_OR_POP     24 (to 48)
+             46 LOAD_CONST               4 (1)
+        >>   48 CALL_FUNCTION            1
+             50 CALL_METHOD              2
+             52 POP_TOP
+
+  7          54 LOAD_CONST               0 (0)
+             56 LOAD_CONST               1 (None)
+             58 IMPORT_NAME              7 (lightgbm)
+             60 STORE_NAME               8 (lgb)
+
+  8          62 LOAD_CONST               0 (0)
+             64 LOAD_CONST               1 (None)
+             66 IMPORT_NAME              9 (numpy)
+             68 STORE_NAME              10 (np)
+
+  9          70 LOAD_CONST               0 (0)
+             72 LOAD_CONST               1 (None)
+             74 IMPORT_NAME             11 (pandas)
+             76 STORE_NAME              12 (pd)
+
+ 10          78 LOAD_CONST               0 (0)
+             80 LOAD_CONST               1 (None)
+             82 IMPORT_NAME             13 (torch)
+             84 STORE_NAME              13 (torch)
+
+ 11          86 LOAD_CONST               0 (0)
+             88 LOAD_CONST               1 (None)
+             90 IMPORT_NAME             14 (xgboost)
+             92 STORE_NAME              15 (xgb)
+
+ 12          94 LOAD_CONST               0 (0)
+             96 LOAD_CONST               5 (('PPO',))
+             98 IMPORT_NAME             16 (stable_baselines3)
+            100 IMPORT_FROM             17 (PPO)
+            102 STORE_NAME              17 (PPO)
+            104 POP_TOP
+
+ 13         106 LOAD_CONST               0 (0)
+            108 LOAD_CONST               6 (('BaseCallback',))
+            110 IMPORT_NAME             18 (stable_baselines3.common.callbacks)
+            112 IMPORT_FROM             19 (BaseCallback)
+            114 STORE_NAME              19 (BaseCallback)
+            116 POP_TOP
+
+ 14         118 LOAD_CONST               0 (0)
+            120 LOAD_CONST               7 (('DummyVecEnv',))
+            122 IMPORT_NAME             20 (stable_baselines3.common.vec_env)
+            124 IMPORT_FROM             21 (DummyVecEnv)
+            126 STORE_NAME              21 (DummyVecEnv)
+            128 POP_TOP
+
+ 16         130 LOAD_CONST               0 (0)
+            132 LOAD_CONST               8 (('EXPERT_TRAIN_END_RATIO', 'INITIAL_BALANCE', 'LABEL_LOOKAHEAD', 'MAX_HOLD_TICKS', 'PPO_MODEL_PATH', 'STOP_LOSS_PRICE', 'Experts', 'GoldDRLEnv', 'check_gpu', 'load_and_prepare_data'))
+            134 IMPORT_NAME             22 (drl_trading_v2)
+            136 IMPORT_FROM             23 (EXPERT_TRAIN_END_RATIO)
+            138 STORE_NAME              23 (EXPERT_TRAIN_END_RATIO)
+            140 IMPORT_FROM             24 (INITIAL_BALANCE)
+            142 STORE_NAME              24 (INITIAL_BALANCE)
+            144 IMPORT_FROM             25 (LABEL_LOOKAHEAD)
+            146 STORE_NAME              25 (LABEL_LOOKAHEAD)
+            148 IMPORT_FROM             26 (MAX_HOLD_TICKS)
+            150 STORE_NAME              26 (MAX_HOLD_TICKS)
+            152 IMPORT_FROM             27 (PPO_MODEL_PATH)
+            154 STORE_NAME              27 (PPO_MODEL_PATH)
+            156 IMPORT_FROM             28 (STOP_LOSS_PRICE)
+            158 STORE_NAME              28 (STOP_LOSS_PRICE)
+            160 IMPORT_FROM             29 (Experts)
+            162 STORE_NAME              29 (Experts)
+            164 IMPORT_FROM             30 (GoldDRLEnv)
+            166 STORE_NAME              30 (GoldDRLEnv)
+            168 IMPORT_FROM             31 (check_gpu)
+            170 STORE_NAME              31 (check_gpu)
+            172 IMPORT_FROM             32 (load_and_prepare_data)
+            174 STORE_NAME              32 (load_and_prepare_data)
+            176 POP_TOP
+
+ 29         178 LOAD_NAME                2 (datetime)
+            180 LOAD_METHOD             33 (now)
+            182 CALL_METHOD              0
+            184 LOAD_METHOD             34 (strftime)
+            186 LOAD_CONST               9 ('%Y%m%d_%H%M%S')
+            188 CALL_METHOD              1
+            190 STORE_NAME              35 (RUN_ID)
+
+ 30         192 LOAD_CONST              10 ('gold_mtf_candidate_')
+            194 LOAD_NAME               35 (RUN_ID)
+            196 FORMAT_VALUE             0
+            198 BUILD_STRING             2
+            200 STORE_NAME              36 (CANDIDATE_PREFIX)
+
+ 31         202 LOAD_CONST              11 ('gold_ppo_candidate_')
+            204 LOAD_NAME               35 (RUN_ID)
+            206 FORMAT_VALUE             0
+            208 BUILD_STRING             2
+            210 STORE_NAME              37 (CANDIDATE_MODEL)
+
+ 32         212 LOAD_CONST              12 ('gold_ppo_candidate_best_')
+            214 LOAD_NAME               35 (RUN_ID)
+            216 FORMAT_VALUE             0
+            218 BUILD_STRING             2
+            220 STORE_NAME              38 (BEST_CANDIDATE_MODEL)
+
+ 33         222 LOAD_CONST              13 ('gold_mtf')
+            224 STORE_NAME              39 (CURRENT_EXPERT_PREFIX)
+
+ 34         226 LOAD_CONST              14 (500000)
+            228 STORE_NAME              40 (TOTAL_TIMESTEPS)
+
+ 35         230 LOAD_CONST              15 (100000)
+            232 STORE_NAME              41 (EVAL_FREQ)
+
+ 36         234 LOAD_CONST              16 (0.8)
+            236 STORE_NAME              42 (VAL_START_RATIO)
+
+ 37         238 LOAD_CONST              17 (0.85)
+            240 STORE_NAME              43 (VAL_END_RATIO)
+
+ 38         242 LOAD_CONST              18 (3)
+            244 STORE_NAME              44 (MIN_VAL_TRADES)
+
+ 39         246 LOAD_CONST              19 (False)
+            248 STORE_NAME              45 (AUTO_PROMOTE)
+
+ 42         250 LOAD_CONST              34 ((30,))
+            252 LOAD_CONST              21 (<code object close_position at 0x00000251A5D5F100, file "drl_train_candidate.py", line 42>)
+            254 LOAD_CONST              22 ('close_position')
+            256 MAKE_FUNCTION            1 (defaults)
+            258 STORE_NAME              46 (close_position)
+
+ 48         260 LOAD_BUILD_CLASS
+            262 LOAD_CONST              23 (<code object SavedExperts at 0x00000251A78192C0, file "drl_train_candidate.py", line 48>)
+            264 LOAD_CONST              24 ('SavedExperts')
+            266 MAKE_FUNCTION            0
+            268 LOAD_CONST              24 ('SavedExperts')
+            270 CALL_FUNCTION            2
+            272 STORE_NAME              47 (SavedExperts)
+
+ 70         274 LOAD_NAME               28 (STOP_LOSS_PRICE)
+
+ 71         276 LOAD_NAME               26 (MAX_HOLD_TICKS)
+
+ 66         278 BUILD_TUPLE              2
+            280 LOAD_CONST              25 (<code object simulate_policy at 0x00000251A7819370, file "drl_train_candidate.py", line 66>)
+            282 LOAD_CONST              26 ('simulate_policy')
+            284 MAKE_FUNCTION            1 (defaults)
+            286 STORE_NAME              48 (simulate_policy)
+
+176         288 LOAD_CONST              27 (<code object format_stats at 0x00000251A78194D0, file "drl_train_candidate.py", line 176>)
+            290 LOAD_CONST              28 ('format_stats')
+            292 MAKE_FUNCTION            0
+            294 STORE_NAME              49 (format_stats)
+
+188         296 LOAD_BUILD_CLASS
+            298 LOAD_CONST              29 (<code object ValidationCallback at 0x00000251A78196E0, file "drl_train_candidate.py", line 188>)
+            300 LOAD_CONST              30 ('ValidationCallback')
+            302 MAKE_FUNCTION            0
+            304 LOAD_CONST              30 ('ValidationCallback')
+            306 LOAD_NAME               19 (BaseCallback)
+            308 CALL_FUNCTION            3
+            310 STORE_NAME              50 (ValidationCallback)
+
+216         312 LOAD_CONST              31 (<code object main at 0x00000251A7819840, file "drl_train_candidate.py", line 216>)
+            314 LOAD_CONST              32 ('main')
+            316 MAKE_FUNCTION            0
+            318 STORE_NAME              51 (main)
+
+303         320 LOAD_NAME               52 (__name__)
+            322 LOAD_CONST              33 ('__main__')
+            324 COMPARE_OP               2 (==)
+            326 POP_JUMP_IF_FALSE      169 (to 338)
+
+304         328 LOAD_NAME               51 (main)
+            330 CALL_FUNCTION            0
+            332 POP_TOP
+            334 LOAD_CONST               1 (None)
+            336 RETURN_VALUE
+
+303     >>  338 LOAD_CONST               1 (None)
+            340 RETURN_VALUE
+
+Disassembly of <code object close_position at 0x00000251A5D5F100, file "drl_train_candidate.py", line 42>:
+ 43           0 LOAD_FAST                1 (position)
+              2 LOAD_CONST               1 (1)
+              4 COMPARE_OP               2 (==)
+              6 POP_JUMP_IF_FALSE        8 (to 16)
+              8 LOAD_FAST                3 (curr_price)
+             10 LOAD_FAST                2 (entry_price)
+             12 BINARY_SUBTRACT
+             14 JUMP_FORWARD             3 (to 22)
+        >>   16 LOAD_FAST                2 (entry_price)
+             18 LOAD_FAST                3 (curr_price)
+             20 BINARY_SUBTRACT
+        >>   22 STORE_FAST               5 (pnl)
+
+ 44          24 LOAD_FAST                5 (pnl)
+             26 LOAD_CONST               2 (100)
+             28 BINARY_MULTIPLY
+             30 LOAD_FAST                4 (spread_points)
+             32 LOAD_CONST               3 (0.01)
+             34 BINARY_MULTIPLY
+             36 LOAD_CONST               2 (100)
+             38 BINARY_MULTIPLY
+             40 BINARY_SUBTRACT
+             42 STORE_FAST               6 (trade_reward)
+
+ 45          44 LOAD_FAST                0 (balance)
+             46 LOAD_FAST                6 (trade_reward)
+             48 BINARY_ADD
+             50 LOAD_FAST                6 (trade_reward)
+             52 BUILD_TUPLE              2
+             54 RETURN_VALUE
+
+Disassembly of <code object SavedExperts at 0x00000251A78192C0, file "drl_train_candidate.py", line 48>:
+ 48           0 LOAD_NAME                0 (__name__)
+              2 STORE_NAME               1 (__module__)
+              4 LOAD_CONST               0 ('SavedExperts')
+              6 STORE_NAME               2 (__qualname__)
+
+ 49           8 LOAD_CONST               1 (<code object __init__ at 0x00000251A78190B0, file "drl_train_candidate.py", line 49>)
+             10 LOAD_CONST               2 ('SavedExperts.__init__')
+             12 MAKE_FUNCTION            0
+             14 STORE_NAME               3 (__init__)
+
+ 54          16 LOAD_CONST               3 (<code object load at 0x00000251A7819160, file "drl_train_candidate.py", line 54>)
+             18 LOAD_CONST               4 ('SavedExperts.load')
+             20 MAKE_FUNCTION            0
+             22 STORE_NAME               4 (load)
+
+ 59          24 LOAD_CONST               5 (<code object predict_probs at 0x00000251A7819210, file "drl_train_candidate.py", line 59>)
+             26 LOAD_CONST               6 ('SavedExperts.predict_probs')
+             28 MAKE_FUNCTION            0
+             30 STORE_NAME               5 (predict_probs)
+             32 LOAD_CONST               7 (None)
+             34 RETURN_VALUE
+
+Disassembly of <code object __init__ at 0x00000251A78190B0, file "drl_train_candidate.py", line 49>:
+ 50           0 LOAD_FAST                1 (features)
+              2 LOAD_FAST                0 (self)
+              4 STORE_ATTR               0 (features)
+
+ 51           6 LOAD_GLOBAL              1 (xgb)
+              8 LOAD_METHOD              2 (Booster)
+             10 CALL_METHOD              0
+             12 LOAD_FAST                0 (self)
+             14 STORE_ATTR               1 (xgb)
+
+ 52          16 LOAD_CONST               0 (None)
+             18 LOAD_FAST                0 (self)
+             20 STORE_ATTR               3 (lgb)
+             22 LOAD_CONST               0 (None)
+             24 RETURN_VALUE
+
+Disassembly of <code object load at 0x00000251A7819160, file "drl_train_candidate.py", line 54>:
+ 55           0 LOAD_FAST                0 (self)
+              2 LOAD_ATTR                0 (xgb)
+              4 LOAD_METHOD              1 (load_model)
+              6 LOAD_FAST                1 (prefix)
+              8 FORMAT_VALUE             0
+             10 LOAD_CONST               1 ('_xgb.json')
+             12 BUILD_STRING             2
+             14 CALL_METHOD              1
+             16 POP_TOP
+
+ 56          18 LOAD_FAST                0 (self)
+             20 LOAD_ATTR                0 (xgb)
+             22 LOAD_METHOD              2 (set_param)
+             24 LOAD_CONST               2 ('device')
+             26 LOAD_CONST               3 ('cpu')
+             28 BUILD_MAP                1
+             30 CALL_METHOD              1
+             32 POP_TOP
+
+ 57          34 LOAD_GLOBAL              3 (lgb)
+             36 LOAD_ATTR                4 (Booster)
+             38 LOAD_FAST                1 (prefix)
+             40 FORMAT_VALUE             0
+             42 LOAD_CONST               4 ('_lgb.txt')
+             44 BUILD_STRING             2
+             46 LOAD_CONST               5 (('model_file',))
+             48 CALL_FUNCTION_KW         1
+             50 LOAD_FAST                0 (self)
+             52 STORE_ATTR               3 (lgb)
+             54 LOAD_CONST               0 (None)
+             56 RETURN_VALUE
+
+Disassembly of <code object predict_probs at 0x00000251A7819210, file "drl_train_candidate.py", line 59>:
+ 60           0 LOAD_GLOBAL              0 (xgb)
+              2 LOAD_METHOD              1 (DMatrix)
+              4 LOAD_FAST                1 (df)
+              6 LOAD_FAST                0 (self)
+              8 LOAD_ATTR                2 (features)
+             10 BINARY_SUBSCR
+             12 CALL_METHOD              1
+             14 STORE_FAST               2 (dmatrix)
+
+ 61          16 LOAD_GLOBAL              3 (np)
+             18 LOAD_ATTR                4 (asarray)
+             20 LOAD_FAST                0 (self)
+             22 LOAD_ATTR                0 (xgb)
+             24 LOAD_METHOD              5 (predict)
+             26 LOAD_FAST                2 (dmatrix)
+             28 CALL_METHOD              1
+             30 LOAD_GLOBAL              3 (np)
+             32 LOAD_ATTR                6 (float32)
+             34 LOAD_CONST               1 (('dtype',))
+             36 CALL_FUNCTION_KW         2
+             38 STORE_FAST               3 (p_xgb)
+
+ 62          40 LOAD_GLOBAL              3 (np)
+             42 LOAD_ATTR                4 (asarray)
+             44 LOAD_FAST                0 (self)
+             46 LOAD_ATTR                7 (lgb)
+             48 LOAD_METHOD              5 (predict)
+             50 LOAD_FAST                1 (df)
+             52 LOAD_FAST                0 (self)
+             54 LOAD_ATTR                2 (features)
+             56 BINARY_SUBSCR
+             58 CALL_METHOD              1
+             60 LOAD_GLOBAL              3 (np)
+             62 LOAD_ATTR                6 (float32)
+             64 LOAD_CONST               1 (('dtype',))
+             66 CALL_FUNCTION_KW         2
+             68 STORE_FAST               4 (p_lgb)
+
+ 63          70 LOAD_GLOBAL              3 (np)
+             72 LOAD_METHOD              8 (hstack)
+             74 LOAD_FAST                3 (p_xgb)
+             76 LOAD_FAST                4 (p_lgb)
+             78 BUILD_LIST               2
+             80 CALL_METHOD              1
+             82 RETURN_VALUE
+
+Disassembly of <code object simulate_policy at 0x00000251A7819370, file "drl_train_candidate.py", line 66>:
+ 73           0 LOAD_GLOBAL              0 (INITIAL_BALANCE)
+              2 STORE_FAST               5 (balance)
+
+ 74           4 LOAD_FAST                5 (balance)
+              6 BUILD_LIST               1
+              8 STORE_FAST               6 (balance_history)
+
+ 75          10 LOAD_CONST               1 (0)
+             12 STORE_FAST               7 (position)
+
+ 76          14 LOAD_CONST               2 (0.0)
+             16 STORE_FAST               8 (entry_price)
+
+ 77          18 LOAD_CONST               1 (0)
+             20 STORE_FAST               9 (hold_ticks)
+
+ 78          22 LOAD_CONST               1 (0)
+             24 STORE_FAST              10 (trades)
+
+ 79          26 LOAD_CONST               1 (0)
+             28 STORE_FAST              11 (wins)
+
+ 80          30 BUILD_LIST               0
+             32 STORE_FAST              12 (rewards)
+
+ 81          34 LOAD_CONST               1 (0)
+             36 LOAD_CONST               1 (0)
+             38 LOAD_CONST               1 (0)
+             40 LOAD_CONST               3 ((0, 1, 2))
+             42 BUILD_CONST_KEY_MAP      3
+             44 STORE_FAST              13 (actions)
+
+ 82          46 LOAD_CONST               1 (0)
+             48 STORE_FAST              14 (forced_exits)
+
+ 83          50 LOAD_CONST               1 (0)
+             52 STORE_FAST              15 (stop_loss_exits)
+
+ 84          54 LOAD_CONST               1 (0)
+             56 STORE_FAST              16 (timeout_exits)
+
+ 86          58 LOAD_FAST                1 (df)
+             60 LOAD_CONST               4 ('CLOSE')
+             62 BINARY_SUBSCR
+             64 LOAD_METHOD              1 (to_numpy)
+             66 CALL_METHOD              0
+             68 STORE_FAST              17 (prices)
+
+ 87          70 LOAD_GLOBAL              2 (enumerate)
+             72 LOAD_FAST               17 (prices)
+             74 CALL_FUNCTION            1
+             76 GET_ITER
+        >>   78 FOR_ITER               216 (to 512)
+             80 UNPACK_SEQUENCE          2
+             82 STORE_FAST              18 (i)
+             84 STORE_FAST              19 (curr_price)
+
+ 88          86 LOAD_FAST                2 (expert_probs)
+             88 LOAD_FAST               18 (i)
+             90 BINARY_SUBSCR
+             92 LOAD_METHOD              3 (astype)
+             94 LOAD_GLOBAL              4 (np)
+             96 LOAD_ATTR                5 (float32)
+             98 CALL_METHOD              1
+            100 STORE_FAST              20 (probs)
+
+ 89         102 LOAD_GLOBAL              4 (np)
+            104 LOAD_ATTR                6 (array)
+
+ 91         106 LOAD_FAST                7 (position)
+            108 LOAD_CONST               5 (2.0)
+            110 BINARY_TRUE_DIVIDE
+
+ 92         112 LOAD_FAST                7 (position)
+            114 POP_JUMP_IF_FALSE       66 (to 132)
+            116 LOAD_FAST               19 (curr_price)
+            118 LOAD_FAST                8 (entry_price)
+            120 BINARY_SUBTRACT
+            122 LOAD_FAST                8 (entry_price)
+            124 LOAD_CONST               6 (1e-06)
+            126 BINARY_ADD
+            128 BINARY_TRUE_DIVIDE
+            130 JUMP_FORWARD             1 (to 134)
+        >>  132 LOAD_CONST               1 (0)
+
+ 93     >>  134 LOAD_GLOBAL              7 (min)
+            136 LOAD_FAST                5 (balance)
+            138 LOAD_GLOBAL              0 (INITIAL_BALANCE)
+            140 BINARY_TRUE_DIVIDE
+            142 LOAD_CONST               5 (2.0)
+            144 CALL_FUNCTION            2
+
+ 90         146 BUILD_LIST               3
+
+ 95         148 LOAD_GLOBAL              4 (np)
+            150 LOAD_ATTR                5 (float32)
+
+ 89         152 LOAD_CONST               7 (('dtype',))
+            154 CALL_FUNCTION_KW         2
+            156 STORE_FAST              21 (state)
+
+ 97         158 LOAD_FAST                0 (model)
+            160 LOAD_ATTR                8 (predict)
+            162 LOAD_GLOBAL              4 (np)
+            164 LOAD_METHOD              9 (concatenate)
+            166 LOAD_FAST               20 (probs)
+            168 LOAD_FAST               21 (state)
+            170 BUILD_LIST               2
+            172 CALL_METHOD              1
+            174 LOAD_CONST               8 (True)
+            176 LOAD_CONST               9 (('deterministic',))
+            178 CALL_FUNCTION_KW         2
+            180 UNPACK_SEQUENCE          2
+            182 STORE_FAST              22 (action)
+            184 STORE_FAST              23 (_)
+
+ 98         186 LOAD_GLOBAL             10 (int)
+            188 LOAD_GLOBAL              4 (np)
+            190 LOAD_METHOD             11 (asarray)
+            192 LOAD_FAST               22 (action)
+            194 CALL_METHOD              1
+            196 LOAD_METHOD             12 (item)
+            198 CALL_METHOD              0
+            200 CALL_FUNCTION            1
+            202 STORE_FAST              22 (action)
+
+ 99         204 LOAD_FAST               13 (actions)
+            206 LOAD_FAST               22 (action)
+            208 DUP_TOP_TWO
+            210 BINARY_SUBSCR
+            212 LOAD_CONST              10 (1)
+            214 INPLACE_ADD
+            216 ROT_THREE
+            218 STORE_SUBSCR
+
+101         220 LOAD_FAST                7 (position)
+            222 LOAD_CONST               1 (0)
+            224 COMPARE_OP               2 (==)
+            226 POP_JUMP_IF_FALSE      125 (to 250)
+
+102         228 LOAD_FAST               22 (action)
+            230 LOAD_CONST              11 ((1, 2))
+            232 CONTAINS_OP              0
+            234 POP_JUMP_IF_FALSE      124 (to 248)
+
+103         236 LOAD_FAST               22 (action)
+            238 STORE_FAST               7 (position)
+
+104         240 LOAD_FAST               19 (curr_price)
+            242 STORE_FAST               8 (entry_price)
+
+105         244 LOAD_CONST               1 (0)
+            246 STORE_FAST               9 (hold_ticks)
+        >>  248 JUMP_FORWARD            36 (to 322)
+
+106     >>  250 LOAD_FAST               22 (action)
+            252 LOAD_CONST               1 (0)
+            254 COMPARE_OP               2 (==)
+            256 POP_JUMP_IF_FALSE      161 (to 322)
+
+107         258 LOAD_GLOBAL             13 (close_position)
+            260 LOAD_FAST                5 (balance)
+            262 LOAD_FAST                7 (position)
+            264 LOAD_FAST                8 (entry_price)
+            266 LOAD_FAST               19 (curr_price)
+            268 CALL_FUNCTION            4
+            270 UNPACK_SEQUENCE          2
+            272 STORE_FAST               5 (balance)
+            274 STORE_FAST              24 (reward)
+
+108         276 LOAD_FAST               12 (rewards)
+            278 LOAD_METHOD             14 (append)
+            280 LOAD_FAST               24 (reward)
+            282 CALL_METHOD              1
+            284 POP_TOP
+
+109         286 LOAD_FAST               10 (trades)
+            288 LOAD_CONST              10 (1)
+            290 INPLACE_ADD
+            292 STORE_FAST              10 (trades)
+
+110         294 LOAD_FAST               11 (wins)
+            296 LOAD_GLOBAL             10 (int)
+            298 LOAD_FAST               24 (reward)
+            300 LOAD_CONST               1 (0)
+            302 COMPARE_OP               4 (>)
+            304 CALL_FUNCTION            1
+            306 INPLACE_ADD
+            308 STORE_FAST              11 (wins)
+
+111         310 LOAD_CONST               1 (0)
+            312 STORE_FAST               7 (position)
+
+112         314 LOAD_CONST               2 (0.0)
+            316 STORE_FAST               8 (entry_price)
+
+113         318 LOAD_CONST               1 (0)
+            320 STORE_FAST               9 (hold_ticks)
+
+115     >>  322 LOAD_FAST                7 (position)
+            324 POP_JUMP_IF_FALSE      250 (to 500)
+
+116         326 LOAD_FAST                9 (hold_ticks)
+            328 LOAD_CONST              10 (1)
+            330 INPLACE_ADD
+            332 STORE_FAST               9 (hold_ticks)
+
+117         334 LOAD_FAST                7 (position)
+            336 LOAD_CONST              10 (1)
+            338 COMPARE_OP               2 (==)
+            340 POP_JUMP_IF_FALSE      175 (to 350)
+            342 LOAD_FAST               19 (curr_price)
+            344 LOAD_FAST                8 (entry_price)
+            346 BINARY_SUBTRACT
+            348 JUMP_FORWARD             3 (to 356)
+        >>  350 LOAD_FAST                8 (entry_price)
+            352 LOAD_FAST               19 (curr_price)
+            354 BINARY_SUBTRACT
+        >>  356 STORE_FAST              25 (float_pnl)
+
+118         358 LOAD_CONST               0 (None)
+            360 STORE_FAST              26 (exit_reason)
+
+119         362 LOAD_FAST               25 (float_pnl)
+            364 LOAD_FAST                3 (stop_loss)
+            366 COMPARE_OP               0 (<)
+            368 POP_JUMP_IF_FALSE      188 (to 376)
+
+120         370 LOAD_CONST              12 ('stop_loss')
+            372 STORE_FAST              26 (exit_reason)
+            374 JUMP_FORWARD             6 (to 388)
+
+121     >>  376 LOAD_FAST                9 (hold_ticks)
+            378 LOAD_FAST                4 (max_hold_ticks)
+            380 COMPARE_OP               4 (>)
+            382 POP_JUMP_IF_FALSE      194 (to 388)
+
+122         384 LOAD_CONST              13 ('timeout')
+            386 STORE_FAST              26 (exit_reason)
+
+124     >>  388 LOAD_FAST               26 (exit_reason)
+            390 LOAD_CONST               0 (None)
+            392 IS_OP                    1
+            394 POP_JUMP_IF_FALSE      250 (to 500)
+
+125         396 LOAD_GLOBAL             13 (close_position)
+            398 LOAD_FAST                5 (balance)
+            400 LOAD_FAST                7 (position)
+            402 LOAD_FAST                8 (entry_price)
+            404 LOAD_FAST               19 (curr_price)
+            406 CALL_FUNCTION            4
+            408 UNPACK_SEQUENCE          2
+            410 STORE_FAST               5 (balance)
+            412 STORE_FAST              24 (reward)
+
+126         414 LOAD_FAST               12 (rewards)
+            416 LOAD_METHOD             14 (append)
+            418 LOAD_FAST               24 (reward)
+            420 CALL_METHOD              1
+            422 POP_TOP
+
+127         424 LOAD_FAST               10 (trades)
+            426 LOAD_CONST              10 (1)
+            428 INPLACE_ADD
+            430 STORE_FAST              10 (trades)
+
+128         432 LOAD_FAST               11 (wins)
+            434 LOAD_GLOBAL             10 (int)
+            436 LOAD_FAST               24 (reward)
+            438 LOAD_CONST               1 (0)
+            440 COMPARE_OP               4 (>)
+            442 CALL_FUNCTION            1
+            444 INPLACE_ADD
+            446 STORE_FAST              11 (wins)
+
+129         448 LOAD_FAST               14 (forced_exits)
+            450 LOAD_CONST              10 (1)
+            452 INPLACE_ADD
+            454 STORE_FAST              14 (forced_exits)
+
+130         456 LOAD_FAST               15 (stop_loss_exits)
+            458 LOAD_GLOBAL             10 (int)
+            460 LOAD_FAST               26 (exit_reason)
+            462 LOAD_CONST              12 ('stop_loss')
+            464 COMPARE_OP               2 (==)
+            466 CALL_FUNCTION            1
+            468 INPLACE_ADD
+            470 STORE_FAST              15 (stop_loss_exits)
+
+131         472 LOAD_FAST               16 (timeout_exits)
+            474 LOAD_GLOBAL             10 (int)
+            476 LOAD_FAST               26 (exit_reason)
+            478 LOAD_CONST              13 ('timeout')
+            480 COMPARE_OP               2 (==)
+            482 CALL_FUNCTION            1
+            484 INPLACE_ADD
+            486 STORE_FAST              16 (timeout_exits)
+
+132         488 LOAD_CONST               1 (0)
+            490 STORE_FAST               7 (position)
+
+133         492 LOAD_CONST               2 (0.0)
+            494 STORE_FAST               8 (entry_price)
+
+134         496 LOAD_CONST               1 (0)
+            498 STORE_FAST               9 (hold_ticks)
+
+136     >>  500 LOAD_FAST                6 (balance_history)
+            502 LOAD_METHOD             14 (append)
+            504 LOAD_FAST                5 (balance)
+            506 CALL_METHOD              1
+            508 POP_TOP
+            510 JUMP_ABSOLUTE           39 (to 78)
+
+138     >>  512 LOAD_FAST                7 (position)
+            514 EXTENDED_ARG             1
+            516 POP_JUMP_IF_FALSE      295 (to 590)
+
+139         518 LOAD_GLOBAL             13 (close_position)
+            520 LOAD_FAST                5 (balance)
+            522 LOAD_FAST                7 (position)
+            524 LOAD_FAST                8 (entry_price)
+            526 LOAD_FAST               17 (prices)
+            528 LOAD_CONST              14 (-1)
+            530 BINARY_SUBSCR
+            532 CALL_FUNCTION            4
+            534 UNPACK_SEQUENCE          2
+            536 STORE_FAST               5 (balance)
+            538 STORE_FAST              24 (reward)
+
+140         540 LOAD_FAST               12 (rewards)
+            542 LOAD_METHOD             14 (append)
+            544 LOAD_FAST               24 (reward)
+            546 CALL_METHOD              1
+            548 POP_TOP
+
+141         550 LOAD_FAST               10 (trades)
+            552 LOAD_CONST              10 (1)
+            554 INPLACE_ADD
+            556 STORE_FAST              10 (trades)
+
+142         558 LOAD_FAST               11 (wins)
+            560 LOAD_GLOBAL             10 (int)
+            562 LOAD_FAST               24 (reward)
+            564 LOAD_CONST               1 (0)
+            566 COMPARE_OP               4 (>)
+            568 CALL_FUNCTION            1
+            570 INPLACE_ADD
+            572 STORE_FAST              11 (wins)
+
+143         574 LOAD_FAST               14 (forced_exits)
+            576 LOAD_CONST              10 (1)
+            578 INPLACE_ADD
+            580 STORE_FAST              14 (forced_exits)
+
+144         582 LOAD_FAST                5 (balance)
+            584 LOAD_FAST                6 (balance_history)
+            586 LOAD_CONST              14 (-1)
+            588 STORE_SUBSCR
+
+146     >>  590 LOAD_GLOBAL              4 (np)
+            592 LOAD_ATTR               11 (asarray)
+            594 LOAD_FAST                6 (balance_history)
+            596 LOAD_GLOBAL              4 (np)
+            598 LOAD_ATTR               15 (float64)
+            600 LOAD_CONST               7 (('dtype',))
+            602 CALL_FUNCTION_KW         2
+            604 STORE_FAST              27 (equity)
+
+147         606 LOAD_FAST               27 (equity)
+            608 LOAD_GLOBAL              4 (np)
+            610 LOAD_ATTR               16 (maximum)
+            612 LOAD_METHOD             17 (accumulate)
+            614 LOAD_FAST               27 (equity)
+            616 CALL_METHOD              1
+            618 BINARY_SUBTRACT
+            620 STORE_FAST              28 (drawdown)
+
+148         622 LOAD_GLOBAL             18 (float)
+            624 LOAD_FAST               28 (drawdown)
+            626 LOAD_METHOD              7 (min)
+            628 CALL_METHOD              0
+            630 CALL_FUNCTION            1
+            632 STORE_FAST              29 (max_drawdown)
+
+149         634 LOAD_GLOBAL             18 (float)
+            636 LOAD_FAST                5 (balance)
+            638 LOAD_GLOBAL              0 (INITIAL_BALANCE)
+            640 BINARY_SUBTRACT
+            642 CALL_FUNCTION            1
+            644 STORE_FAST              30 (pnl)
+
+150         646 LOAD_FAST               30 (pnl)
+            648 LOAD_GLOBAL              0 (INITIAL_BALANCE)
+            650 BINARY_TRUE_DIVIDE
+            652 STORE_FAST              31 (roi)
+
+151         654 LOAD_FAST               10 (trades)
+            656 EXTENDED_ARG             1
+            658 POP_JUMP_IF_FALSE      334 (to 668)
+            660 LOAD_FAST               11 (wins)
+            662 LOAD_FAST               10 (trades)
+            664 BINARY_TRUE_DIVIDE
+            666 JUMP_FORWARD             1 (to 670)
+        >>  668 LOAD_CONST               2 (0.0)
+        >>  670 STORE_FAST              32 (win_rate)
+
+152         672 LOAD_FAST               12 (rewards)
+            674 EXTENDED_ARG             1
+            676 POP_JUMP_IF_FALSE      346 (to 692)
+            678 LOAD_GLOBAL             18 (float)
+            680 LOAD_GLOBAL              4 (np)
+            682 LOAD_METHOD             19 (mean)
+            684 LOAD_FAST               12 (rewards)
+            686 CALL_METHOD              1
+            688 CALL_FUNCTION            1
+            690 JUMP_FORWARD             1 (to 694)
+        >>  692 LOAD_CONST               2 (0.0)
+        >>  694 STORE_FAST              33 (avg_trade)
+
+153         696 LOAD_FAST               12 (rewards)
+            698 EXTENDED_ARG             1
+            700 POP_JUMP_IF_FALSE      358 (to 716)
+            702 LOAD_GLOBAL             18 (float)
+            704 LOAD_GLOBAL              4 (np)
+            706 LOAD_METHOD             20 (median)
+            708 LOAD_FAST               12 (rewards)
+            710 CALL_METHOD              1
+            712 CALL_FUNCTION            1
+            714 JUMP_FORWARD             1 (to 718)
+        >>  716 LOAD_CONST               2 (0.0)
+        >>  718 STORE_FAST              34 (median_trade)
+
+157         720 LOAD_FAST               10 (trades)
+            722 LOAD_GLOBAL             21 (MIN_VAL_TRADES)
+            724 COMPARE_OP               0 (<)
+            726 EXTENDED_ARG             1
+            728 POP_JUMP_IF_FALSE      367 (to 734)
+            730 LOAD_CONST              15 (3000.0)
+            732 JUMP_FORWARD             1 (to 736)
+        >>  734 LOAD_CONST               2 (0.0)
+        >>  736 STORE_FAST              35 (trade_penalty)
+
+158         738 LOAD_FAST               30 (pnl)
+            740 LOAD_CONST              16 (0.5)
+            742 LOAD_FAST               29 (max_drawdown)
+            744 BINARY_MULTIPLY
+            746 BINARY_ADD
+            748 LOAD_FAST               35 (trade_penalty)
+            750 BINARY_SUBTRACT
+            752 STORE_FAST              36 (score)
+
+160         754 LOAD_FAST                5 (balance)
+
+161         756 LOAD_FAST               31 (roi)
+
+162         758 LOAD_FAST               30 (pnl)
+
+163         760 LOAD_FAST               10 (trades)
+
+164         762 LOAD_FAST               32 (win_rate)
+
+165         764 LOAD_FAST               29 (max_drawdown)
+
+166         766 LOAD_FAST               33 (avg_trade)
+
+167         768 LOAD_FAST               34 (median_trade)
+
+168         770 LOAD_FAST               14 (forced_exits)
+
+169         772 LOAD_FAST               15 (stop_loss_exits)
+
+170         774 LOAD_FAST               16 (timeout_exits)
+
+171         776 LOAD_FAST               13 (actions)
+
+172         778 LOAD_FAST               36 (score)
+
+159         780 LOAD_CONST              17 (('balance', 'roi', 'pnl', 'trades', 'win_rate', 'max_drawdown', 'avg_trade', 'median_trade', 'forced_exits', 'stop_loss_exits', 'timeout_exits', 'actions', 'score'))
+            782 BUILD_CONST_KEY_MAP     13
+            784 RETURN_VALUE
+
+Disassembly of <code object format_stats at 0x00000251A78194D0, file "drl_train_candidate.py", line 176>:
+178           0 LOAD_FAST                0 (name)
+              2 FORMAT_VALUE             0
+              4 LOAD_CONST               1 (': score=')
+              6 LOAD_FAST                1 (stats)
+              8 LOAD_CONST               2 ('score')
+             10 BINARY_SUBSCR
+             12 LOAD_CONST               3 ('.2f')
+             14 FORMAT_VALUE             4 (with format)
+             16 LOAD_CONST               4 (', roi=')
+             18 LOAD_FAST                1 (stats)
+             20 LOAD_CONST               5 ('roi')
+             22 BINARY_SUBSCR
+             24 LOAD_CONST               6 ('.2%')
+             26 FORMAT_VALUE             4 (with format)
+             28 LOAD_CONST               7 (', pnl=')
+
+179          30 LOAD_FAST                1 (stats)
+             32 LOAD_CONST               8 ('pnl')
+             34 BINARY_SUBSCR
+             36 LOAD_CONST               3 ('.2f')
+
+178          38 FORMAT_VALUE             4 (with format)
+             40 LOAD_CONST               9 (', trades=')
+
+179          42 LOAD_FAST                1 (stats)
+             44 LOAD_CONST              10 ('trades')
+             46 BINARY_SUBSCR
+
+178          48 FORMAT_VALUE             0
+             50 LOAD_CONST              11 (', win=')
+
+180          52 LOAD_FAST                1 (stats)
+             54 LOAD_CONST              12 ('win_rate')
+             56 BINARY_SUBSCR
+             58 LOAD_CONST               6 ('.2%')
+
+178          60 FORMAT_VALUE             4 (with format)
+             62 LOAD_CONST              13 (', dd=')
+
+180          64 LOAD_FAST                1 (stats)
+             66 LOAD_CONST              14 ('max_drawdown')
+             68 BINARY_SUBSCR
+             70 LOAD_CONST               3 ('.2f')
+
+178          72 FORMAT_VALUE             4 (with format)
+             74 LOAD_CONST              15 (', avg/med=')
+
+181          76 LOAD_FAST                1 (stats)
+             78 LOAD_CONST              16 ('avg_trade')
+             80 BINARY_SUBSCR
+             82 LOAD_CONST               3 ('.2f')
+
+178          84 FORMAT_VALUE             4 (with format)
+             86 LOAD_CONST              17 ('/')
+
+181          88 LOAD_FAST                1 (stats)
+             90 LOAD_CONST              18 ('median_trade')
+             92 BINARY_SUBSCR
+             94 LOAD_CONST               3 ('.2f')
+
+178          96 FORMAT_VALUE             4 (with format)
+             98 LOAD_CONST              19 (', forced=')
+
+182         100 LOAD_FAST                1 (stats)
+            102 LOAD_CONST              20 ('forced_exits')
+            104 BINARY_SUBSCR
+
+178         106 FORMAT_VALUE             0
+            108 LOAD_CONST              21 (' (SL=')
+
+183         110 LOAD_FAST                1 (stats)
+            112 LOAD_CONST              22 ('stop_loss_exits')
+            114 BINARY_SUBSCR
+
+178         116 FORMAT_VALUE             0
+            118 LOAD_CONST              23 (', timeout=')
+
+183         120 LOAD_FAST                1 (stats)
+            122 LOAD_CONST              24 ('timeout_exits')
+            124 BINARY_SUBSCR
+
+178         126 FORMAT_VALUE             0
+            128 LOAD_CONST              25 ('), actions=')
+
+184         130 LOAD_FAST                1 (stats)
+            132 LOAD_CONST              26 ('actions')
+            134 BINARY_SUBSCR
+
+178         136 FORMAT_VALUE             0
+            138 BUILD_STRING            25
+
+177         140 RETURN_VALUE
+
+Disassembly of <code object ValidationCallback at 0x00000251A78196E0, file "drl_train_candidate.py", line 188>:
+188           0 LOAD_NAME                0 (__name__)
+              2 STORE_NAME               1 (__module__)
+              4 LOAD_CONST               0 ('ValidationCallback')
+              6 STORE_NAME               2 (__qualname__)
+
+189           8 LOAD_NAME                3 (EVAL_FREQ)
+             10 BUILD_TUPLE              1
+             12 LOAD_CLOSURE             0 (__class__)
+             14 BUILD_TUPLE              1
+             16 LOAD_CONST               1 (<code object __init__ at 0x00000251A7819580, file "drl_train_candidate.py", line 189>)
+             18 LOAD_CONST               2 ('ValidationCallback.__init__')
+             20 MAKE_FUNCTION            9 (defaults, closure)
+             22 STORE_NAME               4 (__init__)
+
+198          24 LOAD_CONST               3 (<code object _on_step at 0x00000251A7819630, file "drl_train_candidate.py", line 198>)
+             26 LOAD_CONST               4 ('ValidationCallback._on_step')
+             28 MAKE_FUNCTION            0
+             30 STORE_NAME               5 (_on_step)
+             32 LOAD_CLOSURE             0 (__class__)
+             34 DUP_TOP
+             36 STORE_NAME               6 (__classcell__)
+             38 RETURN_VALUE
+
+Disassembly of <code object __init__ at 0x00000251A7819580, file "drl_train_candidate.py", line 189>:
+190           0 LOAD_GLOBAL              0 (super)
+              2 CALL_FUNCTION            0
+              4 LOAD_METHOD              1 (__init__)
+              6 CALL_METHOD              0
+              8 POP_TOP
+
+191          10 LOAD_FAST                1 (val_df)
+             12 LOAD_FAST                0 (self)
+             14 STORE_ATTR               2 (val_df)
+
+192          16 LOAD_FAST                2 (val_probs)
+             18 LOAD_FAST                0 (self)
+             20 STORE_ATTR               3 (val_probs)
+
+193          22 LOAD_FAST                3 (save_path)
+             24 LOAD_FAST                0 (self)
+             26 STORE_ATTR               4 (save_path)
+
+194          28 LOAD_FAST                4 (eval_freq)
+             30 LOAD_FAST                0 (self)
+             32 STORE_ATTR               5 (eval_freq)
+
+195          34 LOAD_GLOBAL              6 (np)
+             36 LOAD_ATTR                7 (inf)
+             38 UNARY_NEGATIVE
+             40 LOAD_FAST                0 (self)
+             42 STORE_ATTR               8 (best_score)
+
+196          44 LOAD_CONST               0 (None)
+             46 LOAD_FAST                0 (self)
+             48 STORE_ATTR               9 (best_stats)
+             50 LOAD_CONST               0 (None)
+             52 RETURN_VALUE
+
+Disassembly of <code object _on_step at 0x00000251A7819630, file "drl_train_candidate.py", line 198>:
+199           0 LOAD_FAST                0 (self)
+              2 LOAD_ATTR                0 (num_timesteps)
+              4 LOAD_FAST                0 (self)
+              6 LOAD_ATTR                1 (eval_freq)
+              8 BINARY_MODULO
+             10 LOAD_CONST               1 (0)
+             12 COMPARE_OP               3 (!=)
+             14 POP_JUMP_IF_FALSE       10 (to 20)
+
+200          16 LOAD_CONST               2 (True)
+             18 RETURN_VALUE
+
+201     >>   20 LOAD_GLOBAL              2 (simulate_policy)
+             22 LOAD_FAST                0 (self)
+             24 LOAD_ATTR                3 (model)
+             26 LOAD_FAST                0 (self)
+             28 LOAD_ATTR                4 (val_df)
+             30 LOAD_FAST                0 (self)
+             32 LOAD_ATTR                5 (val_probs)
+             34 CALL_FUNCTION            3
+             36 STORE_FAST               1 (stats)
+
+202          38 LOAD_GLOBAL              6 (print)
+
+203          40 LOAD_CONST               3 ('[validation] steps=')
+
+204          42 LOAD_FAST                0 (self)
+             44 LOAD_ATTR                0 (num_timesteps)
+             46 LOAD_CONST               4 (',')
+
+203          48 FORMAT_VALUE             4 (with format)
+             50 LOAD_CONST               5 (' score=')
+
+204          52 LOAD_FAST                1 (stats)
+             54 LOAD_CONST               6 ('score')
+             56 BINARY_SUBSCR
+             58 LOAD_CONST               7 ('.2f')
+
+203          60 FORMAT_VALUE             4 (with format)
+             62 LOAD_CONST               8 (' roi=')
+
+205          64 LOAD_FAST                1 (stats)
+             66 LOAD_CONST               9 ('roi')
+             68 BINARY_SUBSCR
+             70 LOAD_CONST              10 ('.2%')
+
+203          72 FORMAT_VALUE             4 (with format)
+             74 LOAD_CONST              11 (' trades=')
+
+205          76 LOAD_FAST                1 (stats)
+             78 LOAD_CONST              12 ('trades')
+             80 BINARY_SUBSCR
+
+203          82 FORMAT_VALUE             0
+             84 LOAD_CONST              13 (' dd=')
+
+206          86 LOAD_FAST                1 (stats)
+             88 LOAD_CONST              14 ('max_drawdown')
+             90 BINARY_SUBSCR
+             92 LOAD_CONST               7 ('.2f')
+
+203          94 FORMAT_VALUE             4 (with format)
+             96 LOAD_CONST              15 (' actions=')
+
+206          98 LOAD_FAST                1 (stats)
+            100 LOAD_CONST              16 ('actions')
+            102 BINARY_SUBSCR
+
+203         104 FORMAT_VALUE             0
+            106 BUILD_STRING            12
+
+202         108 CALL_FUNCTION            1
+            110 POP_TOP
+
+208         112 LOAD_FAST                1 (stats)
+            114 LOAD_CONST               6 ('score')
+            116 BINARY_SUBSCR
+            118 LOAD_FAST                0 (self)
+            120 LOAD_ATTR                7 (best_score)
+            122 COMPARE_OP               4 (>)
+            124 POP_JUMP_IF_FALSE       87 (to 174)
+
+209         126 LOAD_FAST                1 (stats)
+            128 LOAD_CONST               6 ('score')
+            130 BINARY_SUBSCR
+            132 LOAD_FAST                0 (self)
+            134 STORE_ATTR               7 (best_score)
+
+210         136 LOAD_FAST                1 (stats)
+            138 LOAD_FAST                0 (self)
+            140 STORE_ATTR               8 (best_stats)
+
+211         142 LOAD_FAST                0 (self)
+            144 LOAD_ATTR                3 (model)
+            146 LOAD_METHOD              9 (save)
+            148 LOAD_FAST                0 (self)
+            150 LOAD_ATTR               10 (save_path)
+            152 CALL_METHOD              1
+            154 POP_TOP
+
+212         156 LOAD_GLOBAL              6 (print)
+            158 LOAD_CONST              17 ('[validation] saved new best candidate: ')
+            160 LOAD_FAST                0 (self)
+            162 LOAD_ATTR               10 (save_path)
+            164 FORMAT_VALUE             0
+            166 LOAD_CONST              18 ('.zip')
+            168 BUILD_STRING             3
+            170 CALL_FUNCTION            1
+            172 POP_TOP
+
+213     >>  174 LOAD_CONST               2 (True)
+            176 RETURN_VALUE
+
+Disassembly of <code object main at 0x00000251A7819840, file "drl_train_candidate.py", line 216>:
+217           0 LOAD_GLOBAL              0 (check_gpu)
+              2 CALL_FUNCTION            0
+              4 STORE_FAST               0 (train_device)
+
+218           6 LOAD_GLOBAL              1 (load_and_prepare_data)
+              8 CALL_FUNCTION            0
+             10 UNPACK_SEQUENCE          2
+             12 STORE_FAST               1 (df)
+             14 STORE_FAST               2 (features)
+
+220          16 LOAD_GLOBAL              2 (int)
+             18 LOAD_GLOBAL              3 (len)
+             20 LOAD_FAST                1 (df)
+             22 CALL_FUNCTION            1
+             24 LOAD_GLOBAL              4 (EXPERT_TRAIN_END_RATIO)
+             26 BINARY_MULTIPLY
+             28 CALL_FUNCTION            1
+             30 STORE_FAST               3 (expert_split)
+
+221          32 LOAD_GLOBAL              2 (int)
+             34 LOAD_GLOBAL              3 (len)
+             36 LOAD_FAST                1 (df)
+             38 CALL_FUNCTION            1
+             40 LOAD_GLOBAL              5 (VAL_START_RATIO)
+             42 BINARY_MULTIPLY
+             44 CALL_FUNCTION            1
+             46 STORE_FAST               4 (val_start)
+
+222          48 LOAD_GLOBAL              2 (int)
+             50 LOAD_GLOBAL              3 (len)
+             52 LOAD_FAST                1 (df)
+             54 CALL_FUNCTION            1
+             56 LOAD_GLOBAL              6 (VAL_END_RATIO)
+             58 BINARY_MULTIPLY
+             60 CALL_FUNCTION            1
+             62 STORE_FAST               5 (val_end)
+
+224          64 LOAD_FAST                1 (df)
+             66 LOAD_ATTR                7 (iloc)
+             68 LOAD_CONST               0 (None)
+             70 LOAD_GLOBAL              8 (max)
+             72 LOAD_CONST               1 (0)
+             74 LOAD_FAST                3 (expert_split)
+             76 LOAD_GLOBAL              9 (LABEL_LOOKAHEAD)
+             78 BINARY_SUBTRACT
+             80 CALL_FUNCTION            2
+             82 BUILD_SLICE              2
+             84 BINARY_SUBSCR
+             86 LOAD_METHOD             10 (copy)
+             88 CALL_METHOD              0
+             90 STORE_FAST               6 (train_experts_df)
+
+225          92 LOAD_FAST                1 (df)
+             94 LOAD_ATTR                7 (iloc)
+             96 LOAD_FAST                3 (expert_split)
+             98 LOAD_FAST                4 (val_start)
+            100 BUILD_SLICE              2
+            102 BINARY_SUBSCR
+            104 LOAD_METHOD             10 (copy)
+            106 CALL_METHOD              0
+            108 LOAD_ATTR               11 (reset_index)
+            110 LOAD_CONST               2 (True)
+            112 LOAD_CONST               3 (('drop',))
+            114 CALL_FUNCTION_KW         1
+            116 STORE_DEREF              1 (rl_train_df)
+
+226         118 LOAD_FAST                1 (df)
+            120 LOAD_ATTR                7 (iloc)
+            122 LOAD_FAST                4 (val_start)
+            124 LOAD_FAST                5 (val_end)
+            126 BUILD_SLICE              2
+            128 BINARY_SUBSCR
+            130 LOAD_METHOD             10 (copy)
+            132 CALL_METHOD              0
+            134 LOAD_ATTR               11 (reset_index)
+            136 LOAD_CONST               2 (True)
+            138 LOAD_CONST               3 (('drop',))
+            140 CALL_FUNCTION_KW         1
+            142 STORE_FAST               7 (val_df)
+
+227         144 LOAD_FAST                1 (df)
+            146 LOAD_ATTR                7 (iloc)
+            148 LOAD_FAST                5 (val_end)
+            150 LOAD_CONST               0 (None)
+            152 BUILD_SLICE              2
+            154 BINARY_SUBSCR
+            156 LOAD_METHOD             10 (copy)
+            158 CALL_METHOD              0
+            160 LOAD_ATTR               11 (reset_index)
+            162 LOAD_CONST               2 (True)
+            164 LOAD_CONST               3 (('drop',))
+            166 CALL_FUNCTION_KW         1
+            168 STORE_FAST               8 (test_df)
+
+229         170 LOAD_GLOBAL             12 (print)
+
+230         172 LOAD_CONST               4 ('Rows | expert=')
+            174 LOAD_GLOBAL              3 (len)
+            176 LOAD_FAST                6 (train_experts_df)
+            178 CALL_FUNCTION            1
+            180 LOAD_CONST               5 (',')
+            182 FORMAT_VALUE             4 (with format)
+            184 LOAD_CONST               6 (' rl=')
+
+231         186 LOAD_GLOBAL              3 (len)
+            188 LOAD_DEREF               1 (rl_train_df)
+            190 CALL_FUNCTION            1
+            192 LOAD_CONST               5 (',')
+
+230         194 FORMAT_VALUE             4 (with format)
+            196 LOAD_CONST               7 (' val=')
+
+231         198 LOAD_GLOBAL              3 (len)
+            200 LOAD_FAST                7 (val_df)
+            202 CALL_FUNCTION            1
+            204 LOAD_CONST               5 (',')
+
+230         206 FORMAT_VALUE             4 (with format)
+            208 LOAD_CONST               8 (' test=')
+
+231         210 LOAD_GLOBAL              3 (len)
+            212 LOAD_FAST                8 (test_df)
+            214 CALL_FUNCTION            1
+            216 LOAD_CONST               5 (',')
+
+230         218 FORMAT_VALUE             4 (with format)
+            220 BUILD_STRING             8
+
+229         222 CALL_FUNCTION            1
+            224 POP_TOP
+
+234         226 LOAD_GLOBAL             13 (Experts)
+            228 LOAD_FAST                2 (features)
+            230 LOAD_FAST                0 (train_device)
+            232 LOAD_CONST               9 (('device',))
+            234 CALL_FUNCTION_KW         2
+            236 STORE_FAST               9 (exp)
+
+235         238 LOAD_FAST                9 (exp)
+            240 LOAD_METHOD             14 (train)
+            242 LOAD_FAST                6 (train_experts_df)
+            244 CALL_METHOD              1
+            246 POP_TOP
+
+236         248 LOAD_FAST                9 (exp)
+            250 LOAD_METHOD             15 (save)
+            252 LOAD_GLOBAL             16 (CANDIDATE_PREFIX)
+            254 CALL_METHOD              1
+            256 POP_TOP
+
+238         258 LOAD_GLOBAL             12 (print)
+            260 LOAD_CONST              10 ('Generating candidate expert signals...')
+            262 CALL_FUNCTION            1
+            264 POP_TOP
+
+239         266 LOAD_FAST                9 (exp)
+            268 LOAD_METHOD             17 (predict_probs)
+            270 LOAD_DEREF               1 (rl_train_df)
+            272 CALL_METHOD              1
+            274 STORE_DEREF              0 (rl_probs)
+
+240         276 LOAD_FAST                9 (exp)
+            278 LOAD_METHOD             17 (predict_probs)
+            280 LOAD_FAST                7 (val_df)
+            282 CALL_METHOD              1
+            284 STORE_FAST              10 (val_probs)
+
+241         286 LOAD_FAST                9 (exp)
+            288 LOAD_METHOD             17 (predict_probs)
+            290 LOAD_FAST                8 (test_df)
+            292 CALL_METHOD              1
+            294 STORE_FAST              11 (test_probs)
+
+243         296 LOAD_GLOBAL             18 (DummyVecEnv)
+            298 LOAD_CLOSURE             0 (rl_probs)
+            300 LOAD_CLOSURE             1 (rl_train_df)
+            302 BUILD_TUPLE              2
+            304 LOAD_CONST              11 (<code object <lambda> at 0x00000251A7819790, file "drl_train_candidate.py", line 243>)
+            306 LOAD_CONST              12 ('main.<locals>.<lambda>')
+            308 MAKE_FUNCTION            8 (closure)
+            310 BUILD_LIST               1
+            312 CALL_FUNCTION            1
+            314 STORE_FAST              12 (env)
+
+244         316 LOAD_GLOBAL             19 (PPO)
+
+245         318 LOAD_CONST              13 ('MlpPolicy')
+
+246         320 LOAD_FAST               12 (env)
+
+247         322 LOAD_CONST               1 (0)
+
+248         324 LOAD_FAST                0 (train_device)
+
+249         326 LOAD_CONST              14 (0.0001)
+
+250         328 LOAD_CONST              15 (4096)
+
+251         330 LOAD_CONST              16 (128)
+
+252         332 LOAD_CONST              17 (0.02)
+
+244         334 LOAD_CONST              18 (('verbose', 'device', 'learning_rate', 'n_steps', 'batch_size', 'ent_coef'))
+            336 CALL_FUNCTION_KW         8
+            338 STORE_FAST              13 (model)
+
+255         340 LOAD_GLOBAL             20 (ValidationCallback)
+            342 LOAD_FAST                7 (val_df)
+            344 LOAD_FAST               10 (val_probs)
+            346 LOAD_GLOBAL             21 (BEST_CANDIDATE_MODEL)
+            348 CALL_FUNCTION            3
+            350 STORE_FAST              14 (callback)
+
+256         352 LOAD_GLOBAL             12 (print)
+            354 LOAD_CONST              19 ('Training candidate for ')
+            356 LOAD_GLOBAL             22 (TOTAL_TIMESTEPS)
+            358 LOAD_CONST               5 (',')
+            360 FORMAT_VALUE             4 (with format)
+            362 LOAD_CONST              20 (' steps...')
+            364 BUILD_STRING             3
+            366 CALL_FUNCTION            1
+            368 POP_TOP
+
+257         370 LOAD_FAST               13 (model)
+            372 LOAD_ATTR               23 (learn)
+            374 LOAD_GLOBAL             22 (TOTAL_TIMESTEPS)
+            376 LOAD_FAST               14 (callback)
+            378 LOAD_CONST              21 (('total_timesteps', 'callback'))
+            380 CALL_FUNCTION_KW         2
+            382 POP_TOP
+
+258         384 LOAD_FAST               13 (model)
+            386 LOAD_METHOD             15 (save)
+            388 LOAD_GLOBAL             24 (CANDIDATE_MODEL)
+            390 CALL_METHOD              1
+            392 POP_TOP
+
+262         394 LOAD_GLOBAL             25 (os)
+            396 LOAD_ATTR               26 (path)
+            398 LOAD_METHOD             27 (exists)
+            400 LOAD_GLOBAL             21 (BEST_CANDIDATE_MODEL)
+            402 FORMAT_VALUE             0
+            404 LOAD_CONST              22 ('.zip')
+            406 BUILD_STRING             2
+            408 CALL_METHOD              1
+
+261         410 POP_JUMP_IF_FALSE      208 (to 416)
+            412 LOAD_GLOBAL             21 (BEST_CANDIDATE_MODEL)
+            414 JUMP_FORWARD             1 (to 418)
+
+263     >>  416 LOAD_GLOBAL             24 (CANDIDATE_MODEL)
+
+260     >>  418 STORE_FAST              15 (model_path)
+
+265         420 LOAD_GLOBAL             19 (PPO)
+            422 LOAD_ATTR               28 (load)
+            424 LOAD_FAST               15 (model_path)
+            426 LOAD_FAST                0 (train_device)
+            428 LOAD_CONST               9 (('device',))
+            430 CALL_FUNCTION_KW         2
+            432 STORE_FAST              16 (best_model)
+
+266         434 LOAD_GLOBAL             29 (simulate_policy)
+            436 LOAD_FAST               16 (best_model)
+            438 LOAD_FAST                7 (val_df)
+            440 LOAD_FAST               10 (val_probs)
+            442 CALL_FUNCTION            3
+            444 STORE_FAST              17 (val_stats)
+
+267         446 LOAD_GLOBAL             29 (simulate_policy)
+            448 LOAD_FAST               16 (best_model)
+            450 LOAD_FAST                8 (test_df)
+            452 LOAD_FAST               11 (test_probs)
+            454 CALL_FUNCTION            3
+            456 STORE_FAST              18 (test_stats)
+
+268         458 LOAD_GLOBAL             12 (print)
+            460 LOAD_CONST              23 ('Best candidate model: ')
+            462 LOAD_FAST               15 (model_path)
+            464 FORMAT_VALUE             0
+            466 LOAD_CONST              22 ('.zip')
+            468 BUILD_STRING             3
+            470 CALL_FUNCTION            1
+            472 POP_TOP
+
+269         474 LOAD_GLOBAL             12 (print)
+            476 LOAD_GLOBAL             30 (format_stats)
+            478 LOAD_CONST              24 ('Candidate validation')
+            480 LOAD_FAST               17 (val_stats)
+            482 CALL_FUNCTION            2
+            484 CALL_FUNCTION            1
+            486 POP_TOP
+
+270         488 LOAD_GLOBAL             12 (print)
+            490 LOAD_GLOBAL             30 (format_stats)
+            492 LOAD_CONST              25 ('Candidate test')
+            494 LOAD_FAST               18 (test_stats)
+            496 CALL_FUNCTION            2
+            498 CALL_FUNCTION            1
+            500 POP_TOP
+
+272         502 LOAD_CONST               0 (None)
+            504 STORE_FAST              19 (current_test_stats)
+
+274         506 LOAD_GLOBAL             25 (os)
+            508 LOAD_ATTR               26 (path)
+            510 LOAD_METHOD             27 (exists)
+            512 LOAD_GLOBAL             31 (PPO_MODEL_PATH)
+            514 FORMAT_VALUE             0
+            516 LOAD_CONST              22 ('.zip')
+            518 BUILD_STRING             2
+            520 CALL_METHOD              1
+
+273         522 EXTENDED_ARG             1
+            524 POP_JUMP_IF_FALSE      317 (to 634)
+
+275         526 LOAD_GLOBAL             25 (os)
+            528 LOAD_ATTR               26 (path)
+            530 LOAD_METHOD             27 (exists)
+            532 LOAD_GLOBAL             32 (CURRENT_EXPERT_PREFIX)
+            534 FORMAT_VALUE             0
+            536 LOAD_CONST              26 ('_xgb.json')
+            538 BUILD_STRING             2
+            540 CALL_METHOD              1
+
+273         542 EXTENDED_ARG             1
+            544 POP_JUMP_IF_FALSE      317 (to 634)
+
+276         546 LOAD_GLOBAL             25 (os)
+            548 LOAD_ATTR               26 (path)
+            550 LOAD_METHOD             27 (exists)
+            552 LOAD_GLOBAL             32 (CURRENT_EXPERT_PREFIX)
+            554 FORMAT_VALUE             0
+            556 LOAD_CONST              27 ('_lgb.txt')
+            558 BUILD_STRING             2
+            560 CALL_METHOD              1
+
+273         562 EXTENDED_ARG             1
+            564 POP_JUMP_IF_FALSE      317 (to 634)
+
+278         566 LOAD_GLOBAL             19 (PPO)
+            568 LOAD_ATTR               28 (load)
+            570 LOAD_GLOBAL             31 (PPO_MODEL_PATH)
+            572 LOAD_FAST                0 (train_device)
+            574 LOAD_CONST               9 (('device',))
+            576 CALL_FUNCTION_KW         2
+            578 STORE_FAST              20 (current_model)
+
+279         580 LOAD_GLOBAL             33 (SavedExperts)
+            582 LOAD_FAST                2 (features)
+            584 CALL_FUNCTION            1
+            586 STORE_FAST              21 (current_exp)
+
+280         588 LOAD_FAST               21 (current_exp)
+            590 LOAD_METHOD             28 (load)
+            592 LOAD_GLOBAL             32 (CURRENT_EXPERT_PREFIX)
+            594 CALL_METHOD              1
+            596 POP_TOP
+
+281         598 LOAD_FAST               21 (current_exp)
+            600 LOAD_METHOD             17 (predict_probs)
+            602 LOAD_FAST                8 (test_df)
+            604 CALL_METHOD              1
+            606 STORE_FAST              22 (current_test_probs)
+
+282         608 LOAD_GLOBAL             29 (simulate_policy)
+            610 LOAD_FAST               20 (current_model)
+            612 LOAD_FAST                8 (test_df)
+            614 LOAD_FAST               22 (current_test_probs)
+            616 CALL_FUNCTION            3
+            618 STORE_FAST              19 (current_test_stats)
+
+283         620 LOAD_GLOBAL             12 (print)
+            622 LOAD_GLOBAL             30 (format_stats)
+            624 LOAD_CONST              28 ('Current main test')
+            626 LOAD_FAST               19 (current_test_stats)
+            628 CALL_FUNCTION            2
+            630 CALL_FUNCTION            1
+            632 POP_TOP
+
+286     >>  634 LOAD_GLOBAL             34 (AUTO_PROMOTE)
+            636 EXTENDED_ARG             1
+            638 JUMP_IF_FALSE_OR_POP   353 (to 706)
+
+287         640 LOAD_FAST               19 (current_test_stats)
+            642 LOAD_CONST               0 (None)
+            644 IS_OP                    1
+
+286         646 EXTENDED_ARG             1
+            648 JUMP_IF_FALSE_OR_POP   353 (to 706)
+
+288         650 LOAD_FAST               17 (val_stats)
+            652 LOAD_CONST              29 ('trades')
+            654 BINARY_SUBSCR
+            656 LOAD_GLOBAL             35 (MIN_VAL_TRADES)
+            658 COMPARE_OP               5 (>=)
+
+286         660 EXTENDED_ARG             1
+            662 JUMP_IF_FALSE_OR_POP   353 (to 706)
+
+289         664 LOAD_FAST               18 (test_stats)
+            666 LOAD_CONST              29 ('trades')
+            668 BINARY_SUBSCR
+            670 LOAD_GLOBAL             35 (MIN_VAL_TRADES)
+            672 COMPARE_OP               5 (>=)
+
+286         674 EXTENDED_ARG             1
+            676 JUMP_IF_FALSE_OR_POP   353 (to 706)
+
+290         678 LOAD_FAST               17 (val_stats)
+            680 LOAD_CONST              30 ('pnl')
+            682 BINARY_SUBSCR
+            684 LOAD_CONST               1 (0)
+            686 COMPARE_OP               4 (>)
+
+286         688 EXTENDED_ARG             1
+            690 JUMP_IF_FALSE_OR_POP   353 (to 706)
+
+291         692 LOAD_FAST               18 (test_stats)
+            694 LOAD_CONST              31 ('score')
+            696 BINARY_SUBSCR
+            698 LOAD_FAST               19 (current_test_stats)
+            700 LOAD_CONST              31 ('score')
+            702 BINARY_SUBSCR
+            704 COMPARE_OP               4 (>)
+
+285     >>  706 STORE_FAST              23 (should_promote)
+
+294         708 LOAD_FAST               23 (should_promote)
+            710 EXTENDED_ARG             1
+            712 POP_JUMP_IF_FALSE      393 (to 786)
+
+295         714 LOAD_GLOBAL             12 (print)
+            716 LOAD_CONST              32 ('Promoting candidate to main model files.')
+            718 CALL_FUNCTION            1
+            720 POP_TOP
+
+296         722 LOAD_GLOBAL             36 (shutil)
+            724 LOAD_METHOD             37 (copyfile)
+            726 LOAD_FAST               15 (model_path)
+            728 FORMAT_VALUE             0
+            730 LOAD_CONST              22 ('.zip')
+            732 BUILD_STRING             2
+            734 LOAD_GLOBAL             31 (PPO_MODEL_PATH)
+            736 FORMAT_VALUE             0
+            738 LOAD_CONST              22 ('.zip')
+            740 BUILD_STRING             2
+            742 CALL_METHOD              2
+            744 POP_TOP
+
+297         746 LOAD_GLOBAL             36 (shutil)
+            748 LOAD_METHOD             37 (copyfile)
+            750 LOAD_GLOBAL             16 (CANDIDATE_PREFIX)
+            752 FORMAT_VALUE             0
+            754 LOAD_CONST              26 ('_xgb.json')
+            756 BUILD_STRING             2
+            758 LOAD_CONST              33 ('gold_mtf_xgb.json')
+            760 CALL_METHOD              2
+            762 POP_TOP
+
+298         764 LOAD_GLOBAL             36 (shutil)
+            766 LOAD_METHOD             37 (copyfile)
+            768 LOAD_GLOBAL             16 (CANDIDATE_PREFIX)
+            770 FORMAT_VALUE             0
+            772 LOAD_CONST              27 ('_lgb.txt')
+            774 BUILD_STRING             2
+            776 LOAD_CONST              34 ('gold_mtf_lgb.txt')
+            778 CALL_METHOD              2
+            780 POP_TOP
+            782 LOAD_CONST               0 (None)
+            784 RETURN_VALUE
+
+300     >>  786 LOAD_GLOBAL             12 (print)
+            788 LOAD_CONST              35 ('Candidate kept separate; main model files were not changed.')
+            790 CALL_FUNCTION            1
+            792 POP_TOP
+            794 LOAD_CONST               0 (None)
+            796 RETURN_VALUE
+
+Disassembly of <code object <lambda> at 0x00000251A7819790, file "drl_train_candidate.py", line 243>:
+243           0 LOAD_GLOBAL              0 (GoldDRLEnv)
+              2 LOAD_DEREF               1 (rl_train_df)
+              4 LOAD_DEREF               0 (rl_probs)
+              6 CALL_FUNCTION            2
+              8 RETURN_VALUE

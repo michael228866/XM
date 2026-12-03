@@ -1,0 +1,4 @@
+# Preserve forensic snapshots and recorded hashes byte for byte.
+* -text
+reference/** -text
+git_blobs/** -text

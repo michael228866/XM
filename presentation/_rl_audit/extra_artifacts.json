@@ -1,0 +1,283 @@
+{
+  "Trading_Records.xlsx": {
+    "path": "Trading_Records.xlsx",
+    "size": 7474,
+    "ctime": "2026-03-09T09:14:14.967686+08:00",
+    "mtime": "2026-03-25T21:03:21.406686+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "21ccfa80209af8adc4783603d85654ecc84f3116b480d5d7244fc0be2dbdd94b",
+    "docprops": {
+      "docProps/core.xml": "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"><dc:creator xmlns:dc=\"http://purl.org/dc/elements/1.1/\">openpyxl</dc:creator><dcterms:created xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-03-25T13:03:21Z</dcterms:created><dcterms:modified xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-03-25T13:03:21Z</dcterms:modified></cp:coreProperties>",
+      "xl/workbook.xml": "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><workbookPr/><workbookProtection/><bookViews><workbookView visibility=\"visible\" minimized=\"0\" showHorizontalScroll=\"1\" showVerticalScroll=\"1\" showSheetTabs=\"1\" tabRatio=\"600\" firstSheet=\"0\" activeTab=\"0\" autoFilterDateGrouping=\"1\"/></bookViews><sheets><sheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" name=\"Sheet1\" sheetId=\"1\" state=\"visible\" r:id=\"rId1\"/></sheets><definedNames/><calcPr calcId=\"124519\" fullCalcOnLoad=\"1\"/></workbook>"
+    },
+    "sheets": [
+      {
+        "name": "xl/worksheets/sheet1.xml",
+        "rows_including_header": 47,
+        "first_rows": [
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"1\"><ns0:c r=\"A1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Time</ns0:t></ns0:is></ns0:c><ns0:c r=\"B1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Symbol</ns0:t></ns0:is></ns0:c><ns0:c r=\"C1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Action</ns0:t></ns0:is></ns0:c><ns0:c r=\"D1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Lots</ns0:t></ns0:is></ns0:c><ns0:c r=\"E1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Price</ns0:t></ns0:is></ns0:c><ns0:c r=\"F1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>SL</ns0:t></ns0:is></ns0:c><ns0:c r=\"G1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>TP</ns0:t></ns0:is></ns0:c><ns0:c r=\"H1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Comment</ns0:t></ns0:is></ns0:c><ns0:c r=\"I1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Profit ($)</ns0:t></ns0:is></ns0:c></ns0:row>",
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"2\"><ns0:c r=\"A2\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-09 09:14:14</ns0:t></ns0:is></ns0:c><ns0:c r=\"B2\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C2\" t=\"inlineStr\"><ns0:is><ns0:t>SELL</ns0:t></ns0:is></ns0:c><ns0:c r=\"D2\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E2\" t=\"n\"><ns0:v>5072.25</ns0:v></ns0:c><ns0:c r=\"F2\" t=\"n\"><ns0:v>5093.23</ns0:v></ns0:c><ns0:c r=\"G2\" t=\"n\"><ns0:v>5040.78</ns0:v></ns0:c><ns0:c r=\"H2\" t=\"inlineStr\"><ns0:is><ns0:t>RSI Pullback</ns0:t></ns0:is></ns0:c><ns0:c r=\"I2\" t=\"inlineStr\" /></ns0:row>",
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"3\"><ns0:c r=\"A3\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-09 12:46:45</ns0:t></ns0:is></ns0:c><ns0:c r=\"B3\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C3\" t=\"inlineStr\"><ns0:is><ns0:t>BUY</ns0:t></ns0:is></ns0:c><ns0:c r=\"D3\" t=\"n\"><ns0:v>0.05</ns0:v></ns0:c><ns0:c r=\"E3\" t=\"n\"><ns0:v>5085.78</ns0:v></ns0:c><ns0:c r=\"F3\" t=\"n\"><ns0:v>5082.18</ns0:v></ns0:c><ns0:c r=\"G3\" t=\"n\"><ns0:v>5091.18</ns0:v></ns0:c><ns0:c r=\"H3\" t=\"inlineStr\"><ns0:is><ns0:t>RSI Pullback</ns0:t></ns0:is></ns0:c><ns0:c r=\"I3\" t=\"inlineStr\" /></ns0:row>"
+        ],
+        "last_row": "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"47\"><ns0:c r=\"A47\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-25 21:03:21</ns0:t></ns0:is></ns0:c><ns0:c r=\"B47\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C47\" t=\"inlineStr\"><ns0:is><ns0:t>BUY</ns0:t></ns0:is></ns0:c><ns0:c r=\"D47\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E47\" t=\"n\"><ns0:v>4559.09</ns0:v></ns0:c><ns0:c r=\"F47\" t=\"n\"><ns0:v>4519.23</ns0:v></ns0:c><ns0:c r=\"G47\" t=\"n\"><ns0:v>4618.88</ns0:v></ns0:c><ns0:c r=\"H47\" t=\"inlineStr\"><ns0:is><ns0:t>Entry</ns0:t></ns0:is></ns0:c><ns0:c r=\"I47\" t=\"inlineStr\"><ns0:is><ns0:t>---</ns0:t></ns0:is></ns0:c></ns0:row>"
+      }
+    ]
+  },
+  "V8_Trading_Records.xlsx": {
+    "path": "V8_Trading_Records.xlsx",
+    "size": 5871,
+    "ctime": "2026-03-26T17:00:02.911281+08:00",
+    "mtime": "2026-04-01T10:36:26.653593+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "fc15fdab1a0ee187ae6e2177cd06ff0ff19ea09cbaa6aad9a12e33bbdf8d56a6",
+    "docprops": {
+      "docProps/core.xml": "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"><dc:creator xmlns:dc=\"http://purl.org/dc/elements/1.1/\">openpyxl</dc:creator><dcterms:created xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-04-01T02:36:26Z</dcterms:created><dcterms:modified xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-04-01T02:36:26Z</dcterms:modified></cp:coreProperties>",
+      "xl/workbook.xml": "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><workbookPr/><workbookProtection/><bookViews><workbookView visibility=\"visible\" minimized=\"0\" showHorizontalScroll=\"1\" showVerticalScroll=\"1\" showSheetTabs=\"1\" tabRatio=\"600\" firstSheet=\"0\" activeTab=\"0\" autoFilterDateGrouping=\"1\"/></bookViews><sheets><sheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" name=\"Sheet1\" sheetId=\"1\" state=\"visible\" r:id=\"rId1\"/></sheets><definedNames/><calcPr calcId=\"124519\" fullCalcOnLoad=\"1\"/></workbook>"
+    },
+    "sheets": [
+      {
+        "name": "xl/worksheets/sheet1.xml",
+        "rows_including_header": 16,
+        "first_rows": [
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"1\"><ns0:c r=\"A1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Time</ns0:t></ns0:is></ns0:c><ns0:c r=\"B1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Symbol</ns0:t></ns0:is></ns0:c><ns0:c r=\"C1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Action</ns0:t></ns0:is></ns0:c><ns0:c r=\"D1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Lots</ns0:t></ns0:is></ns0:c><ns0:c r=\"E1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Price</ns0:t></ns0:is></ns0:c><ns0:c r=\"F1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>SL</ns0:t></ns0:is></ns0:c><ns0:c r=\"G1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>TP</ns0:t></ns0:is></ns0:c><ns0:c r=\"H1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Profit ($)</ns0:t></ns0:is></ns0:c><ns0:c r=\"I1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Comment</ns0:t></ns0:is></ns0:c></ns0:row>",
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"2\"><ns0:c r=\"A2\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-26 17:00:02</ns0:t></ns0:is></ns0:c><ns0:c r=\"B2\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C2\" t=\"inlineStr\"><ns0:is><ns0:t>SELL</ns0:t></ns0:is></ns0:c><ns0:c r=\"D2\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E2\" t=\"n\"><ns0:v>4427.51</ns0:v></ns0:c><ns0:c r=\"F2\" t=\"n\"><ns0:v>4496.37</ns0:v></ns0:c><ns0:c r=\"G2\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"H2\" t=\"inlineStr\"><ns0:is><ns0:t>---</ns0:t></ns0:is></ns0:c><ns0:c r=\"I2\" t=\"inlineStr\"><ns0:is><ns0:t>V8 首倉</ns0:t></ns0:is></ns0:c></ns0:row>",
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"3\"><ns0:c r=\"A3\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-27 13:34:28</ns0:t></ns0:is></ns0:c><ns0:c r=\"B3\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C3\" t=\"inlineStr\"><ns0:is><ns0:t>CLOSE_SELL</ns0:t></ns0:is></ns0:c><ns0:c r=\"D3\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E3\" t=\"n\"><ns0:v>4458.33</ns0:v></ns0:c><ns0:c r=\"F3\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"G3\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"H3\" t=\"n\"><ns0:v>-31.18</ns0:v></ns0:c><ns0:c r=\"I3\" t=\"inlineStr\"><ns0:is><ns0:t>V8 Closed</ns0:t></ns0:is></ns0:c></ns0:row>"
+        ],
+        "last_row": "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"16\"><ns0:c r=\"A16\" t=\"inlineStr\"><ns0:is><ns0:t>2026-04-01 10:36:26</ns0:t></ns0:is></ns0:c><ns0:c r=\"B16\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C16\" t=\"inlineStr\"><ns0:is><ns0:t>CLOSE_BUY</ns0:t></ns0:is></ns0:c><ns0:c r=\"D16\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E16\" t=\"n\"><ns0:v>4682.12</ns0:v></ns0:c><ns0:c r=\"F16\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"G16\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"H16\" t=\"n\"><ns0:v>1.19</ns0:v></ns0:c><ns0:c r=\"I16\" t=\"inlineStr\"><ns0:is><ns0:t>V8 Closed</ns0:t></ns0:is></ns0:c></ns0:row>"
+      }
+    ]
+  },
+  "數據/forward_reports/20261029_forward_edge_diagnosis_v3/evidence/011_Trading_Records.xlsx": {
+    "path": "數據/forward_reports/20261029_forward_edge_diagnosis_v3/evidence/011_Trading_Records.xlsx",
+    "size": 7474,
+    "ctime": "2026-10-29T00:23:53.817750+08:00",
+    "mtime": "2026-10-29T00:23:53.817750+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "21ccfa80209af8adc4783603d85654ecc84f3116b480d5d7244fc0be2dbdd94b",
+    "docprops": {
+      "docProps/core.xml": "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"><dc:creator xmlns:dc=\"http://purl.org/dc/elements/1.1/\">openpyxl</dc:creator><dcterms:created xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-03-25T13:03:21Z</dcterms:created><dcterms:modified xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-03-25T13:03:21Z</dcterms:modified></cp:coreProperties>",
+      "xl/workbook.xml": "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><workbookPr/><workbookProtection/><bookViews><workbookView visibility=\"visible\" minimized=\"0\" showHorizontalScroll=\"1\" showVerticalScroll=\"1\" showSheetTabs=\"1\" tabRatio=\"600\" firstSheet=\"0\" activeTab=\"0\" autoFilterDateGrouping=\"1\"/></bookViews><sheets><sheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" name=\"Sheet1\" sheetId=\"1\" state=\"visible\" r:id=\"rId1\"/></sheets><definedNames/><calcPr calcId=\"124519\" fullCalcOnLoad=\"1\"/></workbook>"
+    },
+    "sheets": [
+      {
+        "name": "xl/worksheets/sheet1.xml",
+        "rows_including_header": 47,
+        "first_rows": [
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"1\"><ns0:c r=\"A1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Time</ns0:t></ns0:is></ns0:c><ns0:c r=\"B1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Symbol</ns0:t></ns0:is></ns0:c><ns0:c r=\"C1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Action</ns0:t></ns0:is></ns0:c><ns0:c r=\"D1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Lots</ns0:t></ns0:is></ns0:c><ns0:c r=\"E1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Price</ns0:t></ns0:is></ns0:c><ns0:c r=\"F1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>SL</ns0:t></ns0:is></ns0:c><ns0:c r=\"G1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>TP</ns0:t></ns0:is></ns0:c><ns0:c r=\"H1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Comment</ns0:t></ns0:is></ns0:c><ns0:c r=\"I1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Profit ($)</ns0:t></ns0:is></ns0:c></ns0:row>",
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"2\"><ns0:c r=\"A2\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-09 09:14:14</ns0:t></ns0:is></ns0:c><ns0:c r=\"B2\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C2\" t=\"inlineStr\"><ns0:is><ns0:t>SELL</ns0:t></ns0:is></ns0:c><ns0:c r=\"D2\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E2\" t=\"n\"><ns0:v>5072.25</ns0:v></ns0:c><ns0:c r=\"F2\" t=\"n\"><ns0:v>5093.23</ns0:v></ns0:c><ns0:c r=\"G2\" t=\"n\"><ns0:v>5040.78</ns0:v></ns0:c><ns0:c r=\"H2\" t=\"inlineStr\"><ns0:is><ns0:t>RSI Pullback</ns0:t></ns0:is></ns0:c><ns0:c r=\"I2\" t=\"inlineStr\" /></ns0:row>",
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"3\"><ns0:c r=\"A3\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-09 12:46:45</ns0:t></ns0:is></ns0:c><ns0:c r=\"B3\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C3\" t=\"inlineStr\"><ns0:is><ns0:t>BUY</ns0:t></ns0:is></ns0:c><ns0:c r=\"D3\" t=\"n\"><ns0:v>0.05</ns0:v></ns0:c><ns0:c r=\"E3\" t=\"n\"><ns0:v>5085.78</ns0:v></ns0:c><ns0:c r=\"F3\" t=\"n\"><ns0:v>5082.18</ns0:v></ns0:c><ns0:c r=\"G3\" t=\"n\"><ns0:v>5091.18</ns0:v></ns0:c><ns0:c r=\"H3\" t=\"inlineStr\"><ns0:is><ns0:t>RSI Pullback</ns0:t></ns0:is></ns0:c><ns0:c r=\"I3\" t=\"inlineStr\" /></ns0:row>"
+        ],
+        "last_row": "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"47\"><ns0:c r=\"A47\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-25 21:03:21</ns0:t></ns0:is></ns0:c><ns0:c r=\"B47\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C47\" t=\"inlineStr\"><ns0:is><ns0:t>BUY</ns0:t></ns0:is></ns0:c><ns0:c r=\"D47\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E47\" t=\"n\"><ns0:v>4559.09</ns0:v></ns0:c><ns0:c r=\"F47\" t=\"n\"><ns0:v>4519.23</ns0:v></ns0:c><ns0:c r=\"G47\" t=\"n\"><ns0:v>4618.88</ns0:v></ns0:c><ns0:c r=\"H47\" t=\"inlineStr\"><ns0:is><ns0:t>Entry</ns0:t></ns0:is></ns0:c><ns0:c r=\"I47\" t=\"inlineStr\"><ns0:is><ns0:t>---</ns0:t></ns0:is></ns0:c></ns0:row>"
+      }
+    ]
+  },
+  "數據/forward_reports/20261029_forward_edge_diagnosis_v3/evidence/012_V8_Trading_Records.xlsx": {
+    "path": "數據/forward_reports/20261029_forward_edge_diagnosis_v3/evidence/012_V8_Trading_Records.xlsx",
+    "size": 5871,
+    "ctime": "2026-10-29T00:23:53.817750+08:00",
+    "mtime": "2026-10-29T00:23:53.817750+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "fc15fdab1a0ee187ae6e2177cd06ff0ff19ea09cbaa6aad9a12e33bbdf8d56a6",
+    "docprops": {
+      "docProps/core.xml": "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"><dc:creator xmlns:dc=\"http://purl.org/dc/elements/1.1/\">openpyxl</dc:creator><dcterms:created xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-04-01T02:36:26Z</dcterms:created><dcterms:modified xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-04-01T02:36:26Z</dcterms:modified></cp:coreProperties>",
+      "xl/workbook.xml": "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><workbookPr/><workbookProtection/><bookViews><workbookView visibility=\"visible\" minimized=\"0\" showHorizontalScroll=\"1\" showVerticalScroll=\"1\" showSheetTabs=\"1\" tabRatio=\"600\" firstSheet=\"0\" activeTab=\"0\" autoFilterDateGrouping=\"1\"/></bookViews><sheets><sheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" name=\"Sheet1\" sheetId=\"1\" state=\"visible\" r:id=\"rId1\"/></sheets><definedNames/><calcPr calcId=\"124519\" fullCalcOnLoad=\"1\"/></workbook>"
+    },
+    "sheets": [
+      {
+        "name": "xl/worksheets/sheet1.xml",
+        "rows_including_header": 16,
+        "first_rows": [
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"1\"><ns0:c r=\"A1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Time</ns0:t></ns0:is></ns0:c><ns0:c r=\"B1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Symbol</ns0:t></ns0:is></ns0:c><ns0:c r=\"C1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Action</ns0:t></ns0:is></ns0:c><ns0:c r=\"D1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Lots</ns0:t></ns0:is></ns0:c><ns0:c r=\"E1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Price</ns0:t></ns0:is></ns0:c><ns0:c r=\"F1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>SL</ns0:t></ns0:is></ns0:c><ns0:c r=\"G1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>TP</ns0:t></ns0:is></ns0:c><ns0:c r=\"H1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Profit ($)</ns0:t></ns0:is></ns0:c><ns0:c r=\"I1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Comment</ns0:t></ns0:is></ns0:c></ns0:row>",
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"2\"><ns0:c r=\"A2\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-26 17:00:02</ns0:t></ns0:is></ns0:c><ns0:c r=\"B2\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C2\" t=\"inlineStr\"><ns0:is><ns0:t>SELL</ns0:t></ns0:is></ns0:c><ns0:c r=\"D2\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E2\" t=\"n\"><ns0:v>4427.51</ns0:v></ns0:c><ns0:c r=\"F2\" t=\"n\"><ns0:v>4496.37</ns0:v></ns0:c><ns0:c r=\"G2\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"H2\" t=\"inlineStr\"><ns0:is><ns0:t>---</ns0:t></ns0:is></ns0:c><ns0:c r=\"I2\" t=\"inlineStr\"><ns0:is><ns0:t>V8 首倉</ns0:t></ns0:is></ns0:c></ns0:row>",
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"3\"><ns0:c r=\"A3\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-27 13:34:28</ns0:t></ns0:is></ns0:c><ns0:c r=\"B3\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C3\" t=\"inlineStr\"><ns0:is><ns0:t>CLOSE_SELL</ns0:t></ns0:is></ns0:c><ns0:c r=\"D3\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E3\" t=\"n\"><ns0:v>4458.33</ns0:v></ns0:c><ns0:c r=\"F3\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"G3\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"H3\" t=\"n\"><ns0:v>-31.18</ns0:v></ns0:c><ns0:c r=\"I3\" t=\"inlineStr\"><ns0:is><ns0:t>V8 Closed</ns0:t></ns0:is></ns0:c></ns0:row>"
+        ],
+        "last_row": "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"16\"><ns0:c r=\"A16\" t=\"inlineStr\"><ns0:is><ns0:t>2026-04-01 10:36:26</ns0:t></ns0:is></ns0:c><ns0:c r=\"B16\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C16\" t=\"inlineStr\"><ns0:is><ns0:t>CLOSE_BUY</ns0:t></ns0:is></ns0:c><ns0:c r=\"D16\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E16\" t=\"n\"><ns0:v>4682.12</ns0:v></ns0:c><ns0:c r=\"F16\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"G16\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"H16\" t=\"n\"><ns0:v>1.19</ns0:v></ns0:c><ns0:c r=\"I16\" t=\"inlineStr\"><ns0:is><ns0:t>V8 Closed</ns0:t></ns0:is></ns0:c></ns0:row>"
+      }
+    ]
+  },
+  "數據/forward_reports/20261029_forward_edge_diagnosis_v3/reproduced/evidence/011_Trading_Records.xlsx": {
+    "path": "數據/forward_reports/20261029_forward_edge_diagnosis_v3/reproduced/evidence/011_Trading_Records.xlsx",
+    "size": 7474,
+    "ctime": "2026-10-29T00:24:13.474777+08:00",
+    "mtime": "2026-10-29T00:24:13.474777+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "21ccfa80209af8adc4783603d85654ecc84f3116b480d5d7244fc0be2dbdd94b",
+    "docprops": {
+      "docProps/core.xml": "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"><dc:creator xmlns:dc=\"http://purl.org/dc/elements/1.1/\">openpyxl</dc:creator><dcterms:created xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-03-25T13:03:21Z</dcterms:created><dcterms:modified xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-03-25T13:03:21Z</dcterms:modified></cp:coreProperties>",
+      "xl/workbook.xml": "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><workbookPr/><workbookProtection/><bookViews><workbookView visibility=\"visible\" minimized=\"0\" showHorizontalScroll=\"1\" showVerticalScroll=\"1\" showSheetTabs=\"1\" tabRatio=\"600\" firstSheet=\"0\" activeTab=\"0\" autoFilterDateGrouping=\"1\"/></bookViews><sheets><sheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" name=\"Sheet1\" sheetId=\"1\" state=\"visible\" r:id=\"rId1\"/></sheets><definedNames/><calcPr calcId=\"124519\" fullCalcOnLoad=\"1\"/></workbook>"
+    },
+    "sheets": [
+      {
+        "name": "xl/worksheets/sheet1.xml",
+        "rows_including_header": 47,
+        "first_rows": [
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"1\"><ns0:c r=\"A1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Time</ns0:t></ns0:is></ns0:c><ns0:c r=\"B1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Symbol</ns0:t></ns0:is></ns0:c><ns0:c r=\"C1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Action</ns0:t></ns0:is></ns0:c><ns0:c r=\"D1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Lots</ns0:t></ns0:is></ns0:c><ns0:c r=\"E1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Price</ns0:t></ns0:is></ns0:c><ns0:c r=\"F1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>SL</ns0:t></ns0:is></ns0:c><ns0:c r=\"G1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>TP</ns0:t></ns0:is></ns0:c><ns0:c r=\"H1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Comment</ns0:t></ns0:is></ns0:c><ns0:c r=\"I1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Profit ($)</ns0:t></ns0:is></ns0:c></ns0:row>",
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"2\"><ns0:c r=\"A2\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-09 09:14:14</ns0:t></ns0:is></ns0:c><ns0:c r=\"B2\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C2\" t=\"inlineStr\"><ns0:is><ns0:t>SELL</ns0:t></ns0:is></ns0:c><ns0:c r=\"D2\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E2\" t=\"n\"><ns0:v>5072.25</ns0:v></ns0:c><ns0:c r=\"F2\" t=\"n\"><ns0:v>5093.23</ns0:v></ns0:c><ns0:c r=\"G2\" t=\"n\"><ns0:v>5040.78</ns0:v></ns0:c><ns0:c r=\"H2\" t=\"inlineStr\"><ns0:is><ns0:t>RSI Pullback</ns0:t></ns0:is></ns0:c><ns0:c r=\"I2\" t=\"inlineStr\" /></ns0:row>",
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"3\"><ns0:c r=\"A3\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-09 12:46:45</ns0:t></ns0:is></ns0:c><ns0:c r=\"B3\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C3\" t=\"inlineStr\"><ns0:is><ns0:t>BUY</ns0:t></ns0:is></ns0:c><ns0:c r=\"D3\" t=\"n\"><ns0:v>0.05</ns0:v></ns0:c><ns0:c r=\"E3\" t=\"n\"><ns0:v>5085.78</ns0:v></ns0:c><ns0:c r=\"F3\" t=\"n\"><ns0:v>5082.18</ns0:v></ns0:c><ns0:c r=\"G3\" t=\"n\"><ns0:v>5091.18</ns0:v></ns0:c><ns0:c r=\"H3\" t=\"inlineStr\"><ns0:is><ns0:t>RSI Pullback</ns0:t></ns0:is></ns0:c><ns0:c r=\"I3\" t=\"inlineStr\" /></ns0:row>"
+        ],
+        "last_row": "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"47\"><ns0:c r=\"A47\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-25 21:03:21</ns0:t></ns0:is></ns0:c><ns0:c r=\"B47\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C47\" t=\"inlineStr\"><ns0:is><ns0:t>BUY</ns0:t></ns0:is></ns0:c><ns0:c r=\"D47\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E47\" t=\"n\"><ns0:v>4559.09</ns0:v></ns0:c><ns0:c r=\"F47\" t=\"n\"><ns0:v>4519.23</ns0:v></ns0:c><ns0:c r=\"G47\" t=\"n\"><ns0:v>4618.88</ns0:v></ns0:c><ns0:c r=\"H47\" t=\"inlineStr\"><ns0:is><ns0:t>Entry</ns0:t></ns0:is></ns0:c><ns0:c r=\"I47\" t=\"inlineStr\"><ns0:is><ns0:t>---</ns0:t></ns0:is></ns0:c></ns0:row>"
+      }
+    ]
+  },
+  "數據/forward_reports/20261029_forward_edge_diagnosis_v3/reproduced/evidence/012_V8_Trading_Records.xlsx": {
+    "path": "數據/forward_reports/20261029_forward_edge_diagnosis_v3/reproduced/evidence/012_V8_Trading_Records.xlsx",
+    "size": 5871,
+    "ctime": "2026-10-29T00:24:13.474777+08:00",
+    "mtime": "2026-10-29T00:24:13.475783+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "fc15fdab1a0ee187ae6e2177cd06ff0ff19ea09cbaa6aad9a12e33bbdf8d56a6",
+    "docprops": {
+      "docProps/core.xml": "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"><dc:creator xmlns:dc=\"http://purl.org/dc/elements/1.1/\">openpyxl</dc:creator><dcterms:created xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-04-01T02:36:26Z</dcterms:created><dcterms:modified xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"dcterms:W3CDTF\">2026-04-01T02:36:26Z</dcterms:modified></cp:coreProperties>",
+      "xl/workbook.xml": "<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><workbookPr/><workbookProtection/><bookViews><workbookView visibility=\"visible\" minimized=\"0\" showHorizontalScroll=\"1\" showVerticalScroll=\"1\" showSheetTabs=\"1\" tabRatio=\"600\" firstSheet=\"0\" activeTab=\"0\" autoFilterDateGrouping=\"1\"/></bookViews><sheets><sheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" name=\"Sheet1\" sheetId=\"1\" state=\"visible\" r:id=\"rId1\"/></sheets><definedNames/><calcPr calcId=\"124519\" fullCalcOnLoad=\"1\"/></workbook>"
+    },
+    "sheets": [
+      {
+        "name": "xl/worksheets/sheet1.xml",
+        "rows_including_header": 16,
+        "first_rows": [
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"1\"><ns0:c r=\"A1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Time</ns0:t></ns0:is></ns0:c><ns0:c r=\"B1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Symbol</ns0:t></ns0:is></ns0:c><ns0:c r=\"C1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Action</ns0:t></ns0:is></ns0:c><ns0:c r=\"D1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Lots</ns0:t></ns0:is></ns0:c><ns0:c r=\"E1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Price</ns0:t></ns0:is></ns0:c><ns0:c r=\"F1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>SL</ns0:t></ns0:is></ns0:c><ns0:c r=\"G1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>TP</ns0:t></ns0:is></ns0:c><ns0:c r=\"H1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Profit ($)</ns0:t></ns0:is></ns0:c><ns0:c r=\"I1\" s=\"1\" t=\"inlineStr\"><ns0:is><ns0:t>Comment</ns0:t></ns0:is></ns0:c></ns0:row>",
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"2\"><ns0:c r=\"A2\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-26 17:00:02</ns0:t></ns0:is></ns0:c><ns0:c r=\"B2\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C2\" t=\"inlineStr\"><ns0:is><ns0:t>SELL</ns0:t></ns0:is></ns0:c><ns0:c r=\"D2\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E2\" t=\"n\"><ns0:v>4427.51</ns0:v></ns0:c><ns0:c r=\"F2\" t=\"n\"><ns0:v>4496.37</ns0:v></ns0:c><ns0:c r=\"G2\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"H2\" t=\"inlineStr\"><ns0:is><ns0:t>---</ns0:t></ns0:is></ns0:c><ns0:c r=\"I2\" t=\"inlineStr\"><ns0:is><ns0:t>V8 首倉</ns0:t></ns0:is></ns0:c></ns0:row>",
+          "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"3\"><ns0:c r=\"A3\" t=\"inlineStr\"><ns0:is><ns0:t>2026-03-27 13:34:28</ns0:t></ns0:is></ns0:c><ns0:c r=\"B3\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C3\" t=\"inlineStr\"><ns0:is><ns0:t>CLOSE_SELL</ns0:t></ns0:is></ns0:c><ns0:c r=\"D3\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E3\" t=\"n\"><ns0:v>4458.33</ns0:v></ns0:c><ns0:c r=\"F3\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"G3\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"H3\" t=\"n\"><ns0:v>-31.18</ns0:v></ns0:c><ns0:c r=\"I3\" t=\"inlineStr\"><ns0:is><ns0:t>V8 Closed</ns0:t></ns0:is></ns0:c></ns0:row>"
+        ],
+        "last_row": "<ns0:row xmlns:ns0=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" r=\"16\"><ns0:c r=\"A16\" t=\"inlineStr\"><ns0:is><ns0:t>2026-04-01 10:36:26</ns0:t></ns0:is></ns0:c><ns0:c r=\"B16\" t=\"inlineStr\"><ns0:is><ns0:t>GOLD#</ns0:t></ns0:is></ns0:c><ns0:c r=\"C16\" t=\"inlineStr\"><ns0:is><ns0:t>CLOSE_BUY</ns0:t></ns0:is></ns0:c><ns0:c r=\"D16\" t=\"n\"><ns0:v>0.01</ns0:v></ns0:c><ns0:c r=\"E16\" t=\"n\"><ns0:v>4682.12</ns0:v></ns0:c><ns0:c r=\"F16\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"G16\" t=\"n\"><ns0:v>0</ns0:v></ns0:c><ns0:c r=\"H16\" t=\"n\"><ns0:v>1.19</ns0:v></ns0:c><ns0:c r=\"I16\" t=\"inlineStr\"><ns0:is><ns0:t>V8 Closed</ns0:t></ns0:is></ns0:c></ns0:row>"
+      }
+    ]
+  },
+  "tensorboard_files": [],
+  "archive_formats": [
+    {
+      "path": "數據/training_runs/20260902T074926Z_gemini_core_gate_v1/oof_qualifying_rows.csv.gz",
+      "size": 3821380,
+      "ctime": "2026-09-02T15:51:23.308233+08:00",
+      "mtime": "2026-09-02T15:51:24.895475+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260902T075259Z_gemini_core_gate_v1/oof_qualifying_rows.csv.gz",
+      "size": 3821380,
+      "ctime": "2026-09-02T15:54:39.665303+08:00",
+      "mtime": "2026-09-02T15:54:41.268876+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260902T075259Z_gemini_core_gate_v1/trade_ledger.csv.gz",
+      "size": 889444,
+      "ctime": "2026-09-02T15:54:58.017114+08:00",
+      "mtime": "2026-09-02T15:54:58.294557+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260903T005405Z_gemini_incumbent_robustness_v1/input_snapshots/gemini_signal_log.csv.gz",
+      "size": 1403910,
+      "ctime": "2026-09-03T08:54:21.523051+08:00",
+      "mtime": "2026-09-03T08:54:21.651555+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260903T044116Z_gemini_execution_semantics_v1/primary_frozen_cohort.csv.gz",
+      "size": 9676573,
+      "ctime": "2026-09-03T12:41:33.357610+08:00",
+      "mtime": "2026-09-03T12:41:35.295657+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260903T044116Z_gemini_execution_semantics_v1/input_snapshots/gemini_signal_log.csv.gz",
+      "size": 1407301,
+      "ctime": "2026-09-03T12:41:31.134984+08:00",
+      "mtime": "2026-09-03T12:41:31.266571+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260907T112016Z_gemini_dukascopy_fx_tick_gap_adjudication_v1/gap_affected_exact_rows.csv.gz",
+      "size": 92528,
+      "ctime": "2026-09-07T19:21:09.713605+08:00",
+      "mtime": "2026-09-07T19:21:09.779276+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260907T114431Z_gemini_dukascopy_fx_tick_gap_adjudication_v1/gap_affected_exact_rows.csv.gz",
+      "size": 92528,
+      "ctime": "2026-09-07T19:45:38.015543+08:00",
+      "mtime": "2026-09-07T19:45:38.077036+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260907T114431Z_gemini_dukascopy_fx_tick_gap_adjudication_v1/gap_minute_classification.csv.gz",
+      "size": 1741055,
+      "ctime": "2026-09-07T21:20:27.054113+08:00",
+      "mtime": "2026-09-07T21:20:29.030782+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260907T114431Z_gemini_dukascopy_fx_tick_gap_adjudication_v1/native_tick_equivalence.csv.gz",
+      "size": 139302,
+      "ctime": "2026-09-07T21:20:26.424191+08:00",
+      "mtime": "2026-09-07T21:20:26.612151+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260908T140809Z_gemini_dukascopy_jforex_final_reconciliation_v1/dukascopy_certified_bar_manifest.csv.gz",
+      "size": 2690,
+      "ctime": "2026-09-09T09:50:35.942760+08:00",
+      "mtime": "2026-09-09T09:50:35.945271+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260908T140809Z_gemini_dukascopy_jforex_final_reconciliation_v1/gbpusd_previous_http_full_window.csv.gz",
+      "size": 1180,
+      "ctime": "2026-09-09T09:55:55.935071+08:00",
+      "mtime": "2026-09-09T09:55:55.935575+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260908T140809Z_gemini_dukascopy_jforex_final_reconciliation_v1/gbpusd_previous_http_ticks.csv.gz",
+      "size": 627,
+      "ctime": "2026-09-09T09:50:18.255050+08:00",
+      "mtime": "2026-09-09T09:50:18.255050+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260908T140809Z_gemini_dukascopy_jforex_final_reconciliation_v1/jforex_bars.tsv.gz",
+      "size": 187286,
+      "ctime": "2026-09-08T22:08:57.384217+08:00",
+      "mtime": "2026-09-08T23:03:07.331418+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260908T140809Z_gemini_dukascopy_jforex_final_reconciliation_v1/jforex_ticks.tsv.gz",
+      "size": 2390582,
+      "ctime": "2026-09-08T22:08:57.383713+08:00",
+      "mtime": "2026-09-08T23:03:07.331418+08:00",
+      "vendor": false,
+      "generated": false
+    },
+    {
+      "path": "數據/training_runs/20260908T140809Z_gemini_dukascopy_jforex_final_reconciliation_v1/three_way_arbitration.csv.gz",
+      "size": 167557,
+      "ctime": "2026-09-09T09:50:17.986270+08:00",
+      "mtime": "2026-09-09T09:50:18.196129+08:00",
+      "vendor": false,
+      "generated": false
+    }
+  ]
+}

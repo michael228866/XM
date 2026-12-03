@@ -1,0 +1,3071 @@
+{
+  "files_read": 4537,
+  "matches": [
+    {
+      "path": "數據/audit_gold_s4_untouched_availability_v1.py",
+      "hits": {
+        "RL_import": [
+          [
+            55,
+            "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"MetaTrader5\", \"gymnasium\", \"stable_baselines3\"}"
+          ]
+        ]
+      },
+      "sha256": "ec6dc7ebff03e53ec713e5dc4cce4f14c17bfbc445a69402de836518899591b0"
+    },
+    {
+      "path": "數據/drl_backtest.py",
+      "hits": {
+        "RL_import": [
+          [
+            14,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            157,
+            "    model = PPO.load(\"gold_ppo_commander\", device=device)"
+          ]
+        ]
+      },
+      "sha256": "e2e508dd17ab16960c455f8de3ec3114dd17e56c562e3bb04b4aefc980984eea"
+    },
+    {
+      "path": "數據/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/drl_train_candidate.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.callbacks import BaseCallback"
+          ],
+          [
+            14,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            262,
+            "    model = PPO("
+          ],
+          [
+            283,
+            "    best_model = PPO.load(model_path, device=train_device)"
+          ],
+          [
+            296,
+            "        current_model = PPO.load(PPO_MODEL_PATH, device=train_device)"
+          ]
+        ],
+        "symptoms": [
+          [
+            34,
+            "TOTAL_TIMESTEPS = 500_000"
+          ],
+          [
+            274,
+            "    print(f\"Training candidate for {TOTAL_TIMESTEPS:,} steps...\")"
+          ],
+          [
+            275,
+            "    model.learn(total_timesteps=TOTAL_TIMESTEPS, callback=callback)"
+          ]
+        ]
+      },
+      "sha256": "8452fe54921dad32d9af0f77b203b78d67bed765eb4e832f39f2c8ed171fd762"
+    },
+    {
+      "path": "數據/gold_future_capture_certification_v1.py",
+      "hits": {
+        "RL_import": [
+          [
+            24,
+            "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\", \"MetaTrader5\", \"urllib\", \"requests\", \"http\"}"
+          ],
+          [
+            446,
+            "    if any(module.split(\".\")[0] in {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\"} or"
+          ]
+        ]
+      },
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d"
+    },
+    {
+      "path": "數據/gold_future_holdout_data_foundation_v1.py",
+      "hits": {
+        "RL_import": [
+          [
+            23,
+            "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\", \"MetaTrader5\"}"
+          ]
+        ]
+      },
+      "sha256": "854c5e0584c69950ba7b9a80217083b8421cea3beed62b45179cc68cfe6487f1"
+    },
+    {
+      "path": "數據/gold_gemini_dukascopy_fx_tick_gap_adjudication_v1.py",
+      "hits": {
+        "symptoms": [
+          [
+            980,
+            "            else \"Resolve only the preserved retrieval/equivalence defects; do not train.\""
+          ]
+        ]
+      },
+      "sha256": "9613252767d798f925536d95c8c646ba59ec146ef5e0901184e3bf6c6fe47d3b"
+    },
+    {
+      "path": "數據/H013_PREREG_DRAFT_V2.md",
+      "hits": {
+        "symptoms": [
+          [
+            42,
+            "- 預期收益機制：不是找到新的方向優勢，而是**在成本占比過高的時段不交易**，讓既有策略少付不划算的成本。"
+          ],
+          [
+            308,
+            "| D | 只有 1.2 秒 60 點 | −91 秒 25 點 | 60 | 25 | 25，已 92 秒 | `stale_quote`：不交易，但 60 仍算進**未篩選**覆蓋率 |"
+          ],
+          [
+            313,
+            "- 沒有新 tick 時：取更早的最後一筆，超過 60 秒為 `stale_quote`，從來沒有有效 tick 為 `no_quote`；兩者都不交易，不補值。"
+          ],
+          [
+            324,
+            "  - 沒有報價時為 `no_quote`，不交易；"
+          ]
+        ]
+      },
+      "sha256": "4f631152d045b9a4b62971d3c0fbd27f854f82a8690ee7fa1cf5deb0e21aee42"
+    },
+    {
+      "path": "數據/RESEARCH_ARCHITECTURE_AUDIT_V1.md",
+      "hits": {
+        "symptoms": [
+          [
+            17,
+            "| B5 | **只預測方向**：所有模型都預測漲跌或停利先到，從來沒有預測波動、報酬分布，或「什麼時候不交易」 | 世代表 | 忽略了金融上最容易預測的東西：波動率 |"
+          ],
+          [
+            178,
+            "| H-009 | 點差異常擴大時不進場 | 微結構，作為不交易條件 |"
+          ],
+          [
+            261,
+            "- 包含成本契約（fill／bid／mid 三種價格基準，一筆來回只付一次點差）、事後標籤 `y_ex_post`、只用過去資料的特徵、即時報價閘門與不交易原因、清除標籤窗口的逐月前推切分、固定的小模型集合（各小時基準率、logistic），以及檢定力函式。"
+          ]
+        ]
+      },
+      "sha256": "28d0a03ed647f85120fd1b280f36034883c09f8dee40ecba857d47c5aea0808f"
+    },
+    {
+      "path": "數據/RESEARCH_MEMORY.md",
+      "hits": {
+        "symptoms": [
+          [
+            54,
+            "| H-010 | 重要美國數據公布前後的波動放大可由事件類型和預期差大小預測；公布前後停止進場能改善 M1 策略 | open | 31.0 | — | 31.0 | 可執行 | 公布後／公布前實現波動比與 &#124;預期差&#124; 的等級相關 <= 0，或 ±30 分鐘不交易使回放淨 R 改善 < 0.02R |"
+          ],
+          [
+            62,
+            "| H-018 | 波動預測能改善交易決策：倉位風險控制、實際回撤、辨識不值得交易的環境，且改善足以抵銷額外交易成本 | needs_revalidation | 22.5 | -2 證據品質：樣本不足／檢定力不足（核准為樣本不足；狀態變更不會消除）（D-014）<br>-4 資料品質：上游資料有缺陷（data:gold_h1_2014_2017、data:gold_h1_2018、data:gold_spread_field_pre_2018_10），data_quality 降為 1（D-017, E-013, O-018, data:gold_h1_2014_2017, data:gold_h1_2018, data:gold_spread_field_pre_2018_10）<br>-5 依賴證據可信度：H-018 → E-012 → model:h1_c → data:gold_h1_2014_2017（defective：換日時段型態放大 H1 實現波動（VR_day 0.43，0/1 時占 58%） / 擬合 2014-2022；2023 門檻與 2024+ 測試不受影響，保留）；H-018 → E-012 → model:h1_c → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起）；H-018 → E-012 → model:h1_c → data:gold_spread_field_pre_2018_10（defective：SPREAD 欄位一半以上為"
+          ],
+          [
+            221,
+            "- **D-012** 暫停尋找新的波動預測模型。E-009（H-018）：固定 H1 C 凍結訊號與出場（TP 3／SL 1.5 ATR／48h，一次一筆），只改變進場時固定的部位大小。主要比較為巢狀設計：EWMA_RISK = 固定風險倉位 × (σ_ref/σ_EWMA) vs 固定風險（固定風險本身已以 H1 ATR 調整；審查發現直接以 EWMA 取代 ATR 主要只是按進場小時重新加權，所以改成保留同一個 ATR 停損、只加入日線 EWMA 縮放）。純目標波動（EWMA_TARGET）與固定名目（CONSTANT_NOTIONAL，runner 固定手數的對應）只作描述，各自附信賴區間。不測不交易濾網，因為它會改變交易樣本。判定只用 2024+（H1 C 在 2014-2022 擬合、2023 選門檻）；2018-2023 為樣本內，只作描述。H-018 原 falsified_if 的點估計寫法由 E-009 預先登記的檢定式規則取代。E-011（H-020）為獨立的描述性診斷，不判定任何假設，不混入 E-009。若 E-009 顯示部位管理沒有額外價值，轉向不同經濟機制的問題（H-008／H-013／H-009）：訊號固定才能把部位管理的價值和方向預測分開；同一套交易、同一成本、同一槓桿上限，並以事前預算對齊與事後波動對齊兩種尺度報告"
+          ]
+        ]
+      },
+      "sha256": "67a1c422390fb4d81908204da94c675edf2ec0901cfcb2ed95fb90930c03a1bb"
+    },
+    {
+      "path": "數據/STRATEGY_RESEARCH_2026_11.md",
+      "hits": {
+        "symptoms": [
+          [
+            130,
+            "| 組合 A | +1.0R（盤整時幾乎不交易） | 20 |"
+          ],
+          [
+            164,
+            "| `h1_runner_v1.py` | H1 C Demo runner（`--dry-run` 只計分不下單） |"
+          ],
+          [
+            258,
+            "5. **同時公布的合成**：S = 同一 R 所有有效事件 u 的**平均**（以不同 event_id 計，同一 event_id 只算一次）。平均讓 S 永遠在 [−3, 3]，重複或相關事件不會讓 S 無限放大。沒有任何有效事件時不交易。"
+          ],
+          [
+            259,
+            "6. **方向**：S ≥ +1.0 → 做空黃金；S ≤ −1.0 → 做多黃金；|S| < 1.0 → 不交易。門檻只有這一個值。"
+          ],
+          [
+            267,
+            "| 同時公布、方向抵消 | 非農、失業率、平均時薪 | 非農 z=+1.5；失業率 4.3／4.1／0.1 → z=+2.0；時薪 z=0 | +1.5、+2.0、0 | +1、−1、+1 | +1.5、−2.0、0 | (1.5−2.0+0)/3 = −0.17 | 不交易 |"
+          ],
+          [
+            269,
+            "| 資料不足 | 只有 8 次歷史的事件 | — | — | — | 不進入 | 沒有其他有效事件 | 不交易 |"
+          ],
+          [
+            420,
+            "  1. 不交易；"
+          ]
+        ]
+      },
+      "sha256": "3c8b783d786c62e8dca138c15143e74b6e4b3d9a43c2e087668b4d8ddbc00cf9"
+    },
+    {
+      "path": "數據/修改回覆.md",
+      "hits": {
+        "symptoms": [
+          [
+            490,
+            "- 缺值、修訂列、z = 0、歷史不足、標準差 0 的處理都寫明了。手算例包含：數值上升利多、數值下降利多、互相抵消（S = −0.17，不交易）、截斷、資料不足。"
+          ],
+          [
+            528,
+            "- **目前被一項資料擋住**：實際值／預期值檔 `usd_calendar_values.csv` 從來沒有匯出。腳本 `ExportUsdCalendarValues.mq5` 已在 MT5 的 Scripts 資料夾，需要你執行一次（唯讀，不下單）。"
+          ],
+          [
+            543,
+            "| 8.4 | 經濟判定：淨 Mean-R、PF、PnL、最大回撤、頻率、逐期；對照不交易、隨機方向、一律做多、gemini；沿用 AGENTS 第 6 節門檻，不放寬 |"
+          ],
+          [
+            1045,
+            "| `exp_h013_tradeability_v1.py`（新增） | 成本契約、事後標籤、只用過去資料的特徵、即時報價閘門與不交易原因、清除標籤窗口的逐月前推切分、固定小模型集合、檢定力函式。**沒有 `run()`** |"
+          ],
+          [
+            1141,
+            "- 閘門只用決策當下的報價，因閘門和因模型而不交易分開記錄；"
+          ]
+        ]
+      },
+      "sha256": "cea37db5ffad37214b2745c5737531aeaeab90c8e7dda0f0635e5944861fe777"
+    },
+    {
+      "path": "數據/修改意見.md",
+      "hits": {
+        "symptoms": [
+          [
+            564,
+            "3. **直接經濟判定**：在相同成本與風險／曝險基準下，報告淨Mean-R、PF、PnL、Max DD、交易頻率與逐期結果，並與不交易、適用的簡單基準及現行gemini比較。沿用AGENTS既有經濟／品質門檻；不足時不擅自放寬。"
+          ],
+          [
+            1064,
+            "- 正式執行仍由 `research_run_v1.py` 檢查核准及前置條件；離線 self-test 不連 MT5、不下單、不啟動歷史策略評估。"
+          ]
+        ]
+      },
+      "sha256": "85b362755832a5f0fb3566e99491bc97662b42de346dfed943b7e618ba5bae99"
+    },
+    {
+      "path": "數據/research_memory/batch_2026_11_11_e008.py",
+      "hits": {
+        "symptoms": [
+          [
+            18,
+            "    \"falsified_if\": \"2018-2023 以凍結預測做風險目標倉位與不交易濾網，在相同平均曝險下，扣除額外換手成本後 \""
+          ]
+        ]
+      },
+      "sha256": "8d033a8e04eea04475c714c4a486d7d25a9cd9e4525d9a5e39349c078909b678"
+    },
+    {
+      "path": "數據/research_memory/batch_2026_11_11_governance.py",
+      "hits": {
+        "symptoms": [
+          [
+            38,
+            "      novelty=\"以 tick 層級點差動態當成『不交易』條件，不再把微結構當 M1 方向分類器的特徵\","
+          ],
+          [
+            49,
+            "      falsified_if=\"公布後／公布前實現波動比與 |預期差| 的等級相關 <= 0，或 ±30 分鐘不交易使回放淨 R 改善 < 0.02R\","
+          ],
+          [
+            54,
+            "      novelty=\"直接評估波動預測品質與條件分布，是倉位、停損距離和不交易規則的共同基礎\","
+          ]
+        ]
+      },
+      "sha256": "7b3ac05568845f406afd65addaecb2c233929a4423d2c675ea603f7412c4b258"
+    },
+    {
+      "path": "數據/research_memory/batch_2026_11_12_e009.py",
+      "hits": {
+        "symptoms": [
+          [
+            33,
+            "                 \"（CONSTANT_NOTIONAL，runner 固定手數的對應）只作描述，各自附信賴區間。不測不交易濾網，因為它會改變交易樣本。判定只用 2024+（H1 C 在 2014-2022 擬合、\""
+          ]
+        ]
+      },
+      "sha256": "5aa40838e7b11f36ae2acebd328faafcb83b707a0e011e390944712f5fd57bf2"
+    },
+    {
+      "path": "數據/research_memory/ledger.jsonl",
+      "hits": {
+        "symptoms": [
+          [
+            31,
+            "{\"data_mining_risk\": \"medium：門檻要事先固定\", \"falsified_if\": \"點差 z 值最高 10% 時段之後 30 分鐘的實現波動比 < 1.2，或排除這些時段進場使既有策略回放淨 R 改善 < 0.02R\", \"family\": \"microstructure\", \"id\": \"H-009\", \"information_needed\": \"MT5 copy_ticks_range（僅數個月歷史；需要先累積）\", \"kind\": \"hypothesis\", \"mechanism\": \"點差擴大反映流動性提供者撤單或資訊不對稱，之後價格跳動與滑價成本上升\", \"novelty\": \"以 tick 層級點差動態當成『不交易』條件，不再把微結構當 M1 方向分類器的特徵\", \"prev_sha256\": \"4a381963f08bce6f007cf0c8bec5d8c48783ae634da155c58c91512179630af3\", \"priority_inputs\": {\"data_quality\": 3, \"economic_value\": 4, \"falsifiability\": 4, \"info_gain\": 4, \"mining_risk\": 3, \"novelty\": 5, \"simplicity\": 3}, \"seq\": 30, \"sha256\": \"fd011650d0c0c26cfda860c19cb6bfa4e0018fed518f1d7859452a3078fd3142\", \"status\": \"open\", \"tags"
+          ],
+          [
+            32,
+            "{\"data_mining_risk\": \"medium：事件清單與窗口要事先固定\", \"falsified_if\": \"公布後／公布前實現波動比與 |預期差| 的等級相關 <= 0，或 ±30 分鐘不交易使回放淨 R 改善 < 0.02R\", \"family\": \"event_volatility\", \"id\": \"H-010\", \"information_needed\": \"ExportUsdCalendarValues 匯出的實際值／預期值（待使用者在 MT5 執行）\", \"kind\": \"hypothesis\", \"mechanism\": \"排程事件前流動性收縮、公布後重新定價；預期差越大，波動越大，方向不必可預測\", \"novelty\": \"預測事件前後的波動與可交易性，而不是方向；過去只用事件時間當方向特徵\", \"prev_sha256\": \"fd011650d0c0c26cfda860c19cb6bfa4e0018fed518f1d7859452a3078fd3142\", \"priority_inputs\": {\"data_quality\": 2, \"economic_value\": 4, \"falsifiability\": 4, \"info_gain\": 4, \"mining_risk\": 3, \"novelty\": 4, \"simplicity\": 3}, \"seq\": 31, \"sha256\": \"beb2a07e3c03f180c9582d08b33047e8ce5fb03ddceb0529d0a94f069cd42ce4\", \"status\": \"ope"
+          ],
+          [
+            33,
+            "{\"data_mining_risk\": \"low：標準模型、無調參\", \"falsified_if\": \"2018-2023 HAR 的 QLIKE 不低於 EWMA（Diebold-Mariano |t| < 2）\", \"family\": \"second_moment_forecast\", \"id\": \"H-011\", \"information_needed\": \"GOLD# M5 → 日實現波動 2018+\", \"kind\": \"hypothesis\", \"mechanism\": \"波動率具有長記憶（日、週、月成分），HAR 能捕捉 EWMA 忽略的多尺度結構\", \"novelty\": \"直接評估波動預測品質與條件分布，是倉位、停損距離和不交易規則的共同基礎\", \"prev_sha256\": \"beb2a07e3c03f180c9582d08b33047e8ce5fb03ddceb0529d0a94f069cd42ce4\", \"priority_inputs\": {\"data_quality\": 5, \"economic_value\": 3, \"falsifiability\": 5, \"info_gain\": 4, \"mining_risk\": 2, \"novelty\": 4, \"simplicity\": 4}, \"seq\": 32, \"sha256\": \"0188532418f1c32fe98a842bff4d66a411aed25bc5396c3201c0175b92977c6e\", \"status\": \"open\", \"tags\": {\"information\": "
+          ],
+          [
+            56,
+            "{\"data_mining_risk\": \"medium：應用規則要在看 E-008 結果之前定義類別，參數在 E-009 預先登記時固定\", \"falsified_if\": \"2018-2023 以凍結預測做風險目標倉位與不交易濾網，在相同平均曝險下，扣除額外換手成本後 Sharpe 不高於固定風險版本，且最大回撤降低 < 10%\", \"family\": \"second_moment_decision_value\", \"id\": \"H-018\", \"information_needed\": \"E-008 的凍結預測（HAR 若成立，否則 EWMA）、既有策略的回放交易、XM 點差與 swap\", \"kind\": \"hypothesis\", \"mechanism\": \"若未來波動可預測，固定風險預算下的部位可隨之調整，並在預期波動相對點差過小時不進場\", \"novelty\": \"第二層：把 E-008 的統計預測能力和經濟價值分開檢驗；預測更準不等於可交易\", \"prev_sha256\": \"5aef97cd06ad1bbcee08ff4b741aec03182c81d391ed38acbae506736d3070de\", \"priority_inputs\": {\"data_quality\": 5, \"economic_value\": 5, \"falsifiability\": 4, \"info_gain\": 4, \"mining_risk\": 3, \"novelty\": 4, \"simplicity\": 3}, \"seq\": 55, \"sha256\": \"7dc9d6d324a"
+          ],
+          [
+            73,
+            "{\"id\": \"D-012\", \"kind\": \"decision\", \"prev_sha256\": \"24a01432ba83834d40da6d39b1bdcf3ef0cd850ad03c9744a8b542e5146a269a\", \"rationale\": \"訊號固定才能把部位管理的價值和方向預測分開；同一套交易、同一成本、同一槓桿上限，並以事前預算對齊與事後波動對齊兩種尺度報告\", \"seq\": 72, \"set_status\": {\"H-018\": \"testing\"}, \"sha256\": \"bd2894b44a181231c00ef29be2de64bf103f0c3086f45fa1b7cab8b2656b7c37\", \"statement\": \"暫停尋找新的波動預測模型。E-009（H-018）：固定 H1 C 凍結訊號與出場（TP 3／SL 1.5 ATR／48h，一次一筆），只改變進場時固定的部位大小。主要比較為巢狀設計：EWMA_RISK = 固定風險倉位 × (σ_ref/σ_EWMA) vs 固定風險（固定風險本身已以 H1 ATR 調整；審查發現直接以 EWMA 取代 ATR 主要只是按進場小時重新加權，所以改成保留同一個 ATR 停損、只加入日線 EWMA 縮放）。純目標波動（EWMA_TARGET）與固定名目（CONSTANT_NOTIONAL，runner 固定手數的對應）只作描述，各自附信賴區間。不測不交易濾網，因為它會改變交易樣本。判定只用 2024+（H1 C 在 2014-2022 擬合、2023 選門檻）；2018-2023 為樣本"
+          ]
+        ]
+      },
+      "sha256": "d614da5a8957c649958c780fc8f3c0cb2ff5b12f710490efc578ee7db6eca200"
+    },
+    {
+      "path": "數據/training_runs/20260905T153912Z_gemini_fomc_canonical_foundation_v1/report.md",
+      "hits": {
+        "symptoms": [
+          [
+            102,
+            "path and SHA-256. The expected universe is not reduced for retrieval/time ambiguity:"
+          ]
+        ]
+      },
+      "sha256": "7f8ff73481e55f50741ad3a93cd5b5579b8da14c592c3763e08d49ceffed6d39"
+    },
+    {
+      "path": "數據/training_runs/20260905T153912Z_gemini_fomc_canonical_foundation_v1/source_review_notes.md",
+      "hits": {
+        "symptoms": [
+          [
+            80,
+            "path and SHA-256. The expected universe is not reduced for retrieval/time ambiguity:"
+          ]
+        ]
+      },
+      "sha256": "50b3f13b5e6732bd6f84cd5ed26fd72de99840ede9c701be5de3ea8d24c81679"
+    },
+    {
+      "path": "數據/training_runs/20260907T112016Z_gemini_dukascopy_fx_tick_gap_adjudication_v1/training_script.py",
+      "hits": {
+        "symptoms": [
+          [
+            958,
+            "            else \"Resolve only the preserved retrieval/equivalence defects; do not train.\""
+          ]
+        ]
+      },
+      "sha256": "731a8686d4e8ff17ac4082ae9874e712621ea4c030f1965382a5ce348818e918"
+    },
+    {
+      "path": "數據/training_runs/20260907T114431Z_gemini_dukascopy_fx_tick_gap_adjudication_v1/metrics.json",
+      "hits": {
+        "symptoms": [
+          [
+            57,
+            "  \"single_next_action\": \"Resolve only the preserved retrieval/equivalence defects; do not train.\","
+          ]
+        ]
+      },
+      "sha256": "8c87cb8e563bd411d96bceedf4ba81895f1cafc700bad5a0ff259a837cbeddf9"
+    },
+    {
+      "path": "數據/training_runs/20260907T114431Z_gemini_dukascopy_fx_tick_gap_adjudication_v1/report.md",
+      "hits": {
+        "symptoms": [
+          [
+            64,
+            "  \"single_next_action\": \"Resolve only the preserved retrieval/equivalence defects; do not train.\""
+          ]
+        ]
+      },
+      "sha256": "88b173cdedb74a67d70ba31a9ac389ab378fcb51592ac23dcbb198deab200b09"
+    },
+    {
+      "path": "數據/training_runs/20260907T114431Z_gemini_dukascopy_fx_tick_gap_adjudication_v1/training_script.py",
+      "hits": {
+        "symptoms": [
+          [
+            980,
+            "            else \"Resolve only the preserved retrieval/equivalence defects; do not train.\""
+          ]
+        ]
+      },
+      "sha256": "9613252767d798f925536d95c8c646ba59ec146ef5e0901184e3bf6c6fe47d3b"
+    },
+    {
+      "path": "數據/training_runs/20260922T145335Z_gold_future_capture_certification_v1/training_script.py",
+      "hits": {
+        "RL_import": [
+          [
+            24,
+            "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\", \"MetaTrader5\", \"urllib\", \"requests\", \"http\"}"
+          ],
+          [
+            446,
+            "    if any(module.split(\".\")[0] in {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\"} or"
+          ]
+        ]
+      },
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d"
+    },
+    {
+      "path": "數據/training_runs/20260922T145335Z_gold_future_capture_certification_v1/source/gold_future_capture_certification_v1.py",
+      "hits": {
+        "RL_import": [
+          [
+            24,
+            "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\", \"MetaTrader5\", \"urllib\", \"requests\", \"http\"}"
+          ],
+          [
+            446,
+            "    if any(module.split(\".\")[0] in {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\"} or"
+          ]
+        ]
+      },
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d"
+    },
+    {
+      "path": "數據/training_runs/20260923T062510Z_gold_future_capture_enablement_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260923T062510Z_gold_future_capture_enablement_v1/source/gold_future_capture_certification_v1.py",
+      "hits": {
+        "RL_import": [
+          [
+            24,
+            "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\", \"MetaTrader5\", \"urllib\", \"requests\", \"http\"}"
+          ],
+          [
+            446,
+            "    if any(module.split(\".\")[0] in {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\"} or"
+          ]
+        ]
+      },
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d"
+    },
+    {
+      "path": "數據/training_runs/20260923T130922Z_gold_future_capture_protocol_adjudication_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260923T130922Z_gold_future_capture_protocol_adjudication_v1/source/gold_future_capture_certification_v1.py",
+      "hits": {
+        "RL_import": [
+          [
+            24,
+            "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\", \"MetaTrader5\", \"urllib\", \"requests\", \"http\"}"
+          ],
+          [
+            446,
+            "    if any(module.split(\".\")[0] in {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\"} or"
+          ]
+        ]
+      },
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d"
+    },
+    {
+      "path": "數據/training_runs/20260923T143230Z_gold_future_capture_final_readiness_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260923T143230Z_gold_future_capture_final_readiness_v1/source/gold_future_capture_certification_v1.py",
+      "hits": {
+        "RL_import": [
+          [
+            24,
+            "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\", \"MetaTrader5\", \"urllib\", \"requests\", \"http\"}"
+          ],
+          [
+            446,
+            "    if any(module.split(\".\")[0] in {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\"} or"
+          ]
+        ]
+      },
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d"
+    },
+    {
+      "path": "數據/training_runs/20260923T143514Z_gold_future_capture_final_readiness_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260923T143514Z_gold_future_capture_final_readiness_v1/source/gold_future_capture_certification_v1.py",
+      "hits": {
+        "RL_import": [
+          [
+            24,
+            "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\", \"MetaTrader5\", \"urllib\", \"requests\", \"http\"}"
+          ],
+          [
+            446,
+            "    if any(module.split(\".\")[0] in {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\"} or"
+          ]
+        ]
+      },
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d"
+    },
+    {
+      "path": "數據/training_runs/20260924T162647Z_gold_future_capture_external_attestation_and_prefix_freeze_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260924T162647Z_gold_future_capture_external_attestation_and_prefix_freeze_v1/source/gold_future_capture_certification_v1.py",
+      "hits": {
+        "RL_import": [
+          [
+            24,
+            "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\", \"MetaTrader5\", \"urllib\", \"requests\", \"http\"}"
+          ],
+          [
+            446,
+            "    if any(module.split(\".\")[0] in {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\"} or"
+          ]
+        ]
+      },
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d"
+    },
+    {
+      "path": "數據/training_runs/20260924T191927Z_gold_future_causal_context_inventory_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260925T121556Z_gold_future_empirical_time_and_context_certification_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260925T192109Z_gold_future_native_context_and_current_regime_activation_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260926T132949Z_gold_future_holdout_feature_eligibility_and_continuous_capture_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260926T133327Z_gold_future_holdout_feature_eligibility_and_continuous_capture_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260926T172402Z_gold_future_capture_pause_adjudication_and_resume_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260926T195350Z_gold_future_fresh_market_resume_certification_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260927T030706Z_gold_healthy_idle_and_manual_training_launcher_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260927T030932Z_gold_healthy_idle_and_manual_training_launcher_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260927T173244Z_gold_manual_s4_secondary_retrain_workflow_v1/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20260927T173244Z_gold_manual_s4_secondary_retrain_workflow_v1/source/drl_train_candidate.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.callbacks import BaseCallback"
+          ],
+          [
+            14,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            262,
+            "    model = PPO("
+          ],
+          [
+            283,
+            "    best_model = PPO.load(model_path, device=train_device)"
+          ],
+          [
+            296,
+            "        current_model = PPO.load(PPO_MODEL_PATH, device=train_device)"
+          ]
+        ],
+        "symptoms": [
+          [
+            34,
+            "TOTAL_TIMESTEPS = 500_000"
+          ],
+          [
+            274,
+            "    print(f\"Training candidate for {TOTAL_TIMESTEPS:,} steps...\")"
+          ],
+          [
+            275,
+            "    model.learn(total_timesteps=TOTAL_TIMESTEPS, callback=callback)"
+          ]
+        ]
+      },
+      "sha256": "8452fe54921dad32d9af0f77b203b78d67bed765eb4e832f39f2c8ed171fd762"
+    },
+    {
+      "path": "數據/training_runs/20261004T152035Z_gold_s4_secondary_improvement_v4_label_objective_infrastructure/source/drl_trading_v2.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ],
+          [
+            384,
+            "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+          ],
+          [
+            385,
+            "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+          ],
+          [
+            388,
+            "        print(\"Starting a new PPO model...\")"
+          ],
+          [
+            389,
+            "        model = PPO("
+          ]
+        ],
+        "symptoms": [
+          [
+            402,
+            "    model.learn(total_timesteps=ADDITIONAL_TIMESTEPS, reset_num_timesteps=reset_num_timesteps)"
+          ]
+        ],
+        "hardware": [
+          [
+            353,
+            "        print(f\"CUDA is visible but failed a tensor test: {exc}\")"
+          ],
+          [
+            381,
+            "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+          ]
+        ]
+      },
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767"
+    },
+    {
+      "path": "數據/training_runs/20261004T152035Z_gold_s4_secondary_improvement_v4_label_objective_infrastructure/source/drl_train_candidate.py",
+      "hits": {
+        "RL_import": [
+          [
+            12,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            13,
+            "from stable_baselines3.common.callbacks import BaseCallback"
+          ],
+          [
+            14,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            262,
+            "    model = PPO("
+          ],
+          [
+            283,
+            "    best_model = PPO.load(model_path, device=train_device)"
+          ],
+          [
+            296,
+            "        current_model = PPO.load(PPO_MODEL_PATH, device=train_device)"
+          ]
+        ],
+        "symptoms": [
+          [
+            34,
+            "TOTAL_TIMESTEPS = 500_000"
+          ],
+          [
+            274,
+            "    print(f\"Training candidate for {TOTAL_TIMESTEPS:,} steps...\")"
+          ],
+          [
+            275,
+            "    model.learn(total_timesteps=TOTAL_TIMESTEPS, callback=callback)"
+          ]
+        ]
+      },
+      "sha256": "8452fe54921dad32d9af0f77b203b78d67bed765eb4e832f39f2c8ed171fd762"
+    },
+    {
+      "path": "數據/_archive_20260514/legacy_scripts/drl_trading_v1.py",
+      "hits": {
+        "RL_import": [
+          [
+            5,
+            "from stable_baselines3 import PPO"
+          ],
+          [
+            6,
+            "from stable_baselines3.common.vec_env import DummyVecEnv"
+          ],
+          [
+            12,
+            "# --- 1. 強化學習交易環境 (The Sandbox) ---"
+          ],
+          [
+            104,
+            "print(\"Next steps: 1. Generate Expert Predictions. 2. Start PPO Training on GPU.\")"
+          ]
+        ]
+      },
+      "sha256": "eed5a121017991f4c7297788e5a38fb86e2d09044d33b11557d0fdd7483e3e99"
+    }
+  ],
+  "rl_python": [
+    {
+      "path": "數據/audit_gold_s4_untouched_availability_v1.py",
+      "sha256": "ec6dc7ebff03e53ec713e5dc4cce4f14c17bfbc445a69402de836518899591b0",
+      "constants": {
+        "AUDIT_VERSION": "gold_s4_untouched_availability_audit_v1",
+        "TIMEFRAMES": [
+          "M1",
+          "Daily",
+          "H12",
+          "H8",
+          "H6",
+          "H4",
+          "H3",
+          "H2",
+          "H1",
+          "M30",
+          "M20",
+          "M15",
+          "M12",
+          "M10",
+          "M6",
+          "M5",
+          "M4",
+          "M3",
+          "M2",
+          "Weekly",
+          "Monthly"
+        ],
+        "RAW_COLUMNS": [
+          "OPEN",
+          "HIGH",
+          "LOW",
+          "CLOSE"
+        ],
+        "SKIP_DIRS": [
+          "node_modules",
+          ".venv",
+          "venv",
+          "__pycache__",
+          ".git"
+        ],
+        "TEXT_EXTENSIONS": [
+          ".ps1",
+          ".txt",
+          ".py",
+          ".md",
+          ".json",
+          ".yml",
+          ".yaml"
+        ],
+        "MAX_EVIDENCE_EXAMPLES": 200,
+        "BANNED_MODULES": [
+          "MetaTrader5",
+          "sklearn",
+          "gymnasium",
+          "torch",
+          "xgboost",
+          "stable_baselines3",
+          "lightgbm"
+        ],
+        "FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK",
+          "Daily_TREND",
+          "H12_TREND",
+          "H1_TREND",
+          "H2_TREND",
+          "H3_TREND",
+          "H4_TREND",
+          "H6_TREND",
+          "H8_TREND",
+          "M10_TREND",
+          "M12_TREND",
+          "M15_TREND",
+          "M20_TREND",
+          "M2_TREND",
+          "M30_TREND",
+          "M3_TREND",
+          "M4_TREND",
+          "M5_TREND",
+          "M6_TREND",
+          "Monthly_TREND",
+          "Weekly_TREND"
+        ],
+        "FROZEN_SOURCE_HASHES": {
+          "training_runs/20260903T071729Z_gemini_execution_aligned_label_v1/training_script.py": "9e436e4fe723eb8ad354f5f27a342b60d051c5c71d533f523871b381fc7012c6",
+          "barrier_research_suite.py": "e9b0f84e0aedff532b0d24c5845191d724a7dc44ade15d928fe0a24b7c1341af",
+          "drl_trading_v2.py": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+          "drl_train_candidate.py": "8452fe54921dad32d9af0f77b203b78d67bed765eb4e832f39f2c8ed171fd762",
+          "barrier_final_train.py": "a221bda6c61fa89bde0592453de7a8ac84efb80f06b74e7686b872484e2edee5",
+          "barrier_classifier_strategy.py": "a743d15b90321e4d933e4657abd185922bb280b36ec48612b6f1688afb909174",
+          "strategy_grid_search.py": "ad0c49c9a605718b90df49d0afb565b66af7bd3f3e9e68153dbd386be6663403",
+          "gold_gemini_execution_semantics_v1.py": "fc540b959a9fdec6fafed9acce58d70b0e57261b53d6f57c81b2cb7c3e976757",
+          "gold_recent_walk_forward.py": "cf14bbd97e88632ae53cadaabf5e3341f844f5096e8dd0493f8f96a4bf810334",
+          "gemini.py": "0ccb4a66c54981e3b207e0f20db1ca64a3f8d76ebe8a74784d1b9b6102fc4b07",
+          "gold_gemini_incumbent_robustness_v1.py": "adb83d97bc4bf7a44140da30f14b469425de3266b93544c6dd43e92f4ed0ae5f",
+          "gold_generation11_execution_aligned.py": "adabda7a5ed4fdd4a7c12a5f95e83835df191da102639295510cf93ebf0344fe",
+          "gold_short_rule_research.py": "fdf9262784a60a3a284b06a4fdc00b90ffe0a01d926fc552c562d7936015f7bb",
+          "gold_regime_experts_walk_forward.py": "905c5a2397e8cabc2b1d538c91ed60d97f73cb4b55578af95b996d065fc51694",
+          "gold_long_model_optimization.py": "3c91e18776f38822dd0b5ebc8e031718019aeb318888e2dcee09c83e0d89ef75",
+          "gold_long_recent_walk_forward.py": "575b56a8a6d526a0102904dc873bac3a70d7569ac09c656720bfd76def768280",
+          "gold_regime_experts_iterative.py": "914a1404a99a7a52def92d0fe3bca35ba9da6a1864d156368aec2b9a5b124a21",
+          "gold_rolling_champion.py": "1bfe529c44ca59019cc864a998ec128931c121d577c43bc3befa7e743ba560da",
+          "gold_generation8_residual_walk_forward.py": "470b0085b820d6ef53f80cd149fdc3bc5afcf2a3996207c68af5363df3a42f83",
+          "gold_expected_r_walk_forward.py": "7cd87b364644ab88441055662e18bc1dbe19ef4fb5ee9ebfdef121aa2fe37e2e",
+          "gold_expected_r_champion.py": "ae91fed8968b0d29b963d51ccf9b5f04eff63e4847f4bfbd50989b4b10c74ff9",
+          "gold_gemini_core_gate_v1.py": "ae31c09af94466bf5deeafae4800b2e3a580dfeb31564b1123be69887f57932c"
+        },
+        "ARCHIVES": {
+          "discovery": [
+            "20260915T151723Z_gold_independent_secondary_classifier_v1",
+            "522b9a8f477e23a79a9200905667b386747bb4fc9e7e40c66a2bdadd4ba19f4f"
+          ],
+          "confirmation": [
+            "20260919T124853Z_gold_secondary_s4_confirmation_v1",
+            "e075573581250b97bc9108d2ae0679b547d88fcd1663c3ca19f3b88265b091ac"
+          ]
+        },
+        "READ_ONLY_GIT_COMMANDS": [
+          "cat-file",
+          "rev-parse",
+          "rev-list",
+          "status"
+        ]
+      },
+      "lines": 851
+    },
+    {
+      "path": "數據/drl_backtest.py",
+      "sha256": "e2e508dd17ab16960c455f8de3ec3114dd17e56c562e3bb04b4aefc980984eea",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 285
+    },
+    {
+      "path": "數據/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/drl_train_candidate.py",
+      "sha256": "8452fe54921dad32d9af0f77b203b78d67bed765eb4e832f39f2c8ed171fd762",
+      "constants": {
+        "CURRENT_EXPERT_PREFIX": "gold_mtf",
+        "TOTAL_TIMESTEPS": 500000,
+        "EVAL_FREQ": 100000,
+        "VAL_START_RATIO": 0.8,
+        "VAL_END_RATIO": 0.85,
+        "MIN_VAL_TRADES": 3,
+        "AUTO_PROMOTE": false
+      },
+      "lines": 322
+    },
+    {
+      "path": "數據/gold_future_capture_certification_v1.py",
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d",
+      "constants": {
+        "BANNED_MODULES": [
+          "MetaTrader5",
+          "sklearn",
+          "urllib",
+          "http",
+          "torch",
+          "requests",
+          "xgboost",
+          "stable_baselines3",
+          "lightgbm"
+        ],
+        "FORBIDDEN_FIELDS": [
+          "realized_r",
+          "secondary_score",
+          "drawdown",
+          "b0_score",
+          "entry_price",
+          "strategy_return",
+          "mean_r",
+          "signal_score",
+          "trade_count",
+          "exit_price",
+          "wins",
+          "prediction",
+          "probability",
+          "profit_factor",
+          "pnl",
+          "win_rate",
+          "trades_per_day",
+          "losses"
+        ],
+        "UNKNOWN": [
+          "",
+          "UNKNOWN",
+          "NOT_SET",
+          "TODO",
+          "UNRESOLVED",
+          "N/A",
+          "TBD",
+          "NULL"
+        ],
+        "RELEASE_HASHES": {
+          "execution_spec_gold_future_capture_certification_v1.json": "e9f489af6294076b2986965672993b8941aab7d28ba63557d26ba3f93334a370",
+          "gold_future_capture_manifest_schema_v1.json": "26d158735af2fffff3bbebad87cb93c463bb35e89405dec9f92e1f51c6409a38",
+          "gold_future_capture_source_attestation_template_v1.json": "7d703729183ca1b98b22bbb7964362d0dacc1eec571c35039f75c53ed84c00bf",
+          "gold_future_capture_timezone_attestation_template_v1.json": "225ffa9bf4b8c0e369f739d571488bd06367c5f242544fe13e0eeac4ddbec428",
+          "gold_future_capture_activation_template_v1.json": "c629d28a8e9a511a13fbb263538043bb7372c32a703a834318ce9e0b72718251"
+        },
+        "READ_ONLY_GIT_COMMANDS": [
+          "cat-file",
+          "rev-parse",
+          "rev-list",
+          "status"
+        ]
+      },
+      "lines": 1012
+    },
+    {
+      "path": "數據/gold_future_holdout_data_foundation_v1.py",
+      "sha256": "854c5e0584c69950ba7b9a80217083b8421cea3beed62b45179cc68cfe6487f1",
+      "constants": {
+        "SPEC_SHA256": "993e40b207d2085ab40895f345d658a9c3d27a581ab27d1c5e55b1a0545651ae",
+        "BANNED_MODULES": [
+          "MetaTrader5",
+          "sklearn",
+          "torch",
+          "xgboost",
+          "stable_baselines3",
+          "lightgbm"
+        ],
+        "RAW_COLUMNS": [
+          "CLOSE",
+          "OPEN",
+          "LOW",
+          "HIGH"
+        ],
+        "FORBIDDEN_FIELDS": [
+          "drawdown",
+          "mean_r",
+          "signal_score",
+          "trade_count",
+          "wins",
+          "prediction",
+          "probability",
+          "profit_factor",
+          "pnl",
+          "win_rate",
+          "trades_per_day",
+          "losses"
+        ],
+        "TEXT_SUFFIXES": [
+          ".toml",
+          ".ps1",
+          ".txt",
+          ".py",
+          ".md",
+          ".ini",
+          ".json",
+          ".yml",
+          ".yaml"
+        ],
+        "READ_ONLY_GIT_COMMANDS": [
+          "cat-file",
+          "rev-parse",
+          "rev-list",
+          "status"
+        ]
+      },
+      "lines": 716
+    },
+    {
+      "path": "數據/training_runs/20260922T145335Z_gold_future_capture_certification_v1/training_script.py",
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d",
+      "constants": {
+        "BANNED_MODULES": [
+          "MetaTrader5",
+          "sklearn",
+          "urllib",
+          "http",
+          "torch",
+          "requests",
+          "xgboost",
+          "stable_baselines3",
+          "lightgbm"
+        ],
+        "FORBIDDEN_FIELDS": [
+          "realized_r",
+          "secondary_score",
+          "drawdown",
+          "b0_score",
+          "entry_price",
+          "strategy_return",
+          "mean_r",
+          "signal_score",
+          "trade_count",
+          "exit_price",
+          "wins",
+          "prediction",
+          "probability",
+          "profit_factor",
+          "pnl",
+          "win_rate",
+          "trades_per_day",
+          "losses"
+        ],
+        "UNKNOWN": [
+          "",
+          "UNKNOWN",
+          "NOT_SET",
+          "TODO",
+          "UNRESOLVED",
+          "N/A",
+          "TBD",
+          "NULL"
+        ],
+        "RELEASE_HASHES": {
+          "execution_spec_gold_future_capture_certification_v1.json": "e9f489af6294076b2986965672993b8941aab7d28ba63557d26ba3f93334a370",
+          "gold_future_capture_manifest_schema_v1.json": "26d158735af2fffff3bbebad87cb93c463bb35e89405dec9f92e1f51c6409a38",
+          "gold_future_capture_source_attestation_template_v1.json": "7d703729183ca1b98b22bbb7964362d0dacc1eec571c35039f75c53ed84c00bf",
+          "gold_future_capture_timezone_attestation_template_v1.json": "225ffa9bf4b8c0e369f739d571488bd06367c5f242544fe13e0eeac4ddbec428",
+          "gold_future_capture_activation_template_v1.json": "c629d28a8e9a511a13fbb263538043bb7372c32a703a834318ce9e0b72718251"
+        },
+        "READ_ONLY_GIT_COMMANDS": [
+          "cat-file",
+          "rev-parse",
+          "rev-list",
+          "status"
+        ]
+      },
+      "lines": 1012
+    },
+    {
+      "path": "數據/training_runs/20260922T145335Z_gold_future_capture_certification_v1/source/gold_future_capture_certification_v1.py",
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d",
+      "constants": {
+        "BANNED_MODULES": [
+          "MetaTrader5",
+          "sklearn",
+          "urllib",
+          "http",
+          "torch",
+          "requests",
+          "xgboost",
+          "stable_baselines3",
+          "lightgbm"
+        ],
+        "FORBIDDEN_FIELDS": [
+          "realized_r",
+          "secondary_score",
+          "drawdown",
+          "b0_score",
+          "entry_price",
+          "strategy_return",
+          "mean_r",
+          "signal_score",
+          "trade_count",
+          "exit_price",
+          "wins",
+          "prediction",
+          "probability",
+          "profit_factor",
+          "pnl",
+          "win_rate",
+          "trades_per_day",
+          "losses"
+        ],
+        "UNKNOWN": [
+          "",
+          "UNKNOWN",
+          "NOT_SET",
+          "TODO",
+          "UNRESOLVED",
+          "N/A",
+          "TBD",
+          "NULL"
+        ],
+        "RELEASE_HASHES": {
+          "execution_spec_gold_future_capture_certification_v1.json": "e9f489af6294076b2986965672993b8941aab7d28ba63557d26ba3f93334a370",
+          "gold_future_capture_manifest_schema_v1.json": "26d158735af2fffff3bbebad87cb93c463bb35e89405dec9f92e1f51c6409a38",
+          "gold_future_capture_source_attestation_template_v1.json": "7d703729183ca1b98b22bbb7964362d0dacc1eec571c35039f75c53ed84c00bf",
+          "gold_future_capture_timezone_attestation_template_v1.json": "225ffa9bf4b8c0e369f739d571488bd06367c5f242544fe13e0eeac4ddbec428",
+          "gold_future_capture_activation_template_v1.json": "c629d28a8e9a511a13fbb263538043bb7372c32a703a834318ce9e0b72718251"
+        },
+        "READ_ONLY_GIT_COMMANDS": [
+          "cat-file",
+          "rev-parse",
+          "rev-list",
+          "status"
+        ]
+      },
+      "lines": 1012
+    },
+    {
+      "path": "數據/training_runs/20260923T062510Z_gold_future_capture_enablement_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260923T062510Z_gold_future_capture_enablement_v1/source/gold_future_capture_certification_v1.py",
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d",
+      "constants": {
+        "BANNED_MODULES": [
+          "MetaTrader5",
+          "sklearn",
+          "urllib",
+          "http",
+          "torch",
+          "requests",
+          "xgboost",
+          "stable_baselines3",
+          "lightgbm"
+        ],
+        "FORBIDDEN_FIELDS": [
+          "realized_r",
+          "secondary_score",
+          "drawdown",
+          "b0_score",
+          "entry_price",
+          "strategy_return",
+          "mean_r",
+          "signal_score",
+          "trade_count",
+          "exit_price",
+          "wins",
+          "prediction",
+          "probability",
+          "profit_factor",
+          "pnl",
+          "win_rate",
+          "trades_per_day",
+          "losses"
+        ],
+        "UNKNOWN": [
+          "",
+          "UNKNOWN",
+          "NOT_SET",
+          "TODO",
+          "UNRESOLVED",
+          "N/A",
+          "TBD",
+          "NULL"
+        ],
+        "RELEASE_HASHES": {
+          "execution_spec_gold_future_capture_certification_v1.json": "e9f489af6294076b2986965672993b8941aab7d28ba63557d26ba3f93334a370",
+          "gold_future_capture_manifest_schema_v1.json": "26d158735af2fffff3bbebad87cb93c463bb35e89405dec9f92e1f51c6409a38",
+          "gold_future_capture_source_attestation_template_v1.json": "7d703729183ca1b98b22bbb7964362d0dacc1eec571c35039f75c53ed84c00bf",
+          "gold_future_capture_timezone_attestation_template_v1.json": "225ffa9bf4b8c0e369f739d571488bd06367c5f242544fe13e0eeac4ddbec428",
+          "gold_future_capture_activation_template_v1.json": "c629d28a8e9a511a13fbb263538043bb7372c32a703a834318ce9e0b72718251"
+        },
+        "READ_ONLY_GIT_COMMANDS": [
+          "cat-file",
+          "rev-parse",
+          "rev-list",
+          "status"
+        ]
+      },
+      "lines": 1012
+    },
+    {
+      "path": "數據/training_runs/20260923T130922Z_gold_future_capture_protocol_adjudication_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260923T130922Z_gold_future_capture_protocol_adjudication_v1/source/gold_future_capture_certification_v1.py",
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d",
+      "constants": {
+        "BANNED_MODULES": [
+          "MetaTrader5",
+          "sklearn",
+          "urllib",
+          "http",
+          "torch",
+          "requests",
+          "xgboost",
+          "stable_baselines3",
+          "lightgbm"
+        ],
+        "FORBIDDEN_FIELDS": [
+          "realized_r",
+          "secondary_score",
+          "drawdown",
+          "b0_score",
+          "entry_price",
+          "strategy_return",
+          "mean_r",
+          "signal_score",
+          "trade_count",
+          "exit_price",
+          "wins",
+          "prediction",
+          "probability",
+          "profit_factor",
+          "pnl",
+          "win_rate",
+          "trades_per_day",
+          "losses"
+        ],
+        "UNKNOWN": [
+          "",
+          "UNKNOWN",
+          "NOT_SET",
+          "TODO",
+          "UNRESOLVED",
+          "N/A",
+          "TBD",
+          "NULL"
+        ],
+        "RELEASE_HASHES": {
+          "execution_spec_gold_future_capture_certification_v1.json": "e9f489af6294076b2986965672993b8941aab7d28ba63557d26ba3f93334a370",
+          "gold_future_capture_manifest_schema_v1.json": "26d158735af2fffff3bbebad87cb93c463bb35e89405dec9f92e1f51c6409a38",
+          "gold_future_capture_source_attestation_template_v1.json": "7d703729183ca1b98b22bbb7964362d0dacc1eec571c35039f75c53ed84c00bf",
+          "gold_future_capture_timezone_attestation_template_v1.json": "225ffa9bf4b8c0e369f739d571488bd06367c5f242544fe13e0eeac4ddbec428",
+          "gold_future_capture_activation_template_v1.json": "c629d28a8e9a511a13fbb263538043bb7372c32a703a834318ce9e0b72718251"
+        },
+        "READ_ONLY_GIT_COMMANDS": [
+          "cat-file",
+          "rev-parse",
+          "rev-list",
+          "status"
+        ]
+      },
+      "lines": 1012
+    },
+    {
+      "path": "數據/training_runs/20260923T143230Z_gold_future_capture_final_readiness_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260923T143230Z_gold_future_capture_final_readiness_v1/source/gold_future_capture_certification_v1.py",
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d",
+      "constants": {
+        "BANNED_MODULES": [
+          "MetaTrader5",
+          "sklearn",
+          "urllib",
+          "http",
+          "torch",
+          "requests",
+          "xgboost",
+          "stable_baselines3",
+          "lightgbm"
+        ],
+        "FORBIDDEN_FIELDS": [
+          "realized_r",
+          "secondary_score",
+          "drawdown",
+          "b0_score",
+          "entry_price",
+          "strategy_return",
+          "mean_r",
+          "signal_score",
+          "trade_count",
+          "exit_price",
+          "wins",
+          "prediction",
+          "probability",
+          "profit_factor",
+          "pnl",
+          "win_rate",
+          "trades_per_day",
+          "losses"
+        ],
+        "UNKNOWN": [
+          "",
+          "UNKNOWN",
+          "NOT_SET",
+          "TODO",
+          "UNRESOLVED",
+          "N/A",
+          "TBD",
+          "NULL"
+        ],
+        "RELEASE_HASHES": {
+          "execution_spec_gold_future_capture_certification_v1.json": "e9f489af6294076b2986965672993b8941aab7d28ba63557d26ba3f93334a370",
+          "gold_future_capture_manifest_schema_v1.json": "26d158735af2fffff3bbebad87cb93c463bb35e89405dec9f92e1f51c6409a38",
+          "gold_future_capture_source_attestation_template_v1.json": "7d703729183ca1b98b22bbb7964362d0dacc1eec571c35039f75c53ed84c00bf",
+          "gold_future_capture_timezone_attestation_template_v1.json": "225ffa9bf4b8c0e369f739d571488bd06367c5f242544fe13e0eeac4ddbec428",
+          "gold_future_capture_activation_template_v1.json": "c629d28a8e9a511a13fbb263538043bb7372c32a703a834318ce9e0b72718251"
+        },
+        "READ_ONLY_GIT_COMMANDS": [
+          "cat-file",
+          "rev-parse",
+          "rev-list",
+          "status"
+        ]
+      },
+      "lines": 1012
+    },
+    {
+      "path": "數據/training_runs/20260923T143514Z_gold_future_capture_final_readiness_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260923T143514Z_gold_future_capture_final_readiness_v1/source/gold_future_capture_certification_v1.py",
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d",
+      "constants": {
+        "BANNED_MODULES": [
+          "MetaTrader5",
+          "sklearn",
+          "urllib",
+          "http",
+          "torch",
+          "requests",
+          "xgboost",
+          "stable_baselines3",
+          "lightgbm"
+        ],
+        "FORBIDDEN_FIELDS": [
+          "realized_r",
+          "secondary_score",
+          "drawdown",
+          "b0_score",
+          "entry_price",
+          "strategy_return",
+          "mean_r",
+          "signal_score",
+          "trade_count",
+          "exit_price",
+          "wins",
+          "prediction",
+          "probability",
+          "profit_factor",
+          "pnl",
+          "win_rate",
+          "trades_per_day",
+          "losses"
+        ],
+        "UNKNOWN": [
+          "",
+          "UNKNOWN",
+          "NOT_SET",
+          "TODO",
+          "UNRESOLVED",
+          "N/A",
+          "TBD",
+          "NULL"
+        ],
+        "RELEASE_HASHES": {
+          "execution_spec_gold_future_capture_certification_v1.json": "e9f489af6294076b2986965672993b8941aab7d28ba63557d26ba3f93334a370",
+          "gold_future_capture_manifest_schema_v1.json": "26d158735af2fffff3bbebad87cb93c463bb35e89405dec9f92e1f51c6409a38",
+          "gold_future_capture_source_attestation_template_v1.json": "7d703729183ca1b98b22bbb7964362d0dacc1eec571c35039f75c53ed84c00bf",
+          "gold_future_capture_timezone_attestation_template_v1.json": "225ffa9bf4b8c0e369f739d571488bd06367c5f242544fe13e0eeac4ddbec428",
+          "gold_future_capture_activation_template_v1.json": "c629d28a8e9a511a13fbb263538043bb7372c32a703a834318ce9e0b72718251"
+        },
+        "READ_ONLY_GIT_COMMANDS": [
+          "cat-file",
+          "rev-parse",
+          "rev-list",
+          "status"
+        ]
+      },
+      "lines": 1012
+    },
+    {
+      "path": "數據/training_runs/20260924T162647Z_gold_future_capture_external_attestation_and_prefix_freeze_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260924T162647Z_gold_future_capture_external_attestation_and_prefix_freeze_v1/source/gold_future_capture_certification_v1.py",
+      "sha256": "60e9384a0e101265d0fc3f7322ac0be214d4fed9f15bf9cd5d7f0095e0afc29d",
+      "constants": {
+        "BANNED_MODULES": [
+          "MetaTrader5",
+          "sklearn",
+          "urllib",
+          "http",
+          "torch",
+          "requests",
+          "xgboost",
+          "stable_baselines3",
+          "lightgbm"
+        ],
+        "FORBIDDEN_FIELDS": [
+          "realized_r",
+          "secondary_score",
+          "drawdown",
+          "b0_score",
+          "entry_price",
+          "strategy_return",
+          "mean_r",
+          "signal_score",
+          "trade_count",
+          "exit_price",
+          "wins",
+          "prediction",
+          "probability",
+          "profit_factor",
+          "pnl",
+          "win_rate",
+          "trades_per_day",
+          "losses"
+        ],
+        "UNKNOWN": [
+          "",
+          "UNKNOWN",
+          "NOT_SET",
+          "TODO",
+          "UNRESOLVED",
+          "N/A",
+          "TBD",
+          "NULL"
+        ],
+        "RELEASE_HASHES": {
+          "execution_spec_gold_future_capture_certification_v1.json": "e9f489af6294076b2986965672993b8941aab7d28ba63557d26ba3f93334a370",
+          "gold_future_capture_manifest_schema_v1.json": "26d158735af2fffff3bbebad87cb93c463bb35e89405dec9f92e1f51c6409a38",
+          "gold_future_capture_source_attestation_template_v1.json": "7d703729183ca1b98b22bbb7964362d0dacc1eec571c35039f75c53ed84c00bf",
+          "gold_future_capture_timezone_attestation_template_v1.json": "225ffa9bf4b8c0e369f739d571488bd06367c5f242544fe13e0eeac4ddbec428",
+          "gold_future_capture_activation_template_v1.json": "c629d28a8e9a511a13fbb263538043bb7372c32a703a834318ce9e0b72718251"
+        },
+        "READ_ONLY_GIT_COMMANDS": [
+          "cat-file",
+          "rev-parse",
+          "rev-list",
+          "status"
+        ]
+      },
+      "lines": 1012
+    },
+    {
+      "path": "數據/training_runs/20260924T191927Z_gold_future_causal_context_inventory_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260925T121556Z_gold_future_empirical_time_and_context_certification_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260925T192109Z_gold_future_native_context_and_current_regime_activation_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260926T132949Z_gold_future_holdout_feature_eligibility_and_continuous_capture_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260926T133327Z_gold_future_holdout_feature_eligibility_and_continuous_capture_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260926T172402Z_gold_future_capture_pause_adjudication_and_resume_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260926T195350Z_gold_future_fresh_market_resume_certification_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260927T030706Z_gold_healthy_idle_and_manual_training_launcher_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260927T030932Z_gold_healthy_idle_and_manual_training_launcher_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260927T173244Z_gold_manual_s4_secondary_retrain_workflow_v1/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20260927T173244Z_gold_manual_s4_secondary_retrain_workflow_v1/source/drl_train_candidate.py",
+      "sha256": "8452fe54921dad32d9af0f77b203b78d67bed765eb4e832f39f2c8ed171fd762",
+      "constants": {
+        "CURRENT_EXPERT_PREFIX": "gold_mtf",
+        "TOTAL_TIMESTEPS": 500000,
+        "EVAL_FREQ": 100000,
+        "VAL_START_RATIO": 0.8,
+        "VAL_END_RATIO": 0.85,
+        "MIN_VAL_TRADES": 3,
+        "AUTO_PROMOTE": false
+      },
+      "lines": 322
+    },
+    {
+      "path": "數據/training_runs/20261004T152035Z_gold_s4_secondary_improvement_v4_label_objective_infrastructure/source/drl_trading_v2.py",
+      "sha256": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+      "constants": {
+        "DATA_DIR": "D:\\XM\\數據",
+        "INITIAL_BALANCE": 10000,
+        "SPREAD_POINTS": 30,
+        "LABEL_LOOKAHEAD": 90,
+        "TARGET_ATR_MULT": 4.0,
+        "EXPERT_TRAIN_END_RATIO": 0.7,
+        "RL_TRAIN_END_RATIO": 0.85,
+        "MAX_HOLD_TICKS": 240,
+        "STOP_LOSS_PRICE": -0.2,
+        "TAKE_PROFIT_PRICE": null,
+        "PPO_MODEL_PATH": "gold_ppo_commander",
+        "CONTINUE_EXISTING_PPO": false,
+        "ADDITIONAL_TIMESTEPS": 1000000,
+        "ENTRY_SIGNAL_THRESHOLD": 0.4,
+        "ENTRY_EDGE_THRESHOLD": 0.03,
+        "IDLE_PENALTY": 0.001,
+        "MISSED_SIGNAL_PENALTY": 0.2,
+        "ENTRY_BONUS": 0.15,
+        "TARGET_ENTRY_BONUS": 0.12,
+        "TARGET_WAIT_PENALTY": 0.08,
+        "TARGET_WRONG_PENALTY": 0.12,
+        "WRONG_DIRECTION_PENALTY": 0.08,
+        "INVALID_ACTION_PENALTY": 0.03,
+        "OPEN_ACTION_COST": 0.002,
+        "PRICE_CHANGE_REWARD_SCALE": 1.0,
+        "HOLD_TIME_PENALTY": 0.001,
+        "HOLD_TIME_POWER": 0.7,
+        "BASE_FEATURES": [
+          "M1_RSI",
+          "ATR",
+          "MACD_HIST",
+          "BB_WIDTH",
+          "BIAS_20",
+          "BODY_PCT",
+          "ROC_5",
+          "VOLA_RATIO",
+          "HOUR_SIN",
+          "HOUR_COS",
+          "DAY_OF_WEEK"
+        ]
+      },
+      "lines": 405
+    },
+    {
+      "path": "數據/training_runs/20261004T152035Z_gold_s4_secondary_improvement_v4_label_objective_infrastructure/source/drl_train_candidate.py",
+      "sha256": "8452fe54921dad32d9af0f77b203b78d67bed765eb4e832f39f2c8ed171fd762",
+      "constants": {
+        "CURRENT_EXPERT_PREFIX": "gold_mtf",
+        "TOTAL_TIMESTEPS": 500000,
+        "EVAL_FREQ": 100000,
+        "VAL_START_RATIO": 0.8,
+        "VAL_END_RATIO": 0.85,
+        "MIN_VAL_TRADES": 3,
+        "AUTO_PROMOTE": false
+      },
+      "lines": 322
+    },
+    {
+      "path": "數據/_archive_20260514/legacy_scripts/drl_trading_v1.py",
+      "sha256": "eed5a121017991f4c7297788e5a38fb86e2d09044d33b11557d0fdd7483e3e99",
+      "constants": {},
+      "lines": 104
+    }
+  ]
+}

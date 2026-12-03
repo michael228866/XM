@@ -1,0 +1,1811 @@
+{
+  "unreachable_counts": {
+    "blob": 229,
+    "tree": 41,
+    "commit": 5
+  },
+  "commits": [
+    "20cf0c0769bac35c6ee6d4685b1d8bd5c40056a0 2026-11-17T18:31:16+08:00 2026-11-17T18:31:16+08:00 WIP on main: 39a2fa6 research D-022：E-015 判讀（H-023 supported 待使用者核准；進場 C95、出場 E95x×2、即時報價閘門），O-021；研究結論待核准列為執行阻擋",
+    "13da88554fd5a5541358eccf6e9c3e9430cc73ec 2026-09-14T00:12:21+08:00 2026-09-14T00:12:21+08:00 Archive CFTC GOLD COT direct-feature failure",
+    "8a61b28d6849cf8e2131c5f3815a3753862a29c2 2026-09-03T23:51:14+08:00 2026-09-03T23:51:14+08:00 Archive macro event timing data-readiness failure",
+    "7c6c75b5b07e6815fd4474e3f703f92280c747a8 2026-11-17T18:31:16+08:00 2026-11-17T18:31:16+08:00 index on main: 39a2fa6 research D-022：E-015 判讀（H-023 supported 待使用者核准；進場 C95、出場 E95x×2、即時報價閘門），O-021；研究結論待核准列為執行阻擋",
+    "823de1709cee0775d32c73b1dabc9cfe1ecb2289 2026-08-31T00:42:10+08:00 2026-08-31T00:42:10+08:00 Add walk-forward validation skill"
+  ],
+  "blobs": [
+    {
+      "oid": "4c805a5113d4e9698bc3a9e384efc99c61505004",
+      "size": 329200,
+      "paths": [
+        "precious_metals_axis_research/xpt_xpd_extended_timeframe_results.csv",
+        "xpt_xpd_extended_timeframe_results.csv"
+      ]
+    },
+    {
+      "oid": "d60082b6d2577a865fb66c1ea86a0bb473ddad35",
+      "size": 994999,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_H2_202101040000_202605281600.csv\"",
+        "XPTUSD#_H2_202101040000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "4582499781c1cff0d70d710908ad8efb0cd28c25",
+      "size": 28378,
+      "paths": []
+    },
+    {
+      "oid": "4b02b35a778f31c4223279ae60180ad185ef5462",
+      "size": 319650,
+      "paths": [
+        "precious_metals_axis_research/silver_h1_stress_optimized_results.csv",
+        "silver_h1_stress_optimized_results.csv"
+      ]
+    },
+    {
+      "oid": "56822f336074a37f8e31b88c03d1c3abaff8b78c",
+      "size": 11196041,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_M10_202101040100_202605281620.csv\"",
+        "XPTUSD#_M10_202101040100_202605281620.csv"
+      ]
+    },
+    {
+      "oid": "9882e384af96981fc1c39957d11a90f555c1fc7f",
+      "size": 561702,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_H6_201708280000_202605281200.csv\"",
+        "XAUEUR#_H6_201708280000_202605281200.csv"
+      ]
+    },
+    {
+      "oid": "584411af14a38ea7f8ca43b280ac67e82d20c576",
+      "size": 5713,
+      "paths": [
+        "axis_shared_gold_xaueur_results.json",
+        "precious_metals_axis_research/axis_shared_gold_xaueur_results.json"
+      ]
+    },
+    {
+      "oid": "95046874a9f7152cd2cc09eca588b94e7a90c85d",
+      "size": 25230,
+      "paths": [
+        "four_metal_forward_paper_logger.py",
+        "precious_metals_axis_research/four_metal_forward_paper_logger.py"
+      ]
+    },
+    {
+      "oid": "c044a025b705955163c17700398f382101b7e146",
+      "size": 51085334,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_M3_201401020000_202605281621.csv\"",
+        "SILVER#_M3_201401020000_202605281621.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "cc84452a9d65c79602a3a8381f193d5940681890",
+      "size": 1679,
+      "paths": [
+        "codex_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "cdc4e980a6cb6bc2946b1d98ec61d7f5b1167df1",
+      "size": 23563,
+      "paths": [
+        "composite_training_status.json",
+        "precious_metals_axis_research/composite_training_status.json"
+      ]
+    },
+    {
+      "oid": "3985eea6dcc950e7b1f184d81ba4d314806d120f",
+      "size": 13095033,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_M12_201401020000_202605281624.csv\"",
+        "SILVER#_M12_201401020000_202605281624.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "84c6e6962ab90e62bee14bb9b176c2bdacb1745f",
+      "size": 511553,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_H4_202101040000_202605281600.csv\"",
+        "XPDUSD#_H4_202101040000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "ba869c52ca83dfd63ad0a3a71dbd7242b7695f55",
+      "size": 838493,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_H4_201708280000_202605281600.csv\"",
+        "XAUEUR#_H4_201708280000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "0cc7ab4addf8161020958cdfd3e4ebb9fd5d0700",
+      "size": 183994244,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_M1_201708280000_202605281626.csv\"",
+        "XAUEUR#_M1_201708280000_202605281626.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "1b472217aef3153cf5978c7adfe2d08cbc2ee6d4",
+      "size": 28157279,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_M4_202101040100_202605281624.csv\"",
+        "XPDUSD#_M4_202101040100_202605281624.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "2307308edd01f59fdc8623eb3e557348446e4b3b",
+      "size": 7624933,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_M15_202101040100_202605281615.csv\"",
+        "XPDUSD#_M15_202101040100_202605281615.csv"
+      ]
+    },
+    {
+      "oid": "70c70b0cdfc819badaeb8c0845a316cc6e7b6c93",
+      "size": 4548724,
+      "paths": [
+        "precious_metals_axis_research/xpt_xpd_extended_timeframe_results.json",
+        "xpt_xpd_extended_timeframe_results.json"
+      ]
+    },
+    {
+      "oid": "92076be7db63129cace17d2ad6b27bf464b28c20",
+      "size": 1505,
+      "paths": [
+        "codex_state.json"
+      ]
+    },
+    {
+      "oid": "ad073c27fb9fc070e8f12a34918ef9aa9c2df3ab",
+      "size": 27790219,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_M4_202101040100_202605281628.csv\"",
+        "XPTUSD#_M4_202101040100_202605281628.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "d287f56cf040c4062a3522ea72384ff05b0639d9",
+      "size": 178265,
+      "paths": [
+        "four_metal_forward_signal_log.csv",
+        "precious_metals_axis_research/four_metal_forward_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "9c886579d5e35037a14e8971f8e242fed12f4ef7",
+      "size": 109579624,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_M1_202101040100_202605281630.csv\"",
+        "XPTUSD#_M1_202101040100_202605281630.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "5309192a34c01a718598b4828c4cc035d894d4b4",
+      "size": 6848,
+      "paths": [
+        "each_metal_mtf_reference_results.csv",
+        "precious_metals_axis_research/each_metal_mtf_reference_results.csv"
+      ]
+    },
+    {
+      "oid": "76099c4b1570f3dd269d55807e097368f780a5ba",
+      "size": 2459,
+      "paths": [
+        "axis_symbol_smoke_results.csv",
+        "precious_metals_axis_research/axis_symbol_smoke_results.csv"
+      ]
+    },
+    {
+      "oid": "95c900c1204400235f0069508f32a7f18eadcfef",
+      "size": 32644,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_Weekly_201401050000_202605240000.csv\"",
+        "SILVER#_Weekly_201401050000_202605240000.csv"
+      ]
+    },
+    {
+      "oid": "ad49cd0fe1dbecb766992571a62566b0a7e334f9",
+      "size": 26314699,
+      "paths": [
+        "precious_metals_axis_research/xpt_xpd_main_candidate_results.json",
+        "xpt_xpd_main_candidate_results.json"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "cfc92e088a3319996d4d3c5ea340f3aac2d032d8",
+      "size": 86587,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_H3_202509170900_202605281500.csv\"",
+        "GAUCNH#_H3_202509170900_202605281500.csv"
+      ]
+    },
+    {
+      "oid": "300acd97644fad58da4c6e26c116836f8db56443",
+      "size": 1276218,
+      "paths": [
+        "codex_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "a40a35a191ae18f112ac2de1a330f41420dcb23b",
+      "size": 470472,
+      "paths": [
+        "precious_metals_axis_research/xpd_h12_alternate_target_xgb.json",
+        "xpd_h12_alternate_target_xgb.json"
+      ]
+    },
+    {
+      "oid": "b48a9a6adc295661b08edb6d8f2187564bf33139",
+      "size": 798,
+      "paths": [
+        ".gitignore"
+      ]
+    },
+    {
+      "oid": "310b95ee40dfaa74e0d7c489cd362d6d6511c3f9",
+      "size": 8754,
+      "paths": []
+    },
+    {
+      "oid": "d10ba1aaff16166d9dcdb440f9c71b1a90ca4776",
+      "size": 2412908,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_M6_202509171036_202605281630.csv\"",
+        "GAUCNH#_M6_202509171036_202605281630.csv"
+      ]
+    },
+    {
+      "oid": "3f4c84a95c5f89a0eb34e05a637e2201c613e2ad",
+      "size": 252534,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_H8_202101040000_202605281600.csv\"",
+        "XPTUSD#_H8_202101040000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "d0cc57666fdbfe8b2142d726ed59dba3a08aaf6b",
+      "size": 14085,
+      "paths": []
+    },
+    {
+      "oid": "310d9f0727880f7c6d6fdafcfa3d174ac6ae895a",
+      "size": 3758,
+      "paths": [
+        "four_metal_forward_trade_log.csv",
+        "precious_metals_axis_research/four_metal_forward_trade_log.csv"
+      ]
+    },
+    {
+      "oid": "594d0e02a36f1ba26a018a1006c995d53b4e39dd",
+      "size": 7486995,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_M15_202101040100_202605281615.csv\"",
+        "XPTUSD#_M15_202101040100_202605281615.csv"
+      ]
+    },
+    {
+      "oid": "b00dab156ef05f20888694c31b8a1c27c7739807",
+      "size": 2947663,
+      "paths": [
+        "precious_metals_axis_research/xpt_h4_fold_coverage_results.csv",
+        "xpt_h4_fold_coverage_results.csv"
+      ]
+    },
+    {
+      "oid": "c6cd14df98d5d4b69dbd3176df2482f3f6b62b1d",
+      "size": 7839089,
+      "paths": [
+        "precious_metals_axis_research/training_profile_optimization_results.json",
+        "training_profile_optimization_results.json"
+      ]
+    },
+    {
+      "oid": "f64d211c32ba69db168bd55cf1c5b72d20075b34",
+      "size": 9425758,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_M20_201708280000_202605281620.csv\"",
+        "XAUEUR#_M20_201708280000_202605281620.csv"
+      ]
+    },
+    {
+      "oid": "688e6a90caec97e36fbc055fc8d9154bc759d5ca",
+      "size": 2300,
+      "paths": [
+        "four_metal_forward_signal_log.csv",
+        "precious_metals_axis_research/four_metal_forward_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "6c0eb26b32bf6e48c68b30565c455f3ef08b9e90",
+      "size": 44226,
+      "paths": [],
+      "RL_hits": [
+        [
+          54,
+          "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"MetaTrader5\", \"gymnasium\", \"stable_baselines3\"}"
+        ]
+      ]
+    },
+    {
+      "oid": "c20e793baea09b8388a727b1fcf789a52ee7eedc",
+      "size": 25823200,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_M6_201401020000_202605281624.csv\"",
+        "SILVER#_M6_201401020000_202605281624.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "0b4f8938c2105190eaaeb4fe441719ce565cc14b",
+      "size": 1269,
+      "paths": [
+        "four_metal_forward_state.json",
+        "precious_metals_axis_research/four_metal_forward_state.json"
+      ]
+    },
+    {
+      "oid": "4d4f9141cb590d8f89ce5f62d4a8664a73f56775",
+      "size": 501857,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_H4_202101040000_202605281600.csv\"",
+        "XPTUSD#_H4_202101040000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "4e4f339cc174cb31edd8744f4a0e7baaf5702715",
+      "size": 12794,
+      "paths": [
+        "README.md",
+        "precious_metals_axis_research/README.md"
+      ]
+    },
+    {
+      "oid": "99cf1e2a8aeab01b7c75c77ed6a8326594e6bb00",
+      "size": 72556,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_Daily_202101040000_202605280000.csv\"",
+        "XPTUSD#_Daily_202101040000_202605280000.csv"
+      ]
+    },
+    {
+      "oid": "af8f56809fd32718e05796da57ebc2d8826f9ea4",
+      "size": 156,
+      "paths": []
+    },
+    {
+      "oid": "b48fc5c23592381a42a59b0a7c71b36cf80a6234",
+      "size": 10488,
+      "paths": []
+    },
+    {
+      "oid": "e04f4c8fdbc66d078368322d7ca6c0135a80a65e",
+      "size": 1506,
+      "paths": [
+        "codex_state.json"
+      ]
+    },
+    {
+      "oid": "f0cfe57a2d73a6655cff85dc14bff7c90c46f723",
+      "size": 1897340,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_H1_202101040100_202605281600.csv\"",
+        "XPTUSD#_H1_202101040100_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "54d01fa56caa6e6017654bdfd3f44b19376cfad0",
+      "size": 3942,
+      "paths": [
+        "axis_timeframe_smoke_results.csv",
+        "precious_metals_axis_research/axis_timeframe_smoke_results.csv"
+      ]
+    },
+    {
+      "oid": "6410c2ba6ada9640c7a068f138476f4b30ec9681",
+      "size": 17960014,
+      "paths": [
+        "precious_metals_axis_research/silver_xaueur_readiness_optimized_results.json",
+        "silver_xaueur_readiness_optimized_results.json"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "8e508766a13662a339b5a03d103f9b5a859a297b",
+      "size": 26170,
+      "paths": [
+        "gemini_before_high_profit_20260528_214507.py",
+        "high_win_profit_research/live_backups/gemini_before_high_profit_20260528_214507.py",
+        "live_backups/gemini_before_high_profit_20260528_214507.py"
+      ]
+    },
+    {
+      "oid": "95104619731277cf3e6879741daabdbf0d4ed9dd",
+      "size": 315802,
+      "paths": [
+        "precious_metals_axis_research/xaueur_m5_cost_aware_results.csv",
+        "xaueur_m5_cost_aware_results.csv"
+      ]
+    },
+    {
+      "oid": "3c11be2f3f16383317d96bf5f67156846b6de99c",
+      "size": 24945,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_Weekly_201708270000_202605240000.csv\"",
+        "XAUEUR#_Weekly_201708270000_202605240000.csv"
+      ]
+    },
+    {
+      "oid": "fd919c0e46ef709e6f53757f05b3aca2ff75e46e",
+      "size": 1269,
+      "paths": [
+        "four_metal_forward_state.json",
+        "precious_metals_axis_research/four_metal_forward_state.json"
+      ]
+    },
+    {
+      "oid": "40923369af51d78c17bdf7c36450bad2c4123010",
+      "size": 150632409,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_M1_201401020000_202605281623.csv\"",
+        "SILVER#_M1_201401020000_202605281623.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "9953632190a249c7dd38dd606f92c8ae536b2b31",
+      "size": 1505,
+      "paths": [
+        "codex_state.json"
+      ]
+    },
+    {
+      "oid": "a6135acbe802e4657aab83ddb11c54072dcd8a7d",
+      "size": 3512,
+      "paths": [
+        "start_gemini_background.ps1"
+      ]
+    },
+    {
+      "oid": "afd36e9de8ea7cd0ce861e1e9719d0aa92c8f49c",
+      "size": 310886,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_H12_201401020000_202605281200.csv\"",
+        "SILVER#_H12_201401020000_202605281200.csv"
+      ]
+    },
+    {
+      "oid": "bf53495832fdb5268698084f59df56dfb85c60fd",
+      "size": 7294,
+      "paths": [
+        "codex_trade_log.csv"
+      ]
+    },
+    {
+      "oid": "cf13292737a07d7a3ffd5c077f6ceb4620cc6489",
+      "size": 2027,
+      "paths": [
+        "axis_shared_model_results.csv",
+        "precious_metals_axis_research/axis_shared_model_results.csv"
+      ]
+    },
+    {
+      "oid": "48543495fb566ae8e8e666479f6c60144c02a4dd",
+      "size": 4794297,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_M3_202509171039_202605281630.csv\"",
+        "GAUCNH#_M3_202509171039_202605281630.csv"
+      ]
+    },
+    {
+      "oid": "75d4083a691ba6fa7333545159723bb4c8db4fc2",
+      "size": 3686,
+      "paths": []
+    },
+    {
+      "oid": "77d420984becc0c358f796905d974087d052f5f5",
+      "size": 1329,
+      "paths": []
+    },
+    {
+      "oid": "88d4aed792e8417f5585f37b5cd425b921c849c4",
+      "size": 1455475,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_M10_202509171040_202605281630.csv\"",
+        "GAUCNH#_M10_202509171040_202605281630.csv"
+      ]
+    },
+    {
+      "oid": "9754c2be1408893627d768b2b2b70bd9d711ad87",
+      "size": 6053073,
+      "paths": [
+        "all_metals_h1_shared_results.json",
+        "precious_metals_axis_research/all_metals_h1_shared_results.json"
+      ]
+    },
+    {
+      "oid": "a7547af2805ef47d8697951966d4a01250085956",
+      "size": 18429,
+      "paths": []
+    },
+    {
+      "oid": "b1d42ef3ad1312b4c6d156ebd76458e1b8e2abaa",
+      "size": 421962,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_H8_201708280000_202605281600.csv\"",
+        "XAUEUR#_H8_201708280000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "be141691bd1ae3e4d4c42b49c6f1c2313a20f383",
+      "size": 1505,
+      "paths": [
+        "codex_state.json"
+      ]
+    },
+    {
+      "oid": "12959c6e4d1d7a886d017e852e3e988806a01db0",
+      "size": 64995,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_H4_202509170800_202605281600.csv\"",
+        "GAUCNH#_H4_202509170800_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "2715232fb89cb617efded0dd5f22e21393688b4a",
+      "size": 1269,
+      "paths": [
+        "four_metal_forward_state.json",
+        "precious_metals_axis_research/four_metal_forward_state.json"
+      ]
+    },
+    {
+      "oid": "a555480211b38a77f14fba53c6af2b69d4b08e9f",
+      "size": 15647201,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_M10_201401020000_202605281620.csv\"",
+        "SILVER#_M10_201401020000_202605281620.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "d8952028a16a6029432c8d039f474d98766916a6",
+      "size": 3604153,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_M4_202509171040_202605281628.csv\"",
+        "GAUCNH#_M4_202509171040_202605281628.csv"
+      ]
+    },
+    {
+      "oid": "e2157bfe67dae1ca5a70f7374bb91a809a045911",
+      "size": 762,
+      "paths": [
+        "codex_trade_log.csv"
+      ]
+    },
+    {
+      "oid": "52162d90c73ad43b10eb6c27dfed9df1848074a0",
+      "size": 1036353,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_H3_201401020000_202605281500.csv\"",
+        "SILVER#_H3_201401020000_202605281500.csv"
+      ]
+    },
+    {
+      "oid": "e1966d2dd6d742d1b0b265c9a9495a39821358a6",
+      "size": 74222,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_Daily_202101040000_202605280000.csv\"",
+        "XPDUSD#_Daily_202101040000_202605280000.csv"
+      ]
+    },
+    {
+      "oid": "e7963c3e8d702259ccb7094d2d43c47d5d4ee1c2",
+      "size": 32406,
+      "paths": []
+    },
+    {
+      "oid": "ee96851e67c2bc4e37f431adba868d7969be0541",
+      "size": 7171951,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_M2_202509171040_202605281630.csv\"",
+        "GAUCNH#_M2_202509171040_202605281630.csv"
+      ]
+    },
+    {
+      "oid": "fb1658123166965a25d472ae5547a684ee13c736",
+      "size": 68078,
+      "paths": [
+        "each_metal_custom_results.json",
+        "precious_metals_axis_research/each_metal_custom_results.json"
+      ]
+    },
+    {
+      "oid": "1957361eb2af8f84dc5470c4482fc491cbe5ff4f",
+      "size": 16968,
+      "paths": []
+    },
+    {
+      "oid": "6e577ef62516bd2089ab8044dee9d40c18bdbcd7",
+      "size": 213818,
+      "paths": [
+        "codex_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "73d78bae3c1a7af737e32c21c7800bffb61daac4",
+      "size": 29491504,
+      "paths": [
+        "precious_metals_axis_research/silver_h1_stress_fold2_refine_results.json",
+        "silver_h1_stress_fold2_refine_results.json"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "47188a2a7a4ec21ac514a86b6cb8e4be6e259b1c",
+      "size": 15251,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_Weekly_202101030000_202605240000.csv\"",
+        "XPDUSD#_Weekly_202101030000_202605240000.csv"
+      ]
+    },
+    {
+      "oid": "dd98a8d0453b93899eac2d96b6d1e008bb3569ba",
+      "size": 1214836,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_M12_202509171036_202605281624.csv\"",
+        "GAUCNH#_M12_202509171036_202605281624.csv"
+      ]
+    },
+    {
+      "oid": "741968bed98f5fcaf0cf364558f807f1b3813f6b",
+      "size": 30892384,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_M5_201401020000_202605281620.csv\"",
+        "SILVER#_M5_201401020000_202605281620.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "2fda70d1a5175d38b3c61fbeef60f7e4bdf21a1a",
+      "size": 2134,
+      "paths": [
+        "codex_state.json"
+      ]
+    },
+    {
+      "oid": "3c5bc485e89460c4e7c90ab5fd302ff5b101dde9",
+      "size": 129085,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_H2_202509171000_202605281600.csv\"",
+        "GAUCNH#_H2_202509171000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "689bc0408394eef0b2178949606f9d2865eea2d5",
+      "size": 8932,
+      "paths": [
+        "gemini_trade_history.csv"
+      ]
+    },
+    {
+      "oid": "751bf1b5f5330f6039e421b995522e2824843670",
+      "size": 550288,
+      "paths": [
+        "four_metal_forward_signal_log.csv",
+        "precious_metals_axis_research/four_metal_forward_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "a39b67546606c03e0ea5b8fa2d49425e985a0680",
+      "size": 2889330,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_M5_202509171040_202605281630.csv\"",
+        "GAUCNH#_M5_202509171040_202605281630.csv"
+      ]
+    },
+    {
+      "oid": "d5dbd5dd4350e5fa8aa05cbd291603d07b183b96",
+      "size": 11395388,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_M10_202101040100_202605281620.csv\"",
+        "XPDUSD#_M10_202101040100_202605281620.csv"
+      ]
+    },
+    {
+      "oid": "989cf6e224ab0b57505924d8a163e73eab96782c",
+      "size": 189177,
+      "paths": [
+        "codex_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "989cd152b5a7f23604eb3c22391817518dec71ef",
+      "size": 1014320,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_H2_202101040000_202605281600.csv\"",
+        "XPDUSD#_H2_202101040000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "129defe47a02fa4d320f985179cf5f4a7bb53680",
+      "size": 1272,
+      "paths": [
+        "four_metal_forward_state.json",
+        "precious_metals_axis_research/four_metal_forward_state.json"
+      ]
+    },
+    {
+      "oid": "315ddc0f8ad26ac6e6a5ab45a05e2e749f961d72",
+      "size": 1435,
+      "paths": [
+        "axis_shared_gold_xaueur_results.csv",
+        "precious_metals_axis_research/axis_shared_gold_xaueur_results.csv"
+      ]
+    },
+    {
+      "oid": "33dde5ed6684da2e5f4e4b94d08511ed1dd1e963",
+      "size": 1035100,
+      "paths": [
+        "precious_metals_axis_research/silver_regime_readiness_results.csv",
+        "silver_regime_readiness_results.csv"
+      ]
+    },
+    {
+      "oid": "4f9d2c8e979d2e79d4eb677a90dad8f1868c5ca8",
+      "size": 105837119,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_M1_202101040100_202605281627.csv\"",
+        "XPDUSD#_M1_202101040100_202605281627.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "7b5d169d26c9db0c414dcf157951a5fcea62b423",
+      "size": 14127,
+      "paths": [
+        "four_metal_forward_signal_log.csv",
+        "precious_metals_axis_research/four_metal_forward_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "0b5e6994b950b16ed67ee15630f7b738b31e4b6d",
+      "size": 2037,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_Weekly_202509140000_202605240000.csv\"",
+        "GAUCNH#_Weekly_202509140000_202605240000.csv"
+      ]
+    },
+    {
+      "oid": "961eb0e035f7f84905921b1ccf06255b949d2473",
+      "size": 159029,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_Daily_201401020000_202605280000.csv\"",
+        "SILVER#_Daily_201401020000_202605280000.csv"
+      ]
+    },
+    {
+      "oid": "041f888f42083a104c830e0ab7c14e201ee0a0b9",
+      "size": 92582562,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_M2_201708280000_202605281626.csv\"",
+        "XAUEUR#_M2_201708280000_202605281626.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "41dfaf3b92a9ed9823eab58dabeceee819829863",
+      "size": 1501,
+      "paths": [
+        "codex_state.json"
+      ]
+    },
+    {
+      "oid": "695f8dc0244918d174ee3c1ace475fc3aebd8649",
+      "size": 543,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_Monthly_202509010000_202605010000.csv\"",
+        "GAUCNH#_Monthly_202509010000_202605010000.csv"
+      ]
+    },
+    {
+      "oid": "78df72edbe9397c429eb259f600f25b2bd21925b",
+      "size": 173912,
+      "paths": [
+        "four_metal_forward_signal_log.csv",
+        "precious_metals_axis_research/four_metal_forward_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "7d5fdfab5dc72fbc654842d102b6591898ed7db2",
+      "size": 22604602,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_M5_202101040100_202605281625.csv\"",
+        "XPDUSD#_M5_202101040100_202605281625.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "bb5f707fc670918a874a50a0aa7433d7063c321e",
+      "size": 478516,
+      "paths": [
+        "precious_metals_axis_research/silver_h1_stress_fold2_refine_results.csv",
+        "silver_h1_stress_fold2_refine_results.csv"
+      ]
+    },
+    {
+      "oid": "4be01021b8fe939fbb990f0f6cc07a39c6ec0886",
+      "size": 12534747,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_M15_201708280000_202605281615.csv\"",
+        "XAUEUR#_M15_201708280000_202605281615.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "e260ea6a2988ed5b0d5dce746966793c606acadb",
+      "size": 3011281,
+      "paths": [
+        "long_tf_cost_smoke_results.csv",
+        "precious_metals_axis_research/long_tf_cost_smoke_results.csv"
+      ]
+    },
+    {
+      "oid": "25e175c1c48edeae49314da733a2de3f91c34c21",
+      "size": 203951,
+      "paths": [
+        "codex_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "5da15b015b7a4fd343f1d384c678e110be41dffe",
+      "size": 5632320,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_M20_202101040100_202605281620.csv\"",
+        "XPTUSD#_M20_202101040100_202605281620.csv"
+      ]
+    },
+    {
+      "oid": "8fa1d377eac7d938c6ca9661d02c0117e1ca4d0f",
+      "size": 5352,
+      "paths": [
+        "four_metal_forward_trade_log.csv",
+        "precious_metals_axis_research/four_metal_forward_trade_log.csv"
+      ]
+    },
+    {
+      "oid": "fee152743a4f54834ee7c7ca2350c3b5c7eaa654",
+      "size": 55249654,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_M2_202101040100_202605281630.csv\"",
+        "XPTUSD#_M2_202101040100_202605281630.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "fe61769e403f2f8f9cf2fc8450a308eef71f8f62",
+      "size": 1087024,
+      "paths": [
+        "precious_metals_axis_research/silver_xaueur_readiness_optimized_results.csv",
+        "silver_xaueur_readiness_optimized_results.csv"
+      ]
+    },
+    {
+      "oid": "05e2a0cfe1555efa0131176780db8ee54fdfeb16",
+      "size": 16786426,
+      "paths": [
+        "precious_metals_axis_research/silver_h1_stress_optimized_results.json",
+        "silver_h1_stress_optimized_results.json"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "57a2e3a1dce64426c28a37fc5367e7f78da90701",
+      "size": 3535,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_Monthly_202101010000_202605010000.csv\"",
+        "XPTUSD#_Monthly_202101010000_202605010000.csv"
+      ]
+    },
+    {
+      "oid": "7422e52fc2bb98711463ad8c981ef18419a4be5e",
+      "size": 245840,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_H1_202509171000_202605281600.csv\"",
+        "GAUCNH#_H1_202509171000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "25e3b39e1169b2adc9be00ba9259b5ce4f03c8ac",
+      "size": 33263,
+      "paths": [
+        "gemini.py"
+      ]
+    },
+    {
+      "oid": "5f63cffd16839973a4add2fc630c664a459a54b9",
+      "size": 7977316,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_M20_201401020000_202605281620.csv\"",
+        "SILVER#_M20_201401020000_202605281620.csv"
+      ]
+    },
+    {
+      "oid": "6a6310eefc19426954e311485cb19e98ae904ff9",
+      "size": 37326998,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_M3_202101040100_202605281627.csv\"",
+        "XPDUSD#_M3_202101040100_202605281627.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "81a3d2e93165aac9ba02c3871234f3c17f4472f4",
+      "size": 15641076,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_M12_201708280000_202605281624.csv\"",
+        "XAUEUR#_M12_201708280000_202605281624.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "9b63c1e8f9079b0a811d02da77bf2aa06af4fbb8",
+      "size": 61948604,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_M3_201708280000_202605281624.csv\"",
+        "XAUEUR#_M3_201708280000_202605281624.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "15247e582b325761cbb458374e80027d8757bb52",
+      "size": 172504,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_H12_202101040000_202605281200.csv\"",
+        "XPDUSD#_H12_202101040000_202605281200.csv"
+      ]
+    },
+    {
+      "oid": "27248330bb5c185950af056c1ca4433223cc793a",
+      "size": 168990,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_H12_202101040000_202605281200.csv\"",
+        "XPTUSD#_H12_202101040000_202605281200.csv"
+      ]
+    },
+    {
+      "oid": "40a4303fe9e623b19f12b7ebb8385b488c59aad0",
+      "size": 219611,
+      "paths": [
+        "codex_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "da640fa4ba091c32cac334234ae09835a29a0b13",
+      "size": 1273,
+      "paths": [
+        "four_metal_forward_state.json",
+        "precious_metals_axis_research/four_metal_forward_state.json"
+      ]
+    },
+    {
+      "oid": "e2246b4186e6d2f918c35a6d7c08a3275090afb6",
+      "size": 9841,
+      "paths": [
+        "four_metal_forward_signal_log.csv",
+        "precious_metals_axis_research/four_metal_forward_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "3ee5898e70f082f1030fdaa58b074ea3e08a5e45",
+      "size": 1114295,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_H3_201708280000_202605281500.csv\"",
+        "XAUEUR#_H3_201708280000_202605281500.csv"
+      ]
+    },
+    {
+      "oid": "62e5046053abfd4e605786a18d4264a6d7d49f8e",
+      "size": 724684,
+      "paths": [
+        "precious_metals_axis_research/xaueur_m5_optimized_results.csv",
+        "xaueur_m5_optimized_results.csv"
+      ]
+    },
+    {
+      "oid": "a025fd5d80e7e22abb088441cac06c5828e70fc0",
+      "size": 31879,
+      "paths": [
+        "gemini.py"
+      ]
+    },
+    {
+      "oid": "ada5aea99abad0b5f090d7c42d7e9daa936ac243",
+      "size": 1505,
+      "paths": [
+        "codex_state.json"
+      ]
+    },
+    {
+      "oid": "13a6c04fb0c550990dd59ca54d771202ea91c8c5",
+      "size": 711749,
+      "paths": [
+        "codex_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "97a651b4e5f9f96567402f518c016fe7fa3efc03",
+      "size": 441,
+      "paths": []
+    },
+    {
+      "oid": "66270d62ea286aeb145f2029e7c959562688d2ff",
+      "size": 667191,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_H3_202101040000_202605281500.csv\"",
+        "XPTUSD#_H3_202101040000_202605281500.csv"
+      ]
+    },
+    {
+      "oid": "f6a78afd688401e60838fbb2e1d4a80b42dfefd8",
+      "size": 10537348,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_M15_201401020000_202605281615.csv\"",
+        "SILVER#_M15_201401020000_202605281615.csv"
+      ]
+    },
+    {
+      "oid": "0c680753c62cc25a109caa16fe1fea090296a0e2",
+      "size": 43541,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_H6_202509170600_202605281200.csv\"",
+        "GAUCNH#_H6_202509170600_202605281200.csv"
+      ]
+    },
+    {
+      "oid": "19a8a374d99cff784a329c15b3b588f28af1f396",
+      "size": 5408936,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_M30_201401020000_202605281600.csv\"",
+        "SILVER#_M30_201401020000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "4ae810a7615dc0e5c0697817ae3c1b7662ab3512",
+      "size": 973152,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_M15_202509171030_202605281630.csv\"",
+        "GAUCNH#_M15_202509171030_202605281630.csv"
+      ]
+    },
+    {
+      "oid": "5e6812c6d11eeba4a30f3dde99b50b3591d2c4f0",
+      "size": 5911,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_Monthly_201708010000_202605010000.csv\"",
+        "XAUEUR#_Monthly_201708010000_202605010000.csv"
+      ]
+    },
+    {
+      "oid": "8ea89c7e8b52f13fcfc6ecaf28f06c24d329ae8a",
+      "size": 3120,
+      "paths": [
+        "install_gemini_startup_task.ps1"
+      ]
+    },
+    {
+      "oid": "986872af3547ec728536a9e11d70ef542e34b0c5",
+      "size": 39679427,
+      "paths": [
+        "precious_metals_axis_research/xpt_h4_fold_coverage_results.json",
+        "xpt_h4_fold_coverage_results.json"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "b628c82d7e4f18873d22394057f6098772168553",
+      "size": 432696,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_H8_201401020000_202605281600.csv\"",
+        "SILVER#_H8_201401020000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "c1a815a880c1ca37cef8a39b7f6e9df27c2c99b6",
+      "size": 22269082,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_M5_202101040100_202605281625.csv\"",
+        "XPTUSD#_M5_202101040100_202605281625.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "0ca9cca5d088547c37f14f02a104bb6f83cf28f6",
+      "size": 12230,
+      "paths": []
+    },
+    {
+      "oid": "6aa98b18fcc848dc38fb88a629eb993b5e2fbc39",
+      "size": 41180491,
+      "paths": [
+        "precious_metals_axis_research/xpd_alternate_target_exit_results.json",
+        "xpd_alternate_target_exit_results.json"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "026aa1b6255472df26cbfaf9ee9a8fa8e3354275",
+      "size": 3170167,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_H1_201708280000_202605281600.csv\"",
+        "XAUEUR#_H1_201708280000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "4bea700ff779d90b8aad7aa305f5f7ef4a379f01",
+      "size": 1893002,
+      "paths": [
+        "precious_metals_axis_research/silver_h1_cost_optimized_results.json",
+        "silver_h1_cost_optimized_results.json"
+      ]
+    },
+    {
+      "oid": "856a73b1804d002d034c179f0b136a6232a63298",
+      "size": 20761110,
+      "paths": [
+        "precious_metals_axis_research/silver_regime_refine_results.json",
+        "silver_regime_refine_results.json"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "8aaa1248f3c34e769b2baaa1ab2a3aa4766a1ab9",
+      "size": 76184183,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_M2_201401020000_202605281622.csv\"",
+        "SILVER#_M2_201401020000_202605281622.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "ccaa1fb9e74b83d6dbafa63b624f37662a2db799",
+      "size": 1272,
+      "paths": [
+        "four_metal_forward_state.json",
+        "precious_metals_axis_research/four_metal_forward_state.json"
+      ]
+    },
+    {
+      "oid": "ea6a38aeae2ada2021ff02035f3e5fa02063bc2e",
+      "size": 730979,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_M20_202509171040_202605281620.csv\"",
+        "GAUCNH#_M20_202509171040_202605281620.csv"
+      ]
+    },
+    {
+      "oid": "f36af552321646a797dfd677dd1a7bc453189771",
+      "size": 513750,
+      "paths": [
+        "precious_metals_axis_research/training_profile_optimization_results.csv",
+        "training_profile_optimization_results.csv"
+      ]
+    },
+    {
+      "oid": "0a2bddbc69c70cca47c691f7df39dc9691e5c822",
+      "size": 7637,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_Monthly_201401010000_202605010000.csv\"",
+        "SILVER#_Monthly_201401010000_202605010000.csv"
+      ]
+    },
+    {
+      "oid": "246b1f2dca4e29826eaea9feda9d2361c76f0303",
+      "size": 342615,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_H6_202101040000_202605281200.csv\"",
+        "XPDUSD#_H6_202101040000_202605281200.csv"
+      ]
+    },
+    {
+      "oid": "27ab216b7da61aacea004a4ccffc21642ff0ee5f",
+      "size": 511425,
+      "paths": [
+        "precious_metals_axis_research/xaueur_shared_walk_forward_optimized_results.csv",
+        "xaueur_shared_walk_forward_optimized_results.csv"
+      ]
+    },
+    {
+      "oid": "556b83fc43468e9d669f4181591044ffd5199e20",
+      "size": 14907,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_Weekly_202101030000_202605240000.csv\"",
+        "XPTUSD#_Weekly_202101030000_202605240000.csv"
+      ]
+    },
+    {
+      "oid": "75eb44cd5cbf56a49d9628a088f0fdf0efa6c8a3",
+      "size": 1515986,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_H2_201401020000_202605281600.csv\"",
+        "SILVER#_H2_201401020000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "8febb3494f1879d6fbbfd5c66c5f4dc955a34227",
+      "size": 2908570,
+      "paths": [
+        "precious_metals_axis_research/xpd_alternate_target_exit_results.csv",
+        "xpd_alternate_target_exit_results.csv"
+      ]
+    },
+    {
+      "oid": "99eb5c49f3898eeef8ca145e6404efc77615b63c",
+      "size": 1944643,
+      "paths": [
+        "precious_metals_axis_research/xpt_xpd_main_candidate_results.csv",
+        "xpt_xpd_main_candidate_results.csv"
+      ]
+    },
+    {
+      "oid": "10ac5ae8ea5f9c20e66edb3a71ca11b5daafd254",
+      "size": 2569698,
+      "paths": [
+        "precious_metals_axis_research/silver_h1_walk_forward_optimized_results.json",
+        "silver_h1_walk_forward_optimized_results.json"
+      ]
+    },
+    {
+      "oid": "176c93ad01b805475b5a1f43900f8ce024b530f5",
+      "size": 1660007,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_H2_201708280000_202605281600.csv\"",
+        "XAUEUR#_H2_201708280000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "39ec02bc7a1d600ec35e3d91ab839834cc858cf8",
+      "size": 42988,
+      "paths": [
+        "each_metal_mtf_reference_results.json",
+        "precious_metals_axis_research/each_metal_mtf_reference_results.json"
+      ]
+    },
+    {
+      "oid": "526cab559a62e0ac17d763a535c9203737dc0d9b",
+      "size": 22096,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_H12_202509170000_202605281200.csv\"",
+        "GAUCNH#_H12_202509170000_202605281200.csv"
+      ]
+    },
+    {
+      "oid": "82ac79302cd654c046245e75b896c900a859c5a3",
+      "size": 3323,
+      "paths": [
+        "start_gemini_background.ps1"
+      ]
+    },
+    {
+      "oid": "632dce3886893955da8d530b9094288c09d502fa",
+      "size": 257526,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_H8_202101040000_202605281600.csv\"",
+        "XPDUSD#_H8_202101040000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "cfadd56a57e239f75ffe4e7ff785368c563492ac",
+      "size": 55369989,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_M2_202101040100_202605281626.csv\"",
+        "XPDUSD#_M2_202101040100_202605281626.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "ed6dc14ddca39c5d071f7a47ae583e07c16feb08",
+      "size": 204243,
+      "paths": [
+        "codex_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "23aea28d5a318329489ce243f6e0a1d7269b8df2",
+      "size": 18075,
+      "paths": [
+        "axis_timeframe_smoke_results.json",
+        "precious_metals_axis_research/axis_timeframe_smoke_results.json"
+      ]
+    },
+    {
+      "oid": "bd2ec6d9c79f62451c042021d609c6c33dcd2e0c",
+      "size": 121511,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_Daily_201708280000_202605280000.csv\"",
+        "XAUEUR#_Daily_201708280000_202605280000.csv"
+      ]
+    },
+    {
+      "oid": "d32e0d4f8c5af7283c77f55f3733dea19459e29b",
+      "size": 1269,
+      "paths": [
+        "four_metal_forward_state.json",
+        "precious_metals_axis_research/four_metal_forward_state.json"
+      ]
+    },
+    {
+      "oid": "696f35d789a66fb231ec3771082053091214f447",
+      "size": 3014,
+      "paths": [
+        "precious_metals_axis_research/xpd_h12_alternate_target_xgb.metadata.json",
+        "xpd_h12_alternate_target_xgb.metadata.json"
+      ]
+    },
+    {
+      "oid": "8bafff959e93213e52af5fa84e40ab53c586314f",
+      "size": 166712,
+      "paths": [
+        "four_metal_forward_signal_log.csv",
+        "precious_metals_axis_research/four_metal_forward_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "c270bc648df841dec407038a50fc94150972ad0d",
+      "size": 1272,
+      "paths": [
+        "four_metal_forward_state.json",
+        "precious_metals_axis_research/four_metal_forward_state.json"
+      ]
+    },
+    {
+      "oid": "04b1274feeb46ac14823f3bc18409b532b61f443",
+      "size": 6306057,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_M30_201708280000_202605281600.csv\"",
+        "XAUEUR#_M30_201708280000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "2e3131532b6485e55f593bef28b842bf4fb40863",
+      "size": 11589,
+      "paths": [
+        "each_metal_custom_results.csv",
+        "precious_metals_axis_research/each_metal_custom_results.csv"
+      ]
+    },
+    {
+      "oid": "7af1e8c852771dae2a3d4d4d29a723c10abd7aee",
+      "size": 7888,
+      "paths": [
+        "four_metal_forward_signal_log.csv",
+        "precious_metals_axis_research/four_metal_forward_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "8bb1cb9a30bde41e615b094e7a531e527aa4fe2c",
+      "size": 9525,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_Daily_202509170000_202605280000.csv\"",
+        "GAUCNH#_Daily_202509170000_202605280000.csv"
+      ]
+    },
+    {
+      "oid": "ac71ae53ff000e48788df5d8691ae15ccdcf64f5",
+      "size": 554307,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_H6_201401020000_202605281200.csv\"",
+        "SILVER#_H6_201401020000_202605281200.csv"
+      ]
+    },
+    {
+      "oid": "d33231e2a51fd30c8fbb56c293b350d980d5413e",
+      "size": 1283424,
+      "paths": [
+        "precious_metals_axis_research/silver_regime_refine_results.csv",
+        "silver_regime_refine_results.csv"
+      ]
+    },
+    {
+      "oid": "ecb23c118d2efdbabd3cc6dac7b672f8e2577d01",
+      "size": 32737,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_H8_202509170800_202605281600.csv\"",
+        "GAUCNH#_H8_202509170800_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "1ff39fefc85b45a6add45207f9f60775a23134cd",
+      "size": 8585,
+      "paths": [
+        "axis_shared_model_results.json",
+        "precious_metals_axis_research/axis_shared_model_results.json"
+      ]
+    },
+    {
+      "oid": "8633212ee959da88abcd1140e5e91086a8c48fca",
+      "size": 1934081,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_H1_202101040100_202605281600.csv\"",
+        "XPDUSD#_H1_202101040100_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "a6f37a19b76e60be4937a94340f3d709596de523",
+      "size": 31181,
+      "paths": [
+        "gemini_dynamic_risk_research_not_applied_20260531_000404.py",
+        "high_win_profit_research/live_backups/gemini_dynamic_risk_research_not_applied_20260531_000404.py",
+        "live_backups/gemini_dynamic_risk_research_not_applied_20260531_000404.py"
+      ]
+    },
+    {
+      "oid": "b0b3d978d98cf9683dd1b30b9957bdbcbc9b8f24",
+      "size": 18586058,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_M6_202101040100_202605281624.csv\"",
+        "XPTUSD#_M6_202101040100_202605281624.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "bfb31f0413c58374671488db0dd6d23aa181c6d8",
+      "size": 26935,
+      "paths": [
+        "gemini.py"
+      ]
+    },
+    {
+      "oid": "df736316548c16bcd22c34c4dd915d48c44a8823",
+      "size": 9515305,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_M12_202101040100_202605281624.csv\"",
+        "XPDUSD#_M12_202101040100_202605281624.csv"
+      ]
+    },
+    {
+      "oid": "54f4843910717e9593c8a7b354a93e1a9bb2fa87",
+      "size": 36960474,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_M3_202101040100_202605281630.csv\"",
+        "XPTUSD#_M3_202101040100_202605281630.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "83f4c1c63f2840107f5c7e630d836fe991888598",
+      "size": 18883507,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_M6_202101040100_202605281624.csv\"",
+        "XPDUSD#_M6_202101040100_202605281624.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "9074496855fdecbce1d33e34682055fa52709622",
+      "size": 794998,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_H4_201401020000_202605281600.csv\"",
+        "SILVER#_H4_201401020000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "96f4995be7e094af43a69c381380ca68eee66102",
+      "size": 336213,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_H6_202101040000_202605281200.csv\"",
+        "XPTUSD#_H6_202101040000_202605281200.csv"
+      ]
+    },
+    {
+      "oid": "bbf4a8d9ed93f94e26c103503a309b956a022f8d",
+      "size": 1505,
+      "paths": [
+        "codex_state.json"
+      ]
+    },
+    {
+      "oid": "2cf5633e9fe3aa7d98c29c4ea17717d45b938eff",
+      "size": 31557,
+      "paths": [
+        "codex.py"
+      ]
+    },
+    {
+      "oid": "3135f5a796a52fdf6dd0704e5561bc0427aa9d57",
+      "size": 18926125,
+      "paths": [
+        "precious_metals_axis_research/silver_regime_readiness_results.json",
+        "silver_regime_readiness_results.json"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "2376f9cd6be56d14c2678534705dba9607d4e14c",
+      "size": 45513,
+      "paths": []
+    },
+    {
+      "oid": "66365fc106a95ee1b5a0d627a9f7743ba03f6287",
+      "size": 372317,
+      "paths": [
+        "precious_metals_axis_research/silver_h1_cost_optimized_results.csv",
+        "silver_h1_cost_optimized_results.csv"
+      ]
+    },
+    {
+      "oid": "7ef65ac947ac203ea95ef292f57be945d7e94100",
+      "size": 3604388,
+      "paths": [
+        "precious_metals_axis_research/xaueur_m5_optimized_results.json",
+        "xaueur_m5_optimized_results.json"
+      ]
+    },
+    {
+      "oid": "eab6272d64e2333bd037ee4437cb924db2cfb104",
+      "size": 679797,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_H3_202101040000_202605281500.csv\"",
+        "XPDUSD#_H3_202101040000_202605281500.csv"
+      ]
+    },
+    {
+      "oid": "0ab75aa5930659550681aee0c6c863096dddbb30",
+      "size": 1508,
+      "paths": []
+    },
+    {
+      "oid": "1a38c3b37dc40767a36672adc09a662d172bd8e7",
+      "size": 38479871,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_M4_201401020000_202605281620.csv\"",
+        "SILVER#_M4_201401020000_202605281620.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "1cf84c5d389daba50d0cd13526b3a3b8c9435f53",
+      "size": 3839128,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_M30_202101040100_202605281600.csv\"",
+        "XPDUSD#_M30_202101040100_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "cc7819b575fd0a17d416834b9d7cb79c856311d9",
+      "size": 3314,
+      "paths": [
+        "precious_metals_axis_research/xpt_h4_fold_coverage_xgb.metadata.json",
+        "xpt_h4_fold_coverage_xgb.metadata.json"
+      ]
+    },
+    {
+      "oid": "fc78c0e6e21e70ea0c72cc7621a557a2c42ce851",
+      "size": 39813,
+      "paths": [
+        "gemini.py"
+      ]
+    },
+    {
+      "oid": "2e39225a07b6ff25dd9450d567ded9843b8db649",
+      "size": 3768688,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_M30_202101040100_202605281600.csv\"",
+        "XPTUSD#_M30_202101040100_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "7db9e1eb22a61e14db6dc71bf91bdbf53dcd15f4",
+      "size": 771890,
+      "paths": [
+        "precious_metals_axis_research/xpt_h4_fold_coverage_xgb.json",
+        "xpt_h4_fold_coverage_xgb.json"
+      ]
+    },
+    {
+      "oid": "8c397a29b4b736c86c3c95fafb15ab3d5822ae1f",
+      "size": 46565240,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_M4_201708280000_202605281624.csv\"",
+        "XAUEUR#_M4_201708280000_202605281624.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "937913009dee959bb00c90fbf73cfb081f3de1bf",
+      "size": 9148,
+      "paths": []
+    },
+    {
+      "oid": "b279d3fd87d01933b70b2b64333f3de70c9b35dd",
+      "size": 2833173,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/SILVER#_H1_201401020000_202605281600.csv\"",
+        "SILVER#_H1_201401020000_202605281600.csv"
+      ]
+    },
+    {
+      "oid": "b3b933577f5cb3b082f0d7ba0d66101958bb3bb4",
+      "size": 14270278,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_M1_202509171041_202605281630.csv\"",
+        "GAUCNH#_M1_202509171041_202605281630.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "d1f94bbf003a3367654b419448bb49e32509e2f0",
+      "size": 115677,
+      "paths": [
+        "precious_metals_axis_research/silver_h1_walk_forward_optimized_results.csv",
+        "silver_h1_walk_forward_optimized_results.csv"
+      ]
+    },
+    {
+      "oid": "fe794b454436691584a4e1f32186f82d1a88e33c",
+      "size": 14802,
+      "paths": []
+    },
+    {
+      "oid": "c37addd6775bf184cb0d53d98bdd4102c9955cb5",
+      "size": 282141,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_H12_201708280000_202605281200.csv\"",
+        "XAUEUR#_H12_201708280000_202605281200.csv"
+      ]
+    },
+    {
+      "oid": "5afbb40a24df9b0b487cee37572e0eb2c58324a5",
+      "size": 3605,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_Monthly_202101010000_202605010000.csv\"",
+        "XPDUSD#_Monthly_202101010000_202605010000.csv"
+      ]
+    },
+    {
+      "oid": "c8bbfe518e89e9ec84203bb657db13966a17b99f",
+      "size": 18743541,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_M10_201708280000_202605281620.csv\"",
+        "XAUEUR#_M10_201708280000_202605281620.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "c8bb48b9cf0f40eef99e768d6554e8d880389344",
+      "size": 9345545,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPTUSD#_M12_202101040100_202605281624.csv\"",
+        "XPTUSD#_M12_202101040100_202605281624.csv"
+      ]
+    },
+    {
+      "oid": "ffbba3c0625d659aa920258898f848891a3b8a21",
+      "size": 1122788,
+      "paths": [
+        "all_metals_h1_shared_results.csv",
+        "precious_metals_axis_research/all_metals_h1_shared_results.csv"
+      ]
+    },
+    {
+      "oid": "693ca48e4c05fe7500ec70573bfa69f08fd446ad",
+      "size": 31138059,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_M6_201708280000_202605281624.csv\"",
+        "XAUEUR#_M6_201708280000_202605281624.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "8dfc2a21a52120cc080d79ab5538dd2e014bd7ad",
+      "size": 1272,
+      "paths": [
+        "four_metal_forward_state.json",
+        "precious_metals_axis_research/four_metal_forward_state.json"
+      ]
+    },
+    {
+      "oid": "c23cfcc76c82d097928371818aae5104950a17fd",
+      "size": 7048,
+      "paths": [
+        "codex_trade_log.csv"
+      ]
+    },
+    {
+      "oid": "fa7cc357e74a2be3628ee407599539d3d8274f7b",
+      "size": 22308,
+      "paths": []
+    },
+    {
+      "oid": "3b7dc5a06dd11f055743ade68eebf1751833bb46",
+      "size": 1532287,
+      "paths": [
+        "precious_metals_axis_research/xaueur_m5_cost_aware_results.json",
+        "xaueur_m5_cost_aware_results.json"
+      ]
+    },
+    {
+      "oid": "c67d63fec231a682cc955981318c1081cf662172",
+      "size": 37306312,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XAUEUR#_M5_201708280000_202605281625.csv\"",
+        "XAUEUR#_M5_201708280000_202605281625.csv"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "077e97fffe0887577653b83b7339f6966e8722aa",
+      "size": 5735751,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/XPDUSD#_M20_202101040100_202605281620.csv\"",
+        "XPDUSD#_M20_202101040100_202605281620.csv"
+      ]
+    },
+    {
+      "oid": "46be3f5dd4ffd30c4696598cce392248613c609d",
+      "size": 155391,
+      "paths": [
+        "four_metal_forward_signal_log.csv",
+        "precious_metals_axis_research/four_metal_forward_signal_log.csv"
+      ]
+    },
+    {
+      "oid": "55be96f69f8cfdd33bc1988019c8e881f72e0d0d",
+      "size": 488437,
+      "paths": [
+        "\"\\346\\225\\270\\346\\223\\232\\351\\233\\206/GAUCNH#_M30_202509171030_202605281630.csv\"",
+        "GAUCNH#_M30_202509171030_202605281630.csv"
+      ]
+    },
+    {
+      "oid": "793e934abe30c832984f786f59b6e4a6b8723f3f",
+      "size": 8687798,
+      "paths": [
+        "precious_metals_axis_research/xaueur_shared_walk_forward_optimized_results.json",
+        "xaueur_shared_walk_forward_optimized_results.json"
+      ]
+    },
+    {
+      "oid": "c3fe064e5ff3d903af276601c5ec9ef3aec14a84",
+      "size": 572,
+      "paths": [
+        "four_metal_forward_trade_log.csv",
+        "precious_metals_axis_research/four_metal_forward_trade_log.csv"
+      ]
+    },
+    {
+      "oid": "d33e280016aa6c0184567fa37565f6f33c48db0e",
+      "size": 14692246,
+      "paths": [
+        "long_tf_cost_smoke_results.json",
+        "precious_metals_axis_research/long_tf_cost_smoke_results.json"
+      ],
+      "skipped": "size > 12 MB; path inventory only"
+    },
+    {
+      "oid": "bb3fef8ccb85b6854d66f3184d51d33e06860394",
+      "size": 11023,
+      "paths": [
+        "axis_symbol_smoke_results.json",
+        "precious_metals_axis_research/axis_symbol_smoke_results.json"
+      ]
+    },
+    {
+      "oid": "ca7fe3c63a848a7054d8e6e66ff4cb1b142095fe",
+      "size": 4950,
+      "paths": [
+        "codex_trade_log.csv"
+      ]
+    }
+  ]
+}

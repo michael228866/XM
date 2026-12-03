@@ -1,0 +1,82 @@
+[
+  {
+    "path": "數據/_archive_20260514/backups/backup_best_sl02_20260513_141604/drl_backtest_result.png",
+    "size": 29045,
+    "ctime": "2026-05-13T14:16:04.663801+08:00",
+    "mtime": "2026-05-13T14:15:36.429281+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "6f364ad856b7b2b132dccc7ffab53f281b54b6251536e46cb2e033fafc73c918",
+    "curve_id": 1
+  },
+  {
+    "path": "數據/_archive_20260514/backups/backup_pre_balanced_target_20260513_115908/drl_backtest_result.png",
+    "size": 31608,
+    "ctime": "2026-05-13T11:59:08.496305+08:00",
+    "mtime": "2026-05-13T11:52:45.919272+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "11ce7d4bcdd12b377130fe3191585b1afcd7e8c436d20379f92005462f7a0429",
+    "curve_id": 2
+  },
+  {
+    "path": "數據/_archive_20260514/backups/backup_pre_candidate_20260513_185152/drl_backtest_result.png",
+    "size": 29045,
+    "ctime": "2026-05-13T18:51:52.504717+08:00",
+    "mtime": "2026-05-13T15:00:22.472502+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "6f364ad856b7b2b132dccc7ffab53f281b54b6251536e46cb2e033fafc73c918",
+    "curve_id": 1
+  },
+  {
+    "path": "數據/_archive_20260514/backups/backup_pre_supervised_reward_20260513_123711/drl_backtest_result.png",
+    "size": 27148,
+    "ctime": "2026-05-13T12:37:11.710769+08:00",
+    "mtime": "2026-05-13T12:34:59.139807+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "ba36ec451c74bbcc7bb13218ad7d537e94365d7a1ee9f7172061600e7303b9f3",
+    "curve_id": 3
+  },
+  {
+    "path": "數據/_archive_20260514/backups/backup_pre_takeprofit_20260513_131511/drl_backtest_result.png",
+    "size": 33419,
+    "ctime": "2026-05-13T13:15:11.873212+08:00",
+    "mtime": "2026-05-13T13:14:16.904985+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "a9da5b1f8c51951de886b33d1145d1694cc71816f627014419b0a15085769835",
+    "curve_id": 4
+  },
+  {
+    "path": "數據/_archive_20260514/backups/backup_regressed_20260513_114535/drl_backtest_result.png",
+    "size": 27148,
+    "ctime": "2026-05-13T11:45:35.760499+08:00",
+    "mtime": "2026-05-13T11:45:04.235404+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "ba36ec451c74bbcc7bb13218ad7d537e94365d7a1ee9f7172061600e7303b9f3",
+    "curve_id": 3
+  },
+  {
+    "path": "數據/_archive_20260514/backups/backup_regressed_sl02train_20260513_145258/drl_backtest_result.png",
+    "size": 27148,
+    "ctime": "2026-05-13T14:52:58.689331+08:00",
+    "mtime": "2026-05-13T14:52:37.817087+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "ba36ec451c74bbcc7bb13218ad7d537e94365d7a1ee9f7172061600e7303b9f3",
+    "curve_id": 3
+  },
+  {
+    "path": "數據/_archive_20260514/outputs/drl_backtest_result.png",
+    "size": 29045,
+    "ctime": "2026-05-12T22:56:28.041430+08:00",
+    "mtime": "2026-05-13T20:13:52.328629+08:00",
+    "vendor": false,
+    "generated": false,
+    "sha256": "6f364ad856b7b2b132dccc7ffab53f281b54b6251536e46cb2e033fafc73c918",
+    "curve_id": 1
+  }
+]

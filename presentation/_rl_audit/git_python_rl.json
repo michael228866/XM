@@ -1,0 +1,173 @@
+{
+  "python_blobs_scanned": 474,
+  "rl_blobs": [
+    {
+      "oid": "21b1c4e0e22f296b95d98ab44a4c5dddfd6a7612",
+      "paths": [
+        "audit_gold_s4_untouched_availability_v1.py"
+      ],
+      "size": 48478,
+      "lines": 851,
+      "RL_lines": [
+        [
+          55,
+          "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"MetaTrader5\", \"gymnasium\", \"stable_baselines3\"}"
+        ]
+      ]
+    },
+    {
+      "oid": "04674c1ee14867c444e4f96e4afba2464fc3b3e5",
+      "paths": [
+        "drl_backtest.py"
+      ],
+      "size": 9753,
+      "lines": 285,
+      "RL_lines": [
+        [
+          14,
+          "from stable_baselines3 import PPO"
+        ],
+        [
+          157,
+          "    model = PPO.load(\"gold_ppo_commander\", device=device)"
+        ]
+      ]
+    },
+    {
+      "oid": "4cc75780a45cae70db3507b452b45e3f0a6d4569",
+      "paths": [
+        "drl_trading_v2.py"
+      ],
+      "size": 13931,
+      "lines": 405,
+      "RL_lines": [
+        [
+          12,
+          "from stable_baselines3 import PPO"
+        ],
+        [
+          13,
+          "from stable_baselines3.common.vec_env import DummyVecEnv"
+        ],
+        [
+          381,
+          "    print(f\"Training DRL Agent (PPO) - Sniper Mode ({train_device.upper()} Mode)...\")"
+        ],
+        [
+          384,
+          "        print(f\"Continuing PPO training from {PPO_MODEL_PATH}.zip...\")"
+        ],
+        [
+          385,
+          "        model = PPO.load(PPO_MODEL_PATH, env=env, device=train_device)"
+        ],
+        [
+          388,
+          "        print(\"Starting a new PPO model...\")"
+        ],
+        [
+          389,
+          "        model = PPO("
+        ]
+      ]
+    },
+    {
+      "oid": "b5ac8541d73a5297a7b5225726d8d5162f684790",
+      "paths": [
+        "drl_train_candidate.py"
+      ],
+      "size": 10986,
+      "lines": 322,
+      "RL_lines": [
+        [
+          12,
+          "from stable_baselines3 import PPO"
+        ],
+        [
+          13,
+          "from stable_baselines3.common.callbacks import BaseCallback"
+        ],
+        [
+          14,
+          "from stable_baselines3.common.vec_env import DummyVecEnv"
+        ],
+        [
+          262,
+          "    model = PPO("
+        ],
+        [
+          283,
+          "    best_model = PPO.load(model_path, device=train_device)"
+        ],
+        [
+          296,
+          "        current_model = PPO.load(PPO_MODEL_PATH, device=train_device)"
+        ]
+      ]
+    },
+    {
+      "oid": "2fb02fedab9a60dba527dbac1619752c76069353",
+      "paths": [
+        "gold_future_capture_certification_v1.py"
+      ],
+      "size": 70259,
+      "lines": 1012,
+      "RL_lines": [
+        [
+          24,
+          "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\", \"MetaTrader5\", \"urllib\", \"requests\", \"http\"}"
+        ],
+        [
+          446,
+          "    if any(module.split(\".\")[0] in {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\"} or"
+        ]
+      ]
+    },
+    {
+      "oid": "7040c660805b72f3e4113635c9a19573d067712a",
+      "paths": [
+        "gold_future_holdout_data_foundation_v1.py"
+      ],
+      "size": 43958,
+      "lines": 716,
+      "RL_lines": [
+        [
+          23,
+          "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\", \"MetaTrader5\"}"
+        ]
+      ]
+    },
+    {
+      "oid": "566c720fba95502b4e82d39631531fd57707c780",
+      "paths": [
+        "training_runs/20260922T145335Z_gold_future_capture_certification_v1/source/gold_future_capture_certification_v1.py"
+      ],
+      "size": 71268,
+      "lines": 1012,
+      "RL_lines": [
+        [
+          24,
+          "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\", \"MetaTrader5\", \"urllib\", \"requests\", \"http\"}"
+        ],
+        [
+          446,
+          "    if any(module.split(\".\")[0] in {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"stable_baselines3\"} or"
+        ]
+      ]
+    },
+    {
+      "oid": "dfa76e00e28023f7a294ad9e4f766144d1bc253a",
+      "paths": [
+        "audit_gold_s4_untouched_availability_v1.py"
+      ],
+      "size": 44225,
+      "lines": 779,
+      "RL_lines": [
+        [
+          54,
+          "BANNED_MODULES = {\"xgboost\", \"lightgbm\", \"sklearn\", \"torch\", \"MetaTrader5\", \"gymnasium\", \"stable_baselines3\"}"
+        ]
+      ]
+    }
+  ]
+}

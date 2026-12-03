@@ -1,0 +1,866 @@
+[
+  {
+    "sha256": "1b528fa7666a7995a99273a1284c894987cd8164ad9f342f36e0a7cc0c6c3852",
+    "path": "數據/gold_ppo_commander.zip",
+    "layers": [
+      {
+        "name": "mlp_extractor.policy_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 174
+      },
+      {
+        "name": "mlp_extractor.policy_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 276
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 377
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 479
+      },
+      {
+        "name": "mlp_extractor.value_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 579
+      },
+      {
+        "name": "mlp_extractor.value_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 680
+      },
+      {
+        "name": "mlp_extractor.value_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 780
+      },
+      {
+        "name": "mlp_extractor.value_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 881
+      },
+      {
+        "name": "action_net.weight",
+        "shape": [
+          3,
+          64
+        ],
+        "pickle_byte_offset": 965
+      },
+      {
+        "name": "action_net.bias",
+        "shape": [
+          3
+        ],
+        "pickle_byte_offset": 1051
+      },
+      {
+        "name": "value_net.weight",
+        "shape": [
+          1,
+          64
+        ],
+        "pickle_byte_offset": 1135
+      },
+      {
+        "name": "value_net.bias",
+        "shape": [
+          1
+        ],
+        "pickle_byte_offset": 1221
+      }
+    ]
+  },
+  {
+    "sha256": "c6e5a4e91ea1ce0b02831624d0a94002018d44be33dbbe036d6002dbc7582906",
+    "path": "數據/_archive_20260514/backups/backup_20260513_091815/gold_ppo_commander.zip",
+    "layers": [
+      {
+        "name": "mlp_extractor.policy_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 171
+      },
+      {
+        "name": "mlp_extractor.policy_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 262
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 352
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 443
+      },
+      {
+        "name": "mlp_extractor.value_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 532
+      },
+      {
+        "name": "mlp_extractor.value_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 622
+      },
+      {
+        "name": "mlp_extractor.value_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 711
+      },
+      {
+        "name": "mlp_extractor.value_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 801
+      },
+      {
+        "name": "action_net.weight",
+        "shape": [
+          4,
+          64
+        ],
+        "pickle_byte_offset": 875
+      },
+      {
+        "name": "action_net.bias",
+        "shape": [
+          4
+        ],
+        "pickle_byte_offset": 950
+      },
+      {
+        "name": "value_net.weight",
+        "shape": [
+          1,
+          64
+        ],
+        "pickle_byte_offset": 1023
+      },
+      {
+        "name": "value_net.bias",
+        "shape": [
+          1
+        ],
+        "pickle_byte_offset": 1098
+      }
+    ]
+  },
+  {
+    "sha256": "06eedf634d48525037cc11c30e5fb66b1e0dd7105a5c08adc3e199156495ec7c",
+    "path": "數據/_archive_20260514/backups/backup_continue_20260513_110846/gold_ppo_commander.zip",
+    "layers": [
+      {
+        "name": "mlp_extractor.policy_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 174
+      },
+      {
+        "name": "mlp_extractor.policy_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 276
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 377
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 479
+      },
+      {
+        "name": "mlp_extractor.value_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 579
+      },
+      {
+        "name": "mlp_extractor.value_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 680
+      },
+      {
+        "name": "mlp_extractor.value_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 780
+      },
+      {
+        "name": "mlp_extractor.value_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 881
+      },
+      {
+        "name": "action_net.weight",
+        "shape": [
+          3,
+          64
+        ],
+        "pickle_byte_offset": 965
+      },
+      {
+        "name": "action_net.bias",
+        "shape": [
+          3
+        ],
+        "pickle_byte_offset": 1051
+      },
+      {
+        "name": "value_net.weight",
+        "shape": [
+          1,
+          64
+        ],
+        "pickle_byte_offset": 1135
+      },
+      {
+        "name": "value_net.bias",
+        "shape": [
+          1
+        ],
+        "pickle_byte_offset": 1221
+      }
+    ]
+  },
+  {
+    "sha256": "da3e7c4f6421a9011cb92e4d09ba64d832194e6af58db5bc0a94ad27abf55abd",
+    "path": "數據/_archive_20260514/backups/backup_failed_close_20260513_095553/gold_ppo_commander.zip",
+    "layers": [
+      {
+        "name": "mlp_extractor.policy_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 174
+      },
+      {
+        "name": "mlp_extractor.policy_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 276
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 377
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 479
+      },
+      {
+        "name": "mlp_extractor.value_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 579
+      },
+      {
+        "name": "mlp_extractor.value_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 680
+      },
+      {
+        "name": "mlp_extractor.value_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 780
+      },
+      {
+        "name": "mlp_extractor.value_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 881
+      },
+      {
+        "name": "action_net.weight",
+        "shape": [
+          4,
+          64
+        ],
+        "pickle_byte_offset": 966
+      },
+      {
+        "name": "action_net.bias",
+        "shape": [
+          4
+        ],
+        "pickle_byte_offset": 1052
+      },
+      {
+        "name": "value_net.weight",
+        "shape": [
+          1,
+          64
+        ],
+        "pickle_byte_offset": 1136
+      },
+      {
+        "name": "value_net.bias",
+        "shape": [
+          1
+        ],
+        "pickle_byte_offset": 1222
+      }
+    ]
+  },
+  {
+    "sha256": "9b190c7ea9386902cc54b336ee47a0143a0695cf9e2368380d9db733bcc229e1",
+    "path": "數據/_archive_20260514/backups/backup_pre_supervised_reward_20260513_123711/gold_ppo_commander.zip",
+    "layers": [
+      {
+        "name": "mlp_extractor.policy_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 174
+      },
+      {
+        "name": "mlp_extractor.policy_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 276
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 377
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 479
+      },
+      {
+        "name": "mlp_extractor.value_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 579
+      },
+      {
+        "name": "mlp_extractor.value_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 680
+      },
+      {
+        "name": "mlp_extractor.value_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 780
+      },
+      {
+        "name": "mlp_extractor.value_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 881
+      },
+      {
+        "name": "action_net.weight",
+        "shape": [
+          3,
+          64
+        ],
+        "pickle_byte_offset": 965
+      },
+      {
+        "name": "action_net.bias",
+        "shape": [
+          3
+        ],
+        "pickle_byte_offset": 1051
+      },
+      {
+        "name": "value_net.weight",
+        "shape": [
+          1,
+          64
+        ],
+        "pickle_byte_offset": 1135
+      },
+      {
+        "name": "value_net.bias",
+        "shape": [
+          1
+        ],
+        "pickle_byte_offset": 1221
+      }
+    ]
+  },
+  {
+    "sha256": "e1db6c5e454a909317b2e596df5afd11a330d2ed0ab78c3bc93e72db3d521b99",
+    "path": "數據/_archive_20260514/backups/backup_regressed_20260513_114535/gold_ppo_commander.zip",
+    "layers": [
+      {
+        "name": "mlp_extractor.policy_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 174
+      },
+      {
+        "name": "mlp_extractor.policy_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 276
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 377
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 479
+      },
+      {
+        "name": "mlp_extractor.value_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 579
+      },
+      {
+        "name": "mlp_extractor.value_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 680
+      },
+      {
+        "name": "mlp_extractor.value_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 780
+      },
+      {
+        "name": "mlp_extractor.value_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 881
+      },
+      {
+        "name": "action_net.weight",
+        "shape": [
+          3,
+          64
+        ],
+        "pickle_byte_offset": 965
+      },
+      {
+        "name": "action_net.bias",
+        "shape": [
+          3
+        ],
+        "pickle_byte_offset": 1051
+      },
+      {
+        "name": "value_net.weight",
+        "shape": [
+          1,
+          64
+        ],
+        "pickle_byte_offset": 1135
+      },
+      {
+        "name": "value_net.bias",
+        "shape": [
+          1
+        ],
+        "pickle_byte_offset": 1221
+      }
+    ]
+  },
+  {
+    "sha256": "21321c3f9fcfa5ce3540abb9741499871cfa32411ae4edd64574b8ec961689ef",
+    "path": "數據/_archive_20260514/backups/backup_regressed_sl02train_20260513_145258/gold_ppo_commander.zip",
+    "layers": [
+      {
+        "name": "mlp_extractor.policy_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 174
+      },
+      {
+        "name": "mlp_extractor.policy_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 276
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 377
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 479
+      },
+      {
+        "name": "mlp_extractor.value_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 579
+      },
+      {
+        "name": "mlp_extractor.value_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 680
+      },
+      {
+        "name": "mlp_extractor.value_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 780
+      },
+      {
+        "name": "mlp_extractor.value_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 881
+      },
+      {
+        "name": "action_net.weight",
+        "shape": [
+          3,
+          64
+        ],
+        "pickle_byte_offset": 965
+      },
+      {
+        "name": "action_net.bias",
+        "shape": [
+          3
+        ],
+        "pickle_byte_offset": 1051
+      },
+      {
+        "name": "value_net.weight",
+        "shape": [
+          1,
+          64
+        ],
+        "pickle_byte_offset": 1135
+      },
+      {
+        "name": "value_net.bias",
+        "shape": [
+          1
+        ],
+        "pickle_byte_offset": 1221
+      }
+    ]
+  },
+  {
+    "sha256": "4417c6cd1f038cc83db8be59972d52397bcd82323dfdf744b18c98a482001735",
+    "path": "數據/_archive_20260514/candidate_models/gold_ppo_candidate_20260513_185636.zip",
+    "layers": [
+      {
+        "name": "mlp_extractor.policy_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 174
+      },
+      {
+        "name": "mlp_extractor.policy_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 276
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 377
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 479
+      },
+      {
+        "name": "mlp_extractor.value_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 579
+      },
+      {
+        "name": "mlp_extractor.value_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 680
+      },
+      {
+        "name": "mlp_extractor.value_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 780
+      },
+      {
+        "name": "mlp_extractor.value_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 881
+      },
+      {
+        "name": "action_net.weight",
+        "shape": [
+          3,
+          64
+        ],
+        "pickle_byte_offset": 965
+      },
+      {
+        "name": "action_net.bias",
+        "shape": [
+          3
+        ],
+        "pickle_byte_offset": 1051
+      },
+      {
+        "name": "value_net.weight",
+        "shape": [
+          1,
+          64
+        ],
+        "pickle_byte_offset": 1135
+      },
+      {
+        "name": "value_net.bias",
+        "shape": [
+          1
+        ],
+        "pickle_byte_offset": 1221
+      }
+    ]
+  },
+  {
+    "sha256": "a14d1f04e48e69f47c3f2264e548914f5f06cf8eb4ce060574ce6409abb67698",
+    "path": "數據/_archive_20260514/candidate_models/gold_ppo_candidate_best_20260513_185636.zip",
+    "layers": [
+      {
+        "name": "mlp_extractor.policy_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 174
+      },
+      {
+        "name": "mlp_extractor.policy_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 276
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 377
+      },
+      {
+        "name": "mlp_extractor.policy_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 479
+      },
+      {
+        "name": "mlp_extractor.value_net.0.weight",
+        "shape": [
+          64,
+          9
+        ],
+        "pickle_byte_offset": 579
+      },
+      {
+        "name": "mlp_extractor.value_net.0.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 680
+      },
+      {
+        "name": "mlp_extractor.value_net.2.weight",
+        "shape": [
+          64,
+          64
+        ],
+        "pickle_byte_offset": 780
+      },
+      {
+        "name": "mlp_extractor.value_net.2.bias",
+        "shape": [
+          64
+        ],
+        "pickle_byte_offset": 881
+      },
+      {
+        "name": "action_net.weight",
+        "shape": [
+          3,
+          64
+        ],
+        "pickle_byte_offset": 965
+      },
+      {
+        "name": "action_net.bias",
+        "shape": [
+          3
+        ],
+        "pickle_byte_offset": 1051
+      },
+      {
+        "name": "value_net.weight",
+        "shape": [
+          1,
+          64
+        ],
+        "pickle_byte_offset": 1135
+      },
+      {
+        "name": "value_net.bias",
+        "shape": [
+          1
+        ],
+        "pickle_byte_offset": 1221
+      }
+    ]
+  }
+]

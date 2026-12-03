@@ -1,0 +1,1737 @@
+  1           0 LOAD_CONST               0 (0)
+              2 LOAD_CONST               1 (None)
+              4 IMPORT_NAME              0 (os)
+              6 STORE_NAME               0 (os)
+
+  3           8 LOAD_NAME                0 (os)
+             10 LOAD_ATTR                1 (environ)
+             12 LOAD_METHOD              2 (setdefault)
+             14 LOAD_CONST               2 ('LOKY_MAX_CPU_COUNT')
+             16 LOAD_NAME                3 (str)
+             18 LOAD_NAME                0 (os)
+             20 LOAD_METHOD              4 (cpu_count)
+             22 CALL_METHOD              0
+             24 JUMP_IF_TRUE_OR_POP     14 (to 28)
+             26 LOAD_CONST               3 (1)
+        >>   28 CALL_FUNCTION            1
+             30 CALL_METHOD              2
+             32 POP_TOP
+
+  5          34 LOAD_CONST               0 (0)
+             36 LOAD_CONST               1 (None)
+             38 IMPORT_NAME              5 (lightgbm)
+             40 STORE_NAME               6 (lgb)
+
+  6          42 LOAD_CONST               0 (0)
+             44 LOAD_CONST               1 (None)
+             46 IMPORT_NAME              7 (matplotlib)
+             48 STORE_NAME               7 (matplotlib)
+
+  8          50 LOAD_NAME                7 (matplotlib)
+             52 LOAD_METHOD              8 (use)
+             54 LOAD_CONST               4 ('Agg')
+             56 CALL_METHOD              1
+             58 POP_TOP
+
+  9          60 LOAD_CONST               0 (0)
+             62 LOAD_CONST               1 (None)
+             64 IMPORT_NAME              9 (matplotlib.pyplot)
+             66 IMPORT_FROM             10 (pyplot)
+             68 STORE_NAME              11 (plt)
+             70 POP_TOP
+
+ 10          72 LOAD_CONST               0 (0)
+             74 LOAD_CONST               1 (None)
+             76 IMPORT_NAME             12 (numpy)
+             78 STORE_NAME              13 (np)
+
+ 11          80 LOAD_CONST               0 (0)
+             82 LOAD_CONST               1 (None)
+             84 IMPORT_NAME             14 (pandas)
+             86 STORE_NAME              15 (pd)
+
+ 12          88 LOAD_CONST               0 (0)
+             90 LOAD_CONST               1 (None)
+             92 IMPORT_NAME             16 (torch)
+             94 STORE_NAME              16 (torch)
+
+ 13          96 LOAD_CONST               0 (0)
+             98 LOAD_CONST               1 (None)
+            100 IMPORT_NAME             17 (xgboost)
+            102 STORE_NAME              18 (xgb)
+
+ 14         104 LOAD_CONST               0 (0)
+            106 LOAD_CONST               5 (('PPO',))
+            108 IMPORT_NAME             19 (stable_baselines3)
+            110 IMPORT_FROM             20 (PPO)
+            112 STORE_NAME              20 (PPO)
+            114 POP_TOP
+
+ 16         116 LOAD_CONST               6 ('D:\\XM\\數據')
+            118 STORE_NAME              21 (DATA_DIR)
+
+ 17         120 LOAD_CONST               7 (10000)
+            122 STORE_NAME              22 (INITIAL_BALANCE)
+
+ 18         124 LOAD_CONST               8 (30)
+            126 STORE_NAME              23 (SPREAD_POINTS)
+
+ 19         128 LOAD_CONST               9 (240)
+            130 STORE_NAME              24 (MAX_HOLD_TICKS)
+
+ 20         132 LOAD_CONST              10 (-0.2)
+            134 STORE_NAME              25 (STOP_LOSS_PRICE)
+
+ 21         136 LOAD_CONST               1 (None)
+            138 STORE_NAME              26 (TAKE_PROFIT_PRICE)
+
+ 23         140 BUILD_LIST               0
+            142 LOAD_CONST              11 (('M1_RSI', 'ATR', 'MACD_HIST', 'BB_WIDTH', 'BIAS_20', 'BODY_PCT', 'ROC_5', 'VOLA_RATIO', 'HOUR_SIN', 'HOUR_COS', 'DAY_OF_WEEK'))
+            144 LIST_EXTEND              1
+            146 STORE_NAME              27 (BASE_FEATURES)
+
+ 38         148 LOAD_CONST              12 (<code object add_indicators at 0x00000251A5DDBCB0, file "drl_backtest.py", line 38>)
+            150 LOAD_CONST              13 ('add_indicators')
+            152 MAKE_FUNCTION            0
+            154 STORE_NAME              28 (add_indicators)
+
+ 68         156 LOAD_BUILD_CLASS
+            158 LOAD_CONST              14 (<code object Experts at 0x00000251A5DDBD60, file "drl_backtest.py", line 68>)
+            160 LOAD_CONST              15 ('Experts')
+            162 MAKE_FUNCTION            0
+            164 LOAD_CONST              15 ('Experts')
+            166 CALL_FUNCTION            2
+            168 STORE_NAME              29 (Experts)
+
+ 86         170 LOAD_CONST              16 (<code object load_test_data at 0x00000251A5DDB940, file "drl_backtest.py", line 86>)
+            172 LOAD_CONST              17 ('load_test_data')
+            174 MAKE_FUNCTION            0
+            176 STORE_NAME              30 (load_test_data)
+
+139         178 LOAD_CONST              18 (<code object close_position at 0x00000251A5D7D0B0, file "drl_backtest.py", line 139>)
+            180 LOAD_CONST              19 ('close_position')
+            182 MAKE_FUNCTION            0
+            184 STORE_NAME              31 (close_position)
+
+145         186 LOAD_NAME               32 (__name__)
+            188 LOAD_CONST              20 ('__main__')
+            190 COMPARE_OP               2 (==)
+            192 EXTENDED_ARG             3
+            194 POP_JUMP_IF_FALSE      788 (to 1576)
+
+146         196 LOAD_NAME               33 (print)
+            198 LOAD_CONST              21 ('Starting Ensemble-DRL Backtest...')
+            200 CALL_FUNCTION            1
+            202 POP_TOP
+
+147         204 LOAD_NAME               30 (load_test_data)
+            206 CALL_FUNCTION            0
+            208 UNPACK_SEQUENCE          2
+            210 STORE_NAME              34 (df)
+            212 STORE_NAME              35 (features)
+
+149         214 LOAD_NAME               36 (int)
+            216 LOAD_NAME               37 (len)
+            218 LOAD_NAME               34 (df)
+            220 CALL_FUNCTION            1
+            222 LOAD_CONST              22 (0.85)
+            224 BINARY_MULTIPLY
+            226 CALL_FUNCTION            1
+            228 STORE_NAME              38 (split)
+
+150         230 LOAD_NAME               34 (df)
+            232 LOAD_ATTR               39 (iloc)
+            234 LOAD_NAME               38 (split)
+            236 LOAD_CONST               1 (None)
+            238 BUILD_SLICE              2
+            240 BINARY_SUBSCR
+            242 LOAD_METHOD             40 (copy)
+            244 CALL_METHOD              0
+            246 LOAD_ATTR               41 (reset_index)
+            248 LOAD_CONST              23 (True)
+            250 LOAD_CONST              24 (('drop',))
+            252 CALL_FUNCTION_KW         1
+            254 STORE_NAME              42 (test_df)
+
+152         256 LOAD_NAME               29 (Experts)
+            258 LOAD_NAME               35 (features)
+            260 CALL_FUNCTION            1
+            262 STORE_NAME              43 (exp)
+
+153         264 LOAD_NAME               43 (exp)
+            266 LOAD_METHOD             44 (load)
+            268 LOAD_CONST              25 ('gold_mtf')
+            270 CALL_METHOD              1
+            272 POP_TOP
+
+154         274 LOAD_NAME               43 (exp)
+            276 LOAD_METHOD             45 (predict_probs)
+            278 LOAD_NAME               42 (test_df)
+            280 CALL_METHOD              1
+            282 STORE_NAME              46 (expert_signals)
+
+156         284 LOAD_CONST              26 ('cpu')
+            286 STORE_NAME              47 (device)
+
+157         288 LOAD_NAME               20 (PPO)
+            290 LOAD_ATTR               44 (load)
+            292 LOAD_CONST              27 ('gold_ppo_commander')
+            294 LOAD_NAME               47 (device)
+            296 LOAD_CONST              28 (('device',))
+            298 CALL_FUNCTION_KW         2
+            300 STORE_NAME              48 (model)
+
+159         302 LOAD_NAME               33 (print)
+            304 LOAD_CONST              29 ('Running Simulation on ')
+            306 LOAD_NAME               37 (len)
+            308 LOAD_NAME               42 (test_df)
+            310 CALL_FUNCTION            1
+            312 FORMAT_VALUE             0
+            314 LOAD_CONST              30 (' minutes of data (')
+            316 LOAD_NAME               47 (device)
+            318 LOAD_METHOD             49 (upper)
+            320 CALL_METHOD              0
+            322 FORMAT_VALUE             0
+            324 LOAD_CONST              31 (' Mode)...')
+            326 BUILD_STRING             5
+            328 CALL_FUNCTION            1
+            330 POP_TOP
+
+160         332 LOAD_NAME               22 (INITIAL_BALANCE)
+            334 STORE_NAME              50 (balance)
+
+161         336 LOAD_NAME               50 (balance)
+            338 BUILD_LIST               1
+            340 STORE_NAME              51 (balance_history)
+
+162         342 LOAD_CONST               0 (0)
+            344 STORE_NAME              52 (position)
+
+163         346 LOAD_CONST               0 (0)
+            348 STORE_NAME              53 (entry_price)
+
+164         350 LOAD_CONST               0 (0)
+            352 STORE_NAME              54 (hold_ticks)
+
+165         354 LOAD_CONST               0 (0)
+            356 STORE_NAME              55 (trades)
+
+166         358 LOAD_CONST               0 (0)
+            360 STORE_NAME              56 (wins)
+
+167         362 LOAD_CONST               0 (0)
+            364 STORE_NAME              57 (forced_exits)
+
+168         366 LOAD_CONST               0 (0)
+            368 STORE_NAME              58 (take_profit_exits)
+
+169         370 LOAD_CONST               0 (0)
+            372 STORE_NAME              59 (stop_loss_exits)
+
+170         374 LOAD_CONST               0 (0)
+            376 STORE_NAME              60 (timeout_exits)
+
+171         378 BUILD_LIST               0
+            380 STORE_NAME              61 (trade_rewards)
+
+172         382 LOAD_CONST               0 (0)
+            384 LOAD_CONST               0 (0)
+            386 LOAD_CONST               0 (0)
+            388 LOAD_CONST              32 ((0, 1, 2))
+            390 BUILD_CONST_KEY_MAP      3
+            392 STORE_NAME              62 (action_counts)
+
+174         394 LOAD_NAME               63 (range)
+            396 LOAD_NAME               37 (len)
+            398 LOAD_NAME               42 (test_df)
+            400 CALL_FUNCTION            1
+            402 CALL_FUNCTION            1
+            404 GET_ITER
+        >>  406 EXTENDED_ARG             1
+            408 FOR_ITER               268 (to 946)
+            410 STORE_NAME              64 (i)
+
+175         412 LOAD_NAME               42 (test_df)
+            414 LOAD_ATTR               65 (loc)
+            416 LOAD_NAME               64 (i)
+            418 LOAD_CONST              33 ('CLOSE')
+            420 BUILD_TUPLE              2
+            422 BINARY_SUBSCR
+            424 STORE_NAME              66 (curr_price)
+
+176         426 LOAD_NAME               46 (expert_signals)
+            428 LOAD_NAME               64 (i)
+            430 BINARY_SUBSCR
+            432 LOAD_METHOD             67 (astype)
+            434 LOAD_NAME               13 (np)
+            436 LOAD_ATTR               68 (float32)
+            438 CALL_METHOD              1
+            440 STORE_NAME              69 (probs)
+
+177         442 LOAD_NAME               13 (np)
+            444 LOAD_ATTR               70 (array)
+
+179         446 LOAD_NAME               52 (position)
+            448 LOAD_CONST              34 (2.0)
+            450 BINARY_TRUE_DIVIDE
+
+181         452 LOAD_NAME               52 (position)
+            454 LOAD_CONST               0 (0)
+            456 COMPARE_OP               3 (!=)
+
+180         458 POP_JUMP_IF_FALSE      238 (to 476)
+            460 LOAD_NAME               66 (curr_price)
+            462 LOAD_NAME               53 (entry_price)
+            464 BINARY_SUBTRACT
+            466 LOAD_NAME               53 (entry_price)
+            468 LOAD_CONST              35 (1e-06)
+            470 BINARY_ADD
+            472 BINARY_TRUE_DIVIDE
+            474 JUMP_FORWARD             1 (to 478)
+
+182     >>  476 LOAD_CONST               0 (0)
+
+183     >>  478 LOAD_NAME               71 (min)
+            480 LOAD_NAME               50 (balance)
+            482 LOAD_NAME               22 (INITIAL_BALANCE)
+            484 BINARY_TRUE_DIVIDE
+            486 LOAD_CONST              34 (2.0)
+            488 CALL_FUNCTION            2
+
+178         490 BUILD_LIST               3
+
+185         492 LOAD_NAME               13 (np)
+            494 LOAD_ATTR               68 (float32)
+
+177         496 LOAD_CONST              36 (('dtype',))
+            498 CALL_FUNCTION_KW         2
+            500 STORE_NAME              72 (state)
+
+187         502 LOAD_NAME               13 (np)
+            504 LOAD_METHOD             73 (concatenate)
+            506 LOAD_NAME               69 (probs)
+            508 LOAD_NAME               72 (state)
+            510 BUILD_LIST               2
+            512 CALL_METHOD              1
+            514 STORE_NAME              74 (obs)
+
+189         516 LOAD_NAME               48 (model)
+            518 LOAD_ATTR               75 (predict)
+            520 LOAD_NAME               74 (obs)
+            522 LOAD_CONST              23 (True)
+            524 LOAD_CONST              37 (('deterministic',))
+            526 CALL_FUNCTION_KW         2
+            528 UNPACK_SEQUENCE          2
+            530 STORE_NAME              76 (action)
+            532 STORE_NAME              77 (_)
+
+190         534 LOAD_NAME               36 (int)
+            536 LOAD_NAME               13 (np)
+            538 LOAD_METHOD             78 (asarray)
+            540 LOAD_NAME               76 (action)
+            542 CALL_METHOD              1
+            544 LOAD_METHOD             79 (item)
+            546 CALL_METHOD              0
+            548 CALL_FUNCTION            1
+            550 STORE_NAME              76 (action)
+
+191         552 LOAD_NAME               62 (action_counts)
+            554 LOAD_NAME               76 (action)
+            556 DUP_TOP_TWO
+            558 BINARY_SUBSCR
+            560 LOAD_CONST               3 (1)
+            562 INPLACE_ADD
+            564 ROT_THREE
+            566 STORE_SUBSCR
+
+193         568 LOAD_NAME               52 (position)
+            570 LOAD_CONST               0 (0)
+            572 COMPARE_OP               2 (==)
+            574 EXTENDED_ARG             1
+            576 POP_JUMP_IF_FALSE      313 (to 626)
+
+194         578 LOAD_NAME               76 (action)
+            580 LOAD_CONST               3 (1)
+            582 COMPARE_OP               2 (==)
+            584 EXTENDED_ARG             1
+            586 POP_JUMP_IF_FALSE      301 (to 602)
+
+195         588 LOAD_CONST               3 (1)
+            590 STORE_NAME              52 (position)
+
+196         592 LOAD_NAME               66 (curr_price)
+            594 STORE_NAME              53 (entry_price)
+
+197         596 LOAD_CONST               0 (0)
+            598 STORE_NAME              54 (hold_ticks)
+            600 JUMP_FORWARD            49 (to 700)
+
+198     >>  602 LOAD_NAME               76 (action)
+            604 LOAD_CONST              38 (2)
+            606 COMPARE_OP               2 (==)
+            608 EXTENDED_ARG             1
+            610 POP_JUMP_IF_FALSE      312 (to 624)
+
+199         612 LOAD_CONST              38 (2)
+            614 STORE_NAME              52 (position)
+
+200         616 LOAD_NAME               66 (curr_price)
+            618 STORE_NAME              53 (entry_price)
+
+201         620 LOAD_CONST               0 (0)
+            622 STORE_NAME              54 (hold_ticks)
+        >>  624 JUMP_FORWARD            37 (to 700)
+
+202     >>  626 LOAD_NAME               76 (action)
+            628 LOAD_CONST               0 (0)
+            630 COMPARE_OP               2 (==)
+            632 EXTENDED_ARG             1
+            634 POP_JUMP_IF_FALSE      350 (to 700)
+
+203         636 LOAD_NAME               31 (close_position)
+            638 LOAD_NAME               50 (balance)
+            640 LOAD_NAME               52 (position)
+            642 LOAD_NAME               53 (entry_price)
+            644 LOAD_NAME               66 (curr_price)
+            646 CALL_FUNCTION            4
+            648 UNPACK_SEQUENCE          2
+            650 STORE_NAME              50 (balance)
+            652 STORE_NAME              80 (trade_reward)
+
+204         654 LOAD_NAME               61 (trade_rewards)
+            656 LOAD_METHOD             81 (append)
+            658 LOAD_NAME               80 (trade_reward)
+            660 CALL_METHOD              1
+            662 POP_TOP
+
+205         664 LOAD_NAME               55 (trades)
+            666 LOAD_CONST               3 (1)
+            668 INPLACE_ADD
+            670 STORE_NAME              55 (trades)
+
+206         672 LOAD_NAME               56 (wins)
+            674 LOAD_NAME               36 (int)
+            676 LOAD_NAME               80 (trade_reward)
+            678 LOAD_CONST               0 (0)
+            680 COMPARE_OP               4 (>)
+            682 CALL_FUNCTION            1
+            684 INPLACE_ADD
+            686 STORE_NAME              56 (wins)
+
+207         688 LOAD_CONST               0 (0)
+            690 STORE_NAME              52 (position)
+
+208         692 LOAD_CONST               0 (0)
+            694 STORE_NAME              53 (entry_price)
+
+209         696 LOAD_CONST               0 (0)
+            698 STORE_NAME              54 (hold_ticks)
+
+211     >>  700 LOAD_NAME               52 (position)
+            702 LOAD_CONST               0 (0)
+            704 COMPARE_OP               3 (!=)
+            706 EXTENDED_ARG             1
+            708 POP_JUMP_IF_FALSE      467 (to 934)
+
+212         710 LOAD_NAME               54 (hold_ticks)
+            712 LOAD_CONST               3 (1)
+            714 INPLACE_ADD
+            716 STORE_NAME              54 (hold_ticks)
+
+213         718 LOAD_NAME               52 (position)
+            720 LOAD_CONST               3 (1)
+            722 COMPARE_OP               2 (==)
+            724 EXTENDED_ARG             1
+            726 POP_JUMP_IF_FALSE      368 (to 736)
+            728 LOAD_NAME               66 (curr_price)
+            730 LOAD_NAME               53 (entry_price)
+            732 BINARY_SUBTRACT
+            734 JUMP_FORWARD             3 (to 742)
+        >>  736 LOAD_NAME               53 (entry_price)
+            738 LOAD_NAME               66 (curr_price)
+            740 BINARY_SUBTRACT
+        >>  742 STORE_NAME              82 (float_pnl)
+
+214         744 LOAD_CONST               1 (None)
+            746 STORE_NAME              83 (exit_reason)
+
+215         748 LOAD_NAME               26 (TAKE_PROFIT_PRICE)
+            750 LOAD_CONST               1 (None)
+            752 IS_OP                    1
+            754 EXTENDED_ARG             1
+            756 POP_JUMP_IF_FALSE      387 (to 774)
+            758 LOAD_NAME               82 (float_pnl)
+            760 LOAD_NAME               26 (TAKE_PROFIT_PRICE)
+            762 COMPARE_OP               4 (>)
+            764 EXTENDED_ARG             1
+            766 POP_JUMP_IF_FALSE      387 (to 774)
+
+216         768 LOAD_CONST              39 ('take_profit')
+            770 STORE_NAME              83 (exit_reason)
+            772 JUMP_FORWARD            15 (to 804)
+
+217     >>  774 LOAD_NAME               82 (float_pnl)
+            776 LOAD_NAME               25 (STOP_LOSS_PRICE)
+            778 COMPARE_OP               0 (<)
+            780 EXTENDED_ARG             1
+            782 POP_JUMP_IF_FALSE      395 (to 790)
+
+218         784 LOAD_CONST              40 ('stop_loss')
+            786 STORE_NAME              83 (exit_reason)
+            788 JUMP_FORWARD             7 (to 804)
+
+219     >>  790 LOAD_NAME               54 (hold_ticks)
+            792 LOAD_NAME               24 (MAX_HOLD_TICKS)
+            794 COMPARE_OP               4 (>)
+            796 EXTENDED_ARG             1
+            798 POP_JUMP_IF_FALSE      402 (to 804)
+
+220         800 LOAD_CONST              41 ('timeout')
+            802 STORE_NAME              83 (exit_reason)
+
+222     >>  804 LOAD_NAME               83 (exit_reason)
+            806 LOAD_CONST               1 (None)
+            808 IS_OP                    1
+            810 EXTENDED_ARG             1
+            812 POP_JUMP_IF_FALSE      467 (to 934)
+
+223         814 LOAD_NAME               31 (close_position)
+            816 LOAD_NAME               50 (balance)
+            818 LOAD_NAME               52 (position)
+            820 LOAD_NAME               53 (entry_price)
+            822 LOAD_NAME               66 (curr_price)
+            824 CALL_FUNCTION            4
+            826 UNPACK_SEQUENCE          2
+            828 STORE_NAME              50 (balance)
+            830 STORE_NAME              80 (trade_reward)
+
+224         832 LOAD_NAME               61 (trade_rewards)
+            834 LOAD_METHOD             81 (append)
+            836 LOAD_NAME               80 (trade_reward)
+            838 CALL_METHOD              1
+            840 POP_TOP
+
+225         842 LOAD_NAME               55 (trades)
+            844 LOAD_CONST               3 (1)
+            846 INPLACE_ADD
+            848 STORE_NAME              55 (trades)
+
+226         850 LOAD_NAME               56 (wins)
+            852 LOAD_NAME               36 (int)
+            854 LOAD_NAME               80 (trade_reward)
+            856 LOAD_CONST               0 (0)
+            858 COMPARE_OP               4 (>)
+            860 CALL_FUNCTION            1
+            862 INPLACE_ADD
+            864 STORE_NAME              56 (wins)
+
+227         866 LOAD_NAME               57 (forced_exits)
+            868 LOAD_CONST               3 (1)
+            870 INPLACE_ADD
+            872 STORE_NAME              57 (forced_exits)
+
+228         874 LOAD_NAME               58 (take_profit_exits)
+            876 LOAD_NAME               36 (int)
+            878 LOAD_NAME               83 (exit_reason)
+            880 LOAD_CONST              39 ('take_profit')
+            882 COMPARE_OP               2 (==)
+            884 CALL_FUNCTION            1
+            886 INPLACE_ADD
+            888 STORE_NAME              58 (take_profit_exits)
+
+229         890 LOAD_NAME               59 (stop_loss_exits)
+            892 LOAD_NAME               36 (int)
+            894 LOAD_NAME               83 (exit_reason)
+            896 LOAD_CONST              40 ('stop_loss')
+            898 COMPARE_OP               2 (==)
+            900 CALL_FUNCTION            1
+            902 INPLACE_ADD
+            904 STORE_NAME              59 (stop_loss_exits)
+
+230         906 LOAD_NAME               60 (timeout_exits)
+            908 LOAD_NAME               36 (int)
+            910 LOAD_NAME               83 (exit_reason)
+            912 LOAD_CONST              41 ('timeout')
+            914 COMPARE_OP               2 (==)
+            916 CALL_FUNCTION            1
+            918 INPLACE_ADD
+            920 STORE_NAME              60 (timeout_exits)
+
+231         922 LOAD_CONST               0 (0)
+            924 STORE_NAME              52 (position)
+
+232         926 LOAD_CONST               0 (0)
+            928 STORE_NAME              53 (entry_price)
+
+233         930 LOAD_CONST               0 (0)
+            932 STORE_NAME              54 (hold_ticks)
+
+235     >>  934 LOAD_NAME               51 (balance_history)
+            936 LOAD_METHOD             81 (append)
+            938 LOAD_NAME               50 (balance)
+            940 CALL_METHOD              1
+            942 POP_TOP
+            944 JUMP_ABSOLUTE          203 (to 406)
+
+237     >>  946 LOAD_NAME               52 (position)
+            948 LOAD_CONST               0 (0)
+            950 COMPARE_OP               3 (!=)
+            952 EXTENDED_ARG             2
+            954 POP_JUMP_IF_FALSE      523 (to 1046)
+
+238         956 LOAD_NAME               42 (test_df)
+            958 LOAD_ATTR               65 (loc)
+            960 LOAD_NAME               37 (len)
+            962 LOAD_NAME               42 (test_df)
+            964 CALL_FUNCTION            1
+            966 LOAD_CONST               3 (1)
+            968 BINARY_SUBTRACT
+            970 LOAD_CONST              33 ('CLOSE')
+            972 BUILD_TUPLE              2
+            974 BINARY_SUBSCR
+            976 STORE_NAME              66 (curr_price)
+
+239         978 LOAD_NAME               31 (close_position)
+            980 LOAD_NAME               50 (balance)
+            982 LOAD_NAME               52 (position)
+            984 LOAD_NAME               53 (entry_price)
+            986 LOAD_NAME               66 (curr_price)
+            988 CALL_FUNCTION            4
+            990 UNPACK_SEQUENCE          2
+            992 STORE_NAME              50 (balance)
+            994 STORE_NAME              80 (trade_reward)
+
+240         996 LOAD_NAME               61 (trade_rewards)
+            998 LOAD_METHOD             81 (append)
+           1000 LOAD_NAME               80 (trade_reward)
+           1002 CALL_METHOD              1
+           1004 POP_TOP
+
+241        1006 LOAD_NAME               55 (trades)
+           1008 LOAD_CONST               3 (1)
+           1010 INPLACE_ADD
+           1012 STORE_NAME              55 (trades)
+
+242        1014 LOAD_NAME               56 (wins)
+           1016 LOAD_NAME               36 (int)
+           1018 LOAD_NAME               80 (trade_reward)
+           1020 LOAD_CONST               0 (0)
+           1022 COMPARE_OP               4 (>)
+           1024 CALL_FUNCTION            1
+           1026 INPLACE_ADD
+           1028 STORE_NAME              56 (wins)
+
+243        1030 LOAD_NAME               57 (forced_exits)
+           1032 LOAD_CONST               3 (1)
+           1034 INPLACE_ADD
+           1036 STORE_NAME              57 (forced_exits)
+
+244        1038 LOAD_NAME               50 (balance)
+           1040 LOAD_NAME               51 (balance_history)
+           1042 LOAD_CONST              42 (-1)
+           1044 STORE_SUBSCR
+
+246     >> 1046 LOAD_NAME               50 (balance)
+           1048 LOAD_NAME               22 (INITIAL_BALANCE)
+           1050 BINARY_SUBTRACT
+           1052 LOAD_NAME               22 (INITIAL_BALANCE)
+           1054 BINARY_TRUE_DIVIDE
+           1056 STORE_NAME              84 (roi)
+
+247        1058 LOAD_NAME               55 (trades)
+           1060 LOAD_CONST               0 (0)
+           1062 COMPARE_OP               4 (>)
+           1064 EXTENDED_ARG             2
+           1066 POP_JUMP_IF_FALSE      538 (to 1076)
+           1068 LOAD_NAME               56 (wins)
+           1070 LOAD_NAME               55 (trades)
+           1072 BINARY_TRUE_DIVIDE
+           1074 JUMP_FORWARD             1 (to 1078)
+        >> 1076 LOAD_CONST               0 (0)
+        >> 1078 STORE_NAME              85 (win_rate)
+
+248        1080 LOAD_NAME               13 (np)
+           1082 LOAD_ATTR               70 (array)
+           1084 LOAD_NAME               61 (trade_rewards)
+           1086 LOAD_NAME               13 (np)
+           1088 LOAD_ATTR               86 (float64)
+           1090 LOAD_CONST              36 (('dtype',))
+           1092 CALL_FUNCTION_KW         2
+           1094 STORE_NAME              87 (trade_rewards_arr)
+
+249        1096 LOAD_NAME               37 (len)
+           1098 LOAD_NAME               87 (trade_rewards_arr)
+           1100 CALL_FUNCTION            1
+           1102 EXTENDED_ARG             2
+           1104 POP_JUMP_IF_FALSE      557 (to 1114)
+           1106 LOAD_NAME               87 (trade_rewards_arr)
+           1108 LOAD_METHOD             88 (mean)
+           1110 CALL_METHOD              0
+           1112 JUMP_FORWARD             1 (to 1116)
+        >> 1114 LOAD_CONST               0 (0)
+        >> 1116 STORE_NAME              89 (avg_trade)
+
+250        1118 LOAD_NAME               37 (len)
+           1120 LOAD_NAME               87 (trade_rewards_arr)
+           1122 CALL_FUNCTION            1
+           1124 EXTENDED_ARG             2
+           1126 POP_JUMP_IF_FALSE      569 (to 1138)
+           1128 LOAD_NAME               13 (np)
+           1130 LOAD_METHOD             90 (median)
+           1132 LOAD_NAME               87 (trade_rewards_arr)
+           1134 CALL_METHOD              1
+           1136 JUMP_FORWARD             1 (to 1140)
+        >> 1138 LOAD_CONST               0 (0)
+        >> 1140 STORE_NAME              91 (median_trade)
+
+251        1142 LOAD_NAME               37 (len)
+           1144 LOAD_NAME               87 (trade_rewards_arr)
+           1146 CALL_FUNCTION            1
+           1148 EXTENDED_ARG             2
+           1150 POP_JUMP_IF_FALSE      580 (to 1160)
+           1152 LOAD_NAME               87 (trade_rewards_arr)
+           1154 LOAD_METHOD             92 (max)
+           1156 CALL_METHOD              0
+           1158 JUMP_FORWARD             1 (to 1162)
+        >> 1160 LOAD_CONST               0 (0)
+        >> 1162 STORE_NAME              93 (best_trade)
+
+252        1164 LOAD_NAME               37 (len)
+           1166 LOAD_NAME               87 (trade_rewards_arr)
+           1168 CALL_FUNCTION            1
+           1170 EXTENDED_ARG             2
+           1172 POP_JUMP_IF_FALSE      591 (to 1182)
+           1174 LOAD_NAME               87 (trade_rewards_arr)
+           1176 LOAD_METHOD             71 (min)
+           1178 CALL_METHOD              0
+           1180 JUMP_FORWARD             1 (to 1184)
+        >> 1182 LOAD_CONST               0 (0)
+        >> 1184 STORE_NAME              94 (worst_trade)
+
+253        1186 LOAD_NAME               13 (np)
+           1188 LOAD_ATTR               70 (array)
+           1190 LOAD_NAME               51 (balance_history)
+           1192 LOAD_NAME               13 (np)
+           1194 LOAD_ATTR               86 (float64)
+           1196 LOAD_CONST              36 (('dtype',))
+           1198 CALL_FUNCTION_KW         2
+           1200 STORE_NAME              95 (equity)
+
+254        1202 LOAD_NAME               13 (np)
+           1204 LOAD_ATTR               96 (maximum)
+           1206 LOAD_METHOD             97 (accumulate)
+           1208 LOAD_NAME               95 (equity)
+           1210 CALL_METHOD              1
+           1212 STORE_NAME              98 (running_peak)
+
+255        1214 LOAD_NAME               95 (equity)
+           1216 LOAD_NAME               98 (running_peak)
+           1218 BINARY_SUBTRACT
+           1220 LOAD_METHOD             71 (min)
+           1222 CALL_METHOD              0
+           1224 STORE_NAME              99 (max_drawdown)
+
+256        1226 LOAD_NAME               33 (print)
+           1228 LOAD_CONST              43 ('\n$$$$$$$$$$$$$$$$$$$$')
+           1230 CALL_FUNCTION            1
+           1232 POP_TOP
+
+257        1234 LOAD_NAME               33 (print)
+           1236 LOAD_CONST              44 ('BACKTEST RESULT (Test Set)')
+           1238 CALL_FUNCTION            1
+           1240 POP_TOP
+
+258        1242 LOAD_NAME               33 (print)
+           1244 LOAD_CONST              45 ('Final Balance: $')
+           1246 LOAD_NAME               50 (balance)
+           1248 LOAD_CONST              46 ('.2f')
+           1250 FORMAT_VALUE             4 (with format)
+           1252 BUILD_STRING             2
+           1254 CALL_FUNCTION            1
+           1256 POP_TOP
+
+259        1258 LOAD_NAME               33 (print)
+           1260 LOAD_CONST              47 ('Total ROI: ')
+           1262 LOAD_NAME               84 (roi)
+           1264 LOAD_CONST              48 ('.2%')
+           1266 FORMAT_VALUE             4 (with format)
+           1268 BUILD_STRING             2
+           1270 CALL_FUNCTION            1
+           1272 POP_TOP
+
+260        1274 LOAD_NAME               33 (print)
+           1276 LOAD_CONST              49 ('Total Trades: ')
+           1278 LOAD_NAME               55 (trades)
+           1280 FORMAT_VALUE             0
+           1282 BUILD_STRING             2
+           1284 CALL_FUNCTION            1
+           1286 POP_TOP
+
+261        1288 LOAD_NAME               33 (print)
+           1290 LOAD_CONST              50 ('Win Rate: ')
+           1292 LOAD_NAME               85 (win_rate)
+           1294 LOAD_CONST              48 ('.2%')
+           1296 FORMAT_VALUE             4 (with format)
+           1298 BUILD_STRING             2
+           1300 CALL_FUNCTION            1
+           1302 POP_TOP
+
+262        1304 LOAD_NAME               33 (print)
+           1306 LOAD_CONST              51 ('Forced Exits: ')
+           1308 LOAD_NAME               57 (forced_exits)
+           1310 FORMAT_VALUE             0
+           1312 BUILD_STRING             2
+           1314 CALL_FUNCTION            1
+           1316 POP_TOP
+
+263        1318 LOAD_NAME               33 (print)
+           1320 LOAD_CONST              52 ('Exit Reasons: TP=')
+           1322 LOAD_NAME               58 (take_profit_exits)
+           1324 FORMAT_VALUE             0
+           1326 LOAD_CONST              53 (', SL=')
+           1328 LOAD_NAME               59 (stop_loss_exits)
+           1330 FORMAT_VALUE             0
+           1332 LOAD_CONST              54 (', Timeout=')
+           1334 LOAD_NAME               60 (timeout_exits)
+           1336 FORMAT_VALUE             0
+           1338 BUILD_STRING             6
+           1340 CALL_FUNCTION            1
+           1342 POP_TOP
+
+264        1344 LOAD_NAME               33 (print)
+           1346 LOAD_CONST              55 ('Avg/Median Trade: $')
+           1348 LOAD_NAME               89 (avg_trade)
+           1350 LOAD_CONST              46 ('.2f')
+           1352 FORMAT_VALUE             4 (with format)
+           1354 LOAD_CONST              56 (' / $')
+           1356 LOAD_NAME               91 (median_trade)
+           1358 LOAD_CONST              46 ('.2f')
+           1360 FORMAT_VALUE             4 (with format)
+           1362 BUILD_STRING             4
+           1364 CALL_FUNCTION            1
+           1366 POP_TOP
+
+265        1368 LOAD_NAME               33 (print)
+           1370 LOAD_CONST              57 ('Best/Worst Trade: $')
+           1372 LOAD_NAME               93 (best_trade)
+           1374 LOAD_CONST              46 ('.2f')
+           1376 FORMAT_VALUE             4 (with format)
+           1378 LOAD_CONST              56 (' / $')
+           1380 LOAD_NAME               94 (worst_trade)
+           1382 LOAD_CONST              46 ('.2f')
+           1384 FORMAT_VALUE             4 (with format)
+           1386 BUILD_STRING             4
+           1388 CALL_FUNCTION            1
+           1390 POP_TOP
+
+266        1392 LOAD_NAME               33 (print)
+           1394 LOAD_CONST              58 ('Max Drawdown: $')
+           1396 LOAD_NAME               99 (max_drawdown)
+           1398 LOAD_CONST              46 ('.2f')
+           1400 FORMAT_VALUE             4 (with format)
+           1402 BUILD_STRING             2
+           1404 CALL_FUNCTION            1
+           1406 POP_TOP
+
+267        1408 LOAD_NAME               33 (print)
+
+268        1410 LOAD_CONST              59 ('Actions: Wait/Close=')
+
+269        1412 LOAD_NAME               62 (action_counts)
+           1414 LOAD_CONST               0 (0)
+           1416 BINARY_SUBSCR
+
+268        1418 FORMAT_VALUE             0
+           1420 LOAD_CONST              60 (', Buy=')
+
+270        1422 LOAD_NAME               62 (action_counts)
+           1424 LOAD_CONST               3 (1)
+           1426 BINARY_SUBSCR
+
+268        1428 FORMAT_VALUE             0
+           1430 LOAD_CONST              61 (', Sell=')
+
+271        1432 LOAD_NAME               62 (action_counts)
+           1434 LOAD_CONST              38 (2)
+           1436 BINARY_SUBSCR
+
+268        1438 FORMAT_VALUE             0
+           1440 BUILD_STRING             6
+
+267        1442 CALL_FUNCTION            1
+           1444 POP_TOP
+
+273        1446 LOAD_NAME               33 (print)
+           1448 LOAD_CONST              62 ('$$$$$$$$$$$$$$$$$$$$')
+           1450 CALL_FUNCTION            1
+           1452 POP_TOP
+
+275        1454 LOAD_NAME               11 (plt)
+           1456 LOAD_ATTR              100 (figure)
+           1458 LOAD_CONST              63 ((12, 6))
+           1460 LOAD_CONST              64 (('figsize',))
+           1462 CALL_FUNCTION_KW         1
+           1464 POP_TOP
+
+276        1466 LOAD_NAME               11 (plt)
+           1468 LOAD_ATTR              101 (plot)
+           1470 LOAD_NAME               51 (balance_history)
+           1472 LOAD_CONST              65 ('Ensemble-DRL Equity')
+           1474 LOAD_CONST              66 (('label',))
+           1476 CALL_FUNCTION_KW         2
+           1478 POP_TOP
+
+277        1480 LOAD_NAME               11 (plt)
+           1482 LOAD_ATTR              102 (axhline)
+           1484 LOAD_NAME               22 (INITIAL_BALANCE)
+           1486 LOAD_CONST              67 ('r')
+           1488 LOAD_CONST              68 ('--')
+           1490 LOAD_CONST              69 ('Baseline')
+           1492 LOAD_CONST              70 (('y', 'color', 'linestyle', 'label'))
+           1494 CALL_FUNCTION_KW         4
+           1496 POP_TOP
+
+278        1498 LOAD_NAME               11 (plt)
+           1500 LOAD_METHOD            103 (title)
+           1502 LOAD_CONST              71 ('Gold Trading Ensemble-DRL Backtest (Test Set)')
+           1504 CALL_METHOD              1
+           1506 POP_TOP
+
+279        1508 LOAD_NAME               11 (plt)
+           1510 LOAD_METHOD            104 (xlabel)
+           1512 LOAD_CONST              72 ('Time (Minutes)')
+           1514 CALL_METHOD              1
+           1516 POP_TOP
+
+280        1518 LOAD_NAME               11 (plt)
+           1520 LOAD_METHOD            105 (ylabel)
+           1522 LOAD_CONST              73 ('Balance ($)')
+           1524 CALL_METHOD              1
+           1526 POP_TOP
+
+281        1528 LOAD_NAME               11 (plt)
+           1530 LOAD_METHOD            106 (legend)
+           1532 CALL_METHOD              0
+           1534 POP_TOP
+
+282        1536 LOAD_NAME               11 (plt)
+           1538 LOAD_METHOD            107 (grid)
+           1540 LOAD_CONST              23 (True)
+           1542 CALL_METHOD              1
+           1544 POP_TOP
+
+283        1546 LOAD_NAME               11 (plt)
+           1548 LOAD_METHOD            108 (savefig)
+           1550 LOAD_CONST              74 ('drl_backtest_result.png')
+           1552 CALL_METHOD              1
+           1554 POP_TOP
+
+284        1556 LOAD_NAME               11 (plt)
+           1558 LOAD_METHOD            109 (close)
+           1560 CALL_METHOD              0
+           1562 POP_TOP
+
+285        1564 LOAD_NAME               33 (print)
+           1566 LOAD_CONST              75 ("Equity curve saved as 'drl_backtest_result.png'")
+           1568 CALL_FUNCTION            1
+           1570 POP_TOP
+           1572 LOAD_CONST               1 (None)
+           1574 RETURN_VALUE
+
+145     >> 1576 LOAD_CONST               1 (None)
+           1578 RETURN_VALUE
+
+Disassembly of <code object add_indicators at 0x00000251A5DDBCB0, file "drl_backtest.py", line 38>:
+ 39           0 LOAD_FAST                0 (df)
+              2 LOAD_METHOD              0 (copy)
+              4 CALL_METHOD              0
+              6 STORE_FAST               0 (df)
+
+ 40           8 LOAD_FAST                0 (df)
+             10 LOAD_CONST               1 ('HIGH')
+             12 BINARY_SUBSCR
+             14 LOAD_FAST                0 (df)
+             16 LOAD_CONST               2 ('LOW')
+             18 BINARY_SUBSCR
+             20 BINARY_SUBTRACT
+             22 STORE_FAST               1 (high_low)
+
+ 41          24 LOAD_GLOBAL              1 (pd)
+             26 LOAD_ATTR                2 (concat)
+
+ 43          28 LOAD_FAST                1 (high_low)
+
+ 44          30 LOAD_GLOBAL              3 (np)
+             32 LOAD_METHOD              4 (abs)
+             34 LOAD_FAST                0 (df)
+             36 LOAD_CONST               1 ('HIGH')
+             38 BINARY_SUBSCR
+             40 LOAD_FAST                0 (df)
+             42 LOAD_CONST               3 ('CLOSE')
+             44 BINARY_SUBSCR
+             46 LOAD_METHOD              5 (shift)
+             48 CALL_METHOD              0
+             50 BINARY_SUBTRACT
+             52 CALL_METHOD              1
+
+ 45          54 LOAD_GLOBAL              3 (np)
+             56 LOAD_METHOD              4 (abs)
+             58 LOAD_FAST                0 (df)
+             60 LOAD_CONST               2 ('LOW')
+             62 BINARY_SUBSCR
+             64 LOAD_FAST                0 (df)
+             66 LOAD_CONST               3 ('CLOSE')
+             68 BINARY_SUBSCR
+             70 LOAD_METHOD              5 (shift)
+             72 CALL_METHOD              0
+             74 BINARY_SUBTRACT
+             76 CALL_METHOD              1
+
+ 42          78 BUILD_LIST               3
+
+ 47          80 LOAD_CONST               4 (1)
+
+ 41          82 LOAD_CONST               5 (('axis',))
+             84 CALL_FUNCTION_KW         2
+
+ 48          86 LOAD_ATTR                6 (max)
+             88 LOAD_CONST               4 (1)
+
+ 41          90 LOAD_CONST               5 (('axis',))
+             92 CALL_FUNCTION_KW         1
+             94 STORE_FAST               2 (tr)
+
+ 49          96 LOAD_FAST                2 (tr)
+             98 LOAD_METHOD              7 (rolling)
+            100 LOAD_CONST               6 (14)
+            102 CALL_METHOD              1
+            104 LOAD_METHOD              8 (mean)
+            106 CALL_METHOD              0
+            108 LOAD_FAST                0 (df)
+            110 LOAD_CONST               7 ('ATR')
+            112 STORE_SUBSCR
+
+ 50         114 LOAD_GLOBAL              3 (np)
+            116 LOAD_METHOD              9 (sin)
+            118 LOAD_CONST               8 (2)
+            120 LOAD_GLOBAL              3 (np)
+            122 LOAD_ATTR               10 (pi)
+            124 BINARY_MULTIPLY
+            126 LOAD_FAST                0 (df)
+            128 LOAD_CONST               9 ('TIME_DT')
+            130 BINARY_SUBSCR
+            132 LOAD_ATTR               11 (dt)
+            134 LOAD_ATTR               12 (hour)
+            136 BINARY_MULTIPLY
+            138 LOAD_CONST              10 (24)
+            140 BINARY_TRUE_DIVIDE
+            142 CALL_METHOD              1
+            144 LOAD_FAST                0 (df)
+            146 LOAD_CONST              11 ('HOUR_SIN')
+            148 STORE_SUBSCR
+
+ 51         150 LOAD_GLOBAL              3 (np)
+            152 LOAD_METHOD             13 (cos)
+            154 LOAD_CONST               8 (2)
+            156 LOAD_GLOBAL              3 (np)
+            158 LOAD_ATTR               10 (pi)
+            160 BINARY_MULTIPLY
+            162 LOAD_FAST                0 (df)
+            164 LOAD_CONST               9 ('TIME_DT')
+            166 BINARY_SUBSCR
+            168 LOAD_ATTR               11 (dt)
+            170 LOAD_ATTR               12 (hour)
+            172 BINARY_MULTIPLY
+            174 LOAD_CONST              10 (24)
+            176 BINARY_TRUE_DIVIDE
+            178 CALL_METHOD              1
+            180 LOAD_FAST                0 (df)
+            182 LOAD_CONST              12 ('HOUR_COS')
+            184 STORE_SUBSCR
+
+ 52         186 LOAD_FAST                0 (df)
+            188 LOAD_CONST               9 ('TIME_DT')
+            190 BINARY_SUBSCR
+            192 LOAD_ATTR               11 (dt)
+            194 LOAD_ATTR               14 (dayofweek)
+            196 LOAD_CONST              13 (7.0)
+            198 BINARY_TRUE_DIVIDE
+            200 LOAD_FAST                0 (df)
+            202 LOAD_CONST              14 ('DAY_OF_WEEK')
+            204 STORE_SUBSCR
+
+ 54         206 LOAD_FAST                0 (df)
+            208 LOAD_CONST               3 ('CLOSE')
+            210 BINARY_SUBSCR
+            212 LOAD_ATTR               15 (ewm)
+            214 LOAD_CONST              15 (12)
+            216 LOAD_CONST              16 (False)
+            218 LOAD_CONST              17 (('span', 'adjust'))
+            220 CALL_FUNCTION_KW         2
+            222 LOAD_METHOD              8 (mean)
+            224 CALL_METHOD              0
+            226 STORE_FAST               3 (ema12)
+
+ 55         228 LOAD_FAST                0 (df)
+            230 LOAD_CONST               3 ('CLOSE')
+            232 BINARY_SUBSCR
+            234 LOAD_ATTR               15 (ewm)
+            236 LOAD_CONST              18 (26)
+            238 LOAD_CONST              16 (False)
+            240 LOAD_CONST              17 (('span', 'adjust'))
+            242 CALL_FUNCTION_KW         2
+            244 LOAD_METHOD              8 (mean)
+            246 CALL_METHOD              0
+            248 STORE_FAST               4 (ema26)
+
+ 56         250 LOAD_FAST                3 (ema12)
+            252 LOAD_FAST                4 (ema26)
+            254 BINARY_SUBTRACT
+            256 STORE_FAST               5 (macd)
+
+ 57         258 LOAD_FAST                5 (macd)
+            260 LOAD_FAST                5 (macd)
+            262 LOAD_ATTR               15 (ewm)
+            264 LOAD_CONST              19 (9)
+            266 LOAD_CONST              16 (False)
+            268 LOAD_CONST              17 (('span', 'adjust'))
+            270 CALL_FUNCTION_KW         2
+            272 LOAD_METHOD              8 (mean)
+            274 CALL_METHOD              0
+            276 BINARY_SUBTRACT
+            278 LOAD_FAST                0 (df)
+            280 LOAD_CONST              20 ('MACD_HIST')
+            282 STORE_SUBSCR
+
+ 59         284 LOAD_FAST                0 (df)
+            286 LOAD_CONST               3 ('CLOSE')
+            288 BINARY_SUBSCR
+            290 LOAD_METHOD              7 (rolling)
+            292 LOAD_CONST              21 (20)
+            294 CALL_METHOD              1
+            296 LOAD_METHOD              8 (mean)
+            298 CALL_METHOD              0
+            300 STORE_FAST               6 (ma20)
+
+ 60         302 LOAD_FAST                0 (df)
+            304 LOAD_CONST               3 ('CLOSE')
+            306 BINARY_SUBSCR
+            308 LOAD_METHOD              7 (rolling)
+            310 LOAD_CONST              21 (20)
+            312 CALL_METHOD              1
+            314 LOAD_METHOD             16 (std)
+            316 CALL_METHOD              0
+            318 LOAD_CONST              22 (4)
+            320 BINARY_MULTIPLY
+            322 LOAD_FAST                6 (ma20)
+            324 LOAD_CONST              23 (1e-06)
+            326 BINARY_ADD
+            328 BINARY_TRUE_DIVIDE
+            330 LOAD_FAST                0 (df)
+            332 LOAD_CONST              24 ('BB_WIDTH')
+            334 STORE_SUBSCR
+
+ 61         336 LOAD_FAST                0 (df)
+            338 LOAD_CONST               3 ('CLOSE')
+            340 BINARY_SUBSCR
+            342 LOAD_FAST                6 (ma20)
+            344 BINARY_SUBTRACT
+            346 LOAD_FAST                6 (ma20)
+            348 LOAD_CONST              23 (1e-06)
+            350 BINARY_ADD
+            352 BINARY_TRUE_DIVIDE
+            354 LOAD_FAST                0 (df)
+            356 LOAD_CONST              25 ('BIAS_20')
+            358 STORE_SUBSCR
+
+ 62         360 LOAD_FAST                0 (df)
+            362 LOAD_CONST               3 ('CLOSE')
+            364 BINARY_SUBSCR
+            366 LOAD_METHOD             17 (pct_change)
+            368 LOAD_CONST              26 (5)
+            370 CALL_METHOD              1
+            372 LOAD_FAST                0 (df)
+            374 LOAD_CONST              27 ('ROC_5')
+            376 STORE_SUBSCR
+
+ 63         378 LOAD_FAST                0 (df)
+            380 LOAD_CONST               1 ('HIGH')
+            382 BINARY_SUBSCR
+            384 LOAD_FAST                0 (df)
+            386 LOAD_CONST               2 ('LOW')
+            388 BINARY_SUBSCR
+            390 BINARY_SUBTRACT
+            392 LOAD_CONST              23 (1e-06)
+            394 BINARY_ADD
+            396 STORE_FAST               7 (candle_range)
+
+ 64         398 LOAD_GLOBAL              3 (np)
+            400 LOAD_METHOD              4 (abs)
+            402 LOAD_FAST                0 (df)
+            404 LOAD_CONST               3 ('CLOSE')
+            406 BINARY_SUBSCR
+            408 LOAD_FAST                0 (df)
+            410 LOAD_CONST              28 ('OPEN')
+            412 BINARY_SUBSCR
+            414 BINARY_SUBTRACT
+            416 CALL_METHOD              1
+            418 LOAD_FAST                7 (candle_range)
+            420 BINARY_TRUE_DIVIDE
+            422 LOAD_FAST                0 (df)
+            424 LOAD_CONST              29 ('BODY_PCT')
+            426 STORE_SUBSCR
+
+ 65         428 LOAD_FAST                0 (df)
+            430 RETURN_VALUE
+
+Disassembly of <code object Experts at 0x00000251A5DDBD60, file "drl_backtest.py", line 68>:
+ 68           0 LOAD_NAME                0 (__name__)
+              2 STORE_NAME               1 (__module__)
+              4 LOAD_CONST               0 ('Experts')
+              6 STORE_NAME               2 (__qualname__)
+
+ 69           8 LOAD_CONST               1 (<code object __init__ at 0x00000251A5DDBC00, file "drl_backtest.py", line 69>)
+             10 LOAD_CONST               2 ('Experts.__init__')
+             12 MAKE_FUNCTION            0
+             14 STORE_NAME               3 (__init__)
+
+ 74          16 LOAD_CONST               3 (<code object load at 0x00000251A5DDBAA0, file "drl_backtest.py", line 74>)
+             18 LOAD_CONST               4 ('Experts.load')
+             20 MAKE_FUNCTION            0
+             22 STORE_NAME               4 (load)
+
+ 79          24 LOAD_CONST               5 (<code object predict_probs at 0x00000251A5DDBB50, file "drl_backtest.py", line 79>)
+             26 LOAD_CONST               6 ('Experts.predict_probs')
+             28 MAKE_FUNCTION            0
+             30 STORE_NAME               5 (predict_probs)
+             32 LOAD_CONST               7 (None)
+             34 RETURN_VALUE
+
+Disassembly of <code object __init__ at 0x00000251A5DDBC00, file "drl_backtest.py", line 69>:
+ 70           0 LOAD_FAST                1 (features)
+              2 LOAD_FAST                0 (self)
+              4 STORE_ATTR               0 (features)
+
+ 71           6 LOAD_GLOBAL              1 (xgb)
+              8 LOAD_METHOD              2 (Booster)
+             10 CALL_METHOD              0
+             12 LOAD_FAST                0 (self)
+             14 STORE_ATTR               1 (xgb)
+
+ 72          16 LOAD_CONST               0 (None)
+             18 LOAD_FAST                0 (self)
+             20 STORE_ATTR               3 (lgb)
+             22 LOAD_CONST               0 (None)
+             24 RETURN_VALUE
+
+Disassembly of <code object load at 0x00000251A5DDBAA0, file "drl_backtest.py", line 74>:
+ 75           0 LOAD_FAST                0 (self)
+              2 LOAD_ATTR                0 (xgb)
+              4 LOAD_METHOD              1 (load_model)
+              6 LOAD_FAST                1 (prefix)
+              8 FORMAT_VALUE             0
+             10 LOAD_CONST               1 ('_xgb.json')
+             12 BUILD_STRING             2
+             14 CALL_METHOD              1
+             16 POP_TOP
+
+ 76          18 LOAD_GLOBAL              2 (lgb)
+             20 LOAD_ATTR                3 (Booster)
+             22 LOAD_FAST                1 (prefix)
+             24 FORMAT_VALUE             0
+             26 LOAD_CONST               2 ('_lgb.txt')
+             28 BUILD_STRING             2
+             30 LOAD_CONST               3 (('model_file',))
+             32 CALL_FUNCTION_KW         1
+             34 LOAD_FAST                0 (self)
+             36 STORE_ATTR               2 (lgb)
+
+ 77          38 LOAD_GLOBAL              4 (print)
+             40 LOAD_CONST               4 ('Experts Loaded.')
+             42 CALL_FUNCTION            1
+             44 POP_TOP
+             46 LOAD_CONST               0 (None)
+             48 RETURN_VALUE
+
+Disassembly of <code object predict_probs at 0x00000251A5DDBB50, file "drl_backtest.py", line 79>:
+ 80           0 LOAD_GLOBAL              0 (xgb)
+              2 LOAD_METHOD              1 (DMatrix)
+              4 LOAD_FAST                1 (df)
+              6 LOAD_FAST                0 (self)
+              8 LOAD_ATTR                2 (features)
+             10 BINARY_SUBSCR
+             12 CALL_METHOD              1
+             14 STORE_FAST               2 (dtrain)
+
+ 81          16 LOAD_GLOBAL              3 (np)
+             18 LOAD_ATTR                4 (asarray)
+             20 LOAD_FAST                0 (self)
+             22 LOAD_ATTR                0 (xgb)
+             24 LOAD_METHOD              5 (predict)
+             26 LOAD_FAST                2 (dtrain)
+             28 CALL_METHOD              1
+             30 LOAD_GLOBAL              3 (np)
+             32 LOAD_ATTR                6 (float32)
+             34 LOAD_CONST               1 (('dtype',))
+             36 CALL_FUNCTION_KW         2
+             38 STORE_FAST               3 (p_xgb)
+
+ 82          40 LOAD_GLOBAL              3 (np)
+             42 LOAD_ATTR                4 (asarray)
+             44 LOAD_FAST                0 (self)
+             46 LOAD_ATTR                7 (lgb)
+             48 LOAD_METHOD              5 (predict)
+             50 LOAD_FAST                1 (df)
+             52 LOAD_FAST                0 (self)
+             54 LOAD_ATTR                2 (features)
+             56 BINARY_SUBSCR
+             58 CALL_METHOD              1
+             60 LOAD_GLOBAL              3 (np)
+             62 LOAD_ATTR                6 (float32)
+             64 LOAD_CONST               1 (('dtype',))
+             66 CALL_FUNCTION_KW         2
+             68 STORE_FAST               4 (p_lgb)
+
+ 83          70 LOAD_GLOBAL              3 (np)
+             72 LOAD_METHOD              8 (hstack)
+             74 LOAD_FAST                3 (p_xgb)
+             76 LOAD_FAST                4 (p_lgb)
+             78 BUILD_LIST               2
+             80 CALL_METHOD              1
+             82 RETURN_VALUE
+
+Disassembly of <code object load_test_data at 0x00000251A5DDB940, file "drl_backtest.py", line 86>:
+ 87           0 LOAD_GLOBAL              0 (sorted)
+              2 LOAD_CONST               1 (<code object <genexpr> at 0x00000251A5DDBE10, file "drl_backtest.py", line 87>)
+              4 LOAD_CONST               2 ('load_test_data.<locals>.<genexpr>')
+              6 MAKE_FUNCTION            0
+
+ 88           8 LOAD_GLOBAL              1 (os)
+             10 LOAD_METHOD              2 (listdir)
+             12 LOAD_GLOBAL              3 (DATA_DIR)
+             14 CALL_METHOD              1
+
+ 87          16 GET_ITER
+             18 CALL_FUNCTION            1
+             20 CALL_FUNCTION            1
+             22 STORE_FAST               0 (all_files)
+
+ 90          24 BUILD_MAP                0
+             26 STORE_FAST               1 (data_dict)
+
+ 92          28 LOAD_FAST                0 (all_files)
+             30 GET_ITER
+        >>   32 FOR_ITER               113 (to 260)
+             34 STORE_FAST               2 (filename)
+
+ 93          36 LOAD_FAST                2 (filename)
+             38 LOAD_METHOD              4 (split)
+             40 LOAD_CONST               3 ('_')
+             42 CALL_METHOD              1
+             44 LOAD_CONST               4 (1)
+             46 BINARY_SUBSCR
+             48 STORE_FAST               3 (tf_name)
+
+ 94          50 LOAD_GLOBAL              1 (os)
+             52 LOAD_ATTR                5 (path)
+             54 LOAD_METHOD              6 (join)
+             56 LOAD_GLOBAL              3 (DATA_DIR)
+             58 LOAD_FAST                2 (filename)
+             60 CALL_METHOD              2
+             62 STORE_FAST               4 (path)
+
+ 95          64 SETUP_FINALLY           10 (to 86)
+
+ 96          66 LOAD_GLOBAL              7 (pd)
+             68 LOAD_ATTR                8 (read_csv)
+             70 LOAD_FAST                4 (path)
+             72 LOAD_CONST               0 (None)
+             74 LOAD_CONST               5 ('python')
+             76 LOAD_CONST               6 (('sep', 'engine'))
+             78 CALL_FUNCTION_KW         3
+             80 STORE_FAST               5 (df)
+             82 POP_BLOCK
+             84 JUMP_FORWARD            28 (to 142)
+
+ 97     >>   86 DUP_TOP
+             88 LOAD_GLOBAL              9 (Exception)
+             90 JUMP_IF_NOT_EXC_MATCH    70 (to 140)
+             92 POP_TOP
+             94 STORE_FAST               6 (exc)
+             96 POP_TOP
+             98 SETUP_FINALLY           16 (to 132)
+
+ 98         100 LOAD_GLOBAL             10 (print)
+            102 LOAD_CONST               7 ('Skipped ')
+            104 LOAD_FAST                2 (filename)
+            106 FORMAT_VALUE             0
+            108 LOAD_CONST               8 (': ')
+            110 LOAD_FAST                6 (exc)
+            112 FORMAT_VALUE             0
+            114 BUILD_STRING             4
+            116 CALL_FUNCTION            1
+            118 POP_TOP
+
+ 99         120 POP_BLOCK
+            122 POP_EXCEPT
+            124 LOAD_CONST               0 (None)
+            126 STORE_FAST               6 (exc)
+            128 DELETE_FAST              6 (exc)
+            130 JUMP_ABSOLUTE           16 (to 32)
+        >>  132 LOAD_CONST               0 (None)
+            134 STORE_FAST               6 (exc)
+            136 DELETE_FAST              6 (exc)
+            138 RERAISE                  1
+
+ 97     >>  140 RERAISE                  0
+
+101     >>  142 LOAD_CONST               9 (<code object <listcomp> at 0x00000251A5DDBEC0, file "drl_backtest.py", line 101>)
+            144 LOAD_CONST              10 ('load_test_data.<locals>.<listcomp>')
+            146 MAKE_FUNCTION            0
+            148 LOAD_FAST                5 (df)
+            150 LOAD_ATTR               11 (columns)
+            152 GET_ITER
+            154 CALL_FUNCTION            1
+            156 LOAD_FAST                5 (df)
+            158 STORE_ATTR              11 (columns)
+
+102         160 LOAD_CONST              11 ('DATE')
+            162 LOAD_FAST                5 (df)
+            164 LOAD_ATTR               11 (columns)
+            166 CONTAINS_OP              0
+            168 POP_JUMP_IF_FALSE      106 (to 212)
+            170 LOAD_CONST              12 ('TIME')
+            172 LOAD_FAST                5 (df)
+            174 LOAD_ATTR               11 (columns)
+            176 CONTAINS_OP              0
+            178 POP_JUMP_IF_FALSE      106 (to 212)
+
+103         180 LOAD_GLOBAL              7 (pd)
+            182 LOAD_METHOD             12 (to_datetime)
+            184 LOAD_FAST                5 (df)
+            186 LOAD_CONST              11 ('DATE')
+            188 BINARY_SUBSCR
+            190 LOAD_CONST              13 (' ')
+            192 BINARY_ADD
+            194 LOAD_FAST                5 (df)
+            196 LOAD_CONST              12 ('TIME')
+            198 BINARY_SUBSCR
+            200 BINARY_ADD
+            202 CALL_METHOD              1
+            204 LOAD_FAST                5 (df)
+            206 LOAD_CONST              14 ('TIME_DT')
+            208 STORE_SUBSCR
+            210 JUMP_FORWARD            16 (to 244)
+
+104     >>  212 LOAD_CONST              11 ('DATE')
+            214 LOAD_FAST                5 (df)
+            216 LOAD_ATTR               11 (columns)
+            218 CONTAINS_OP              0
+            220 POP_JUMP_IF_FALSE      121 (to 242)
+
+105         222 LOAD_GLOBAL              7 (pd)
+            224 LOAD_METHOD             12 (to_datetime)
+            226 LOAD_FAST                5 (df)
+            228 LOAD_CONST              11 ('DATE')
+            230 BINARY_SUBSCR
+            232 CALL_METHOD              1
+            234 LOAD_FAST                5 (df)
+            236 LOAD_CONST              14 ('TIME_DT')
+            238 STORE_SUBSCR
+            240 JUMP_FORWARD             1 (to 244)
+
+107     >>  242 JUMP_ABSOLUTE           16 (to 32)
+
+109     >>  244 LOAD_FAST                5 (df)
+            246 LOAD_METHOD             13 (sort_values)
+            248 LOAD_CONST              14 ('TIME_DT')
+            250 CALL_METHOD              1
+            252 LOAD_FAST                1 (data_dict)
+            254 LOAD_FAST                3 (tf_name)
+            256 STORE_SUBSCR
+            258 JUMP_ABSOLUTE           16 (to 32)
+
+111     >>  260 LOAD_CONST              15 ('M1')
+            262 LOAD_FAST                1 (data_dict)
+            264 CONTAINS_OP              1
+            266 POP_JUMP_IF_FALSE      138 (to 276)
+
+112         268 LOAD_GLOBAL             14 (FileNotFoundError)
+            270 LOAD_CONST              16 ('M1 data file was not found.')
+            272 CALL_FUNCTION            1
+            274 RAISE_VARARGS            1
+
+114     >>  276 LOAD_GLOBAL             15 (add_indicators)
+            278 LOAD_FAST                1 (data_dict)
+            280 LOAD_CONST              15 ('M1')
+            282 BINARY_SUBSCR
+            284 CALL_FUNCTION            1
+            286 STORE_FAST               7 (m1)
+
+115         288 LOAD_FAST                7 (m1)
+            290 LOAD_CONST              17 ('CLOSE')
+            292 BINARY_SUBSCR
+            294 LOAD_METHOD             16 (diff)
+            296 CALL_METHOD              0
+            298 STORE_FAST               8 (diff)
+
+116         300 LOAD_FAST                8 (diff)
+            302 LOAD_METHOD             17 (where)
+            304 LOAD_FAST                8 (diff)
+            306 LOAD_CONST              18 (0)
+            308 COMPARE_OP               4 (>)
+            310 LOAD_CONST              18 (0)
+            312 CALL_METHOD              2
+            314 LOAD_METHOD             18 (rolling)
+            316 LOAD_CONST              19 (14)
+            318 CALL_METHOD              1
+            320 LOAD_METHOD             19 (mean)
+            322 CALL_METHOD              0
+            324 STORE_FAST               9 (gain)
+
+117         326 LOAD_FAST                8 (diff)
+            328 LOAD_METHOD             17 (where)
+            330 LOAD_FAST                8 (diff)
+            332 LOAD_CONST              18 (0)
+            334 COMPARE_OP               0 (<)
+            336 LOAD_CONST              18 (0)
+            338 CALL_METHOD              2
+            340 UNARY_NEGATIVE
+            342 LOAD_METHOD             18 (rolling)
+            344 LOAD_CONST              19 (14)
+            346 CALL_METHOD              1
+            348 LOAD_METHOD             19 (mean)
+            350 CALL_METHOD              0
+            352 STORE_FAST              10 (loss)
+
+118         354 LOAD_CONST              20 (100)
+            356 LOAD_CONST              20 (100)
+            358 LOAD_CONST               4 (1)
+            360 LOAD_FAST                9 (gain)
+            362 LOAD_FAST               10 (loss)
+            364 LOAD_CONST              21 (1e-06)
+            366 BINARY_ADD
+            368 BINARY_TRUE_DIVIDE
+            370 BINARY_ADD
+            372 BINARY_TRUE_DIVIDE
+            374 BINARY_SUBTRACT
+            376 LOAD_FAST                7 (m1)
+            378 LOAD_CONST              22 ('M1_RSI')
+            380 STORE_SUBSCR
+
+119         382 LOAD_FAST                7 (m1)
+            384 LOAD_CONST              23 ('ATR')
+            386 BINARY_SUBSCR
+            388 LOAD_METHOD             18 (rolling)
+            390 LOAD_CONST              24 (240)
+            392 CALL_METHOD              1
+            394 LOAD_METHOD             19 (mean)
+            396 CALL_METHOD              0
+            398 LOAD_FAST                7 (m1)
+            400 LOAD_CONST              25 ('VOLA_MA')
+            402 STORE_SUBSCR
+
+120         404 LOAD_FAST                7 (m1)
+            406 LOAD_CONST              23 ('ATR')
+            408 BINARY_SUBSCR
+            410 LOAD_FAST                7 (m1)
+            412 LOAD_CONST              25 ('VOLA_MA')
+            414 BINARY_SUBSCR
+            416 LOAD_CONST              21 (1e-06)
+            418 BINARY_ADD
+            420 BINARY_TRUE_DIVIDE
+            422 LOAD_FAST                7 (m1)
+            424 LOAD_CONST              26 ('VOLA_RATIO')
+            426 STORE_SUBSCR
+
+122         428 LOAD_FAST                7 (m1)
+            430 LOAD_METHOD             13 (sort_values)
+            432 LOAD_CONST              14 ('TIME_DT')
+            434 CALL_METHOD              1
+            436 STORE_FAST               5 (df)
+
+123         438 BUILD_LIST               0
+            440 STORE_FAST              11 (mtf_features)
+
+124         442 LOAD_FAST                1 (data_dict)
+            444 LOAD_METHOD             20 (items)
+            446 CALL_METHOD              0
+            448 GET_ITER
+        >>  450 FOR_ITER                64 (to 580)
+            452 UNPACK_SEQUENCE          2
+            454 STORE_FAST               3 (tf_name)
+            456 STORE_FAST              12 (tdf)
+
+125         458 LOAD_FAST                3 (tf_name)
+            460 LOAD_CONST              15 ('M1')
+            462 COMPARE_OP               2 (==)
+            464 POP_JUMP_IF_FALSE      234 (to 468)
+
+126         466 JUMP_ABSOLUTE          225 (to 450)
+
+127     >>  468 LOAD_GLOBAL             15 (add_indicators)
+            470 LOAD_FAST               12 (tdf)
+            472 CALL_FUNCTION            1
+            474 STORE_FAST              12 (tdf)
+
+128         476 LOAD_FAST                3 (tf_name)
+            478 FORMAT_VALUE             0
+            480 LOAD_CONST              27 ('_TREND')
+            482 BUILD_STRING             2
+            484 STORE_FAST              13 (trend_col)
+
+129         486 LOAD_GLOBAL             21 (np)
+            488 LOAD_METHOD             17 (where)
+            490 LOAD_FAST               12 (tdf)
+            492 LOAD_CONST              17 ('CLOSE')
+            494 BINARY_SUBSCR
+            496 LOAD_FAST               12 (tdf)
+            498 LOAD_CONST              17 ('CLOSE')
+            500 BINARY_SUBSCR
+            502 LOAD_METHOD             18 (rolling)
+            504 LOAD_CONST              28 (20)
+            506 CALL_METHOD              1
+            508 LOAD_METHOD             19 (mean)
+            510 CALL_METHOD              0
+            512 COMPARE_OP               4 (>)
+            514 LOAD_CONST               4 (1)
+            516 LOAD_CONST              29 (-1)
+            518 CALL_METHOD              3
+            520 LOAD_FAST               12 (tdf)
+            522 LOAD_FAST               13 (trend_col)
+            524 STORE_SUBSCR
+
+130         526 LOAD_FAST               12 (tdf)
+            528 LOAD_FAST               13 (trend_col)
+            530 BINARY_SUBSCR
+            532 LOAD_METHOD             22 (shift)
+            534 LOAD_CONST               4 (1)
+            536 CALL_METHOD              1
+            538 LOAD_FAST               12 (tdf)
+            540 LOAD_FAST               13 (trend_col)
+            542 STORE_SUBSCR
+
+131         544 LOAD_GLOBAL              7 (pd)
+            546 LOAD_ATTR               23 (merge_asof)
+            548 LOAD_FAST                5 (df)
+            550 LOAD_FAST               12 (tdf)
+            552 LOAD_CONST              14 ('TIME_DT')
+            554 LOAD_FAST               13 (trend_col)
+            556 BUILD_LIST               2
+            558 BINARY_SUBSCR
+            560 LOAD_CONST              14 ('TIME_DT')
+            562 LOAD_CONST              30 (('on',))
+            564 CALL_FUNCTION_KW         3
+            566 STORE_FAST               5 (df)
+
+132         568 LOAD_FAST               11 (mtf_features)
+            570 LOAD_METHOD             24 (append)
+            572 LOAD_FAST               13 (trend_col)
+            574 CALL_METHOD              1
+            576 POP_TOP
+            578 JUMP_ABSOLUTE          225 (to 450)
+
+134     >>  580 LOAD_GLOBAL             25 (BASE_FEATURES)
+            582 LOAD_FAST               11 (mtf_features)
+            584 BINARY_ADD
+            586 STORE_FAST              14 (full_features)
+
+135         588 LOAD_FAST                5 (df)
+            590 LOAD_FAST               14 (full_features)
+            592 BINARY_SUBSCR
+            594 LOAD_METHOD             22 (shift)
+            596 LOAD_CONST               4 (1)
+            598 CALL_METHOD              1
+            600 LOAD_FAST                5 (df)
+            602 LOAD_FAST               14 (full_features)
+            604 STORE_SUBSCR
+
+136         606 LOAD_FAST                5 (df)
+            608 LOAD_ATTR               26 (dropna)
+            610 LOAD_FAST               14 (full_features)
+            612 LOAD_CONST              31 (('subset',))
+            614 CALL_FUNCTION_KW         1
+            616 LOAD_FAST               14 (full_features)
+            618 BUILD_TUPLE              2
+            620 RETURN_VALUE
+
+Disassembly of <code object <genexpr> at 0x00000251A5DDBE10, file "drl_backtest.py", line 87>:
+              0 GEN_START                0
+
+ 87           2 LOAD_FAST                0 (.0)
+        >>    4 FOR_ITER                15 (to 36)
+
+ 88           6 STORE_FAST               1 (f)
+              8 LOAD_FAST                1 (f)
+             10 LOAD_METHOD              0 (startswith)
+             12 LOAD_CONST               0 ('GOLD#_')
+             14 CALL_METHOD              1
+
+ 87          16 POP_JUMP_IF_FALSE        2 (to 4)
+
+ 88          18 LOAD_FAST                1 (f)
+             20 LOAD_METHOD              1 (endswith)
+             22 LOAD_CONST               1 ('.csv')
+             24 CALL_METHOD              1
+
+ 87          26 POP_JUMP_IF_FALSE        2 (to 4)
+
+ 88          28 LOAD_FAST                1 (f)
+
+ 87          30 YIELD_VALUE
+             32 POP_TOP
+             34 JUMP_ABSOLUTE            2 (to 4)
+        >>   36 LOAD_CONST               2 (None)
+             38 RETURN_VALUE
+
+Disassembly of <code object <listcomp> at 0x00000251A5DDBEC0, file "drl_backtest.py", line 101>:
+101           0 BUILD_LIST               0
+              2 LOAD_FAST                0 (.0)
+        >>    4 FOR_ITER                14 (to 34)
+              6 STORE_FAST               1 (c)
+              8 LOAD_FAST                1 (c)
+             10 LOAD_METHOD              0 (replace)
+             12 LOAD_CONST               0 ('<')
+             14 LOAD_CONST               1 ('')
+             16 CALL_METHOD              2
+             18 LOAD_METHOD              0 (replace)
+             20 LOAD_CONST               2 ('>')
+             22 LOAD_CONST               1 ('')
+             24 CALL_METHOD              2
+             26 LOAD_METHOD              1 (upper)
+             28 CALL_METHOD              0
+             30 LIST_APPEND              2
+             32 JUMP_ABSOLUTE            2 (to 4)
+        >>   34 RETURN_VALUE
+
+Disassembly of <code object close_position at 0x00000251A5D7D0B0, file "drl_backtest.py", line 139>:
+140           0 LOAD_FAST                1 (position)
+              2 LOAD_CONST               1 (1)
+              4 COMPARE_OP               2 (==)
+              6 POP_JUMP_IF_FALSE        8 (to 16)
+              8 LOAD_FAST                3 (curr_price)
+             10 LOAD_FAST                2 (entry_price)
+             12 BINARY_SUBTRACT
+             14 JUMP_FORWARD             3 (to 22)
+        >>   16 LOAD_FAST                2 (entry_price)
+             18 LOAD_FAST                3 (curr_price)
+             20 BINARY_SUBTRACT
+        >>   22 STORE_FAST               4 (pnl)
+
+141          24 LOAD_FAST                4 (pnl)
+             26 LOAD_CONST               2 (100)
+             28 BINARY_MULTIPLY
+             30 LOAD_GLOBAL              0 (SPREAD_POINTS)
+             32 LOAD_CONST               3 (0.01)
+             34 BINARY_MULTIPLY
+             36 LOAD_CONST               2 (100)
+             38 BINARY_MULTIPLY
+             40 BINARY_SUBTRACT
+             42 STORE_FAST               5 (trade_reward)
+
+142          44 LOAD_FAST                0 (balance)
+             46 LOAD_FAST                5 (trade_reward)
+             48 BINARY_ADD
+             50 LOAD_FAST                5 (trade_reward)
+             52 BUILD_TUPLE              2
+             54 RETURN_VALUE
