@@ -1,8 +1,8 @@
 {
   "original_report": "D:\\XM\\presentation\\XM_強化學習完整研究歷程與證據.md",
-  "original_sha256": "81cdd16bde96f522b639305e79a4ee85f881c79e6e5338062c816638ccdd8f9b",
+  "original_sha256": "b70ca39d81b27807833af78f0be0272d2dcbd7e25fb6d50f72cf2db9927ba23c",
   "published_report": "XM_強化學習完整研究歷程與證據.md",
-  "published_sha256": "6270756652d4c3ed58afab44a7f506d3b76b34834fd94b605edfee9d7cb615eb",
+  "published_sha256": "d06da978e27f22141ed17468631af443cc80c2802258db3d9b7db6aaf9160861",
   "copied_references": [
     {
       "original_path": "D:\\XM\\爬蟲.py",
@@ -333,6 +333,26 @@
         "rows": 16,
         "sha256": "37326434719288ff6c49b98995711001eebcdb4e317c2a660c821ccc5891805d",
         "bytes": 2410
+      }
+    ]
+  },
+  "saved_trade_outcomes_supplement": {
+    "analysis_date_taipei": "2026-12-05",
+    "snapshot_queried_at_utc": "2026-12-03T10:17:47.063436+00:00",
+    "source_sha256": "8ee31a970ed0ba2cf074ed59c19c4c86fd1b9289115af6c7286342b819e96dd6",
+    "method": "Saved closed-position descriptive accounting; exploratory week-cluster resampling; no strategy replay.",
+    "files": [
+      {
+        "file": "saved_trade_outcomes_20261205.json",
+        "sha256": "92154904ff588b825a103afcb315bb1d7574fd3f853db9718f1afb2c8318f62f"
+      },
+      {
+        "file": "saved_trade_outcomes_section_20261205.md",
+        "sha256": "e13f399298a59e26534a9defe2d089b7c1f2c710ff083adc1f80eb07c404721b"
+      },
+      {
+        "file": "analyze_saved_trade_outcomes.py",
+        "sha256": "51765e350253e48d3bc0032105704c8a7dc307f22f2547548aad44e386744046"
       }
     ]
   }

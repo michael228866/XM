@@ -1,8 +1,8 @@
 {
   "report": "D:\\XM\\presentation\\XM_強化學習完整研究歷程與證據.md",
-  "bytes": 338405,
-  "lines": 4573,
-  "local_links_checked": 307,
+  "bytes": 343279,
+  "lines": 4685,
+  "local_links_checked": 310,
   "line_references_checked": 55,
   "issues": [],
   "facts": {
@@ -92,6 +92,6 @@
       "unchanged": true
     }
   ],
-  "git_status_at_end": " M \"presentation/XM_\\345\\274\\267\\345\\214\\226\\345\\255\\270\\347\\277\\222\\345\\256\\214\\346\\225\\264\\347\\240\\224\\347\\251\\266\\346\\255\\267\\347\\250\\213\\350\\210\\207\\350\\255\\211\\346\\223\\232.md\"\n M presentation/_rl_audit/build_report.py\n M presentation/_rl_audit/publication_manifest.json\n M presentation/_rl_audit/publication_validation.json\n M presentation/_rl_audit/report_validation.json\n M presentation/_rl_audit/validate_report.py\n?? CLAUDE_RESEARCH_REVIEW_FOLLOWUP_2026_11_17.md\n?? gemini_clean.py\n?? gemini_param_sweep_v1.py\n?? presentation/_rl_audit/audit_gemini_history_coverage.py\n?? presentation/_rl_audit/broker_all_deals_20261203.csv\n?? presentation/_rl_audit/broker_all_positions_appendix_20261203.md\n?? presentation/_rl_audit/broker_balance_adjustments_20261203.csv\n?? presentation/_rl_audit/broker_closed_positions_20261203.csv\n?? presentation/_rl_audit/finish_gemini_broker_accounting.py\n?? presentation/_rl_audit/gemini_broker_pnl_20261203.json\n?? presentation/_rl_audit/gemini_history_coverage_20261203.json\n?? presentation/_rl_audit/gemini_pnl_section_20261203.md\n?? presentation/_rl_audit/gemini_recorded_pnl_20261203.json\n?? presentation/_rl_audit/publish_complete_broker_records.py\n?? presentation/_rl_audit/query_existing_mt5_pnl.py\n?? presentation/_rl_audit/summarize_gemini_recorded_pnl.py\n?? presentation/_rl_audit/update_gemini_pnl_publication.py\n?? presentation/_rl_audit/write_broker_pnl_section.py\n?? presentation/_rl_audit/write_gemini_pnl_section.py\n?? training_runs/20261202T081926Z_gemini_param_sweep_v1/candidates.csv\n?? training_runs/20261202T081926Z_gemini_param_sweep_v1/metrics.json\n?? training_runs/20261202T081926Z_gemini_param_sweep_v1/report.md\n?? \"\\344\\277\\256\\346\\224\\271\\346\\204\\217\\350\\246\\213.md\"\n",
+  "git_status_at_end": "M  \"presentation/XM_\\345\\274\\267\\345\\214\\226\\345\\255\\270\\347\\277\\222\\345\\256\\214\\346\\225\\264\\347\\240\\224\\347\\251\\266\\346\\255\\267\\347\\250\\213\\350\\210\\207\\350\\255\\211\\346\\223\\232.md\"\nA  presentation/_rl_audit/analyze_saved_trade_outcomes.py\nM  presentation/_rl_audit/build_report.py\nM  presentation/_rl_audit/publication_manifest.json\nM  presentation/_rl_audit/publication_validation.json\nM  presentation/_rl_audit/publish_complete_broker_records.py\nM  presentation/_rl_audit/report_validation.json\nA  presentation/_rl_audit/saved_trade_outcomes_20261205.json\nA  presentation/_rl_audit/saved_trade_outcomes_section_20261205.md\n?? CLAUDE_RESEARCH_REVIEW_FOLLOWUP_2026_11_17.md\n?? gemini_clean.py\n?? gemini_param_sweep_v1.py\n?? training_runs/20261202T081926Z_gemini_param_sweep_v1/candidates.csv\n?? training_runs/20261202T081926Z_gemini_param_sweep_v1/metrics.json\n?? training_runs/20261202T081926Z_gemini_param_sweep_v1/report.md\n?? \"\\344\\277\\256\\346\\224\\271\\346\\204\\217\\350\\246\\213.md\"\n",
   "research_execution": "User explicitly authorized read-only history/account queries on an existing Demo MT5 terminal for the PnL supplement; no new terminal launch, orders, transfers, strategy/model imports, predictions, runner starts, training or backtests."
 }
