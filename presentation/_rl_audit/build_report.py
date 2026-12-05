@@ -503,6 +503,8 @@ if (OUT/'gemini_pnl_section_20261203.md').exists():
  add((OUT/'gemini_pnl_section_20261203.md').read_text(encoding='utf-8'))
 if (OUT/'saved_trade_outcomes_section_20261205.md').exists():
  add((OUT/'saved_trade_outcomes_section_20261205.md').read_text(encoding='utf-8'))
+if (OUT/'stable_profit_research_section_20261206.md').exists():
+ add((OUT/'stable_profit_research_section_20261206.md').read_text(encoding='utf-8'))
 add('## 附錄 A. 證據索引與可重查位置\n\n路徑均相對 `D:\\XM`。程式行號採原始檔 splitlines 計數；ZIP／Excel 使用內部 entry、JSON key 或 worksheet row，不虛構文字行號。Git blob 行號可由保存的純文字抽出檔重查。')
 sources=[
  ('A01','2025 行情分析入口','爬蟲.py',1,35),('A02','規則回測','回測.py',1,70),('A03','參數搜尋與彙整','chatgpt.py',1,60),

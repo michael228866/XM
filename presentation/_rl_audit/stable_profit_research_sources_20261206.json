@@ -1,0 +1,102 @@
+{
+  "review_date_taipei": "2026-12-06",
+  "source_files": [
+    {
+      "path": "gemini.py",
+      "sha256": "476ab2b34e9c204a950241e1f0d306c9a340fd48dcef3b3e5d506fabe6f7702b",
+      "lines": 1354
+    },
+    {
+      "path": "DEMO_TRADING_RESEARCH_FOUNDATION_V1.md",
+      "sha256": "96f3cfe05aeee6b16114d40659ac16927d15591a6f3ab492ebc2093c07b5e031",
+      "lines": 100
+    },
+    {
+      "path": "STRATEGY_RESEARCH_2026_11.md",
+      "sha256": "3c8b783d786c62e8dca138c15143e74b6e4b3d9a43c2e087668b4d8ddbc00cf9",
+      "lines": 816
+    },
+    {
+      "path": "RESEARCH_MEMORY.md",
+      "sha256": "67a1c422390fb4d81908204da94c675edf2ec0901cfcb2ed95fb90930c03a1bb",
+      "lines": 287
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "cb86b72b68ee8f8180389ccd59574d03f98fac5a316ea357504f067a91cc37f7",
+      "lines": 892
+    },
+    {
+      "path": "MANUAL_TRAINING_POLICY_V1.md",
+      "sha256": "13de36f2c66392e4fb76bc7143fd7ae5b616eed7ed46ddba2bb4ad2ed104ba78",
+      "lines": 28
+    },
+    {
+      "path": "gemini_param_sweep_v1.py",
+      "sha256": "2bd35206a185cc010967b1c923bb562620bd6b2b641fdbf868be122d7d0392ed",
+      "lines": 267
+    },
+    {
+      "path": "presentation/_rl_audit/saved_trade_outcomes_20261205.json",
+      "sha256": "92154904ff588b825a103afcb315bb1d7574fd3f853db9718f1afb2c8318f62f",
+      "lines": 1439
+    },
+    {
+      "path": "presentation/_rl_audit/broker_closed_positions_20261203.csv",
+      "sha256": "8ee31a970ed0ba2cf074ed59c19c4c86fd1b9289115af6c7286342b819e96dd6",
+      "lines": 640
+    },
+    {
+      "path": "training_runs/20261202T081926Z_gemini_param_sweep_v1/report.md",
+      "sha256": "ba4dc367e095870a7729d894706b6f84beb2f581a978730bccce1810731ba5cc",
+      "lines": 14
+    },
+    {
+      "path": "training_runs/20261202T081926Z_gemini_param_sweep_v1/metrics.json",
+      "sha256": "5d4d6dae0d89acbaac51c0aba1180c31ba64590de4d867db2f3a5a505937cd0f",
+      "lines": 606
+    },
+    {
+      "path": "training_runs/20261005T163507Z_gold_s4_trade_economics_v1/research_result.json",
+      "sha256": "e18b1147d50fc51191d7e92f6731cd06e336e11e096f199bec9ccdef2061169a",
+      "lines": 16
+    }
+  ],
+  "external_sources": [
+    {
+      "url": "https://www.aqr.com/Insights/Research/Journal-Article/A-Century-of-Evidence-on-Trend-Following-Investing",
+      "access": "Opened author research page; diversified historical trend background only."
+    },
+    {
+      "url": "https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf",
+      "access": "Opened author original PDF; selection and backtest overfitting."
+    },
+    {
+      "url": "https://davidhbailey.com/dhbpapers/deflated-sharpe.pdf",
+      "access": "Opened author original PDF; multiple trials and non-normality."
+    },
+    {
+      "url": "https://www.imf.org/en/publications/wp/issues/2016/12/31/the-effects-of-economic-news-on-commodity-prices-is-gold-just-another-commodity-23068",
+      "access": "Opened official author working-paper page; news response, not delayed tradable alpha."
+    },
+    {
+      "url": "https://www.sciencedirect.com/science/article/pii/S0378426611001968",
+      "access": "Search abstract only; opening publisher page failed; full text not reviewed."
+    }
+  ],
+  "saved_report_copies": [
+    {
+      "original": "D:\\XM\\數據\\training_runs\\20261202T081926Z_gemini_param_sweep_v1\\report.md",
+      "copy": "gemini_sweep_report_20261202.md",
+      "sha256": "ba4dc367e095870a7729d894706b6f84beb2f581a978730bccce1810731ba5cc",
+      "byte_identical": true
+    },
+    {
+      "original": "D:\\XM\\數據\\training_runs\\20261202T081926Z_gemini_param_sweep_v1\\metrics.json",
+      "copy": "gemini_sweep_metrics_20261202.json",
+      "sha256": "5d4d6dae0d89acbaac51c0aba1180c31ba64590de4d867db2f3a5a505937cd0f",
+      "byte_identical": true
+    }
+  ],
+  "execution": "Read-only saved-file review and arithmetic only; no MT5 connection, training, strategy backtest or hypothesis registration."
+}

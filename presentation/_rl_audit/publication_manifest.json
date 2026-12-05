@@ -1,8 +1,8 @@
 {
   "original_report": "D:\\XM\\presentation\\XM_強化學習完整研究歷程與證據.md",
-  "original_sha256": "b70ca39d81b27807833af78f0be0272d2dcbd7e25fb6d50f72cf2db9927ba23c",
+  "original_sha256": "3858a85230a02547f0321531d4a37c386184ae91dead2681139a266a8e95cf48",
   "published_report": "XM_強化學習完整研究歷程與證據.md",
-  "published_sha256": "d06da978e27f22141ed17468631af443cc80c2802258db3d9b7db6aaf9160861",
+  "published_sha256": "af338779acdb1df6ef9ec41fcde353e660da380722b28a274748cf0e35b69d85",
   "copied_references": [
     {
       "original_path": "D:\\XM\\爬蟲.py",
@@ -353,6 +353,28 @@
       {
         "file": "analyze_saved_trade_outcomes.py",
         "sha256": "51765e350253e48d3bc0032105704c8a7dc307f22f2547548aad44e386744046"
+      }
+    ]
+  },
+  "stable_profit_research_supplement": {
+    "analysis_date_taipei": "2026-12-06",
+    "scope": "Read-only evidence review and research priorities; no strategy execution, registration or production change.",
+    "files": [
+      {
+        "file": "stable_profit_research_section_20261206.md",
+        "sha256": "6badca09a5da849e56b2b0d2fb42511bdb674a91f04e9d4751951f1cfa44273b"
+      },
+      {
+        "file": "gemini_sweep_report_20261202.md",
+        "sha256": "ba4dc367e095870a7729d894706b6f84beb2f581a978730bccce1810731ba5cc"
+      },
+      {
+        "file": "gemini_sweep_metrics_20261202.json",
+        "sha256": "5d4d6dae0d89acbaac51c0aba1180c31ba64590de4d867db2f3a5a505937cd0f"
+      },
+      {
+        "file": "stable_profit_research_sources_20261206.json",
+        "sha256": "c095eee75dffe741230eb3f4c4a73ff09eb4a1ee3ced944b2797e3378febb69f"
       }
     ]
   }

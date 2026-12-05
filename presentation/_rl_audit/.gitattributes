@@ -1,4 +1,6 @@
 # Preserve forensic snapshots and recorded hashes byte for byte.
 * -text
+# Keep the saved Windows metrics byte-exact while accepting its CRLF line endings.
+gemini_sweep_metrics_20261202.json whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 reference/** -text
 git_blobs/** -text

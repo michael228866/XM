@@ -1,7 +1,7 @@
 {
-  "checked_local_links": 97,
+  "checked_local_links": 99,
   "missing_links": [],
-  "report_sha256": "d06da978e27f22141ed17468631af443cc80c2802258db3d9b7db6aaf9160861",
+  "report_sha256": "af338779acdb1df6ef9ec41fcde353e660da380722b28a274748cf0e35b69d85",
   "all_account_closed_positions": 639,
   "all_account_trade_net_usd": "-3489.33",
   "named_gemini_closed_positions": 244,
@@ -13,12 +13,13 @@
   "balance_reconciliation_difference_usd": "0.00",
   "account_identifier_redaction": "PASS",
   "raw_snapshot_uploaded": false,
-  "package_files": 75,
+  "package_files": 79,
   "saved_trade_outcomes_checks": {
     "source_hash_verified": true,
     "unique_complete_positions": 639,
     "group_totals_reconcile": true,
     "per_position_cost_reconciliation": true,
     "arithmetic_and_cluster_self_checks": "PASS"
-  }
+  },
+  "stable_profit_review": "Sources saved, no strategy rerun; all local links checked."
 }
