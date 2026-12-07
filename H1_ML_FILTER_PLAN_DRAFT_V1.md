@@ -394,10 +394,13 @@ U1 結論：**2019-01-01 至 2026-05-08 沒有任何一段能證明映射**。�
 | 週五退出／週一恢復 | 無；外部 attestation 結論 weekend_schedule=UNRESOLVED | 否（v5 的週五 22:00 仍是未核對假設） |
 | 假日與提早收盤 | 一份未標年份的假日 PDF 摘要（標 GMT+2）、一份 2015 年假日公告摘要；兩者都是審查者改寫，不是原文 | 否：沒有任何一份 2019–2026 的公告 |
 | 舊執行政策 | 塞浦路斯實體的舊版政策，說假日透過終端內部郵件通知 | 否：實體不同，也沒有保存郵件 |
+| 2023/24 聖誕新年原文（2026-12-07 網路取得） | XM（「Member of Trading Point Group」，沒寫是哪個實體）PDF。GOLD AND SILVER：22/12 正常、25/12 休市、26–29/12 正常、01/01 休市、02–05/01 正常；註明「All times displayed are GMT +2」。`research_evidence/h1_ml_filter_prereq_v1/xm_holiday_2023_christmas.pdf` 4bacb6f0a4c048a4；來源 cloud.xm-cdn.com/…/Christmas_Bank_Holidays_2023/EN_XM-Holiday-Trading-Hours-2023.pdf | 只涵蓋 2023-12-22 至 2024-01-05 |
+| 2025/26 聖誕新年原文（2026-12-07 網路取得） | **XMTrading**（另一個實體）PDF。GOLD：24/12 20:00 提早收盤、25/12 休市、26/12 08:00 晚開、30/12 正常、31/12 20:00 提早收盤、01/01 休市、02/01 08:00 晚開；註明「Server time (GMT +2)」。`research_evidence/h1_ml_filter_prereq_v1/xmtrading_holiday_2025_christmas.pdf` b6c6e6e3e1eff329 | 2025-12-24 至 2026-01-02；實體不同，只能參考 |
+| 其他年份與節日 | 依 2023 網址格式猜 2019–2022、2024：CDN 回 404，xm.com 回 403；web.archive.org 本工具無法存取。復活節、美國假日（感恩節等）找不到任何 XM 公告 | 否 |
 
 證據路徑：`research_evidence/gold_future_capture_external_attestation_and_prefix_freeze_v1/`（xm_holiday.md a3e069f0c0d09c99、xm_old_execution.md 51427867c13c5462、xm_trading_faq.md dc5eb0902956ad22）、`research_evidence/gold_future_capture_final_readiness_v1/xm_holiday_example.md` fe8f7265dabca69c、`research_evidence/gold_future_capture_v1/xm_hours.md` f29cc2e71365d827。
 
-U8 結論：**2019-01-01 至 2026-05-08 全期未認證**。依 §5.1／§9.4，每一期都含假日週與週五退出，週五退出時刻本身又依賴 U1，所以 F2021、F2022、F2023、歷史檢查期都會判成資料不足。不從 CSV 缺 bar 反推休市，也不刪問題日期。
+U8 結論：**2019-01-01 至 2026-05-08 全期未認證**。只有 2023/24 聖誕新年兩週有 XM 品牌原文，而且兩份 PDF 的規則不同（2023 沒有提早收盤，2025 有），證明每年不同、不能外推。依 §5.1／§9.4，每一期都含假日週與週五退出，週五退出時刻本身又依賴 U1，所以 F2021、F2022、F2023、歷史檢查期都會判成資料不足。不從 CSV 缺 bar 反推休市，也不刪問題日期。
 
 **U2 執行入口：最小獨立綁定（只出設計，本輪未改任何檔）**
 
@@ -413,7 +416,7 @@ U8 結論：**2019-01-01 至 2026-05-08 全期未認證**。依 §5.1／§9.4，
 | 項目 | 結果 | 處置 |
 |---|---|---|
 | U1 | 全期無可證明映射；缺 XM 書面時區規則與歷史錨點 | 全期保持 Unknown |
-| U8 | 全期無歷史日曆證據；只有兩份非原文摘要 | 主要結論不可認證；不刪問題交易 |
+| U8 | 只有 2023/24 聖誕新年兩週有原文（另有 XMTrading 2025/26 參考）；其餘全期無證據 | 主要結論不可認證；不刪問題交易 |
 | U2 | 現有入口綁 S4；上面是最小獨立綁定設計 | 只出設計，未動 S4 核准 |
 | 投入價值 | **資料不足，建議停止歷史績效研究**。依本規格，歷史各期只能得到「資料不足」，寫程式和訓練都不會產生可用結論 | 不用新回測成績填補資料資格 |
 
