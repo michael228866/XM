@@ -1,7 +1,7 @@
 # H1 機器學習過濾器：實驗規格草案（v5）
 
 狀態：**草案，等使用者確認**。未登記帳本、未寫程式、未訓練、未回測、未啟動 runner。
-v1：2026-12-06；v2：2026-12-06（依 13:04 審查修訂）；v3：2026-12-06（依 22:24 複核修訂：成本、A／B 兩層判定、前推模型與終點、檢定力、因果日曆、內部矛盾）；v4：2026-12-07（依 00:41 審查修訂：週末進場資格與事件順序、不可認證出場、判定一致性、A 成本與效應單位）；v5：2026-12-07（依 00:46 收斂審查補進場停損幾何檢查）。各版對照表見 修改回覆.md。
+v1：2026-12-06；v2：2026-12-06（依 13:04 審查修訂）；v3：2026-12-06（依 22:24 複核修訂：成本、A／B 兩層判定、前推模型與終點、檢定力、因果日曆、內部矛盾）；v4：2026-12-07（依 00:41 審查修訂：週末進場資格與事件順序、不可認證出場、判定一致性、A 成本與效應單位）；v5：2026-12-07（依 00:46 收斂審查補進場停損幾何檢查）；v5 之後只追加 §12.1 前置資格處置表（2026-12-07 依 21:31 需求），模型、出場、成本、判定規則未改。各版對照表見 修改回覆.md。
 
 ## 1. 研究問題（唯一主設計）
 
@@ -373,4 +373,50 @@ v1：2026-12-06；v2：2026-12-06（依 13:04 審查修訂）；v3：2026-12-06�
 
 **定位**：「歷史只算探索、確認要等前推」是現有證據要求的定位，不需要使用者另外背書。
 
-**待使用者決定**：設計修正完、可行性能評估之後，是否值得投入。
+### 12.1 前置資格處置表（2026-12-07 依 21:31 需求查證；只讀既有檔案，未連 MT5、未上網重抓、未跑任何研究）
+
+**U1 時間對照：三種時間的定義與證據**
+
+| 時間 | 定義（目前能證明到哪裡） | 證據來源（路徑／SHA-256 前 16 碼） | 適用範圍 |
+|---|---|---|---|
+| H1 CSV `<DATE> <TIME>` | MT5 匯出檔的牆上時間，推定為伺服器顯示時間、bar 開盤。**沒有匯出紀錄或認證**證明它是哪個時區 | `GOLD#_H1_201401020000_202605082300.csv` 66102d419bcbd8f6；無匯出 provenance 檔 | 2014-01-02 至 2026-05-08；伺服器未記錄 |
+| MT5 畫面時間 | XMTrading 文件寫冬令 GMT+2／夏令 GMT+3，但那是別的 XM 實體，不是 XMGlobal-MT5 6 的伺服器認證；切換日期未定 | `research_evidence/gold_future_capture_protocol_adjudication_v1/xmtrading_clock.md` aa62bd5c1bb97334 | 無指定期間 |
+| Python API epoch | MetaQuotes 文件寫 UTC；但 2026-09-23 在 XMGlobal-MT5 6／GOLD#（demo）實測 tick 比系統 UTC 快約 10,799 秒，支持「伺服器當地時間被當成 epoch」的假說。2026-01／07 歷史 M1 樣本沒有獨立 UTC 錨點，分類為 INSUFFICIENT_DATA | `…/metaquotes_api.md` c522ba377da2ae90；`…/prior_diagnostic_timestamp.json` 68927fc9a2a74fd8；`training_runs/20260924T162647Z_gold_future_capture_external_attestation_and_prefix_freeze_v1/timezone_decision.json`（status UNRESOLVED） | 只有 2026-09-23 一個當下樣本 |
+| 認證檔 | `gold_future_capture_timezone_attestation_v2.json` 仍 `template=true`、`timezone_status=UNRESOLVED`，時區、夏令規則、歷史 bar 時鐘全部 null | f3409843515fa00f | — |
+
+U1 結論：**2019-01-01 至 2026-05-08 沒有任何一段能證明映射**。缺件：XM 對 XMGlobal-MT5 6／GOLD# 的書面時區與夏令規則（`XM_TIMEZONE_ATTESTATION_REQUEST_V1.md` 已擬好，狀態 NOT_SENT），以及至少一個有獨立錨點的歷史時間樣本。
+
+**U8 交易日曆：保存證據與覆蓋**
+
+| 項目 | 保存的證據 | 覆蓋 2019–2026-05？ |
+|---|---|---|
+| 一般週交易時段、每日休市 | 只有一般外匯 FAQ（GMT+2、可能有夏令）；金屬頁要求登入才能看時段 | 否 |
+| 週五退出／週一恢復 | 無；外部 attestation 結論 weekend_schedule=UNRESOLVED | 否（v5 的週五 22:00 仍是未核對假設） |
+| 假日與提早收盤 | 一份未標年份的假日 PDF 摘要（標 GMT+2）、一份 2015 年假日公告摘要；兩者都是審查者改寫，不是原文 | 否：沒有任何一份 2019–2026 的公告 |
+| 舊執行政策 | 塞浦路斯實體的舊版政策，說假日透過終端內部郵件通知 | 否：實體不同，也沒有保存郵件 |
+
+證據路徑：`research_evidence/gold_future_capture_external_attestation_and_prefix_freeze_v1/`（xm_holiday.md a3e069f0c0d09c99、xm_old_execution.md 51427867c13c5462、xm_trading_faq.md dc5eb0902956ad22）、`research_evidence/gold_future_capture_final_readiness_v1/xm_holiday_example.md` fe8f7265dabca69c、`research_evidence/gold_future_capture_v1/xm_hours.md` f29cc2e71365d827。
+
+U8 結論：**2019-01-01 至 2026-05-08 全期未認證**。依 §5.1／§9.4，每一期都含假日週與週五退出，週五退出時刻本身又依賴 U1，所以 F2021、F2022、F2023、歷史檢查期都會判成資料不足。不從 CSV 缺 bar 反推休市，也不刪問題日期。
+
+**U2 執行入口：最小獨立綁定（只出設計，本輪未改任何檔）**
+
+現況（SHA-256 前 16 碼）：`RUN_TRAINING.bat` b08844b365d15466 直接呼叫 `gold_s4_entry_edge_decomposition_v1_launcher.py` 4511cee1d229fb88；`training_launcher_config_v1.json` 983bbb35ce0bb182 的 APPROVED 綁 S4；`manual_training_launcher_v1.py` b45483d02482aaf7 的 `run_training()` 寫死呼叫 S4 的 `gold_manual_training_workflow_v1`，不能直接拿來跑本案。
+
+最小接法（核准後才做）：
+1. 新增本案自己的 script、validator、config 三個檔，各自固定 SHA-256，資料只綁 H1 CSV（66102d41…aaba）。
+2. 新增一個本案專用的設定檔與小 launcher，沿用 `manual_training_launcher_v1.py` 已有的檢查邏輯：直譯器、protected hash、手動政策、`training_holdout_guard_v1.check_path`、Explorer→cmd 雙擊鏈。設定檔 `approval_status` 預設不是 APPROVED，launcher 看到非 APPROVED 或任一 hash 不符就拒絕並結束。
+3. 另給一個本案專用 BAT。`RUN_TRAINING.bat` 與 S4 的設定、核准都不動，兩邊互不覆蓋。不寫通用分派平台，也不加自動啟動。
+
+**處置總表**
+
+| 項目 | 結果 | 處置 |
+|---|---|---|
+| U1 | 全期無可證明映射；缺 XM 書面時區規則與歷史錨點 | 全期保持 Unknown |
+| U8 | 全期無歷史日曆證據；只有兩份非原文摘要 | 主要結論不可認證；不刪問題交易 |
+| U2 | 現有入口綁 S4；上面是最小獨立綁定設計 | 只出設計，未動 S4 核准 |
+| 投入價值 | **資料不足，建議停止歷史績效研究**。依本規格，歷史各期只能得到「資料不足」，寫程式和訓練都不會產生可用結論 | 不用新回測成績填補資料資格 |
+
+要重新開啟，至少需要兩件事其中一件先到位：(a) XM 對 XMGlobal-MT5 6／GOLD# 的書面時區與日曆說明（需要使用者自己寄出既有請求稿）；(b) 2019–2026 每年的假日公告原文，保存並記 hash。前推觀測同樣受 U1／U8 限制，不因停止歷史研究而自動成立。
+
+**待使用者決定**：是否接受停止；或先取得 (a)／(b) 再回來評估。
