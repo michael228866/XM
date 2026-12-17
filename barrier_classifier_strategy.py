@@ -303,9 +303,9 @@ def build_profit_sample_weight(df, target):
     return weights
 
 
-def close_reward(position, entry_price, curr_price, extra_cost_points=0.0):
+def close_reward(position, entry_price, curr_price, extra_cost_points=0.0, spread_points=SPREAD_POINTS):
     pnl = curr_price - entry_price if position == 1 else entry_price - curr_price
-    trading_cost = (SPREAD_POINTS + extra_cost_points) * 0.01 * 100.0
+    trading_cost = (spread_points + extra_cost_points) * 0.01 * 100.0
     return (pnl * 100.0) - trading_cost
 
 
@@ -364,7 +364,13 @@ def simulate_barrier(
     lows=None,
     entry_tp_values=None,
     entry_sl_values=None,
+    opens=None,
+    spread_points_values=None,
 ):
+    """opens: gap past SL/TP fills at the open (needs highs/lows). spread_points_values: entry-bar spread
+    replaces the fixed SPREAD_POINTS. Both default None = original behaviour (T-022)."""
+    if opens is not None and highs is None:
+        raise ValueError("opens needs highs and lows")
     if (highs is None) != (lows is None):
         raise ValueError("highs and lows must be provided together")
     use_intrabar_exits = highs is not None
@@ -386,6 +392,7 @@ def simulate_barrier(
     entry_price = 0.0
     entry_tp = 0.0
     entry_sl = 0.0
+    entry_spread = SPREAD_POINTS
     hold_ticks = 0
     trades = 0
     wins = 0
@@ -498,6 +505,9 @@ def simulate_barrier(
             if can_enter:
                 position = signal
                 entry_price = curr_price
+                if spread_points_values is not None:
+                    bar_spread = float(spread_points_values[i])
+                    entry_spread = bar_spread if np.isfinite(bar_spread) and bar_spread > 0 else SPREAD_POINTS
                 if entry_tp_values is None:
                     entry_tp = max(atr[i] * tp_atr, min_tp_price)
                     entry_sl = max(atr[i] * sl_atr, min_sl_price)
@@ -555,7 +565,7 @@ def simulate_barrier(
                             guard_triggered = True
                         if guard_triggered:
                             risk_mult *= max(0.0, min(rolling_guard_risk_mult, 1.0))
-                    stop_cost = (entry_sl * 100.0) + (SPREAD_POINTS * 0.01 * 100.0)
+                    stop_cost = (entry_sl * 100.0) + (entry_spread * 0.01 * 100.0)
                     if entry_risk_mult is not None:
                         risk_mult *= max(0.0, float(entry_risk_mult[i]))
                     risk_budget = max(balance, 0.0) * risk_per_trade * risk_mult
@@ -587,6 +597,15 @@ def simulate_barrier(
                     stop_hit = float(highs[i]) >= entry_price + entry_sl
                     take_price = entry_price - entry_tp
                     stop_price = entry_price + entry_sl
+                if opens is not None:
+                    bar_open = float(opens[i])
+                    gap_stop = bar_open <= stop_price if position == 1 else bar_open >= stop_price
+                    gap_take = bar_open >= take_price if position == 1 else bar_open <= take_price
+                    if gap_stop:
+                        stop_price = bar_open
+                    elif gap_take:
+                        take_price = bar_open
+                        take_hit, stop_hit = True, False
                 if stop_hit:
                     exit_reason = "stop_loss"
                     exit_price = stop_price
@@ -616,6 +635,7 @@ def simulate_barrier(
                         entry_price,
                         exit_price,
                         extra_cost_points=extra_cost_points,
+                        spread_points=entry_spread,
                     )
                     * position_scale
                 )
@@ -689,6 +709,7 @@ def simulate_barrier(
                 entry_price,
                 prices[-1],
                 extra_cost_points=extra_cost_points,
+                spread_points=entry_spread,
             )
             * position_scale
         )
@@ -738,6 +759,8 @@ def evaluate(
     lows=None,
     entry_tp_values=None,
     entry_sl_values=None,
+    opens=None,
+    spread_points_values=None,
 ):
     return simulate_barrier(
         prices=prices,
@@ -756,6 +779,8 @@ def evaluate(
         lows=lows,
         entry_tp_values=entry_tp_values,
         entry_sl_values=entry_sl_values,
+        opens=opens,
+        spread_points_values=spread_points_values,
         **params,
     )
 

@@ -4,6 +4,8 @@
 事前宣告見 AGENT_TASKS.md「T-019 事前宣告」。
 """
 import json
+
+import numpy as np
 import os
 import sys
 from pathlib import Path
@@ -38,9 +40,12 @@ def main(out_dir):
     overlay = overlay_params()
     overlay["risk_per_trade"] = float(config["risk_per_trade"])
     hl = {"highs": test_df["HIGH"].to_numpy(float), "lows": test_df["LOW"].to_numpy(float)}
+    gap = {"opens": test_df["OPEN"].to_numpy(float)}
+    spread = {"spread_points_values": test_df["SPREAD"].to_numpy(float)}
 
     rows = []
-    for variant, extra in (("V0", {}), ("V1", hl)):
+    for variant, extra in (("V0", {}), ("V1", hl), ("V2a_gap", {**hl, **gap}), ("V2b_spread", {**hl, **spread}),
+                           ("V2", {**hl, **gap, **spread})):
         for cost in (5.0, 10.0):
             for name, params, mult in (("baseline", FINAL_PARAMS, None), ("overlay", overlay, risk_mult)):
                 p = {**params, "extra_cost_points": cost}
@@ -50,13 +55,15 @@ def main(out_dir):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "result.json").write_text(json.dumps({"test_period": period, "rows": rows}, indent=2), encoding="utf-8")
+    spreads = test_df["SPREAD"].to_numpy(float)
+    print("bar SPREAD points: median", float(np.median(spreads)), "share <= 0:", float((spreads <= 0).mean()))
     print("test period", period)
     for r in rows:
         print(r)
 
 
 def evaluate_df_hl(params, df, probs, mult, hl):
-    if not hl:
+    if not hl:  # V0 goes through the original wrapper unchanged
         return evaluate_df(params, df, probs, mult)
     from barrier_classifier_strategy import evaluate
     import numpy as np
