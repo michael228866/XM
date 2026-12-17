@@ -51,5 +51,53 @@ class ShadowReplayTests(unittest.TestCase):
                                               100.0, 1.0, 2.0)["exit_reason"], "data_end")
 
 
+
+class ExecuteBoundaryTests(unittest.TestCase):
+    """T-005 (Codex review): exit-minute occupancy, the 15-min cooldown edge, spread limit with extra cost."""
+
+    def setUp(self):
+        self.times = pd.date_range("2026-10-01 10:00", periods=200, freq="min", tz="UTC")
+        self.flat = [100.0] * 200
+
+    def market(self, highs=None, lows=None, spread=20.0):
+        h, lo = list(self.flat), list(self.flat)
+        for i, v in (highs or {}).items():
+            h[i] = v
+        for i, v in (lows or {}).items():
+            lo[i] = v
+        m1 = frame(self.times, self.flat, h, lo)
+        m1["SPREAD"] = spread
+        return m1
+
+    def scored(self, rows):
+        return pd.DataFrame({"i": rows, "bar_time": self.times[rows], "replay_buy_prob": 0.9,
+                             "rsi": 60.0, "atr": 1.0})
+
+    def run_exec(self, m1, rows, **kw):
+        sc = self.scored(rows)
+        return replay.execute(m1, sc, pd.Series(True, index=sc.index).to_numpy(), **kw)
+
+    def test_exit_minute_still_holds_the_position(self):
+        m1 = self.market(highs={5: 102.0})  # entry 100.2 at bar 1, TP 101.7 hit inside bar 5
+        legacy = self.run_exec(m1, [0, 4])  # 2nd decision is at bar 5's open == exit_time
+        strict = self.run_exec(m1, [0, 4], exit_occupies_bar=True)
+        self.assertEqual(legacy["exit_reason"].tolist()[0], "tp")
+        self.assertEqual(len(legacy), 2)
+        self.assertEqual(len(strict), 1)
+
+    def test_loss_cooldown_edge(self):
+        m1 = self.market(lows={5: 98.0})  # SL exit, exit_time = bar 5
+        blocked = self.run_exec(m1, [0, 18], exit_occupies_bar=True)  # decision bar 19: 14 min after
+        allowed = self.run_exec(m1, [0, 19], exit_occupies_bar=True)  # decision bar 20: 15 min after
+        self.assertEqual(blocked["exit_reason"].tolist()[0], "sl")
+        self.assertEqual(len(blocked), 1)
+        self.assertEqual(len(allowed), 2)
+
+    def test_extra_cost_counts_toward_spread_limit(self):
+        m1 = self.market(spread=40.0)  # TP 1.5 -> limit 45 points; 40 passes, 40 + 8.5 does not
+        self.assertEqual(len(self.run_exec(m1, [0])), 1)
+        self.assertEqual(len(self.run_exec(m1, [0], entry_cost=0.085)), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

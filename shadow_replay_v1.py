@@ -127,15 +127,20 @@ def entry_signal(scored):
     return ((rsi >= gemini.MIN_ENTRY_RSI) & ~excluded).to_numpy() & base
 
 
-def execute(m1, scored, signal, entry_cost=0.0, exits=None):
+def execute(m1, scored, signal, entry_cost=0.0, exits=None, exit_occupies_bar=False):
     """Live position rules on any signal mask: one position, loss cooldown, spread limit.
     shortcut: no daily loss guard or lot-minimum skip; matters only on loss streaks or tiny balances.
-    exits: optional dict cache {m1 index: simulate_exit result} shared across calls with the same entry_cost."""
+    exits: optional dict cache {m1 index: simulate_exit result} shared across calls with the same entry_cost.
+    exit_occupies_bar: exit_time is the exit bar's open, but the TP/SL fill happens somewhere inside that minute,
+    so live still sees the position at that open; True blocks re-entry there (T-005, Codex review). False keeps
+    the earlier replays reproducible.
+    entry_cost (price) also counts toward the spread limit, as a wider real spread would."""
     trades = []
     busy_until = last_loss_exit = None
     for row in scored[signal].itertuples(index=False):
         decision_time = row.bar_time + pd.Timedelta(minutes=1)
-        if busy_until is not None and decision_time < busy_until:
+        if busy_until is not None and (decision_time <= busy_until if exit_occupies_bar
+                                       else decision_time < busy_until):
             continue
         if (last_loss_exit is not None and decision_time - last_loss_exit
                 < pd.Timedelta(minutes=gemini.LOSS_COOLDOWN_MINUTES)):
@@ -144,13 +149,14 @@ def execute(m1, scored, signal, entry_cost=0.0, exits=None):
         tp_distance = max(row.atr * gemini.TP_ATR_MULT, gemini.MIN_TP_PRICE)
         entry_bar = m1.iloc[row.i + 1]
         spread_points = float(entry_bar["SPREAD"])
-        if spread_points > gemini.get_spread_limit_points(tp_distance):
+        if spread_points + entry_cost / gemini.PRICE_PER_POINT > gemini.get_spread_limit_points(tp_distance):
             continue
         entry = entry_bar["OPEN"] + spread_points * gemini.PRICE_PER_POINT + entry_cost  # buy at ask
         if exits is not None and row.i in exits:
             trade = exits[row.i]
         else:
-            trade = simulate_exit(m1.iloc[row.i + 1:], entry, sl_distance, tp_distance)
+            # 400 one-minute rows always pass the 90-min deadline (gaps only make rows later), so the exit is the same
+            trade = simulate_exit(m1.iloc[row.i + 1:row.i + 401], entry, sl_distance, tp_distance)
             if exits is not None:
                 exits[row.i] = trade
         trades.append({"bar_time": row.bar_time, "buy_prob": row.replay_buy_prob, "entry_price": entry,
