@@ -1,0 +1,56 @@
+{
+ "table": [
+  {
+   "grp": 0,
+   "n": 115,
+   "sl": 3.2086,
+   "net": 0.0264,
+   "gross": 0.1162,
+   "cost": 0.0899
+  },
+  {
+   "grp": 1,
+   "n": 76,
+   "sl": 6.2986,
+   "net": 0.2349,
+   "gross": 0.2763,
+   "cost": 0.0415
+  },
+  {
+   "grp": 2,
+   "n": 62,
+   "sl": 9.7236,
+   "net": 0.0952,
+   "gross": 0.1222,
+   "cost": 0.0271
+  }
+ ],
+ "n_total": 253,
+ "diff_gross_far_minus_near": 0.006,
+ "ci95": [
+  -0.312,
+  0.3186
+ ],
+ "p_one_sided": 0.473,
+ "verdict": "inconclusive",
+ "relative_terciles": [
+  {
+   "grp_rel": 0,
+   "n": 85,
+   "gross": 0.121,
+   "net": 0.0221
+  },
+  {
+   "grp_rel": 1,
+   "n": 84,
+   "gross": 0.2447,
+   "net": 0.1935
+  },
+  {
+   "grp_rel": 2,
+   "n": 84,
+   "gross": 0.1322,
+   "net": 0.103
+  }
+ ]
+}
