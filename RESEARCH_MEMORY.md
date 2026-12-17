@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 124；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 125；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -46,6 +46,8 @@
   證據：forward_reports/20261217_113044_t001_h1c_random_baseline_r2/summary.json（含 SPREAD、分數、r 的快照）；forward_reports/20261217_112707_t001_h1c_random_baseline/summary.json（第一次執行，快照缺 SPREAD／分數）；h1_forward_random_baseline_v1.py commit 43cda7c
 - **O-026** T-006（Codex 主導，Claude 審查兩輪；事前宣告由 Codex 在計算前寫出，分類規則有一處在看到資料後修正，已揭露）：重播目前規則 2026-09-01～12-12 共 237 筆，實際成交 67 筆。gemini signal log 在 session 內每評估一根 bar 寫一列：程式有紀錄的小時，9 月平均只評估 75.7% 的分鐘、10 月 73.9%，11 月 99.6%、12 月 99.8%（舊版等第 0 秒才評估，c78f0c1 改為輪詢；commit 日期不等於部署日期）。69 筆無實盤列的重播交易中，41 筆前後 30 分鐘完全沒有紀錄（評估中斷；只有 5 筆有 runtime_error 佐證），28 筆是程式在跑時漏評估的單一分鐘。但這 69 筆中有 59 筆分數低於 0.75 且在 11-04 前，當時實盤門檻可能會拒絕，因此不能全算執行流失。最小手數直接擋掉 9 筆（重播平均 +0.61R，n 小）。判定：嚴格因果為 Unknown（直接證據口徑 7.91%）；事後敏感度『評估中斷＋最小手數』28.25%。可行動的結論：11 月起漏評估已解決；剩下的流失來源是停機（重連修改待人工）與最小手數（風險設定待人工）。  
   證據：research_evidence/agent_tasks/T-006_codex_round1.md；AGENT_TASKS.md T-006 紀錄；forward_reports/20261216_225554_replay_current_sep_dec/comparison.csv；gemini_signal_log.csv
+- **O-027** T-007（Codex 稽核實盤模型 gold_long_recent_candidate_xgb.json 的訓練程式，Claude 核對，Codex 第 2 輪確認 Claude 的延伸）：沒有找到未來資料洩漏或用 test 選門檻，train 邊界 purge 足夠。確認 4 項訓練／評估缺陷：(1) 訓練把 31 個特徵整組 shift(1)（gold_recent_walk_forward.py:145），所以訓練第 t 列用 bar t−1 的特徵、以 bar t 收盤進場；實盤用剛收完的 bar t 特徵。模型學的特徵比實盤餵的舊一筆，這是不一致，不是洩漏。(2) 高階時框在此之前已先 shift 一根再 merge，邊界上又再舊一分鐘。(3) 原回測的 max_hold=90 是 90 列資料，不是 90 分鐘，有缺口時持有會比實盤長。(4) 報告裡的『+10 點成本壓力測試』只比基準多 5 點，因為基準的 extra_cost_points 已經是 5。影響：該模型當初的驗收數字（含成本壓力測試）比字面上寬鬆；第 1 項的實際影響由 T-008 量化。這些只影響重訓時的修正清單，不授權修改正式模型。  
+  證據：research_evidence/agent_tasks/T-007_codex_round1.md；research_evidence/agent_tasks/T-007_codex_round2.md；AGENT_TASKS.md T-007 紀錄；gold_recent_walk_forward.py:134-145；barrier_classifier_strategy.py:45,571,607；barrier_final_train.py:41；gold_long_recent_walk_forward.py:218
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
