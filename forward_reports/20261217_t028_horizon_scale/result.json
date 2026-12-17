@@ -1,0 +1,46 @@
+{
+ "K1": {
+  "pf": 1.0502,
+  "trades": 296,
+  "win_rate": 0.6993,
+  "mean_pnl": 0.31,
+  "max_dd": -191.51,
+  "tp": 207,
+  "sl": 89,
+  "timeout": 0,
+  "null_pf_p50": 0.6415,
+  "null_pf_p95": 0.868,
+  "null_trades_p50": 252.0,
+  "p_one_sided": 0.0106
+ },
+ "K2": {
+  "pf": 1.177,
+  "trades": 230,
+  "win_rate": 0.687,
+  "mean_pnl": 1.357,
+  "max_dd": -234.22,
+  "tp": 156,
+  "sl": 71,
+  "timeout": 3,
+  "null_pf_p50": 0.8595,
+  "null_pf_p95": 1.1339,
+  "null_trades_p50": 188.0,
+  "p_one_sided": 0.0532,
+  "verdict": "not supported"
+ },
+ "K3": {
+  "pf": 1.3316,
+  "trades": 190,
+  "win_rate": 0.6632,
+  "mean_pnl": 2.546,
+  "max_dd": -295.61,
+  "tp": 123,
+  "sl": 59,
+  "timeout": 8,
+  "null_pf_p50": 0.9058,
+  "null_pf_p95": 1.2083,
+  "null_trades_p50": 165.0,
+  "p_one_sided": 0.0319,
+  "verdict": "not supported"
+ }
+}
