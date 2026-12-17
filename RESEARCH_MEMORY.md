@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 135；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 138；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -68,6 +68,12 @@
   證據：research_evidence/agent_tasks/T-011_codex_batch2b.md；LOOKAHEAD_AUDIT_TRACKER.md M19–M21
 - **O-037** S4 證據鏈前視稽核：新增 M22（內部切分用 B0 樣本內分數決定樣本資格）、M23（伺服器時間當 UTC 用於日界與時段）、M24（availability 工具沒有阻擋受保護路徑，修好前不得執行）、M25（研究 gate 在負期望下仍可標 TARGET）。S4 候選數字與排名可能受影響（M9、M10、M23、M22），修正後是否改變尚未查證；certification PASS 不能證明資料未見；S5 執行器沒有 M1、M4、M6、M19。  
   證據：T-011 第 2c 批：research_evidence/agent_tasks/T-011_codex_batch2c.md（Codex 稽核）＋ LOOKAHEAD_AUDIT_TRACKER.md M22–M25（Claude 讀碼覆核）
+- **O-038** barrier 基準與 meta overlay 在 test 切片（2024-07-25～2026-05-08，開發期）上，V0 原評估器完全重現 VERSION_LOG（277 筆 PF 1.606；274 筆 PF 1.703）。只改成盤中高低價出場（同根先算 SL）後，基準 PF 1.044（額外成本 10 點為 1.004）、overlay PF 1.092（1.057），296 筆。依事前規則歸 B（邊緣），不是 OOS 證據；V1 會連帶改變交易集合，不是逐筆比較；M9、M10、M14 未修，影響方向未量化。  
+  證據：T-019：barrier_recheck_v1.py、forward_reports/20261217_t019_barrier_recheck/result.json；Codex 審查 research_evidence/agent_tasks/review_queue_codex_round1.md
+- **O-039** XM GOLD# 2019-01～2026-05 的 M1：以持倉期間高低區間為 1R，每筆成本（bar 點差＋0.085）的 R 值隨持倉時間下降。持倉時間每長約 4 倍，大約減半；2026 年逐筆中位數為 5 分 0.052、60 分 0.015、1 天 0.003；全期 5 分 0.23、1 天 0.012。描述性，不代表長尺度有毛優勢，也不能取代以事件為條件的成本。  
+  證據：T-020：cost_hurdle_by_horizon_v1.py v1.1、forward_reports/20261217_t020_cost_hurdle_v11/；Codex 審查同上
+- **O-040** 更正：「RISK_PER_TRADE 0.5% 約跳過 2/3 進場」在現有資料上無法重現。以 214 筆嚴格語義交易、最小手數與步進 0.01、風險倍率 1 的簡化假設，0.5% 的跳過比例為：餘額 1,781.01 時 1.87%（複利 2.80%）；餘額 1,000 時 40.2%。此組交易平均 −0.045R，提高風險只放大虧損與回撤（2% 時最大回撤約 33%）。  
+  證據：T-017：risk_sensitivity_v1.py v1.1、forward_reports/20261217_risk_sensitivity_v11/；Codex 審查同上
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
