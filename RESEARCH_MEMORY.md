@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 123；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 124；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -44,6 +44,8 @@
   證據：frozen/h1_C_long_v1/strategy_lab_v1.py:73；AGENT_TASKS.md T-001
 - **O-025** T-001（事前宣告 v2 commit e9e9518，在計算前；Codex 審查兩輪）：H1 C 凍結後前推 2026-11-04 17:00 至 12-15 01:00（648 根可進場 bar，固定終點 12-17 03:00，每根進場都有完整 48 根後續 bar），模型 190 個訊號、一次一單成交 43 筆，平均 -0.163R；同樣抽 190 個隨機訊號 2,000 次（seed 20261217）：隨機平均 R 中位數 -0.285（5–95 百分位 -0.411～-0.153），隨機成交數中位數 50（37–62）；Δ = +0.122R，單尾 p = 135/2001 = 0.0675 > 0.05，依事前判定為『本次未顯示優於隨機』。不能解讀為 H1 C 沒有優勢（約需 0.5R 差異才有 80% 檢定力），也不能解讀為有優勢；模型本身平均 R 仍為負。隨機基準不保留訊號聚集結構，屬探索性結果。Codex 用 bars 快照獨立重算，得到相同的 p 與 Δ。  
   證據：forward_reports/20261217_113044_t001_h1c_random_baseline_r2/summary.json（含 SPREAD、分數、r 的快照）；forward_reports/20261217_112707_t001_h1c_random_baseline/summary.json（第一次執行，快照缺 SPREAD／分數）；h1_forward_random_baseline_v1.py commit 43cda7c
+- **O-026** T-006（Codex 主導，Claude 審查兩輪；事前宣告由 Codex 在計算前寫出，分類規則有一處在看到資料後修正，已揭露）：重播目前規則 2026-09-01～12-12 共 237 筆，實際成交 67 筆。gemini signal log 在 session 內每評估一根 bar 寫一列：程式有紀錄的小時，9 月平均只評估 75.7% 的分鐘、10 月 73.9%，11 月 99.6%、12 月 99.8%（舊版等第 0 秒才評估，c78f0c1 改為輪詢；commit 日期不等於部署日期）。69 筆無實盤列的重播交易中，41 筆前後 30 分鐘完全沒有紀錄（評估中斷；只有 5 筆有 runtime_error 佐證），28 筆是程式在跑時漏評估的單一分鐘。但這 69 筆中有 59 筆分數低於 0.75 且在 11-04 前，當時實盤門檻可能會拒絕，因此不能全算執行流失。最小手數直接擋掉 9 筆（重播平均 +0.61R，n 小）。判定：嚴格因果為 Unknown（直接證據口徑 7.91%）；事後敏感度『評估中斷＋最小手數』28.25%。可行動的結論：11 月起漏評估已解決；剩下的流失來源是停機（重連修改待人工）與最小手數（風險設定待人工）。  
+  證據：research_evidence/agent_tasks/T-006_codex_round1.md；AGENT_TASKS.md T-006 紀錄；forward_reports/20261216_225554_replay_current_sep_dec/comparison.csv；gemini_signal_log.csv
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
