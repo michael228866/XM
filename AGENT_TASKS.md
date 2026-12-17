@@ -422,3 +422,14 @@ Codex 獨立重算，數字全部吻合。下列修正 Claude 全部接受，取
 **後續**：若要回答「完全零成本的策略表現如何」，應另外預先固定一個零成本情境，用已保存的 bars 重播。目前不做，因為這個情境在實盤不存在，對決策的價值低。
 
 **狀態**：1 輪審查後已無分歧，寫入帳本 O-031。
+
+## 下一題的選擇（2026-12-17）
+
+**Codex 的提案**（Researcher，`research_evidence/agent_tasks/next_topic_codex_2026_12_17.md`）：目前沒有不需人工授權、又有決策價值的新實證題目，建議不開新題。Codex 逐一說明了不選以下候選的理由：H-013、完全零成本反事實、點差時段、v1 回退、修正錯位後重選版本、H-012／總經、前瞻驗證。Claude 同意。
+
+**Claude 補做一項低成本的靜態稽核**：O-029 那種「出場當根再進場」的前視偏誤，有沒有出現在其他做過決策的評估器？
+- `frozen/h1_C_long_v1/strategy_lab_v1.py:52-64`：第 i+k 根觸及時 `exit_after = k+1`；`trade()` 用 `i >= busy_until`，所以最早在出場那根的下一根開盤進場；timeout 也一樣。**沒有這個問題。** O-025（T-001）與 h1_forward_random_baseline 的結論不受影響。
+- `barrier_classifier_strategy.py`：Codex 在 T-005 第 2 輪已確認沒有這個問題。
+- `shadow_replay_v1.execute`：已有嚴格語義選項。`replay_gemini_v1_config.py`：T-009 處理中。
+
+本項只是靜態稽核，不另開題目，也不寫入帳本（屬於 O-029 的範圍確認）。
