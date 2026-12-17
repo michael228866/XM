@@ -26,8 +26,8 @@
 | M8 | `trade()` 先篩掉結果未定的交易，再判斷持倉；結果未定的部位之後的交易仍被計入 | `strategy_lab_v1.py:76` | c78f0c1 | Claude 讀碼確認；T-003 已加診斷 | 待量化 H1 C 前推 headline（目前只有診斷欄位） |
 | M9 | 跳空穿過 SL 時仍按 SL 價成交（−1R），對策略有利 | `strategy_lab_v1.py:62`；S5／C1 也類似 | c78f0c1 | E-012 快照已自行揭露 | T-015：對 H1 C 影響小（O-034，Codex 已審查）；E-012 等待查 |
 | M10 | 把 bar SPREAD（該分鐘最小點差）當成開盤時的點差 | R、S 共用 | — | O-020 已記錄 | 已用 +0.085 近似，沒有重建 tick 點差 |
-| M11 | RL：剛開倉就把進場前的漲跌計入 reward；訓練切片尾端沒有 purge 90 列 | `drl_trading_v2.py:301-313`、`:268` | 0e6423d | Claude 讀碼確認第一點；purge 待覆核 | 標記；RL 績效尚未逐一綁定 |
-| M12 | 月配對隨機對照沒有套用部位占用 | `research_eval_v1.py:60-63` | e455ca2（11-11） | 待覆核 | 標記 |
+| M11 | RL：剛開倉就把進場前的漲跌計入 reward；訓練切片尾端沒有 purge 90 列 | `drl_trading_v2.py:301-313`、`:268` | 0e6423d | Claude 讀碼確認兩點（2026-12-17 覆核）。① 進場那一步用 `close[t]−close[t−1]` 計 reward（`drl_trading_v2.py:296-307`），這段漲跌發生在進場價 close[t] 之前。② reward 用到未來標籤 `TARGET`（`:268`、`:285-289`，標籤往後看 `LABEL_LOOKAHEAD`）。專家模型的訓練集有 purge（`drl_trading_v2.py:366`、`drl_train_candidate.py:242`），但 RL 訓練切片 `[expert_split:val_start)` 尾端沒有 purge（`drl_train_candidate.py:243`）：尾端 reward 裡的 TARGET 會用到 validation 期的價格，而 checkpoint 正是依 validation 選的。訓練 reward 本來就允許用到未來資訊；問題只在跨界那一段，以及 reward 和實際成交不一致。 | 標記；RL 績效尚未逐一綁定 |
+| M12 | 月配對隨機對照沒有套用部位占用 | `research_eval_v1.py:60-63` | e455ca2（11-11） | Claude 讀碼確認（2026-12-17）：月配對隨機每筆交易各抽一根同月的有效 bar（`:60-63`），沒有經過 `trade()`，所以沒有一次一單，也沒有被持倉擋掉的 bar。它衡量的是「同月任意 bar 的平均 R」，不是「同樣規則下的隨機進場」。偏誤方向不確定 | 標記；用到的結論已列在「受影響研究」的 E-001 |
 
 ## 二、受影響研究
 
