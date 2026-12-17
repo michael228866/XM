@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 133；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 134；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -64,6 +64,8 @@
   證據：forward_reports/20261217_155301_t015_h1c_gap_fill_v11/summary.json；h1c_gap_fill_check_v1.py；test_h1c_gap_fill_check_v1.py；AGENT_TASKS.md T-015；research_evidence/agent_tasks/T-013_T-015_codex_round2.md
 - **O-035** T-011 第 2a 批（Codex 稽核，Claude 讀碼抽查確認 M13、M14、M16、M18）：24 支 barrier_*.py 共用一套 evaluate→simulate_barrier 評估器。M1、M7、M8 未出現在這條路徑，也沒有「同 bar close 進場又用該 bar 高低判出場」的情況。另外新增六個機制：M13 meta／overlay 訓練區沒有 purge，標籤用到 test 價格；M14 有 12 支 sweep 用 test／holdout 篩選或排名；M15 meta 用樣本內預測選參，optimize 把訓練區稱為 validation；M16 原始 ATR 被再 shift 一列，標籤和評估的距離不一致；M17 分段重跑時每段強制平倉；M18 DD 只看已實現 balance，而且除以初始資金。已確認失效的只有 barrier overlay、high_win_profit、GOLD axis smoke test 這三類「有獨立 validation／test 證據」的說法；歷史績效數字和規則本身都歸為『可能受影響』，沒有重算。  
   證據：research_evidence/agent_tasks/T-011_codex_batch2a.md；LOOKAHEAD_AUDIT_TRACKER.md M13–M18
+- **O-036** T-011 第 2b 批（Codex 稽核 Gen8–21，Claude 讀碼抽查確認 M19、M20、M21）。新增三個機制。M19：Gen15／16／18 每天先把整天的訊號依分數排序再取前 K 筆，上午的選擇取決於下午才出現的分數，是前視。M20：ledger 執行器沒有限制出場必須落在評估切片內。M21：Gen21 直接沿用舊的 forward protocol，裡面的 cutoff 2026-09-01 已是污染資料。已確認失效的有三項：Gen16／17『validator execution PASS 就能排除前視』的說法、舊 cutoff 目前仍可當 untouched gate 的說法、重複使用的 selection folds 可以當新樣本外證據的解讀。Gen8–21 的候選原本全部 FAIL，數字本身歸為『可能受影響』，沒有重算；所以這批稽核不會讓任何失敗變成成功，也沒有推翻任何正面結論。反證：Gen12–14 的事件先依持倉去重才切分，不算洩漏；Gen16 之後的 validator 自己就把污染和多重檢定判為 FAIL，不能一律指控它們重新包裝樣本外證據。  
+  證據：research_evidence/agent_tasks/T-011_codex_batch2b.md；LOOKAHEAD_AUDIT_TRACKER.md M19–M21
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 

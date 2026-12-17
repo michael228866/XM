@@ -34,6 +34,9 @@
 | M16 | meta-regime 的特徵程序把原始 ATR 等欄位整欄 shift。標籤用 shift 前的 ATR，評估卻讀 shift 後的 ATR（對齊不一致，不是使用未來資訊） | `barrier_meta_regime_classifier.py:58-65,72-74` | 0e6423d | Codex 合成驗證；Claude 讀碼確認（`:65` shift 清單裡有 `ATR`、`M1_RSI`） | 標記；`barrier_meta_overlay.py` 用 `REG_*` 副本，不受影響 |
 | M17 | 每月、每年分段重跑回測，每段都重置狀態並在段末強制平倉，不能當成連續交易帳的分組 | `barrier_robust_report.py:40-47,145-148` | 0e6423d | Codex 合成驗證 | 標記 |
 | M18 | `max_drawdown_pct` 只看已實現的 balance，沒算浮動損益，而且除以「初始資金」，不是除以峰值 | `strategy_grid_search.py:68-70,105` | — | Codex 合成驗證；Claude 讀碼確認 | 用到這個 DD 門檻的選參都受影響，方向不確定 |
+| M19 | 每天先把整天的訊號依分數排序，再取前 K 筆：上午要不要進場，取決於下午才出現的分數（前視） | `gold_generation15_signal_mining.py:674`、`gold_generation16_independent_families.py:610-614`、`gold_generation18_payoff_alignment.py:137` | Gen15 | Codex 合成驗證：加入下午資料後，原本選上的上午被撤掉。Claude 讀碼確認（Gen16 `:610-614` 先依 date、priority 排序，再 `groupby(date).head(K)`） | Gen16／17 直接受影響，Gen18–21 的基準和固定 cohort 繼承此問題；validator 的 execution PASS 沒有檢查這一點 |
+| M20 | ledger 執行器沒有限制出場必須落在評估切片內，`exit_index` 可以超出切片；Gen15 還會把上一個 fold 的紀錄帶進下一個 fold 的 discovery | `gold_generation16_independent_families.py:655-677`、`gold_generation15_signal_mining.py:1130-1187` | Gen15 | Codex 合成驗證（2 列切片寫出 exit_index=3）；Claude 讀碼確認（`:668` 和 `:677` 沒有上界） | 機制已確認，歷史上實際出現幾筆尚未查證 |
+| M21 | Gen21 的 forward protocol 只要檔案存在就直接沿用，沒有確認候選是否已凍結、區間是否已被看過；檔案裡的 cutoff 2026-09-01 已被 AGENTS §7 宣告為污染 | `gold_generation21_new_information.py:620-623`、`gold_generation21_forward_protocol.md:3` | Gen21 | Codex；Claude 讀碼確認 | 「舊 cutoff 目前仍可當 untouched gate」的說法失效 |
 
 ## 二、受影響研究
 
@@ -63,10 +66,17 @@
 | overlay 成本壓力（額外成本 5～12.5 時 PF > 1） | 可能受影響；M5 類的誤稱不適用 | 繼承模型和選參的問題 |
 | high_win_profit 第一名、GOLD axis smoke test 的「兩個獨立區間確認」 | 已確認失效（只限獨立性的說法）；數字本身可能受影響 | M14、M15 |
 | dynamic guard、各類 barrier sweep、adaptive walk-forward 的具體勝出結果 | 尚未查證 | 程式的問題已確認，但找不到可以對應的執行結果和版本 |
+| Gen8、10–14 的候選數字（原本都 FAIL） | 可能受影響 | 繼承 M2–M4、M6（訊號改變才進場）、M9、M18；同一組 selection folds 反覆使用，不是新的 untouched 資料 |
+| Gen15–17 加單候選與 Gen17 short-trend（206 筆、PF 0.89） | 可能受影響 | M19、M20 |
+| Gen16／17「execution alignment PASS 就能排除前視」 | 已確認失效 | validator 沒有檢查 M19 |
+| Gen18–21 以 Gen17 cohort 為基準的比較、成本重算、資訊增益判定 | 可能受影響 | 繼承 M19；自身的 rolling rank 和 margin gate 沒有 M19 |
+| Gen15 展示的 fallback、Gen18 把 TP-first 和 net-win 分開、Gen20／21 沒有擴頻也沒有建立候選 | 確認不受影響（只限所列的機制或紀錄） | 第 2b 批的反證 |
+| Gen21 舊 cutoff 2026-09-01 目前仍可當 untouched gate | 已確認失效 | M21、AGENTS §7 |
+| Gen9 | 尚未查證 | 找不到程式和報告 |
 
 ## 三、剩餘待查（第二批）
 
-~~barrier 舊研究與各類 sweep~~（第 2a 批已完成，見 `research_evidence/agent_tasks/T-011_codex_batch2a.md`）、long／short 最佳化、Generation 8–21、S4 證據鏈、其他 strategy lab（rules／ratio／trend_daily／cross_asset）、其他 label／reward、貴金屬研究、舊檔與歷史複本。清單與入口行號見 Codex 第一批盤點檔末。
+~~barrier 舊研究與各類 sweep~~（第 2a 批已完成，見 `research_evidence/agent_tasks/T-011_codex_batch2a.md`）、long／short 最佳化、~~Generation 8–21~~（第 2b 批已完成，`research_evidence/agent_tasks/T-011_codex_batch2b.md`）、S4 證據鏈、其他 strategy lab（rules／ratio／trend_daily／cross_asset）、其他 label／reward、貴金屬研究、舊檔與歷史複本。清單與入口行號見 Codex 第一批盤點檔末。
 
 ## 四、修正後仍成立的結論（目前）
 
