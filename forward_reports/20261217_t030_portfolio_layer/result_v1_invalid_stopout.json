@@ -1,0 +1,39 @@
+{
+ "M0_original": {
+  "pf": 1.0502,
+  "trades": 296,
+  "win_rate": 0.6993,
+  "mean_pnl": 0.31,
+  "tp": 207,
+  "sl": 89,
+  "timeout": 0
+ },
+ "M1_unit_size": {
+  "pf": 0.4347,
+  "trades": 9,
+  "win_rate": 0.4444,
+  "mean_pnl": -111.111,
+  "tp": 4,
+  "sl": 5,
+  "timeout": 0
+ },
+ "M2_no_guards": {
+  "pf": 1.2939,
+  "trades": 313,
+  "win_rate": 0.7125,
+  "mean_pnl": 3.082,
+  "tp": 223,
+  "sl": 90,
+  "timeout": 0
+ },
+ "M3_unit_no_guards": {
+  "pf": 0.5003,
+  "trades": 11,
+  "win_rate": 0.4545,
+  "mean_pnl": -90.909,
+  "tp": 5,
+  "sl": 6,
+  "timeout": 0
+ },
+ "occupancy_loss_share_vs_461_episodes": 0.9761
+}
