@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 132；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 133；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -62,6 +62,8 @@
   證據：forward_reports/20261217_153824_t014_h1c_boundary/summary.json；h1c_boundary_purge_check_v1.py；AGENT_TASKS.md T-014 事前宣告、結果與審查；research_evidence/agent_tasks/T-013_codex_round1.md（T-014 段）
 - **O-034** T-015（Claude 主導，Codex 審查）：strategy_lab_v1.first_touch 遇到跳空穿過停損時，仍按停損價記 −1R（追蹤表 M9）。對 H1 C，只把『SL 出場 bar 開盤時已穿過停損價』的成交改按開盤價計，交易集合和持倉路徑不變。開發 test 期（2024-01-01 到凍結日）：268 筆中有 160 筆 SL 出場，其中 2 筆跳空，都是週末跳空，R 分別改為 −1.127 和 −1.090。平均 R 變化 −0.0008，PF 從 1.270 變成 1.269。前推期（到 12-17 07:00）：43 筆中有 31 筆 SL 出場，0 筆跳空。依事前規則判為『影響小』，兩段都先重現參考數字才做判定。不涵蓋一般滑價、tick 點差、TP 跳空和其他策略，也不代表 H1 C 有經濟可行性：前推期是 −0.163R。  
   證據：forward_reports/20261217_155301_t015_h1c_gap_fill_v11/summary.json；h1c_gap_fill_check_v1.py；test_h1c_gap_fill_check_v1.py；AGENT_TASKS.md T-015；research_evidence/agent_tasks/T-013_T-015_codex_round2.md
+- **O-035** T-011 第 2a 批（Codex 稽核，Claude 讀碼抽查確認 M13、M14、M16、M18）：24 支 barrier_*.py 共用一套 evaluate→simulate_barrier 評估器。M1、M7、M8 未出現在這條路徑，也沒有「同 bar close 進場又用該 bar 高低判出場」的情況。另外新增六個機制：M13 meta／overlay 訓練區沒有 purge，標籤用到 test 價格；M14 有 12 支 sweep 用 test／holdout 篩選或排名；M15 meta 用樣本內預測選參，optimize 把訓練區稱為 validation；M16 原始 ATR 被再 shift 一列，標籤和評估的距離不一致；M17 分段重跑時每段強制平倉；M18 DD 只看已實現 balance，而且除以初始資金。已確認失效的只有 barrier overlay、high_win_profit、GOLD axis smoke test 這三類「有獨立 validation／test 證據」的說法；歷史績效數字和規則本身都歸為『可能受影響』，沒有重算。  
+  證據：research_evidence/agent_tasks/T-011_codex_batch2a.md；LOOKAHEAD_AUDIT_TRACKER.md M13–M18
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 

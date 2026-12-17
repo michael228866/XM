@@ -28,6 +28,12 @@
 | M10 | 把 bar SPREAD（該分鐘最小點差）當成開盤時的點差 | R、S 共用 | — | O-020 已記錄 | 已用 +0.085 近似，沒有重建 tick 點差 |
 | M11 | RL：剛開倉就把進場前的漲跌計入 reward；訓練切片尾端沒有 purge 90 列 | `drl_trading_v2.py:301-313`、`:268` | 0e6423d | Claude 讀碼確認兩點（2026-12-17 覆核）。① 進場那一步用 `close[t]−close[t−1]` 計 reward（`drl_trading_v2.py:296-307`），這段漲跌發生在進場價 close[t] 之前。② reward 用到未來標籤 `TARGET`（`:268`、`:285-289`，標籤往後看 `LABEL_LOOKAHEAD`）。專家模型的訓練集有 purge（`drl_trading_v2.py:366`、`drl_train_candidate.py:242`），但 RL 訓練切片 `[expert_split:val_start)` 尾端沒有 purge（`drl_train_candidate.py:243`）：尾端 reward 裡的 TARGET 會用到 validation 期的價格，而 checkpoint 正是依 validation 選的。訓練 reward 本來就允許用到未來資訊；問題只在跨界那一段，以及 reward 和實際成交不一致。 | 標記；RL 績效尚未逐一綁定 |
 | M12 | 月配對隨機對照沒有套用部位占用 | `research_eval_v1.py:60-63` | e455ca2（11-11） | Claude 讀碼確認（2026-12-17）：月配對隨機每筆交易各抽一根同月的有效 bar（`:60-63`），沒有經過 `trade()`，所以沒有一次一單，也沒有被持倉擋掉的 bar。它衡量的是「同月任意 bar 的平均 R」，不是「同樣規則下的隨機進場」。偏誤方向不確定 | 標記；用到的結論已列在「受影響研究」的 E-001 |
+| M13 | meta／overlay 的訓練區直接取到 test 邊界，沒有扣掉 HORIZON。標籤往後看 240 列 HIGH/LOW，所以訓練尾端的標籤用到 test 的價格 | `barrier_meta_overlay.py:149-152`、`barrier_meta_regime_classifier.py:206-208`、`barrier_regime_position_sizing.py:183-186` | 0e6423d | Codex 找到並做合成驗證；Claude 讀碼確認（`barrier_meta_overlay.py:149-150`：base_train 有扣 HORIZON，overlay_train 沒有） | 標記；沒有量化對歷史結果的影響 |
+| M14 | 用 test／holdout 篩選或排名候選 | `barrier_dynamic_guard_sweep.py:94-104` 等 12 支 sweep（見第 2a 批檔案的逐檔表） | 0e6423d | Codex；Claude 讀碼確認 dynamic guard（`:94-104` 直接在 test_df 上排名） | 這些候選的「獨立 test 證據」說法失效；數字本身仍是開發證據 |
+| M15 | meta 模型在同一段資料上擬合又預測，再拿來選參；optimize 把 overlay 訓練區稱為「Validation side」 | `barrier_meta_regime_classifier.py:224-239`、`barrier_regime_position_sizing.py:202-241`、`barrier_meta_overlay_optimize.py:99-108` | 0e6423d | Codex | 這些規則的「獨立 validation」說法失效 |
+| M16 | meta-regime 的特徵程序把原始 ATR 等欄位整欄 shift。標籤用 shift 前的 ATR，評估卻讀 shift 後的 ATR（對齊不一致，不是使用未來資訊） | `barrier_meta_regime_classifier.py:58-65,72-74` | 0e6423d | Codex 合成驗證；Claude 讀碼確認（`:65` shift 清單裡有 `ATR`、`M1_RSI`） | 標記；`barrier_meta_overlay.py` 用 `REG_*` 副本，不受影響 |
+| M17 | 每月、每年分段重跑回測，每段都重置狀態並在段末強制平倉，不能當成連續交易帳的分組 | `barrier_robust_report.py:40-47,145-148` | 0e6423d | Codex 合成驗證 | 標記 |
+| M18 | `max_drawdown_pct` 只看已實現的 balance，沒算浮動損益，而且除以「初始資金」，不是除以峰值 | `strategy_grid_search.py:68-70,105` | — | Codex 合成驗證；Claude 讀碼確認 | 用到這個 DD 門檻的選參都受影響，方向不確定 |
 
 ## 二、受影響研究
 
@@ -52,10 +58,15 @@
 | E-005～E-008、E-010、E-013 | 確認不受影響（限 S.first_touch 傳播） | 只呼叫統計函式 |
 | E-014／E-015 成本研究 | 確認不受影響（限 M1） | 不使用重播執行器 |
 | 12-02 gemini 2,080 組參數搜尋 | 尚未查證 | 出場結算正確，但來源 OOF 未追溯，程式未被 git 追蹤 |
+| barrier meta overlay：overlay 4325.27、274 筆、PF 1.70（VERSION_LOG.md:31-52） | 可能受影響 | M13、M6、M18；沒有重算（第 2a 批） |
+| overlay 規則「有獨立 validation／test 支持」的說法 | 已確認失效（只限獨立性的說法） | M14、M15 |
+| overlay 成本壓力（額外成本 5～12.5 時 PF > 1） | 可能受影響；M5 類的誤稱不適用 | 繼承模型和選參的問題 |
+| high_win_profit 第一名、GOLD axis smoke test 的「兩個獨立區間確認」 | 已確認失效（只限獨立性的說法）；數字本身可能受影響 | M14、M15 |
+| dynamic guard、各類 barrier sweep、adaptive walk-forward 的具體勝出結果 | 尚未查證 | 程式的問題已確認，但找不到可以對應的執行結果和版本 |
 
 ## 三、剩餘待查（第二批）
 
-barrier 舊研究與各類 sweep、long／short 最佳化、Generation 8–21、S4 證據鏈、其他 strategy lab（rules／ratio／trend_daily／cross_asset）、其他 label／reward、貴金屬研究、舊檔與歷史複本。清單與入口行號見 Codex 第一批盤點檔末。
+~~barrier 舊研究與各類 sweep~~（第 2a 批已完成，見 `research_evidence/agent_tasks/T-011_codex_batch2a.md`）、long／short 最佳化、Generation 8–21、S4 證據鏈、其他 strategy lab（rules／ratio／trend_daily／cross_asset）、其他 label／reward、貴金屬研究、舊檔與歷史複本。清單與入口行號見 Codex 第一批盤點檔末。
 
 ## 四、修正後仍成立的結論（目前）
 
