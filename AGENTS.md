@@ -903,6 +903,7 @@ Do not assume this conclusion remains permanently true; update it when sufficien
 - **事前宣告**：在看到結果之前，先把假設、資料區間、判定標準寫進 `AGENT_TASKS.md` 並 commit。正式實驗仍照 `RESEARCH_MEMORY.md` 的預先登記流程走。
 - **委派方式**：
   - Claude → Codex：`node <codex 外掛>/scripts/codex-companion.mjs task "<任務>"`（預設唯讀，要改檔時加 `--write`），或 `adversarial-review`。
+    實測（2026-12-17）：本機 Codex 的 `--write` 沙箱寫檔失敗，也無法執行測試。改由 Codex 唯讀產出 unified diff，Claude 套用並跑測試，再由 Codex 審查。
   - Codex → Claude：`claude -p "<任務>" --permission-mode plan`，只做唯讀審查。本機的 `claude` 不在 PATH，路徑是 `%USERPROFILE%\.vscode\extensions\anthropic.claude-code-<版本>-win32-x64\resources\native-binary\claude.exe`。
 - **禁止遞迴**：被委派的一方不得再委派。委派內容的第一行要寫「你是被委派的 Agent，不得再委派」。
 - **交接**：每完成一個階段，或額度、context 快用完時，在 `AGENT_TASKS.md` 的任務紀錄寫上已完成、未完成、下一步、證據路徑，並釋放鎖定。另一個 Agent 從那裡接手。不要用高頻重試去探測額度是否恢復。
