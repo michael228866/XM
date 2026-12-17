@@ -10,6 +10,7 @@
 | T-004 | 保留訊號聚集結構的隨機基準（例如整段位移），當作 T-001 的敏感度分析。必須在新資料上另做事前宣告，不能在已看過的這段事後換基準 | — | — | 擱置：等 H1 C 有新的前推資料 | — | — |
 | T-005 | gemini M1：在相同 RSI 條件下，模型分數是否提供進場時機的增量價值（v2） | Claude | Codex | 事前宣告 v2，計算前 | shadow_replay_v1.py、gemini_random_baseline_v1.py、test_shadow_replay_v1.py | 2026-12-17 |
 | T-006 | 現行訊號在哪個執行環節流失 | Codex | Claude | **完成**：嚴格判定 Unknown，敏感度 28.25%，O-026 | — | 2026-12-17 |
+| T-007 | 稽核目前實盤模型的訓練程式 `gold_long_recent_walk_forward.py`，找尚未發現的設計缺陷（洩漏、標籤與執行不一致、門檻選擇用到測試資料等） | Codex | Claude | 進行中（Codex，唯讀） | — | 2026-12-17 |
 
 ## 待人工
 
