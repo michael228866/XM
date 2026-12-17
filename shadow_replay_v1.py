@@ -210,9 +210,9 @@ def main(argv=None):
     parser.add_argument("--sl-atr", type=float, help="override gemini.SL_ATR_MULT")
     parser.add_argument("--max-hold", type=int, help="override gemini.MAX_HOLD_MINUTES")
     parser.add_argument("--threshold", type=float, help="override gemini.CONF_THRESHOLD")
-    # Live fills averaged 0.17 above replay entry (wider spread than the bar field + drift before the order),
-    # 67 matched trades Sep-Dec 2026, RESEARCH_SESSION_2026_12_17.md.
-    parser.add_argument("--entry-cost", type=float, default=0.0, help="extra price paid per entry, e.g. 0.17")
+    # Live ask spread at the order is ~8.5 points wider than the bar SPREAD field (a minute minimum): use 0.085.
+    # Fill-time drift added 0.08 on average but is noise (sd 0.49); 67 matched trades, RESEARCH_SESSION_2026_12_17.md.
+    parser.add_argument("--entry-cost", type=float, default=0.0, help="extra price paid per entry, e.g. 0.085")
     args = parser.parse_args(argv)
     if args.output.exists():
         raise SystemExit(f"Output already exists: {args.output}")
