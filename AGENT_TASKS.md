@@ -256,3 +256,9 @@ v1 寫的「不比隨機好，模型就沒有貢獻」這個推論刪除。
 - **A、B 評分的 bar 集合**必須相同，不同就中止。
 - **沒有訊號或沒有交易**時，判為「證據不足」，不判「影響小」。
 - 判定門檻不變。
+
+**T-005 v2.2（2026-12-17，仍未看到任何結果）**：v2.1 的執行（`forward_reports/20261217_124257_t005_gemini_shift_null`）跑完評分後，被內建等價檢查中止：「fast executor does not reproduce sr.execute on the model signal」。在 summary 產生前就停了，沒有看到任何結果。
+- **原因**：pandas 3 從 MT5 讀進來的時間是 `datetime64[s]`。`FastExecutor.decision` 轉 int64 後單位是微秒，`exit_ns` 是奈秒，所以持倉檢查失效。
+- **修正**：加上 `.dt.as_unit("ns")`。新增 `test_gemini_random_baseline_v1.py`，用秒解析度的時間建資料：修正前失敗，修正後通過。
+- **重跑方式**：新增 `--reuse`，直接用該目錄已存的 `scored_bars.csv` 和 `m1_bars.csv`，不再連 MT5 重新評分。另有對先前重播 237 筆交易的回歸比對，可以抓出 CSV 來回轉換造成的誤差。
+- 判定規則不變。

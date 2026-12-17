@@ -31,7 +31,8 @@ class FastExecutor:
 
     def __init__(self, m1, scored, entry_cost):
         self.scored = scored.reset_index(drop=True)
-        self.decision = (self.scored["bar_time"] + pd.Timedelta(minutes=1)).astype("int64").to_numpy()
+        # as_unit: MT5 times arrive as datetime64[s]; a bare int64 cast would not be in ns like exit_ns below
+        self.decision = (self.scored["bar_time"] + pd.Timedelta(minutes=1)).dt.as_unit("ns").astype("int64").to_numpy()
         n = len(self.scored)
         self.exit_ns, self.r, self.ok = np.full(n, -1, np.int64), np.full(n, np.nan), np.zeros(n, bool)
         for j in range(n):  # one-row execute = this bar's own entry, spread gate and exit
@@ -136,27 +137,33 @@ def main(argv=None):
     parser.add_argument("--end", required=True)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--regression", type=Path, help="earlier replay comparison.csv whose trades must reappear")
+    parser.add_argument("--reuse", type=Path, help="earlier output dir: take its scored_bars.csv and m1_bars.csv, skip MT5")
     args = parser.parse_args(argv)
     if args.output.exists():
         raise SystemExit(f"Output already exists: {args.output}")
     start, end = pd.Timestamp(args.start, tz="UTC"), pd.Timestamp(args.end, tz="UTC")
-    if not mt5.initialize(path=os.environ.get("XM_TERMINAL_PATH", r"D:\XM2\terminal64.exe")):
-        raise SystemExit(f"MT5 initialize failed: {mt5.last_error()}")
-    try:
-        frames = sr.load_frames(start, end, exit_margin_days=4)  # v2.1: Friday-night entries exit after the weekend
-    finally:
-        mt5.shutdown()
-    model = xgb.XGBClassifier()
-    model.load_model(sr.ROOT / gemini.MODEL_FILE)
-    model.set_params(device="cpu")
-    scored = sr.score_bars(frames, model, start, end)
-    m1 = frames["M1"]
+    if args.reuse:
+        scored = pd.read_csv(args.reuse / "scored_bars.csv", parse_dates=["bar_time"])
+        m1 = pd.read_csv(args.reuse / "m1_bars.csv", parse_dates=["TIME_DT"])
+    else:
+        if not mt5.initialize(path=os.environ.get("XM_TERMINAL_PATH", r"D:\XM2\terminal64.exe")):
+            raise SystemExit(f"MT5 initialize failed: {mt5.last_error()}")
+        try:
+            frames = sr.load_frames(start, end, exit_margin_days=4)  # v2.1: Friday-night entries exit after the weekend
+        finally:
+            mt5.shutdown()
+        model = xgb.XGBClassifier()
+        model.load_model(sr.ROOT / gemini.MODEL_FILE)
+        model.set_params(device="cpu")
+        scored = sr.score_bars(frames, model, start, end)
+        m1 = frames["M1"]
     args.output.mkdir(parents=True)
     scored.to_csv(args.output / "scored_bars.csv", index=False)
     m1.to_csv(args.output / "m1_bars.csv", index=False)
     summary = {"task": "T-005 v2", "window": [str(start), str(end)], "draws": DRAWS, "seed": SEED,
                "script_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=sr.ROOT, capture_output=True,
-                                               text=True).stdout.strip(), "model_file": gemini.MODEL_FILE}
+                                               text=True).stdout.strip(), "model_file": gemini.MODEL_FILE,
+               "reused_bars_from": str(args.reuse) if args.reuse else None}
     legacy = sr.execute(m1, scored, sr.entry_signal(scored))  # earlier replays' semantics, no extra cost
     strict = sr.execute(m1, scored, sr.entry_signal(scored), exit_occupies_bar=True)
     summary["semantics_change"] = {"legacy": sr.stats(legacy["r"]), "exit_minute_occupied": sr.stats(strict["r"])}
