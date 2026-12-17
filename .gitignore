@@ -67,3 +67,4 @@ untouched_forward/**/data/
 # H1 runner logs and the local demo account identity used by the runner .bat files.
 h1_runner_signal_log.csv
 local_demo_account.bat
+research_cache/

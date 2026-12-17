@@ -18,12 +18,13 @@ import numpy as np
 import pandas as pd
 
 START, END = "2023-08-04", "2026-09-01"  # END exclusive
-CACHE = Path(r"C:\Users\User\AppData\Local\Temp\claude\s\854952061447\scratchpad\t024_cache")
+CACHE = Path("research_cache/t024")  # v1.1: durable local copy (not in git; sha256 recorded in result.json)
 OUT = Path("forward_reports/20261217_t024_h012_cost")
 CSV = "GOLD#_M1_201401020000_202605082357.csv"
 SESSIONS = {"rollover_23_01": (23, 0, 1), "asia_02_09": tuple(range(2, 10)), "london_10_15": tuple(range(10, 16)),
             "new_york_16_20": tuple(range(16, 21)), "late_21_22": (21, 22)}
 HORIZONS = (15, 30, 60)
+FULL_YEARS = (2024, 2025)  # tick window 2023-08-04 .. 2026-09-01 covers these calendar years completely
 SEED, BOOT = 20261217, 2000
 
 
@@ -120,22 +121,36 @@ def ratio_of_sums(num, den, day, rng):
 
 def cost_table(b, mins):
     """Per bar: entry = next bar, exits = first bar at/after entry + h; first-quote spreads from ticks."""
-    b = b.copy()
+    # v1.1 (Codex T-024 #1/#2): exact minutes as declared. Entry = the bar at t+1 minute, exit = the bar at
+    # t+1+h minutes; a missing minute (data end, weekend, break) leaves the cost missing instead of searching ahead.
+    b = b.reset_index(drop=True)
     j = b.join(mins, on="TIME_DT")
-    t = b["TIME_DT"].to_numpy()
-    nxt = np.arange(1, len(b) + 1).clip(max=len(b) - 1)
-    b["ENTRY_T"] = t[nxt]
-    b["ENTRY_BAR_SPREAD"] = b["SPREAD"].to_numpy()[nxt]
-    b["ENTRY_Q"] = j["s_first"].to_numpy()[nxt]
-    b["ENTRY_MEAN"] = j["s_mean"].to_numpy()[nxt]
-    b["ENTRY_MAX"] = j["s_max"].to_numpy()[nxt]
+    idx = pd.Index(b["TIME_DT"])
+
+    def at(times):
+        k = idx.get_indexer(times)
+        return k, k >= 0
+
+    b["ENTRY_T"] = b["TIME_DT"] + pd.Timedelta(minutes=1)
+    k, ok = at(b["ENTRY_T"])
+    pick = lambda col, k, ok: np.where(ok, col.to_numpy(float)[np.where(ok, k, 0)], np.nan)
+    b["ENTRY_BAR_SPREAD"] = pick(b["SPREAD"], k, ok)
+    b["ENTRY_Q"], b["ENTRY_MEAN"], b["ENTRY_MAX"] = (pick(j[c], k, ok) for c in ("s_first", "s_mean", "s_max"))
     b["T_Q_MEAN"], b["T_N"] = j["s_mean"].to_numpy(), j["n"].to_numpy()
     for h in HORIZONS:
-        k = np.searchsorted(t, b["ENTRY_T"].to_numpy() + np.timedelta64(h, "m")).clip(max=len(b) - 1)
-        ok = (t[k] - b["ENTRY_T"].to_numpy()) <= np.timedelta64(h + 180, "m")  # no weekend-spanning exits
-        b[f"EXIT{h}_Q"] = np.where(ok, j["s_first"].to_numpy()[k], np.nan)
-        b[f"EXIT{h}_BAR_SPREAD"] = np.where(ok, b["SPREAD"].to_numpy()[k], np.nan)
-    b.loc[b.index[-1], ["ENTRY_Q", "ENTRY_BAR_SPREAD"]] = np.nan
+        k, ok = at(b["ENTRY_T"] + pd.Timedelta(minutes=h))
+        b[f"EXIT{h}_Q"] = pick(j["s_first"], k, ok)
+        b[f"EXIT{h}_BAR_SPREAD"] = pick(b["SPREAD"], k, ok)
+        # Post-hoc sensitivity (not declared; H-012 draft's exit rule): first bar at/after the target, at most
+        # 180 min late (crosses the ~1 h daily break, never a weekend), missing past the data end.
+        target = (b["ENTRY_T"] + pd.Timedelta(minutes=h)).to_numpy()
+        k = np.searchsorted(b["TIME_DT"].to_numpy(), target)
+        inside = k < len(b)
+        kk = np.where(inside, k, 0)
+        ok = inside & ~np.isnan(b["ENTRY_BAR_SPREAD"].to_numpy()) & \
+            ((b["TIME_DT"].to_numpy()[kk] - target) <= np.timedelta64(180, "m"))
+        b[f"EXIT{h}S_Q"] = pick(j["s_first"], kk, ok)
+        b[f"EXIT{h}S_BAR_SPREAD"] = pick(b["SPREAD"], kk, ok)
     return b
 
 
@@ -157,7 +172,7 @@ def low_liquidity(recent, csv_dev):
     for name, f, col in (("ticks_2023_2026", recent, "T_N"), ("tickvol_2018_10_2022", csv_dev, "TICKVOL")):
         f = f[f[col] > 0]
         for y, g in f.groupby(f["TIME_DT"].dt.year):
-            if g["TIME_DT"].dt.month.nunique() < 12:
+            if name.startswith("ticks") and y not in FULL_YEARS:  # declared: every full tick year; every bar year
                 continue
             base = g[col].median()
             hm = g.groupby(g["TIME_DT"].dt.hour)[col].median()
@@ -184,13 +199,15 @@ def dev_start(csv):
             "start_month": str(first), "monthly_missing_share": {str(k): round(v, 4) for k, v in m.items()}}
 
 
-def bar_elevation(b, dev_mask_events):
-    """Event t+1 bar SPREAD / median bar SPREAD of same hour non-event minutes in the same month (level-free)."""
+def bar_elevation(b, dev_mask_events, same_month=False):
+    """Event t+1 bar SPREAD / median bar SPREAD of same-hour non-event minutes over the window (declared);
+    same_month=True is the v1 variant (not declared, kept as sensitivity)."""
+    key = lambda t: (t.dt.to_period("M").astype(str) + "_" if same_month else "") + t.dt.hour.astype(str)
     f = b[b["SPREAD"] > 0].copy()
-    f["key"] = f["TIME_DT"].dt.to_period("M").astype(str) + "_" + f["TIME_DT"].dt.hour.astype(str)
-    norm = f[~f["RAW_SPIKE"]].groupby("key")["SPREAD"].median()
+    f["key"] = key(f["TIME_DT"])
+    norm = f[~f["EVENT"]].groupby("key")["SPREAD"].median()
     e = b[dev_mask_events].copy()
-    e["key"] = e["ENTRY_T"].dt.to_period("M").astype(str) + "_" + e["ENTRY_T"].dt.hour.astype(str)
+    e["key"] = key(e["ENTRY_T"])
     r = e["ENTRY_BAR_SPREAD"].where(e["ENTRY_BAR_SPREAD"] > 0) / e["key"].map(norm)
     return qstats(r)
 
@@ -206,7 +223,11 @@ def analyze():
     csv = csv.rename(columns={"VOL": "VOLUME"})[["TIME_DT", "OPEN", "HIGH", "LOW", "CLOSE", "TICKVOL", "SPREAD"]]
     res = {"meta": {"window": [START, END], "cache_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                                               for p in sorted(CACHE.glob("*.pkl"))},
-                    "fetch": json.loads((CACHE / "fetch.json").read_text()), "csv": CSV}}
+                    "fetch": json.loads((CACHE / "fetch.json").read_text()), "csv": CSV,
+                    "csv_sha256": hashlib.sha256(Path(CSV).read_bytes()).hexdigest(),
+                    "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                    "command": " ".join(sys.argv), "version": "v1.1",
+                    "env": {"python": sys.version.split()[0], "numpy": np.__version__, "pandas": pd.__version__}}}
     res["alignment"] = al = alignment(bars, mins, csv)
     al["pass"] = all(al[k] >= 0.95 for k in ("bar_spread_eq_tick_min", "bar_open_eq_first_bid", "csv_spread_eq_mt5"))
     if not al["pass"]:
@@ -225,7 +246,8 @@ def analyze():
     near = pd.Series(np.searchsorted(rs.to_numpy(), b["TIME_DT"].to_numpy(), side="right"), index=b.index)
     last_spike = np.r_[np.datetime64("NaT"), rs.to_numpy()][near.to_numpy()]
     b["NEAR_SPIKE"] = (b["TIME_DT"].to_numpy() - last_spike) <= np.timedelta64(60, "m")
-    normal = b[~b["NEAR_SPIKE"] & valid]
+    normal = b[~b["EVENT"] & valid]  # declared: every non-event minute
+    normal_excl60 = b[~b["NEAR_SPIKE"] & valid]  # v1 control (not declared), kept as sensitivity
 
     def block(f):
         out = {"entry_quote_pts": qstats(f["ENTRY_Q"]), "entry_bar_pts": qstats(f["ENTRY_BAR_SPREAD"]),
@@ -238,9 +260,21 @@ def analyze():
             out[f"exit{h}_quote_pts"] = qstats(f.loc[ok, f"EXIT{h}_Q"])
             out[f"exit{h}_cost_ratio"] = ratio_of_sums(f.loc[ok, f"EXIT{h}_Q"], f.loc[ok, f"EXIT{h}_BAR_SPREAD"],
                                                        f.loc[ok, "DAY"], rng)
+            ok = f[f"EXIT{h}S_BAR_SPREAD"] > 0
+            out[f"exit{h}_search_quote_pts"] = qstats(f.loc[ok, f"EXIT{h}S_Q"])
+            out[f"exit{h}_search_cost_ratio"] = ratio_of_sums(f.loc[ok, f"EXIT{h}S_Q"], f.loc[ok, f"EXIT{h}S_BAR_SPREAD"],
+                                                              f.loc[ok, "DAY"], rng)
+            out[f"exit{h}_search_ratio_per_trade"] = qstats(f.loc[ok, f"EXIT{h}S_Q"] / f.loc[ok, f"EXIT{h}S_BAR_SPREAD"])
         return out
 
     res["normal"] = block(normal)
+    res["normal_excl_60min_after_spike_sensitivity"] = block(normal_excl60)
+    how = lambda f: (f["ENTRY_T"].dt.dayofweek * 24 + f["ENTRY_T"].dt.hour)
+    res["hour_of_week"] = {
+        "events": {int(k): ratio_of_sums(g["ENTRY_Q"], g["ENTRY_BAR_SPREAD"], g["DAY"], rng)
+                   for k, g in ev.groupby(how(ev))},
+        "normal": {int(k): {"n": int(len(g)), "ratio": round(float(g["ENTRY_Q"].sum() / g["ENTRY_BAR_SPREAD"].sum()), 4)}
+                   for k, g in normal.groupby(how(normal))}}
     res["events"] = block(ev)
     res["events_meta"] = {"events_incl_gap": int((b["EVENT"]).sum()), "gap_events": int((b["EVENT"] & b["GAP"]).sum()),
                           "events_no_entry_quote": int((b["EVENT"] & ~b["GAP"] & ~valid).sum())}
@@ -257,8 +291,7 @@ def analyze():
                                 for k, g in normal.groupby("SESSION")}
     yr = {}
     for y, g in ev.groupby(ev["TIME_DT"].dt.year):
-        yr[int(y)] = {"full_year": bool(g["TIME_DT"].dt.month.nunique() == 12 or b[b["TIME_DT"].dt.year == y]
-                                        ["TIME_DT"].dt.month.nunique() == 12),
+        yr[int(y)] = {"full_year": int(y) in FULL_YEARS,
                       "entry_cost_ratio": ratio_of_sums(g["ENTRY_Q"], g["ENTRY_BAR_SPREAD"], g["DAY"], rng),
                       "entry_quote_pts": qstats(g["ENTRY_Q"])}
     res["events_by_year"] = yr
@@ -271,14 +304,22 @@ def analyze():
     res["dev_start"] = ds = dev_start(csv)
     # Event counts in the H-012 dev period (no outcome read) and the cross-period bar-field comparison.
     cd = add_events(csv[csv["TIME_DT"] < "2023-01-01"])
-    cd["ENTRY_T"] = cd["TIME_DT"].shift(-1)
-    cd["ENTRY_BAR_SPREAD"] = cd["SPREAD"].shift(-1)
+    no_ticks = pd.DataFrame(columns=["s_first", "s_min", "s_max", "s_mean", "n", "bid_first"], dtype=float,
+                            index=pd.DatetimeIndex([], name="TIME_DT"))
+    cd = cost_table(cd, no_ticks)  # same exact-minute entry/exit rule; bar SPREAD only
     start = pd.Period(ds["start_month"]).start_time if ds["start_month"] != "None" else pd.Timestamp("2018-01-01")
     dmask = (cd["TIME_DT"] >= start) & cd["EVENT"] & ~cd["GAP"]
     res["dev_events"] = {"start": str(start), "all_hours": int(dmask.sum()),
                          "low_liquidity_hours": int((dmask & cd["ENTRY_T"].dt.hour.isin(ll["hours"])).sum())}
-    res["transfer"] = {"dev": bar_elevation(cd, dmask),
-                       "recent": bar_elevation(b, b["EVENT"] & ~b["GAP"])}
+    res["transfer"] = {"dev": bar_elevation(cd, dmask), "recent": bar_elevation(b, b["EVENT"] & ~b["GAP"]),
+                       "same_month_sensitivity": {"dev": bar_elevation(cd, dmask, True),
+                                                  "recent": bar_elevation(b, b["EVENT"] & ~b["GAP"], True)}}
+    for h in HORIZONS:
+        res["dev_events"][f"low_liquidity_with_entry_and_search_exit{h}"] = int((dmask & cd["ENTRY_T"].dt.hour.isin(ll["hours"])
+                                                                                & cd[f"EXIT{h}S_BAR_SPREAD"].notna()).sum())
+        res["dev_events"][f"low_liquidity_with_entry_and_exit{h}"] = int((dmask & cd["ENTRY_T"].dt.hour.isin(ll["hours"])
+                                                                         & cd["ENTRY_BAR_SPREAD"].notna()
+                                                                         & cd[f"EXIT{h}_BAR_SPREAD"].notna()).sum())
 
     # Pre-declared verdicts.
     e = res["events"]["entry_cost_ratio"]
@@ -316,6 +357,23 @@ def selftest():
     # ratio_of_sums
     r = ratio_of_sums(np.array([2.0, 4.0]), np.array([1.0, 2.0]), np.array([1, 2]), np.random.default_rng(0))
     assert r["ratio"] == 2.0 and r["ci95"] == [2.0, 2.0]
+    # cost_table exact minutes (Codex T-024 #1): data end and a weekend leave the cost missing.
+    tt = pd.to_datetime(["2024-01-05 23:57", "2024-01-05 23:58", "2024-01-08 01:00", "2024-01-08 01:01"])
+    bb = pd.DataFrame({"TIME_DT": tt, "SPREAD": [10, 11, 12, 13]})
+    mm = pd.DataFrame({"s_first": [20.0, 21, 22, 23], "s_min": 0.0, "s_max": 0.0, "s_mean": 0.0, "n": 1,
+                       "bid_first": 0.0}, index=pd.DatetimeIndex(tt, name="TIME_DT"))
+    ct = cost_table(bb, mm)
+    assert ct["ENTRY_Q"].tolist()[0] == 21 and np.isnan(ct["ENTRY_Q"].iloc[1]) and np.isnan(ct["ENTRY_Q"].iloc[3])
+    assert ct["ENTRY_Q"].iloc[2] == 23 and ct[[f"EXIT{h}_Q" for h in HORIZONS]].isna().all().all()
+    t3 = pd.to_datetime(["2024-01-02 23:00"]).append(pd.date_range("2024-01-02 23:01", "2024-01-02 23:58", freq="min"))
+    t3 = t3.append(pd.date_range("2024-01-03 01:00", periods=5, freq="min"))
+    b3 = pd.DataFrame({"TIME_DT": t3, "SPREAD": 10})
+    m3 = pd.DataFrame({"s_first": 30.0, "s_min": 0.0, "s_max": 0.0, "s_mean": 0.0, "n": 1, "bid_first": 0.0},
+                      index=pd.DatetimeIndex(t3, name="TIME_DT"))
+    c3 = cost_table(b3, m3)
+    assert np.isnan(c3.loc[0, "EXIT60_Q"]) and c3.loc[0, "EXIT60S_Q"] == 30  # 00:01 target -> 01:00 reopen
+    assert np.isnan(c3["EXIT60S_Q"].iloc[-2])  # past data end
+    assert np.isnan(ct["EXIT15S_Q"].iloc[0])  # Friday 23:58 entry: Monday is a weekend away
     print("selftest OK")
 
 
