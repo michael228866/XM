@@ -1,0 +1,38 @@
+{
+ "C0_zero": {
+  "observed_pf": 1.4389,
+  "observed_trades": 296,
+  "observed_mean_pnl": 4.713,
+  "null_pf_p50": 0.932,
+  "null_pf_p95": 1.253,
+  "null_mean_pnl_p50": -0.417,
+  "p_one_sided": 0.0106
+ },
+ "C1_spread": {
+  "observed_pf": 1.1301,
+  "observed_trades": 296,
+  "observed_mean_pnl": 0.92,
+  "null_pf_p50": 0.719,
+  "null_pf_p95": 0.9643,
+  "null_mean_pnl_p50": -1.217,
+  "p_one_sided": 0.0106
+ },
+ "C2_spread_plus5": {
+  "observed_pf": 1.0871,
+  "observed_trades": 296,
+  "observed_mean_pnl": 0.578,
+  "null_pf_p50": 0.6738,
+  "null_pf_p95": 0.9316,
+  "null_mean_pnl_p50": -1.333,
+  "p_one_sided": 0.0106
+ },
+ "signal_bars": {
+  "n": 2867,
+  "tp_price_p50": 4.211,
+  "sl_price_p50": 7.657,
+  "spread_price_p50": 0.22,
+  "spread_over_tp_p50": 0.056,
+  "spread_plus5_over_tp_p50": 0.0683,
+  "tp_floor_binding_share": 0.1148
+ }
+}
