@@ -16,7 +16,7 @@
 | T-010 | gemini 嚴格語義 214 筆的 R 拆解：毛 R（成本前）、點差、額外成本、出場類型 | Claude | Codex | 完成：1 輪審查，帳本 O-031 | — | 2026-12-17 |
 | T-011 | 前視偏誤與時間序列因果全面稽核：盤點所有評估器、追蹤受影響研究（第二階段 §二、§三） | Codex | Claude | 盤點中 | （唯讀盤點；修正另開任務） | 2026-12-17 |
 | T-012 | H-013 §9 四項待決策整理（第二階段 §五） | Claude | Codex | 完成：雙方獨立建議一致，待使用者決定 | — | 2026-12-17 |
-| T-013 | 在隔離 worktree 修正訓練程式四項缺陷並準備手動訓練配置（第二階段 §四；不得啟動正式訓練） | Claude | Codex | 第 2 輪審查的必改已套用（worktree 633ab4f），待第 3 輪（最後一輪）審查 | worktree research/train-fix-v1 | 2026-12-17 |
+| T-013 | 在隔離 worktree 修正訓練程式四項缺陷並準備手動訓練配置（第二階段 §四；不得啟動正式訓練） | Claude | Codex | 3 輪審查已用完；第 3 輪的問題已修（worktree 1af4ec8），這些修正尚未經獨立審查 | worktree research/train-fix-v1 | 2026-12-17 |
 | T-014 | H1 C：validation／test 交界未 purge（M7）是否改變選擇 | Claude | Codex | 已審查（Codex：purge 條件正確、結論需限縮；已限縮） | — | 2026-12-17 |
 | T-015 | H1 C：跳空穿 SL 仍按 SL 價成交（M9）的影響量化 | Claude | Codex | 已審查（公式正確；已補前置檢查控制、逐筆證據並重跑，結論不變） | — | 2026-12-17 |
 
@@ -27,7 +27,7 @@
 3. 是否重啟 H1 C runner。
 4. H-013 的四項決定：看 `H013_DECISIONS_FOR_USER.md` 最後的「需要你回覆的四件事」。Claude 和 Codex 各自獨立給的建議一致。
 5. push 本機 commit：fe82494 之後的主 repo commit，以及 worktree branch `research/train-fix-v1`。
-6. 是否核准 v2 研究訓練（T-013）。要等 Codex 第 2 輪審查通過。流程如下：
+6. 是否核准 v2 研究訓練（T-013）。Codex 第 3 輪的結論是「尚不同意標示為可執行」。第 3 輪提的問題都已修正，但依規範沒有第 4 輪審查。你決定前，可以先要求 Codex 做一次確認。流程如下：
    1. 合併並 push branch；
    2. 手動雙擊 `RUN_TRAINING_GOLD_LONG_V2.bat`。
 
@@ -623,3 +623,35 @@ Codex 審查紀錄：`research_evidence/agent_tasks/T-013_codex_round1.md`（T-0
 - 其他策略。
 
 也不代表 H1 C 有經濟可行性。前推期本身是 −0.163R。
+
+## T-013 審查紀錄（2026-12-17；3 輪已用完）
+
+worktree `D:\XM\數據_trainfix`，branch `research/train-fix-v1`。
+
+| 輪次 | Codex 意見 | 處理（commit） | 證據 |
+|---|---|---|---|
+| 1 | 6 項必改：validation 出場讀到 test 價格、parity 可空過、RISK、標籤揭露、除以零、未定交易 | 全部修正（5ed7e90） | `research_evidence/agent_tasks/T-013_codex_round1.md` |
+| 2 | 真實 M1 沒有 23:59；週／月邊界不足；壓力與現行模型的未定筆數被丟掉；報告用詞；資料尾端 | 全部修正（633ab4f） | `research_evidence/agent_tasks/T-013_T-015_codex_round2.md` |
+| 3 | 見下方三項 | 全部修正（1af4ec8），未再審查 | `research_evidence/agent_tasks/T-013_codex_round3.md` |
+
+**第 3 輪的三項問題與處理**：
+
+1. **BAT 無法完成封存**：manifest 是空的，`candidates.csv` 少 11 個欄位，而且流程是先 finalize 才審查。
+   - 訓練程式現在會自己填 manifest：資料、MT5、模型、搜尋空間、登記表。
+   - 原始 bar 存在 `raw_bars/`，附 SHA-256。
+   - `candidates.csv` 補上 validator 要求的欄位。
+   - `validator_result` 預設留空，要先用 `--record-review` 寫入審查結果，finalize 才能通過。
+   - BAT 訓練完就停。
+   - 另外發現並修正：BAT 的 `--seed 20261217` 不是 `NAME=VALUE` 格式，`create` 會直接失敗。
+   - 冒煙測試照真實流程走 `create` → 訓練 → 未審查時 finalize 被拒 → 記錄審查 → finalize → validate，全部通過。
+2. **週界用週一起算，和原生 W1（週日開盤）不一致**：日、週、月的邊界改用券商自己的 D1／W1／MN1 開盤時間。
+   - 新增週日有交易的測試（Codex 的反例）。
+   - 從 MT5 唯讀抓 6/1～12/17 的 W1：28 根全部在週日開盤。這段 M1 沒有週日的 bar，所以換週後的第一根是週一。九組列數都達標。
+3. **「早 3 天就中止」只是粗略防護**：保留這個檢查，並在提案的「已知限制」寫明：它不是交易日曆，也不檢查區間中間的缺洞。
+
+`test_gold_long_train_v2.py` 共 12 項，全部通過。
+
+**尚缺的證據**：
+- 第 3 輪修正的獨立審查；
+- 在真實的完整訓練區間（2025-01～2026-12）上跑 parity。這要等你核准執行才會發生；比對失敗時程式會自己中止。
+
