@@ -57,6 +57,9 @@ def main(out_dir):
         d1 = pd.DataFrame(mt5.copy_rates_range("GOLD#", mt5.TIMEFRAME_D1, datetime(2014, 1, 1, tzinfo=timezone.utc), END))
     finally:
         mt5.shutdown()
+    snap = Path(out_dir) / "d1_input.csv"  # v1.1 (Codex T-026 #4): keep the exact input
+    snap.parent.mkdir(parents=True, exist_ok=True)
+    d1.to_csv(snap, index=False)
     d1["TIME_DT"] = pd.to_datetime(d1["time"], unit="s")
     d1 = d1[d1["TIME_DT"] < END.replace(tzinfo=None)].rename(columns={"close": "CLOSE"}).reset_index(drop=True)
     nights = np.where(d1["TIME_DT"].dt.dayofweek == 3, 3, 1)
@@ -66,7 +69,13 @@ def main(out_dir):
     rng = np.random.default_rng(SEED)
     res = {"meta": {"bars": len(d1), "first": str(d1["TIME_DT"].iloc[0]), "last": str(d1["TIME_DT"].iloc[-1]),
                     "swap_long_points": info.swap_long, "swap_short_points": info.swap_short,
-                    "carry_per_night_frac": float(base["carry"].iloc[0] / nights[0])}, "rules": {}}
+                    "carry_per_night_frac": float(base["carry"].iloc[0] / nights[0]),
+                    "swap_reference": "symbol_info at run time / last D1 close in window (as E-007: one constant rate)",
+                    "swap_reference_close": float(d1["CLOSE"].iloc[-1]), "run_utc": datetime.now(timezone.utc).isoformat(),
+                    "input_sha256": __import__("hashlib").sha256(snap.read_bytes()).hexdigest(),
+                    "script_sha256": __import__("hashlib").sha256(Path(__file__).read_bytes()).hexdigest(),
+                    "env": {"python": sys.version.split()[0], "numpy": np.__version__, "pandas": pd.__version__,
+                            "MetaTrader5": mt5.__version__}, "version": "v1.1"}, "rules": {}}
     for name, p in pos.items():
         r = res["rules"][name] = {}
         for win, (a, b) in WINDOWS.items():

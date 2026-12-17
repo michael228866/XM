@@ -1,0 +1,2565 @@
+{
+ "meta": {
+  "bars": 3269,
+  "first": "2014-01-02 00:00:00",
+  "last": "2026-08-31 00:00:00",
+  "swap_long_points": -74.84,
+  "swap_short_points": 17.79,
+  "carry_per_night_frac": -0.00016821682078300388
+ },
+ "rules": {
+  "S1_252d": {
+   "2015_2019": {
+    "cost x1.0": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": -0.964,
+      "t": -0.61,
+      "annual_pct": -2.43,
+      "sharpe": -0.268,
+      "max_dd_pct": -24.31,
+      "calmar": -0.1,
+      "positive_years": 2,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": -0.073,
+      "t": -0.07,
+      "annual_pct": -0.18,
+      "sharpe": -0.029,
+      "max_dd_pct": -14.86,
+      "calmar": -0.012,
+      "positive_years": 3,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": -0.14,
+      "t": -0.07,
+      "annual_pct": -0.35,
+      "sharpe": -0.029,
+      "max_dd_pct": -27.45,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "exposure": 0.524,
+     "switches": 43,
+     "sharpe_diff": -0.239,
+     "shuffled_share_ge": 0.754,
+     "shuffled_median": -0.018
+    },
+    "cost x2.0": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": -1.044,
+      "t": -0.66,
+      "annual_pct": -2.63,
+      "sharpe": -0.29,
+      "max_dd_pct": -25.05,
+      "calmar": -0.105,
+      "positive_years": 2,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": -0.074,
+      "t": -0.07,
+      "annual_pct": -0.19,
+      "sharpe": -0.029,
+      "max_dd_pct": -14.86,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": -0.142,
+      "t": -0.07,
+      "annual_pct": -0.36,
+      "sharpe": -0.029,
+      "max_dd_pct": -27.45,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "exposure": 0.524,
+     "switches": 43,
+     "sharpe_diff": -0.261
+    },
+    "cost x3.0": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": -1.123,
+      "t": -0.7,
+      "annual_pct": -2.83,
+      "sharpe": -0.311,
+      "max_dd_pct": -25.78,
+      "calmar": -0.11,
+      "positive_years": 2,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": -0.075,
+      "t": -0.07,
+      "annual_pct": -0.19,
+      "sharpe": -0.03,
+      "max_dd_pct": -14.86,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": -0.144,
+      "t": -0.07,
+      "annual_pct": -0.36,
+      "sharpe": -0.03,
+      "max_dd_pct": -27.45,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "exposure": 0.524,
+     "switches": 43,
+     "sharpe_diff": -0.281
+    },
+    "swap x0.5": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": -0.345,
+      "t": -0.22,
+      "annual_pct": -0.87,
+      "sharpe": -0.096,
+      "max_dd_pct": -19.5,
+      "calmar": -0.045,
+      "positive_years": 2,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": 0.545,
+      "t": 0.48,
+      "annual_pct": 1.37,
+      "sharpe": 0.214,
+      "max_dd_pct": -11.68,
+      "calmar": 0.118,
+      "positive_years": 3,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": 1.04,
+      "t": 0.48,
+      "annual_pct": 2.62,
+      "sharpe": 0.214,
+      "max_dd_pct": -21.42,
+      "calmar": 0.122,
+      "positive_years": 3,
+      "years": 5
+     },
+     "exposure": 0.524,
+     "switches": 43,
+     "sharpe_diff": -0.31
+    },
+    "swap x2.0": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": -2.203,
+      "t": -1.38,
+      "annual_pct": -5.55,
+      "sharpe": -0.611,
+      "max_dd_pct": -33.1,
+      "calmar": -0.168,
+      "positive_years": 2,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": -1.31,
+      "t": -1.16,
+      "annual_pct": -3.3,
+      "sharpe": -0.514,
+      "max_dd_pct": -24.4,
+      "calmar": -0.135,
+      "positive_years": 2,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": -2.5,
+      "t": -1.16,
+      "annual_pct": -6.3,
+      "sharpe": -0.514,
+      "max_dd_pct": -42.27,
+      "calmar": -0.149,
+      "positive_years": 2,
+      "years": 5
+     },
+     "exposure": 0.524,
+     "switches": 43,
+     "sharpe_diff": -0.097
+    },
+    "next_day_bp": {
+     "long_state": 0.67,
+     "flat_state": 3.93,
+     "days_long": 676,
+     "days_flat": 614
+    },
+    "long_short_descriptive": {
+     "days": 1290,
+     "net_mean_bp": -2.647,
+     "t": -1.23,
+     "annual_pct": -6.67,
+     "sharpe": -0.545,
+     "max_dd_pct": -41.07,
+     "calmar": -0.162,
+     "positive_years": 3,
+     "years": 5
+    }
+   },
+   "2020_2023": {
+    "cost x1.0": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": -0.265,
+      "t": -0.1,
+      "annual_pct": -0.67,
+      "sharpe": -0.05,
+      "max_dd_pct": -35.72,
+      "calmar": -0.019,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": 0.727,
+      "t": 0.35,
+      "annual_pct": 1.83,
+      "sharpe": 0.172,
+      "max_dd_pct": -22.48,
+      "calmar": 0.081,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": 1.042,
+      "t": 0.35,
+      "annual_pct": 2.63,
+      "sharpe": 0.172,
+      "max_dd_pct": -31.13,
+      "calmar": 0.084,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.698,
+     "switches": 36,
+     "sharpe_diff": -0.222,
+     "shuffled_share_ge": 0.766,
+     "shuffled_median": 0.131
+    },
+    "cost x2.0": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": -0.325,
+      "t": -0.12,
+      "annual_pct": -0.82,
+      "sharpe": -0.062,
+      "max_dd_pct": -36.1,
+      "calmar": -0.023,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": 0.726,
+      "t": 0.35,
+      "annual_pct": 1.83,
+      "sharpe": 0.172,
+      "max_dd_pct": -22.48,
+      "calmar": 0.081,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": 1.04,
+      "t": 0.35,
+      "annual_pct": 2.62,
+      "sharpe": 0.172,
+      "max_dd_pct": -31.13,
+      "calmar": 0.084,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.698,
+     "switches": 36,
+     "sharpe_diff": -0.234
+    },
+    "cost x3.0": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": -0.385,
+      "t": -0.15,
+      "annual_pct": -0.97,
+      "sharpe": -0.073,
+      "max_dd_pct": -36.48,
+      "calmar": -0.027,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": 0.724,
+      "t": 0.35,
+      "annual_pct": 1.83,
+      "sharpe": 0.172,
+      "max_dd_pct": -22.48,
+      "calmar": 0.081,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": 1.038,
+      "t": 0.35,
+      "annual_pct": 2.62,
+      "sharpe": 0.172,
+      "max_dd_pct": -31.13,
+      "calmar": 0.084,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.698,
+     "switches": 36,
+     "sharpe_diff": -0.245
+    },
+    "swap x0.5": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": 0.561,
+      "t": 0.22,
+      "annual_pct": 1.41,
+      "sharpe": 0.106,
+      "max_dd_pct": -31.76,
+      "calmar": 0.045,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": 1.552,
+      "t": 0.74,
+      "annual_pct": 3.91,
+      "sharpe": 0.368,
+      "max_dd_pct": -18.77,
+      "calmar": 0.208,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": 2.224,
+      "t": 0.74,
+      "annual_pct": 5.6,
+      "sharpe": 0.368,
+      "max_dd_pct": -26.32,
+      "calmar": 0.213,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.698,
+     "switches": 36,
+     "sharpe_diff": -0.262
+    },
+    "swap x2.0": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": -1.918,
+      "t": -0.74,
+      "annual_pct": -4.83,
+      "sharpe": -0.364,
+      "max_dd_pct": -42.97,
+      "calmar": -0.112,
+      "positive_years": 1,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": -0.922,
+      "t": -0.44,
+      "annual_pct": -2.32,
+      "sharpe": -0.219,
+      "max_dd_pct": -29.55,
+      "calmar": -0.079,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": -1.321,
+      "t": -0.44,
+      "annual_pct": -3.33,
+      "sharpe": -0.219,
+      "max_dd_pct": -40.03,
+      "calmar": -0.083,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.698,
+     "switches": 36,
+     "sharpe_diff": -0.145
+    },
+    "next_day_bp": {
+     "long_state": 2.07,
+     "flat_state": 6.48,
+     "days_long": 720,
+     "days_flat": 312
+    },
+    "long_short_descriptive": {
+     "days": 1032,
+     "net_mean_bp": -2.114,
+     "t": -0.71,
+     "annual_pct": -5.33,
+     "sharpe": -0.35,
+     "max_dd_pct": -47.49,
+     "calmar": -0.112,
+     "positive_years": 1,
+     "years": 4
+    }
+   },
+   "2024_2026_08": {
+    "cost x1.0": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 9.725,
+      "t": 1.9,
+      "annual_pct": 24.51,
+      "sharpe": 1.152,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 9.725,
+      "t": 1.9,
+      "annual_pct": 24.51,
+      "sharpe": 1.152,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 9.725,
+      "t": 1.9,
+      "annual_pct": 24.51,
+      "sharpe": 1.152,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "exposure": 1.0,
+     "switches": 0,
+     "sharpe_diff": 0.0,
+     "shuffled_share_ge": 1.0,
+     "shuffled_median": 1.152
+    },
+    "cost x2.0": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 9.723,
+      "t": 1.9,
+      "annual_pct": 24.5,
+      "sharpe": 1.152,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 9.723,
+      "t": 1.9,
+      "annual_pct": 24.5,
+      "sharpe": 1.152,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 9.723,
+      "t": 1.9,
+      "annual_pct": 24.5,
+      "sharpe": 1.152,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "exposure": 1.0,
+     "switches": 0,
+     "sharpe_diff": 0.0
+    },
+    "cost x3.0": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 9.721,
+      "t": 1.9,
+      "annual_pct": 24.5,
+      "sharpe": 1.151,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 9.721,
+      "t": 1.9,
+      "annual_pct": 24.5,
+      "sharpe": 1.151,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 9.721,
+      "t": 1.9,
+      "annual_pct": 24.5,
+      "sharpe": 1.151,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "exposure": 1.0,
+     "switches": 0,
+     "sharpe_diff": 0.0
+    },
+    "swap x0.5": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 10.901,
+      "t": 2.13,
+      "annual_pct": 27.47,
+      "sharpe": 1.291,
+      "max_dd_pct": -27.65,
+      "calmar": 0.993,
+      "positive_years": 3,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 10.901,
+      "t": 2.13,
+      "annual_pct": 27.47,
+      "sharpe": 1.291,
+      "max_dd_pct": -27.65,
+      "calmar": 0.993,
+      "positive_years": 3,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 10.901,
+      "t": 2.13,
+      "annual_pct": 27.47,
+      "sharpe": 1.291,
+      "max_dd_pct": -27.65,
+      "calmar": 0.993,
+      "positive_years": 3,
+      "years": 3
+     },
+     "exposure": 1.0,
+     "switches": 0,
+     "sharpe_diff": 0.0
+    },
+    "swap x2.0": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 7.373,
+      "t": 1.44,
+      "annual_pct": 18.58,
+      "sharpe": 0.873,
+      "max_dd_pct": -30.7,
+      "calmar": 0.605,
+      "positive_years": 2,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 7.373,
+      "t": 1.44,
+      "annual_pct": 18.58,
+      "sharpe": 0.873,
+      "max_dd_pct": -30.7,
+      "calmar": 0.605,
+      "positive_years": 2,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 7.373,
+      "t": 1.44,
+      "annual_pct": 18.58,
+      "sharpe": 0.873,
+      "max_dd_pct": -30.7,
+      "calmar": 0.605,
+      "positive_years": 2,
+      "years": 3
+     },
+     "exposure": 1.0,
+     "switches": 0,
+     "sharpe_diff": 0.0
+    },
+    "next_day_bp": {
+     "long_state": 12.08,
+     "flat_state": null,
+     "days_long": 688,
+     "days_flat": 0
+    },
+    "long_short_descriptive": {
+     "days": 688,
+     "net_mean_bp": 9.725,
+     "t": 1.9,
+     "annual_pct": 24.51,
+     "sharpe": 1.152,
+     "max_dd_pct": -28.68,
+     "calmar": 0.854,
+     "positive_years": 3,
+     "years": 3
+    }
+   },
+   "all": {
+    "cost x1.0": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 1.72,
+      "t": 1.06,
+      "annual_pct": 4.33,
+      "sharpe": 0.307,
+      "max_dd_pct": -35.72,
+      "calmar": 0.121,
+      "positive_years": 7,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 1.746,
+      "t": 1.4,
+      "annual_pct": 4.4,
+      "sharpe": 0.404,
+      "max_dd_pct": -22.33,
+      "calmar": 0.197,
+      "positive_years": 8,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 2.521,
+      "t": 1.4,
+      "annual_pct": 6.35,
+      "sharpe": 0.404,
+      "max_dd_pct": -31.13,
+      "calmar": 0.204,
+      "positive_years": 8,
+      "years": 12
+     },
+     "exposure": 0.692,
+     "switches": 79,
+     "sharpe_diff": -0.097,
+     "shuffled_share_ge": 0.566,
+     "shuffled_median": 0.328
+    },
+    "sharpe_diff_ci": [
+     -0.405,
+     0.202
+    ],
+    "cost x2.0": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 1.666,
+      "t": 1.03,
+      "annual_pct": 4.2,
+      "sharpe": 0.297,
+      "max_dd_pct": -36.1,
+      "calmar": 0.116,
+      "positive_years": 7,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 1.745,
+      "t": 1.4,
+      "annual_pct": 4.4,
+      "sharpe": 0.404,
+      "max_dd_pct": -22.33,
+      "calmar": 0.197,
+      "positive_years": 8,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 2.521,
+      "t": 1.4,
+      "annual_pct": 6.35,
+      "sharpe": 0.404,
+      "max_dd_pct": -31.13,
+      "calmar": 0.204,
+      "positive_years": 8,
+      "years": 12
+     },
+     "exposure": 0.692,
+     "switches": 79,
+     "sharpe_diff": -0.107
+    },
+    "cost x3.0": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 1.612,
+      "t": 0.99,
+      "annual_pct": 4.06,
+      "sharpe": 0.288,
+      "max_dd_pct": -36.48,
+      "calmar": 0.111,
+      "positive_years": 7,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 1.745,
+      "t": 1.39,
+      "annual_pct": 4.4,
+      "sharpe": 0.404,
+      "max_dd_pct": -22.33,
+      "calmar": 0.197,
+      "positive_years": 8,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 2.52,
+      "t": 1.39,
+      "annual_pct": 6.35,
+      "sharpe": 0.404,
+      "max_dd_pct": -31.13,
+      "calmar": 0.204,
+      "positive_years": 8,
+      "years": 12
+     },
+     "exposure": 0.692,
+     "switches": 79,
+     "sharpe_diff": -0.116
+    },
+    "swap x0.5": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 2.537,
+      "t": 1.56,
+      "annual_pct": 6.39,
+      "sharpe": 0.453,
+      "max_dd_pct": -31.76,
+      "calmar": 0.201,
+      "positive_years": 7,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 2.562,
+      "t": 2.05,
+      "annual_pct": 6.46,
+      "sharpe": 0.593,
+      "max_dd_pct": -19.65,
+      "calmar": 0.329,
+      "positive_years": 8,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 3.701,
+      "t": 2.05,
+      "annual_pct": 9.33,
+      "sharpe": 0.593,
+      "max_dd_pct": -27.65,
+      "calmar": 0.337,
+      "positive_years": 8,
+      "years": 12
+     },
+     "exposure": 0.692,
+     "switches": 79,
+     "sharpe_diff": -0.14
+    },
+    "swap x2.0": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 0.085,
+      "t": 0.05,
+      "annual_pct": 0.21,
+      "sharpe": 0.015,
+      "max_dd_pct": -47.83,
+      "calmar": 0.004,
+      "positive_years": 5,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 0.112,
+      "t": 0.09,
+      "annual_pct": 0.28,
+      "sharpe": 0.026,
+      "max_dd_pct": -38.49,
+      "calmar": 0.007,
+      "positive_years": 6,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 0.162,
+      "t": 0.09,
+      "annual_pct": 0.41,
+      "sharpe": 0.026,
+      "max_dd_pct": -51.63,
+      "calmar": 0.008,
+      "positive_years": 6,
+      "years": 12
+     },
+     "exposure": 0.692,
+     "switches": 79,
+     "sharpe_diff": -0.011
+    },
+    "next_day_bp": {
+     "long_state": 4.92,
+     "flat_state": 4.79,
+     "days_long": 2084,
+     "days_flat": 926
+    },
+    "long_short_descriptive": {
+     "days": 3010,
+     "net_mean_bp": 0.365,
+     "t": 0.2,
+     "annual_pct": 0.92,
+     "sharpe": 0.058,
+     "max_dd_pct": -54.5,
+     "calmar": 0.017,
+     "positive_years": 7,
+     "years": 12
+    }
+   },
+   "verdict": "no timing value"
+  },
+  "S2_sma200": {
+   "2015_2019": {
+    "cost x1.0": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": 0.345,
+      "t": 0.21,
+      "annual_pct": 0.87,
+      "sharpe": 0.091,
+      "max_dd_pct": -19.17,
+      "calmar": 0.045,
+      "positive_years": 2,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": -0.078,
+      "t": -0.07,
+      "annual_pct": -0.2,
+      "sharpe": -0.029,
+      "max_dd_pct": -15.75,
+      "calmar": -0.012,
+      "positive_years": 3,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": -0.14,
+      "t": -0.07,
+      "annual_pct": -0.35,
+      "sharpe": -0.029,
+      "max_dd_pct": -27.45,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "exposure": 0.557,
+     "switches": 27,
+     "sharpe_diff": 0.12,
+     "shuffled_share_ge": 0.314,
+     "shuffled_median": -0.066
+    },
+    "cost x2.0": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": 0.295,
+      "t": 0.18,
+      "annual_pct": 0.74,
+      "sharpe": 0.078,
+      "max_dd_pct": -19.51,
+      "calmar": 0.038,
+      "positive_years": 2,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": -0.079,
+      "t": -0.07,
+      "annual_pct": -0.2,
+      "sharpe": -0.029,
+      "max_dd_pct": -15.75,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": -0.142,
+      "t": -0.07,
+      "annual_pct": -0.36,
+      "sharpe": -0.029,
+      "max_dd_pct": -27.45,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "exposure": 0.557,
+     "switches": 27,
+     "sharpe_diff": 0.107
+    },
+    "cost x3.0": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": 0.244,
+      "t": 0.15,
+      "annual_pct": 0.62,
+      "sharpe": 0.065,
+      "max_dd_pct": -19.85,
+      "calmar": 0.031,
+      "positive_years": 2,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": -0.08,
+      "t": -0.07,
+      "annual_pct": -0.2,
+      "sharpe": -0.03,
+      "max_dd_pct": -15.75,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": -0.144,
+      "t": -0.07,
+      "annual_pct": -0.36,
+      "sharpe": -0.03,
+      "max_dd_pct": -27.45,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "exposure": 0.557,
+     "switches": 27,
+     "sharpe_diff": 0.095
+    },
+    "swap x0.5": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": 1.003,
+      "t": 0.6,
+      "annual_pct": 2.53,
+      "sharpe": 0.265,
+      "max_dd_pct": -15.87,
+      "calmar": 0.159,
+      "positive_years": 2,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": 0.579,
+      "t": 0.48,
+      "annual_pct": 1.46,
+      "sharpe": 0.214,
+      "max_dd_pct": -12.38,
+      "calmar": 0.118,
+      "positive_years": 3,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": 1.04,
+      "t": 0.48,
+      "annual_pct": 2.62,
+      "sharpe": 0.214,
+      "max_dd_pct": -21.42,
+      "calmar": 0.122,
+      "positive_years": 3,
+      "years": 5
+     },
+     "exposure": 0.557,
+     "switches": 27,
+     "sharpe_diff": 0.051
+    },
+    "swap x2.0": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": -0.969,
+      "t": -0.58,
+      "annual_pct": -2.44,
+      "sharpe": -0.256,
+      "max_dd_pct": -26.91,
+      "calmar": -0.091,
+      "positive_years": 2,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": -1.392,
+      "t": -1.16,
+      "annual_pct": -3.51,
+      "sharpe": -0.514,
+      "max_dd_pct": -25.75,
+      "calmar": -0.136,
+      "positive_years": 2,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": -2.5,
+      "t": -1.16,
+      "annual_pct": -6.3,
+      "sharpe": -0.514,
+      "max_dd_pct": -42.27,
+      "calmar": -0.149,
+      "positive_years": 2,
+      "years": 5
+     },
+     "exposure": 0.557,
+     "switches": 27,
+     "sharpe_diff": 0.258
+    },
+    "next_day_bp": {
+     "long_state": 3.07,
+     "flat_state": 1.15,
+     "days_long": 718,
+     "days_flat": 572
+    },
+    "long_short_descriptive": {
+     "days": 1290,
+     "net_mean_bp": 0.03,
+     "t": 0.01,
+     "annual_pct": 0.07,
+     "sharpe": 0.006,
+     "max_dd_pct": -23.89,
+     "calmar": 0.003,
+     "positive_years": 4,
+     "years": 5
+    }
+   },
+   "2020_2023": {
+    "cost x1.0": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": -0.965,
+      "t": -0.39,
+      "annual_pct": -2.43,
+      "sharpe": -0.19,
+      "max_dd_pct": -33.69,
+      "calmar": -0.072,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": 0.681,
+      "t": 0.35,
+      "annual_pct": 1.72,
+      "sharpe": 0.172,
+      "max_dd_pct": -21.15,
+      "calmar": 0.081,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": 1.042,
+      "t": 0.35,
+      "annual_pct": 2.63,
+      "sharpe": 0.172,
+      "max_dd_pct": -31.13,
+      "calmar": 0.084,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.653,
+     "switches": 60,
+     "sharpe_diff": -0.362,
+     "shuffled_share_ge": 0.888,
+     "shuffled_median": 0.138
+    },
+    "cost x2.0": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": -1.062,
+      "t": -0.42,
+      "annual_pct": -2.68,
+      "sharpe": -0.21,
+      "max_dd_pct": -34.32,
+      "calmar": -0.078,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": 0.679,
+      "t": 0.35,
+      "annual_pct": 1.71,
+      "sharpe": 0.172,
+      "max_dd_pct": -21.15,
+      "calmar": 0.081,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": 1.04,
+      "t": 0.35,
+      "annual_pct": 2.62,
+      "sharpe": 0.172,
+      "max_dd_pct": -31.13,
+      "calmar": 0.084,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.653,
+     "switches": 60,
+     "sharpe_diff": -0.382
+    },
+    "cost x3.0": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": -1.16,
+      "t": -0.46,
+      "annual_pct": -2.92,
+      "sharpe": -0.229,
+      "max_dd_pct": -34.94,
+      "calmar": -0.084,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": 0.678,
+      "t": 0.35,
+      "annual_pct": 1.71,
+      "sharpe": 0.172,
+      "max_dd_pct": -21.15,
+      "calmar": 0.081,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": 1.038,
+      "t": 0.35,
+      "annual_pct": 2.62,
+      "sharpe": 0.172,
+      "max_dd_pct": -31.13,
+      "calmar": 0.084,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.653,
+     "switches": 60,
+     "sharpe_diff": -0.401
+    },
+    "swap x0.5": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": -0.192,
+      "t": -0.08,
+      "annual_pct": -0.48,
+      "sharpe": -0.038,
+      "max_dd_pct": -30.82,
+      "calmar": -0.016,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": 1.452,
+      "t": 0.74,
+      "annual_pct": 3.66,
+      "sharpe": 0.368,
+      "max_dd_pct": -17.63,
+      "calmar": 0.208,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": 2.224,
+      "t": 0.74,
+      "annual_pct": 5.6,
+      "sharpe": 0.368,
+      "max_dd_pct": -26.32,
+      "calmar": 0.213,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.653,
+     "switches": 60,
+     "sharpe_diff": -0.406
+    },
+    "swap x2.0": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": -2.51,
+      "t": -1.0,
+      "annual_pct": -6.32,
+      "sharpe": -0.496,
+      "max_dd_pct": -40.92,
+      "calmar": -0.155,
+      "positive_years": 1,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": -0.863,
+      "t": -0.44,
+      "annual_pct": -2.17,
+      "sharpe": -0.219,
+      "max_dd_pct": -27.9,
+      "calmar": -0.078,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": -1.321,
+      "t": -0.44,
+      "annual_pct": -3.33,
+      "sharpe": -0.219,
+      "max_dd_pct": -40.03,
+      "calmar": -0.083,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.653,
+     "switches": 60,
+     "sharpe_diff": -0.277
+    },
+    "next_day_bp": {
+     "long_state": 1.04,
+     "flat_state": 7.87,
+     "days_long": 674,
+     "days_flat": 358
+    },
+    "long_short_descriptive": {
+     "days": 1032,
+     "net_mean_bp": -3.595,
+     "t": -1.2,
+     "annual_pct": -9.06,
+     "sharpe": -0.595,
+     "max_dd_pct": -47.82,
+     "calmar": -0.189,
+     "positive_years": 1,
+     "years": 4
+    }
+   },
+   "2024_2026_08": {
+    "cost x1.0": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 9.176,
+      "t": 1.92,
+      "annual_pct": 23.12,
+      "sharpe": 1.161,
+      "max_dd_pct": -23.14,
+      "calmar": 0.999,
+      "positive_years": 2,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 8.962,
+      "t": 1.9,
+      "annual_pct": 22.58,
+      "sharpe": 1.152,
+      "max_dd_pct": -26.63,
+      "calmar": 0.848,
+      "positive_years": 3,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 9.725,
+      "t": 1.9,
+      "annual_pct": 24.51,
+      "sharpe": 1.152,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "exposure": 0.922,
+     "switches": 3,
+     "sharpe_diff": 0.009,
+     "shuffled_share_ge": 0.336,
+     "shuffled_median": 1.083
+    },
+    "cost x2.0": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 9.171,
+      "t": 1.92,
+      "annual_pct": 23.11,
+      "sharpe": 1.161,
+      "max_dd_pct": -23.16,
+      "calmar": 0.998,
+      "positive_years": 2,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 8.96,
+      "t": 1.9,
+      "annual_pct": 22.58,
+      "sharpe": 1.152,
+      "max_dd_pct": -26.63,
+      "calmar": 0.848,
+      "positive_years": 3,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 9.723,
+      "t": 1.9,
+      "annual_pct": 24.5,
+      "sharpe": 1.152,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "exposure": 0.922,
+     "switches": 3,
+     "sharpe_diff": 0.009
+    },
+    "cost x3.0": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 9.166,
+      "t": 1.92,
+      "annual_pct": 23.1,
+      "sharpe": 1.16,
+      "max_dd_pct": -23.17,
+      "calmar": 0.997,
+      "positive_years": 2,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 8.958,
+      "t": 1.9,
+      "annual_pct": 22.57,
+      "sharpe": 1.151,
+      "max_dd_pct": -26.63,
+      "calmar": 0.848,
+      "positive_years": 3,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 9.721,
+      "t": 1.9,
+      "annual_pct": 24.5,
+      "sharpe": 1.151,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "exposure": 0.922,
+     "switches": 3,
+     "sharpe_diff": 0.009
+    },
+    "swap x0.5": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 10.262,
+      "t": 2.15,
+      "annual_pct": 25.86,
+      "sharpe": 1.299,
+      "max_dd_pct": -22.23,
+      "calmar": 1.163,
+      "positive_years": 2,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 10.046,
+      "t": 2.13,
+      "annual_pct": 25.31,
+      "sharpe": 1.291,
+      "max_dd_pct": -25.66,
+      "calmar": 0.987,
+      "positive_years": 3,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 10.901,
+      "t": 2.13,
+      "annual_pct": 27.47,
+      "sharpe": 1.291,
+      "max_dd_pct": -27.65,
+      "calmar": 0.993,
+      "positive_years": 3,
+      "years": 3
+     },
+     "exposure": 0.922,
+     "switches": 3,
+     "sharpe_diff": 0.008
+    },
+    "swap x2.0": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 7.005,
+      "t": 1.46,
+      "annual_pct": 17.65,
+      "sharpe": 0.887,
+      "max_dd_pct": -24.94,
+      "calmar": 0.708,
+      "positive_years": 2,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 6.794,
+      "t": 1.44,
+      "annual_pct": 17.12,
+      "sharpe": 0.873,
+      "max_dd_pct": -28.55,
+      "calmar": 0.6,
+      "positive_years": 2,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 7.373,
+      "t": 1.44,
+      "annual_pct": 18.58,
+      "sharpe": 0.873,
+      "max_dd_pct": -30.7,
+      "calmar": 0.605,
+      "positive_years": 2,
+      "years": 3
+     },
+     "exposure": 0.922,
+     "switches": 3,
+     "sharpe_diff": 0.014
+    },
+    "next_day_bp": {
+     "long_state": 12.32,
+     "flat_state": 9.27,
+     "days_long": 634,
+     "days_flat": 54
+    },
+    "long_short_descriptive": {
+     "days": 688,
+     "net_mean_bp": 8.489,
+     "t": 1.66,
+     "annual_pct": 21.39,
+     "sharpe": 1.005,
+     "max_dd_pct": -27.37,
+     "calmar": 0.782,
+     "positive_years": 2,
+     "years": 3
+    }
+   },
+   "all": {
+    "cost x1.0": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 1.916,
+      "t": 1.22,
+      "annual_pct": 4.83,
+      "sharpe": 0.354,
+      "max_dd_pct": -33.69,
+      "calmar": 0.143,
+      "positive_years": 6,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 1.697,
+      "t": 1.4,
+      "annual_pct": 4.28,
+      "sharpe": 0.404,
+      "max_dd_pct": -21.75,
+      "calmar": 0.197,
+      "positive_years": 8,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 2.521,
+      "t": 1.4,
+      "annual_pct": 6.35,
+      "sharpe": 0.404,
+      "max_dd_pct": -31.13,
+      "calmar": 0.204,
+      "positive_years": 8,
+      "years": 12
+     },
+     "exposure": 0.673,
+     "switches": 90,
+     "sharpe_diff": -0.05,
+     "shuffled_share_ge": 0.428,
+     "shuffled_median": 0.32
+    },
+    "sharpe_diff_ci": [
+     -0.382,
+     0.255
+    ],
+    "cost x2.0": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 1.861,
+      "t": 1.19,
+      "annual_pct": 4.69,
+      "sharpe": 0.344,
+      "max_dd_pct": -34.32,
+      "calmar": 0.137,
+      "positive_years": 6,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 1.697,
+      "t": 1.4,
+      "annual_pct": 4.28,
+      "sharpe": 0.404,
+      "max_dd_pct": -21.75,
+      "calmar": 0.197,
+      "positive_years": 8,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 2.521,
+      "t": 1.4,
+      "annual_pct": 6.35,
+      "sharpe": 0.404,
+      "max_dd_pct": -31.13,
+      "calmar": 0.204,
+      "positive_years": 8,
+      "years": 12
+     },
+     "exposure": 0.673,
+     "switches": 90,
+     "sharpe_diff": -0.06
+    },
+    "cost x3.0": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 1.805,
+      "t": 1.15,
+      "annual_pct": 4.55,
+      "sharpe": 0.334,
+      "max_dd_pct": -34.94,
+      "calmar": 0.13,
+      "positive_years": 6,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 1.696,
+      "t": 1.39,
+      "annual_pct": 4.27,
+      "sharpe": 0.404,
+      "max_dd_pct": -21.75,
+      "calmar": 0.196,
+      "positive_years": 8,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 2.52,
+      "t": 1.39,
+      "annual_pct": 6.35,
+      "sharpe": 0.404,
+      "max_dd_pct": -31.13,
+      "calmar": 0.204,
+      "positive_years": 8,
+      "years": 12
+     },
+     "exposure": 0.673,
+     "switches": 90,
+     "sharpe_diff": -0.07
+    },
+    "swap x0.5": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 2.71,
+      "t": 1.73,
+      "annual_pct": 6.83,
+      "sharpe": 0.501,
+      "max_dd_pct": -30.82,
+      "calmar": 0.222,
+      "positive_years": 6,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 2.491,
+      "t": 2.05,
+      "annual_pct": 6.28,
+      "sharpe": 0.593,
+      "max_dd_pct": -19.13,
+      "calmar": 0.328,
+      "positive_years": 8,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 3.701,
+      "t": 2.05,
+      "annual_pct": 9.33,
+      "sharpe": 0.593,
+      "max_dd_pct": -27.65,
+      "calmar": 0.337,
+      "positive_years": 8,
+      "years": 12
+     },
+     "exposure": 0.673,
+     "switches": 90,
+     "sharpe_diff": -0.092
+    },
+    "swap x2.0": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 0.326,
+      "t": 0.21,
+      "annual_pct": 0.82,
+      "sharpe": 0.06,
+      "max_dd_pct": -42.4,
+      "calmar": 0.019,
+      "positive_years": 5,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 0.109,
+      "t": 0.09,
+      "annual_pct": 0.27,
+      "sharpe": 0.026,
+      "max_dd_pct": -37.6,
+      "calmar": 0.007,
+      "positive_years": 6,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 0.162,
+      "t": 0.09,
+      "annual_pct": 0.41,
+      "sharpe": 0.026,
+      "max_dd_pct": -51.63,
+      "calmar": 0.008,
+      "positive_years": 6,
+      "years": 12
+     },
+     "exposure": 0.673,
+     "switches": 90,
+     "sharpe_diff": 0.034
+    },
+    "next_day_bp": {
+     "long_state": 5.29,
+     "flat_state": 4.04,
+     "days_long": 2026,
+     "days_flat": 984
+    },
+    "long_short_descriptive": {
+     "days": 3010,
+     "net_mean_bp": 0.721,
+     "t": 0.4,
+     "annual_pct": 1.82,
+     "sharpe": 0.116,
+     "max_dd_pct": -47.82,
+     "calmar": 0.038,
+     "positive_years": 7,
+     "years": 12
+    }
+   },
+   "verdict": "no timing value"
+  },
+  "S3_63d": {
+   "2015_2019": {
+    "cost x1.0": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": -0.014,
+      "t": -0.01,
+      "annual_pct": -0.04,
+      "sharpe": -0.004,
+      "max_dd_pct": -18.25,
+      "calmar": -0.002,
+      "positive_years": 3,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": -0.078,
+      "t": -0.07,
+      "annual_pct": -0.2,
+      "sharpe": -0.029,
+      "max_dd_pct": -15.82,
+      "calmar": -0.012,
+      "positive_years": 3,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": -0.14,
+      "t": -0.07,
+      "annual_pct": -0.35,
+      "sharpe": -0.029,
+      "max_dd_pct": -27.45,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "exposure": 0.559,
+     "switches": 65,
+     "sharpe_diff": 0.025,
+     "shuffled_share_ge": 0.412,
+     "shuffled_median": -0.067
+    },
+    "cost x2.0": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": -0.136,
+      "t": -0.08,
+      "annual_pct": -0.34,
+      "sharpe": -0.036,
+      "max_dd_pct": -19.35,
+      "calmar": -0.018,
+      "positive_years": 3,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": -0.079,
+      "t": -0.07,
+      "annual_pct": -0.2,
+      "sharpe": -0.029,
+      "max_dd_pct": -15.82,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": -0.142,
+      "t": -0.07,
+      "annual_pct": -0.36,
+      "sharpe": -0.029,
+      "max_dd_pct": -27.45,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "exposure": 0.559,
+     "switches": 65,
+     "sharpe_diff": -0.007
+    },
+    "cost x3.0": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": -0.257,
+      "t": -0.15,
+      "annual_pct": -0.65,
+      "sharpe": -0.068,
+      "max_dd_pct": -20.44,
+      "calmar": -0.032,
+      "positive_years": 3,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": -0.08,
+      "t": -0.07,
+      "annual_pct": -0.2,
+      "sharpe": -0.03,
+      "max_dd_pct": -15.82,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": -0.144,
+      "t": -0.07,
+      "annual_pct": -0.36,
+      "sharpe": -0.03,
+      "max_dd_pct": -27.45,
+      "calmar": -0.013,
+      "positive_years": 3,
+      "years": 5
+     },
+     "exposure": 0.559,
+     "switches": 65,
+     "sharpe_diff": -0.038
+    },
+    "swap x0.5": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": 0.642,
+      "t": 0.39,
+      "annual_pct": 1.62,
+      "sharpe": 0.171,
+      "max_dd_pct": -16.29,
+      "calmar": 0.099,
+      "positive_years": 3,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": 0.581,
+      "t": 0.48,
+      "annual_pct": 1.46,
+      "sharpe": 0.214,
+      "max_dd_pct": -12.43,
+      "calmar": 0.118,
+      "positive_years": 3,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": 1.04,
+      "t": 0.48,
+      "annual_pct": 2.62,
+      "sharpe": 0.214,
+      "max_dd_pct": -21.42,
+      "calmar": 0.122,
+      "positive_years": 3,
+      "years": 5
+     },
+     "exposure": 0.559,
+     "switches": 65,
+     "sharpe_diff": -0.043
+    },
+    "swap x2.0": {
+     "RULE": {
+      "days": 1290,
+      "net_mean_bp": -1.328,
+      "t": -0.8,
+      "annual_pct": -3.35,
+      "sharpe": -0.354,
+      "max_dd_pct": -27.2,
+      "calmar": -0.123,
+      "positive_years": 2,
+      "years": 5
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1290,
+      "net_mean_bp": -1.397,
+      "t": -1.16,
+      "annual_pct": -3.52,
+      "sharpe": -0.514,
+      "max_dd_pct": -25.84,
+      "calmar": -0.136,
+      "positive_years": 2,
+      "years": 5
+     },
+     "ALWAYS_LONG": {
+      "days": 1290,
+      "net_mean_bp": -2.5,
+      "t": -1.16,
+      "annual_pct": -6.3,
+      "sharpe": -0.514,
+      "max_dd_pct": -42.27,
+      "calmar": -0.149,
+      "positive_years": 2,
+      "years": 5
+     },
+     "exposure": 0.559,
+     "switches": 65,
+     "sharpe_diff": 0.16
+    },
+    "next_day_bp": {
+     "long_state": 2.54,
+     "flat_state": 1.82,
+     "days_long": 721,
+     "days_flat": 569
+    },
+    "long_short_descriptive": {
+     "days": 1290,
+     "net_mean_bp": -0.691,
+     "t": -0.32,
+     "annual_pct": -1.74,
+     "sharpe": -0.142,
+     "max_dd_pct": -24.79,
+     "calmar": -0.07,
+     "positive_years": 3,
+     "years": 5
+    }
+   },
+   "2020_2023": {
+    "cost x1.0": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": 0.553,
+      "t": 0.23,
+      "annual_pct": 1.39,
+      "sharpe": 0.112,
+      "max_dd_pct": -26.79,
+      "calmar": 0.052,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": 0.599,
+      "t": 0.35,
+      "annual_pct": 1.51,
+      "sharpe": 0.172,
+      "max_dd_pct": -18.77,
+      "calmar": 0.08,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": 1.042,
+      "t": 0.35,
+      "annual_pct": 2.63,
+      "sharpe": 0.172,
+      "max_dd_pct": -31.13,
+      "calmar": 0.084,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.575,
+     "switches": 40,
+     "sharpe_diff": -0.06,
+     "shuffled_share_ge": 0.476,
+     "shuffled_median": 0.103
+    },
+    "cost x2.0": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": 0.487,
+      "t": 0.2,
+      "annual_pct": 1.23,
+      "sharpe": 0.099,
+      "max_dd_pct": -27.15,
+      "calmar": 0.045,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": 0.598,
+      "t": 0.35,
+      "annual_pct": 1.51,
+      "sharpe": 0.172,
+      "max_dd_pct": -18.77,
+      "calmar": 0.08,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": 1.04,
+      "t": 0.35,
+      "annual_pct": 2.62,
+      "sharpe": 0.172,
+      "max_dd_pct": -31.13,
+      "calmar": 0.084,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.575,
+     "switches": 40,
+     "sharpe_diff": -0.073
+    },
+    "cost x3.0": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": 0.422,
+      "t": 0.17,
+      "annual_pct": 1.06,
+      "sharpe": 0.085,
+      "max_dd_pct": -27.51,
+      "calmar": 0.039,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": 0.597,
+      "t": 0.35,
+      "annual_pct": 1.5,
+      "sharpe": 0.172,
+      "max_dd_pct": -18.77,
+      "calmar": 0.08,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": 1.038,
+      "t": 0.35,
+      "annual_pct": 2.62,
+      "sharpe": 0.172,
+      "max_dd_pct": -31.13,
+      "calmar": 0.084,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.575,
+     "switches": 40,
+     "sharpe_diff": -0.087
+    },
+    "swap x0.5": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": 1.237,
+      "t": 0.51,
+      "annual_pct": 3.12,
+      "sharpe": 0.25,
+      "max_dd_pct": -24.64,
+      "calmar": 0.126,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": 1.278,
+      "t": 0.74,
+      "annual_pct": 3.22,
+      "sharpe": 0.368,
+      "max_dd_pct": -15.59,
+      "calmar": 0.207,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": 2.224,
+      "t": 0.74,
+      "annual_pct": 5.6,
+      "sharpe": 0.368,
+      "max_dd_pct": -26.32,
+      "calmar": 0.213,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.575,
+     "switches": 40,
+     "sharpe_diff": -0.118
+    },
+    "swap x2.0": {
+     "RULE": {
+      "days": 1032,
+      "net_mean_bp": -0.815,
+      "t": -0.33,
+      "annual_pct": -2.05,
+      "sharpe": -0.165,
+      "max_dd_pct": -31.37,
+      "calmar": -0.065,
+      "positive_years": 2,
+      "years": 4
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 1032,
+      "net_mean_bp": -0.759,
+      "t": -0.44,
+      "annual_pct": -1.91,
+      "sharpe": -0.219,
+      "max_dd_pct": -24.92,
+      "calmar": -0.077,
+      "positive_years": 2,
+      "years": 4
+     },
+     "ALWAYS_LONG": {
+      "days": 1032,
+      "net_mean_bp": -1.321,
+      "t": -0.44,
+      "annual_pct": -3.33,
+      "sharpe": -0.219,
+      "max_dd_pct": -40.03,
+      "calmar": -0.083,
+      "positive_years": 2,
+      "years": 4
+     },
+     "exposure": 0.575,
+     "switches": 40,
+     "sharpe_diff": 0.054
+    },
+    "next_day_bp": {
+     "long_state": 3.46,
+     "flat_state": 3.34,
+     "days_long": 593,
+     "days_flat": 439
+    },
+    "long_short_descriptive": {
+     "days": 1032,
+     "net_mean_bp": -0.696,
+     "t": -0.23,
+     "annual_pct": -1.75,
+     "sharpe": -0.115,
+     "max_dd_pct": -34.36,
+     "calmar": -0.051,
+     "positive_years": 2,
+     "years": 4
+    }
+   },
+   "2024_2026_08": {
+    "cost x1.0": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 7.595,
+      "t": 1.66,
+      "annual_pct": 19.14,
+      "sharpe": 1.002,
+      "max_dd_pct": -21.76,
+      "calmar": 0.88,
+      "positive_years": 3,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 8.057,
+      "t": 1.9,
+      "annual_pct": 20.3,
+      "sharpe": 1.152,
+      "max_dd_pct": -24.16,
+      "calmar": 0.841,
+      "positive_years": 3,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 9.725,
+      "t": 1.9,
+      "annual_pct": 24.51,
+      "sharpe": 1.152,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "exposure": 0.828,
+     "switches": 29,
+     "sharpe_diff": -0.15,
+     "shuffled_share_ge": 0.574,
+     "shuffled_median": 1.037
+    },
+    "cost x2.0": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 7.553,
+      "t": 1.65,
+      "annual_pct": 19.03,
+      "sharpe": 0.997,
+      "max_dd_pct": -21.77,
+      "calmar": 0.874,
+      "positive_years": 3,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 8.055,
+      "t": 1.9,
+      "annual_pct": 20.3,
+      "sharpe": 1.152,
+      "max_dd_pct": -24.16,
+      "calmar": 0.84,
+      "positive_years": 3,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 9.723,
+      "t": 1.9,
+      "annual_pct": 24.5,
+      "sharpe": 1.152,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "exposure": 0.828,
+     "switches": 29,
+     "sharpe_diff": -0.155
+    },
+    "cost x3.0": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 7.511,
+      "t": 1.64,
+      "annual_pct": 18.93,
+      "sharpe": 0.991,
+      "max_dd_pct": -21.79,
+      "calmar": 0.869,
+      "positive_years": 3,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 8.054,
+      "t": 1.9,
+      "annual_pct": 20.3,
+      "sharpe": 1.151,
+      "max_dd_pct": -24.16,
+      "calmar": 0.84,
+      "positive_years": 3,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 9.721,
+      "t": 1.9,
+      "annual_pct": 24.5,
+      "sharpe": 1.151,
+      "max_dd_pct": -28.68,
+      "calmar": 0.854,
+      "positive_years": 3,
+      "years": 3
+     },
+     "exposure": 0.828,
+     "switches": 29,
+     "sharpe_diff": -0.16
+    },
+    "swap x0.5": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 8.571,
+      "t": 1.87,
+      "annual_pct": 21.6,
+      "sharpe": 1.131,
+      "max_dd_pct": -21.38,
+      "calmar": 1.01,
+      "positive_years": 3,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 9.032,
+      "t": 2.13,
+      "annual_pct": 22.76,
+      "sharpe": 1.291,
+      "max_dd_pct": -23.25,
+      "calmar": 0.979,
+      "positive_years": 3,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 10.901,
+      "t": 2.13,
+      "annual_pct": 27.47,
+      "sharpe": 1.291,
+      "max_dd_pct": -27.65,
+      "calmar": 0.993,
+      "positive_years": 3,
+      "years": 3
+     },
+     "exposure": 0.828,
+     "switches": 29,
+     "sharpe_diff": -0.16
+    },
+    "swap x2.0": {
+     "RULE": {
+      "days": 688,
+      "net_mean_bp": 5.644,
+      "t": 1.23,
+      "annual_pct": 14.22,
+      "sharpe": 0.745,
+      "max_dd_pct": -22.51,
+      "calmar": 0.632,
+      "positive_years": 2,
+      "years": 3
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 688,
+      "net_mean_bp": 6.109,
+      "t": 1.44,
+      "annual_pct": 15.39,
+      "sharpe": 0.873,
+      "max_dd_pct": -25.94,
+      "calmar": 0.594,
+      "positive_years": 2,
+      "years": 3
+     },
+     "ALWAYS_LONG": {
+      "days": 688,
+      "net_mean_bp": 7.373,
+      "t": 1.44,
+      "annual_pct": 18.58,
+      "sharpe": 0.873,
+      "max_dd_pct": -30.7,
+      "calmar": 0.605,
+      "positive_years": 2,
+      "years": 3
+     },
+     "exposure": 0.828,
+     "switches": 29,
+     "sharpe_diff": -0.128
+    },
+    "next_day_bp": {
+     "long_state": 11.57,
+     "flat_state": 14.52,
+     "days_long": 570,
+     "days_flat": 118
+    },
+    "long_short_descriptive": {
+     "days": 688,
+     "net_mean_bp": 5.16,
+     "t": 1.01,
+     "annual_pct": 13.0,
+     "sharpe": 0.61,
+     "max_dd_pct": -25.56,
+     "calmar": 0.509,
+     "positive_years": 2,
+     "years": 3
+    }
+   },
+   "all": {
+    "cost x1.0": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 1.921,
+      "t": 1.26,
+      "annual_pct": 4.84,
+      "sharpe": 0.366,
+      "max_dd_pct": -26.79,
+      "calmar": 0.181,
+      "positive_years": 8,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 1.578,
+      "t": 1.4,
+      "annual_pct": 3.98,
+      "sharpe": 0.404,
+      "max_dd_pct": -20.33,
+      "calmar": 0.196,
+      "positive_years": 8,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 2.521,
+      "t": 1.4,
+      "annual_pct": 6.35,
+      "sharpe": 0.404,
+      "max_dd_pct": -31.13,
+      "calmar": 0.204,
+      "positive_years": 8,
+      "years": 12
+     },
+     "exposure": 0.626,
+     "switches": 134,
+     "sharpe_diff": -0.038,
+     "shuffled_share_ge": 0.332,
+     "shuffled_median": 0.284
+    },
+    "sharpe_diff_ci": [
+     -0.405,
+     0.325
+    ],
+    "cost x2.0": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 1.838,
+      "t": 1.21,
+      "annual_pct": 4.63,
+      "sharpe": 0.35,
+      "max_dd_pct": -27.15,
+      "calmar": 0.171,
+      "positive_years": 8,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 1.578,
+      "t": 1.4,
+      "annual_pct": 3.98,
+      "sharpe": 0.404,
+      "max_dd_pct": -20.33,
+      "calmar": 0.196,
+      "positive_years": 8,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 2.521,
+      "t": 1.4,
+      "annual_pct": 6.35,
+      "sharpe": 0.404,
+      "max_dd_pct": -31.13,
+      "calmar": 0.204,
+      "positive_years": 8,
+      "years": 12
+     },
+     "exposure": 0.626,
+     "switches": 134,
+     "sharpe_diff": -0.054
+    },
+    "cost x3.0": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 1.755,
+      "t": 1.16,
+      "annual_pct": 4.42,
+      "sharpe": 0.334,
+      "max_dd_pct": -27.51,
+      "calmar": 0.161,
+      "positive_years": 8,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 1.577,
+      "t": 1.39,
+      "annual_pct": 3.97,
+      "sharpe": 0.404,
+      "max_dd_pct": -20.33,
+      "calmar": 0.195,
+      "positive_years": 8,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 2.52,
+      "t": 1.39,
+      "annual_pct": 6.35,
+      "sharpe": 0.404,
+      "max_dd_pct": -31.13,
+      "calmar": 0.204,
+      "positive_years": 8,
+      "years": 12
+     },
+     "exposure": 0.626,
+     "switches": 134,
+     "sharpe_diff": -0.07
+    },
+    "swap x0.5": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 2.659,
+      "t": 1.75,
+      "annual_pct": 6.7,
+      "sharpe": 0.507,
+      "max_dd_pct": -24.64,
+      "calmar": 0.272,
+      "positive_years": 8,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 2.317,
+      "t": 2.05,
+      "annual_pct": 5.84,
+      "sharpe": 0.593,
+      "max_dd_pct": -17.86,
+      "calmar": 0.327,
+      "positive_years": 8,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 3.701,
+      "t": 2.05,
+      "annual_pct": 9.33,
+      "sharpe": 0.593,
+      "max_dd_pct": -27.65,
+      "calmar": 0.337,
+      "positive_years": 8,
+      "years": 12
+     },
+     "exposure": 0.626,
+     "switches": 134,
+     "sharpe_diff": -0.086
+    },
+    "swap x2.0": {
+     "RULE": {
+      "days": 3010,
+      "net_mean_bp": 0.443,
+      "t": 0.29,
+      "annual_pct": 1.12,
+      "sharpe": 0.084,
+      "max_dd_pct": -31.67,
+      "calmar": 0.035,
+      "positive_years": 6,
+      "years": 12
+     },
+     "CONST_EQUAL_EXPOSURE": {
+      "days": 3010,
+      "net_mean_bp": 0.101,
+      "t": 0.09,
+      "annual_pct": 0.26,
+      "sharpe": 0.026,
+      "max_dd_pct": -35.36,
+      "calmar": 0.007,
+      "positive_years": 6,
+      "years": 12
+     },
+     "ALWAYS_LONG": {
+      "days": 3010,
+      "net_mean_bp": 0.162,
+      "t": 0.09,
+      "annual_pct": 0.41,
+      "sharpe": 0.026,
+      "max_dd_pct": -51.63,
+      "calmar": 0.008,
+      "positive_years": 6,
+      "years": 12
+     },
+     "exposure": 0.626,
+     "switches": 134,
+     "sharpe_diff": 0.058
+    },
+    "next_day_bp": {
+     "long_state": 5.56,
+     "flat_state": 3.74,
+     "days_long": 1884,
+     "days_flat": 1126
+    },
+    "long_short_descriptive": {
+     "days": 3010,
+     "net_mean_bp": 0.646,
+     "t": 0.36,
+     "annual_pct": 1.63,
+     "sharpe": 0.103,
+     "max_dd_pct": -34.36,
+     "calmar": 0.047,
+     "positive_years": 7,
+     "years": 12
+    }
+   },
+   "verdict": "no timing value"
+  }
+ }
+}

@@ -5,7 +5,19 @@
   "last": "2026-08-31 00:00:00",
   "swap_long_points": -74.84,
   "swap_short_points": 17.79,
-  "carry_per_night_frac": -0.00016821682078300388
+  "carry_per_night_frac": -0.00016821682078300388,
+  "swap_reference": "symbol_info at run time / last D1 close in window (as E-007: one constant rate)",
+  "swap_reference_close": 4449.02,
+  "run_utc": "2026-12-17T14:03:06.871144+00:00",
+  "input_sha256": "a7020460fb468ca9c708474c96d57fa10c88fbb00279657c9584b54536c9d4f9",
+  "script_sha256": "72970da708aae67fdc51b622dfd3e548fe8ea1a9041cec87bd93dabbab5ae2d8",
+  "env": {
+   "python": "3.11.9",
+   "numpy": "2.4.6",
+   "pandas": "3.0.5",
+   "MetaTrader5": "5.0.6147"
+  },
+  "version": "v1.1"
  },
  "rules": {
   "S1_252d": {
