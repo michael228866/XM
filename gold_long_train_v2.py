@@ -11,9 +11,15 @@ The label (barrier over the next HORIZON rows from bar t's close) and the search
 from the fixes. Writes only into the run directory; never touches gold_long_recent_candidate_xgb.json.
 
     python -B gold_long_train_v2.py --config gold_long_train_v2_config.json --run-dir training_runs/<run_id>
+    python -B gold_long_train_v2.py --record-review training_runs/<run_id> --result PASS|FAIL --review <review.md>
+
+The run fills manifest.json for training_run_history.py but leaves registry.validator_result empty, so the run cannot
+be finalized until an independent review is recorded (AGENTS.md: validate, then finalize/register).
 """
 import argparse
+import hashlib
 import json
+import shutil
 from itertools import product
 from pathlib import Path
 from types import SimpleNamespace
@@ -88,19 +94,23 @@ def live_parity(frame, features, m1, higher, rows, tol=1e-6):
             "pass": compared > 0 and missing == 0 and worst <= tol}
 
 
-def parity_rows(frame, features, rng, per_group=100):
-    """Rows where alignment breaks first: the last and the first actual bar of each server day, week and month (where
-    D1/W1/MN1 bars roll over), the hour's last minute, and right after gaps. Boundaries come from the bars themselves,
-    not from clock times such as 23:59 that the broker may never print."""
+NATIVE_PERIODS = {"day": "Daily", "week": "Weekly", "month": "Monthly"}
+
+
+def parity_rows(frame, features, higher, rng, per_group=100):
+    """Rows where alignment breaks first: the last M1 bar before and the first at/after each broker D1/W1/MN1 bar open
+    (where those bars roll over; W1 opens on Sunday server time), the hour's last minute, and right after gaps.
+    Boundaries come from the broker's own bars, not from clock rules such as 23:59 or Monday."""
     t = frame["TIME_DT"]
     ok = frame[features].notna().all(axis=1).to_numpy() & (np.arange(len(frame)) >= 400)
     gap = (t.diff() > pd.Timedelta(minutes=1)).to_numpy()
-    keys = {"day": t.dt.normalize(), "week": (t - pd.to_timedelta(t.dt.weekday, unit="D")).dt.normalize(),
-            "month": t.dt.year * 100 + t.dt.month}
     groups = {"hour_end": (t.dt.minute == 59).to_numpy(), "after_gap": gap}
-    for name, key in keys.items():
-        groups[f"{name}_last"] = (key != key.shift(-1)).to_numpy() & t.shift(-1).notna().to_numpy()
-        groups[f"{name}_first"] = (key != key.shift(1)).to_numpy() & t.shift(1).notna().to_numpy()
+    for name, timeframe in NATIVE_PERIODS.items():
+        opens = higher[timeframe]["TIME_DT"]
+        opens = opens[(opens > t.iloc[0]) & (opens <= t.iloc[-1])]
+        first = np.unique(t.searchsorted(opens))  # first M1 bar at or after each open
+        groups[f"{name}_last"] = np.isin(np.arange(len(t)), first - 1)
+        groups[f"{name}_first"] = np.isin(np.arange(len(t)), first)
     groups["any"] = np.ones(len(frame), bool)
     picked = {}
     for name, mask in groups.items():
@@ -224,15 +234,17 @@ def run_training(run_dir, configuration, m1=None, higher=None):
         raise SystemExit(f"run directory missing (create it with training_run_history.py create): {run_dir}")
     c = configuration
     start, val_start, test_start, end = (pd.Timestamp(c[k], tz="UTC") for k in ("start", "validation_start", "test_start", "end"))
+    fetch = None
     if m1 is None:
-        m1, higher = fetch_bars(start, end)
+        m1, higher, fetch = fetch_bars(start, end)
     last_bar = m1["TIME_DT"].max()
     if last_bar < end - DATA_END_SLACK:  # otherwise trades/day would be divided by days that have no data
         raise SystemExit(f"M1 ends {last_bar}, more than {DATA_END_SLACK} before end {end}; nothing trained")
+    snapshot = retain_bars(run_dir, m1, higher)
     frame, features = build_feature_frame_v2(m1, higher)
 
     rng = np.random.default_rng(c["seed"])
-    picked = parity_rows(frame, features, rng)
+    picked = parity_rows(frame, features, higher, rng)
     parity = {name: live_parity(frame, features, m1, higher, rows) for name, rows in picked.items()}
     min_rows = c.get("min_parity_rows", MIN_PARITY_ROWS)
     for name, p in parity.items():
@@ -277,7 +289,7 @@ def run_training(run_dir, configuration, m1=None, higher=None):
                      "test_stress_plus10": run_slice(m1, inc_scored, inc_mask, inc_args, BASE_ENTRY_COST + STRESS_EXTRA,
                                                      test_days)}
 
-    candidates.to_csv(run_dir / "candidates.csv", index=False)
+    archive_columns(candidates, f"validation {val_start} .. {test_start}").to_csv(run_dir / "candidates.csv", index=False)
     metrics = {"fixes": ["no_row_shift", "htf_close_time", "live_executor_minutes", "stress_plus_10_over_base"],
                "rows": {"train_validation": len(train_val), "train_test": len(train_test)},
                "parity": parity, "selected": best.to_dict(), "qualified_count": int(len(qualified)),
@@ -299,7 +311,110 @@ def run_training(run_dir, configuration, m1=None, higher=None):
                                          and (stress["profit_factor"] is None or stress["profit_factor"] >= 1.05))
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str), encoding="utf-8")
     (run_dir / "report.md").write_text(report_md(metrics), encoding="utf-8")
+    if (run_dir / "manifest.json").is_file():
+        fill_manifest(run_dir, c, grid, m1, fetch, snapshot, test_model, features, metrics,
+                      {"train": train_test, "validation": val_scored, "test": test_scored})
     return metrics
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def retain_bars(run_dir, m1, higher):
+    """The exact input bars, kept in the run directory (large; not for Git), so the run can be recomputed."""
+    folder = Path(run_dir) / "raw_bars"
+    folder.mkdir(exist_ok=True)
+    files = []
+    for name, df in {"M1": m1, **higher}.items():
+        path = folder / f"{name}.csv.gz"
+        df.to_csv(path, index=False, compression="gzip")
+        files.append({"path": path.relative_to(run_dir).as_posix(), "sha256": sha256_file(path), "rows": len(df),
+                      "retention_status": "stored_in_run_directory (outside Git; copy the run directory to keep it)"})
+    return files
+
+
+def archive_columns(candidates, fold):
+    """Columns training_run_history.validate_candidates requires, next to the original ones."""
+    out = candidates.copy()
+    params = ["threshold", "tp_atr", "sl_atr", "max_hold", "session_profile"]
+    trades = out["trades"].replace(0, np.nan)
+    out.insert(0, "candidate_id", [f"c{i:03d}" for i in range(len(out))])
+    out.insert(1, "parameters", [json.dumps(r, default=str) for r in out[params].to_dict("records")])
+    out.insert(2, "fold", fold)
+    out["executable_trades"] = out["trades"]
+    out["tp_first_wr"] = out["tp_exits"] / trades if "tp_exits" in out else np.nan  # share of executed trades exiting at TP
+    out["realized_wr"] = out["win_rate"]
+    out["pf"] = out["profit_factor"]
+    out["max_dd"] = out["max_drawdown_pct"]
+    out["break_even_wr"] = out["break_even_wr"] if "break_even_wr" in out else np.nan
+    out["break_even_adjusted_edge"] = out["wr_edge"] if "wr_edge" in out else np.nan
+    out["cost_stress_result"] = "not run per candidate; +10 point stress is run for the selected candidate on test"
+    out["qualification_verdict"] = np.where(out["qualified"], "qualified (legacy-style gate)", "not qualified")
+    return out
+
+
+def fill_manifest(run_dir, c, grid, m1, fetch, snapshot, model, features, metrics, slices):
+    """What training_run_history.validate_run needs; registry.validator_result stays empty until a review is recorded."""
+    path = Path(run_dir) / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    span = lambda df, col: (str(df[col].min()), str(df[col].max()), int(len(df)))
+    (tr0, tr1, trn), (va0, va1, van), (te0, te1, ten) = (span(slices[k], col) for k, col in
+                                                         (("train", "TIME_DT"), ("validation", "bar_time"), ("test", "bar_time")))
+    manifest["data"].update({
+        "symbols": [gemini.SYMBOL],
+        "data_sources": ["MetaTrader5 copy_rates_from via shadow_replay_v1.load_frames" if fetch else "bars injected by caller"],
+        "source_files": snapshot, "timezone": "MT5 server time, stored as UTC-labelled timestamps",
+        "data_start_utc": str(m1["TIME_DT"].min()), "data_end_utc": str(m1["TIME_DT"].max()),
+        "train_start_utc": tr0, "train_end_utc": tr1, "train_rows": trn,
+        "validation_start_utc": va0, "validation_end_utc": va1, "validation_rows": van,
+        "test_start_utc": te0, "test_end_utc": te1, "test_rows": ten,
+        "purge_details": f"last {HORIZON} labelled rows before validation_start (validation model) and before test_start "
+                         "(test model) dropped; validation executed on M1 cut at test_start, unresolved trades excluded",
+        "embargo_details": "none beyond the purge",
+        "raw_snapshot_retained": True,
+        "reproducibility_claim": "input bars retained in raw_bars/; rerun from them is not automated",
+        "mt5_fetch": {"used": True, **fetch, "not_applicable_reason": None} if fetch else
+                     {**manifest["data"]["mt5_fetch"], "used": False, "not_applicable_reason": "bars injected by caller"}})
+    test = metrics["test"]
+    manifest["model"].update({
+        "trained": True, "model_type": "xgboost.XGBClassifier via barrier_research_suite.train_binary_model",
+        "parameters": {k: (None if isinstance(v, float) and np.isnan(v) else v) for k, v in model.get_params().items()},
+        "boosted_rounds_or_estimators": c["n_estimators"], "features": list(features), "feature_count": len(features),
+        "label_definition": metrics["label_note"], "horizon": f"{HORIZON} M1 rows",
+        "label_tp_sl_semantics": "barrier_classifier_strategy.build_barrier_target: TP 1.8 / SL 1.2 ATR, whole window",
+        "execution_tp_sl_semantics": "shadow_replay_v1.execute: ask entry at next open, intrabar SL first, hold in minutes, "
+                                     "exit minute held except timeout",
+        "calibration_method": "none", "artifact_path": "model.json", "artifact_sha256": sha256_file(Path(run_dir) / "model.json"),
+        "retention_status": "stored_in_run_directory"})
+    manifest["search"].update({"performed": True, "predefined_search_space": grid, "candidate_results_file": "candidates.csv"})
+    sel = metrics["selected"]
+    incumbent = c.get("incumbent_model")
+    manifest["registry"].update({
+        "parent_or_incumbent": f"{incumbent} sha256 {sha256_file(Path(__file__).resolve().parent / incumbent)}"
+                               if incumbent else "gold_long_recent_walk_forward.py (legacy trainer)",
+        "selected_configuration": {k: sel[k] for k in ("threshold", "tp_atr", "sl_atr", "max_hold", "session_profile")},
+        "trades_per_day": test["trades_per_day"], "realized_win_rate": test["win_rate"], "pf": test["profit_factor"],
+        "mean_r": test["mean_r"], "pnl": test["pnl"], "max_dd": test["max_drawdown_pct"], "validator_result": None})
+    path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
+
+
+def record_review(run_dir, result, review):
+    """Copy an independent review into the run and record its verdict; only then can the run be finalized."""
+    run_dir = Path(run_dir)
+    if result not in ("PASS", "FAIL"):
+        raise SystemExit("result must be PASS or FAIL")
+    if (run_dir / "FINALIZED.json").exists():
+        raise SystemExit("run already finalized")
+    shutil.copyfile(review, run_dir / "validator_review.md")
+    path = run_dir / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["registry"]["validator_result"] = f"{result} (validator_review.md)"
+    path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
 
 
 def report_md(m):
@@ -329,7 +444,7 @@ def report_md(m):
            row("現行模型＋現行規則（test，+10 點）", m["incumbent"]["test_stress_plus10"])] if m.get("incumbent") else []), "",
         f"仿原版閘門（統計方式不同，數值不能和原報告直接比較；validation 符合、test ≥ 20 筆且符合、壓力 PnL > 0 且 PF ≥ 1.05）：{'通過' if m['original_gate_pass'] else '未通過'}",
         f"提案閘門（RETRAIN_PROPOSAL_GOLD_LONG_V2.md）：{'通過' if m['proposal_gate_pass'] else '未通過'}",
-        "", "通過原版閘門也只是開發證據；正式替換需要凍結後的新前推資料與使用者授權。", ""])
+        "", "通過仿原版閘門也只是開發證據；正式替換需要凍結後的新前推資料與使用者授權。", ""])
 
 
 def fetch_bars(start, end):
@@ -341,16 +456,32 @@ def fetch_bars(start, end):
     try:
         # load_frames fetches warmup history before start and HORIZON-days margin after end
         frames = sr.load_frames(start - pd.Timedelta(days=7), end, exit_margin_days=4)
+        terminal, account = mt5.terminal_info(), mt5.account_info()
+        fetch = {"terminal_path": terminal.path if terminal else None,
+                 "terminal_info": terminal._asdict() if terminal else None,
+                 "broker_info": {"company": account.company, "server": account.server} if account else None,
+                 "fetch_start_utc": str(start - pd.Timedelta(days=7)), "fetch_end_utc": str(end),
+                 "retrieved_at_utc": str(pd.Timestamp.now(tz="UTC")),
+                 "returned_rows": {name: len(df) for name, df in frames.items()}}
     finally:
         mt5.shutdown()
-    return frames.pop("M1"), frames
+    return frames.pop("M1"), frames, fetch
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--config", required=True, type=Path)
-    parser.add_argument("--run-dir", required=True, type=Path)
+    parser.add_argument("--config", type=Path)
+    parser.add_argument("--run-dir", type=Path)
+    parser.add_argument("--record-review", type=Path, metavar="RUN_DIR")
+    parser.add_argument("--result", choices=("PASS", "FAIL"))
+    parser.add_argument("--review", type=Path)
     args = parser.parse_args(argv)
+    if args.record_review:
+        if not (args.result and args.review):
+            parser.error("--record-review needs --result and --review")
+        return record_review(args.record_review, args.result, args.review)
+    if not (args.config and args.run_dir):
+        parser.error("--config and --run-dir are required")
     print(json.dumps(run_training(args.run_dir, json.loads(args.config.read_text(encoding="utf-8"))), indent=2,
                      default=str))
 

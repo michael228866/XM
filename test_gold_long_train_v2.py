@@ -13,7 +13,7 @@ with patch.dict(sys.modules, {"MetaTrader5": FakeMT5(), "xgboost": types.ModuleT
     import gold_long_train_v2 as v2
     import shadow_replay_v1 as sr
 
-FREQ = {"Monthly": "MS", "Weekly": "W-MON", "Daily": "D"}
+FREQ = {"Monthly": "MS", "Weekly": "W-SUN", "Daily": "D"}  # MT5: D1/W1/MN1 open at 00:00 server time, W1 on Sunday
 
 
 def bars(times, rng, start_price=2000.0):
@@ -36,7 +36,8 @@ def market(seed=7):
         if name == "M1":
             continue
         freq = FREQ.get(name) or (f"{name[1:]}h" if name[0] == "H" else f"{name[1:]}min")
-        times = pd.date_range(end="2026-03-02 09:00", periods=140 if name in FREQ else 2000, freq=freq, tz="UTC")
+        last = "2026-03-02 00:00" if name in FREQ else "2026-03-02 09:00"
+        times = pd.date_range(end=last, periods=140 if name in FREQ else 2000, freq=freq, tz="UTC")
         higher[name] = bars(times, rng)
     return m1, higher
 
@@ -45,7 +46,7 @@ class FeatureAlignmentTests(unittest.TestCase):
     def setUp(self):
         self.m1, self.higher = market()
         self.frame, self.features = v2.build_feature_frame_v2(self.m1, self.higher)
-        self.rows = v2.parity_rows(self.frame, self.features, np.random.default_rng(1), per_group=40)
+        self.rows = v2.parity_rows(self.frame, self.features, self.higher, np.random.default_rng(1), per_group=40)
 
     def test_every_row_group_matches_live(self):
         for name, rows in self.rows.items():
@@ -69,8 +70,23 @@ class FeatureAlignmentTests(unittest.TestCase):
         self.assertEqual(when("week_last"), ["2026-02-27 23:59"])
         self.assertEqual(when("month_last"), ["2026-02-27 23:59"])
         late = self.frame[t != pd.Timestamp("2026-02-27 23:59", tz="UTC")].reset_index(drop=True)
-        rows = v2.parity_rows(late, self.features, np.random.default_rng(1))  # broker printed no 23:59 bar
+        rows = v2.parity_rows(late, self.features, self.higher, np.random.default_rng(1))  # broker printed no 23:59
         self.assertEqual(sorted(str(x)[:16] for x in late["TIME_DT"].iloc[rows["day_last"]]), ["2026-02-27 23:58"])
+
+    def test_week_boundary_follows_broker_w1_with_sunday_trading(self):
+        times = pd.date_range("2026-02-27 15:00", "2026-02-27 23:58", freq="min", tz="UTC")
+        times = times.append(pd.date_range("2026-03-01 23:00", periods=11, freq="min", tz="UTC"))  # Sunday open
+        times = times.append(pd.date_range("2026-03-02 01:00", periods=11, freq="min", tz="UTC"))
+        frame = pd.DataFrame({"TIME_DT": times, "x": 1.0})
+        opens = lambda *d: pd.DataFrame({"TIME_DT": pd.to_datetime(list(d)).tz_localize("UTC")})
+        higher = {"Weekly": opens("2026-02-22", "2026-03-01"), "Monthly": opens("2026-02-01", "2026-03-01"),
+                  "Daily": opens("2026-02-27", "2026-02-28", "2026-03-01", "2026-03-02")}
+        rows = v2.parity_rows(frame, ["x"], higher, np.random.default_rng(1))
+        when = lambda name: sorted(str(x)[5:16] for x in times[rows[name]])
+        self.assertEqual(when("week_last"), ["02-27 23:58"])
+        self.assertEqual(when("week_first"), ["03-01 23:00"])  # a Monday rule would pick 03-02 01:00
+        self.assertEqual(when("day_first"), ["03-01 23:00", "03-02 01:00"])
+        self.assertEqual(when("day_last"), ["02-27 23:58", "03-01 23:10"])
 
     def test_old_whole_row_shift_fails_parity(self):
         old = self.frame.copy()
@@ -161,11 +177,20 @@ with tempfile.TemporaryDirectory() as d:
         short_data_stops = False
     except SystemExit:
         short_data_stops = not any(Path(d).iterdir())
-with tempfile.TemporaryDirectory() as d:
+import training_run_history as h
+with tempfile.TemporaryDirectory() as root:
+    d = h.create_run("gold_long_train_v2_smoke", Path("gold_long_train_v2.py"), "smoke", seeds={"xgboost": "1"},
+                     runs_root=Path(root), root=Path("."))
     metrics = v2.run_training(d, config, m1, higher)
-    report = (Path(d) / "report.md").read_text(encoding="utf-8")
-    files = sorted(p.name for p in Path(d).iterdir())
-print(json.dumps({"files": files, "parity": all(p["pass"] for p in metrics["parity"].values()),
+    report = (d / "report.md").read_text(encoding="utf-8")
+    files = sorted(p.name for p in d.iterdir())
+    before_review = h.finalize_run(d, "research_only", model=d / "model.json")  # must refuse: no review yet
+    review = Path(root) / "review.md"
+    review.write_text("independent review (smoke)", encoding="utf-8")
+    v2.record_review(d, "PASS", review)
+    archived = h.finalize_run(d, "research_only", model=d / "model.json") == [] and h.validate_run(d) == []
+print(json.dumps({"files": files, "review_required": any("validator_result" in e for e in before_review),
+                  "archived": archived, "parity": all(p["pass"] for p in metrics["parity"].values()),
                   "stress": "test_stress_plus10" in metrics,
                   "incumbent": metrics["incumbent"]["rules"]["threshold"] == v2.gemini.CONF_THRESHOLD,
                   "traded": metrics["test"]["trades"] > 0, "short_data_stops": short_data_stops,
@@ -184,7 +209,9 @@ class SmokeTests(unittest.TestCase):
         out = subprocess.run([sys.executable, "-B", "-c", SMOKE], capture_output=True, text=True, timeout=600)
         self.assertEqual(out.returncode, 0, out.stderr[-2000:])
         result = json.loads(out.stdout.strip().splitlines()[-1])
-        self.assertEqual(result, {"files": ["candidates.csv", "metrics.json", "model.json", "report.md"], "parity": True,
+        files = ["candidates.csv", "environment.txt", "manifest.json", "metrics.json", "model.json", "raw_bars", "report.md",
+                 "stdout.log", "training_script.py"]
+        self.assertEqual(result, {"files": files, "review_required": True, "archived": True, "parity": True,
                                   "stress": True, "incumbent": True, "traded": True,
                                   "short_data_stops": True, "unresolved_reported": True, "report_discloses": True})
 
