@@ -1,0 +1,259 @@
+"""Research retrain v2 of gemini's dedicated-long model (T-013). Training is started by the USER only (AGENTS.md).
+
+Fixes against gold_long_recent_walk_forward.py (ledger O-027, O-030, O-029/O-032):
+ 1. features: no whole-row shift(1); row t holds bar t's features, known at its close = the live decision time;
+ 2. higher timeframes: a bar counts once open + duration <= decision time, exactly sr.ClosedBars / live MT5;
+ 3. execution: shadow_replay_v1.execute's live rules (ask entry at the next open, intrabar SL first, hold in
+    *minutes*, exit minute held except timeout, 15-min loss cooldown, spread limit, RSI gates) instead of
+    close-only, row-counted, signal-change-only evaluation;
+ 4. cost stress: base = bar SPREAD + BASE_ENTRY_COST (tick/bar gap, O-021); stress = base + 10 points, named so.
+The label (barrier over the next HORIZON rows from bar t's close) and the search grid are kept, so differences come
+from the fixes. Writes only into the run directory; never touches gold_long_recent_candidate_xgb.json.
+
+    python -B gold_long_train_v2.py --config gold_long_train_v2_config.json --run-dir training_runs/<run_id>
+"""
+import argparse
+import json
+from itertools import product
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pandas as pd
+
+import gemini
+import shadow_replay_v1 as sr
+from barrier_classifier_strategy import HORIZON, build_barrier_target
+from drl_trading_v2 import BASE_FEATURES, add_indicators
+
+BASE_ENTRY_COST = 0.085  # price; bar SPREAD is the minute's minimum tick spread (O-020/O-021)
+STRESS_EXTRA = 0.10  # +10 points over base
+RISK = 0.028  # FINAL_PARAMS risk_per_trade, only to express R as the old gate's PnL/DD percentages
+TREND_MIN_BARS = 25  # gemini.get_trend returns None below this
+
+
+def m1_features(m1):
+    m1 = add_indicators(m1.copy())
+    diff = m1["CLOSE"].diff()
+    gain = diff.where(diff > 0, 0).rolling(14).mean()
+    loss = (-diff.where(diff < 0, 0)).rolling(14).mean()
+    m1["M1_RSI"] = 100 - (100 / (1 + (gain / (loss + 1e-6))))
+    m1["VOLA_MA"] = m1["ATR"].rolling(240).mean()
+    m1["VOLA_RATIO"] = m1["ATR"] / (m1["VOLA_MA"] + 1e-6)
+    return m1
+
+
+def build_feature_frame_v2(m1, higher):
+    """m1, higher[name]: bars with TIME_DT = open time (tz-aware UTC). Row t = what live sees at bar t's close."""
+    frame = m1_features(m1.sort_values("TIME_DT").reset_index(drop=True))
+    frame["DECISION_DT"] = frame["TIME_DT"] + pd.Timedelta(minutes=1)
+    features = list(BASE_FEATURES)
+    for name in gemini.MTF_ORDER:
+        h = higher[name].sort_values("TIME_DT").reset_index(drop=True)
+        close = h["CLOSE"]
+        trend = pd.Series(np.where(close > close.rolling(20).mean(), 1.0, -1.0))
+        trend[np.arange(len(h)) < TREND_MIN_BARS - 1] = np.nan
+        col = f"{name}_TREND"
+        avail = pd.DataFrame({"AVAILABLE_DT": h["TIME_DT"] + sr.bar_duration(name), col: trend})
+        frame = pd.merge_asof(frame, avail.sort_values("AVAILABLE_DT"), left_on="DECISION_DT",
+                              right_on="AVAILABLE_DT", direction="backward").drop(columns="AVAILABLE_DT")
+        features.append(col)
+    frame["BARRIER_TARGET"] = build_barrier_target(frame)  # entry = bar t's close, known at the decision
+    return frame, features
+
+
+def live_parity(frame, features, m1, higher, rows, tol=1e-6):
+    """Precondition: for the given row positions, the frame must equal gemini's live feature path."""
+    bars = sr.ClosedBars({"M1": m1, **higher})
+    gemini.get_mt5_data = bars
+    worst, missing = 0.0, 0
+    for r in rows:
+        bars.now = frame["DECISION_DT"].iloc[r]
+        pack = gemini.get_current_features()
+        if pack is None:
+            missing += 1
+            continue
+        live = pack[0][features].iloc[0].to_numpy(float)
+        trained = frame[features].iloc[r].to_numpy(float)
+        worst = max(worst, float(np.nanmax(np.abs(live - trained))))
+    return {"rows": len(rows), "live_missing": missing, "max_abs_diff": worst, "pass": worst <= tol}
+
+
+def parity_rows(frame, features, rng, per_group=100):
+    """Rows where alignment breaks first: HTF bar boundaries (on the hour, midnight, Monday) and right after gaps."""
+    t = frame["TIME_DT"]
+    ok = frame[features].notna().all(axis=1).to_numpy() & (np.arange(len(frame)) >= 400)
+    gap = (t.diff() > pd.Timedelta(minutes=1)).to_numpy()
+    groups = {"hour_end": (t.dt.minute == 59).to_numpy(), "day_end": ((t.dt.hour == 23) & (t.dt.minute == 59)).to_numpy(),
+              "after_gap": gap, "any": np.ones(len(frame), bool)}
+    picked = {}
+    for name, mask in groups.items():
+        idx = np.flatnonzero(mask & ok)
+        picked[name] = rng.choice(idx, min(per_group, len(idx)), replace=False) if len(idx) else np.array([], int)
+    return picked
+
+
+def rules(threshold, tp_atr, sl_atr, max_hold):
+    return SimpleNamespace(**{**vars(gemini), "TP_ATR_MULT": tp_atr, "SL_ATR_MULT": sl_atr,
+                              "MAX_HOLD_MINUTES": max_hold, "CONF_THRESHOLD": threshold})
+
+
+def signal_mask(scored, threshold, hours, weekdays):
+    """gemini's base entry: score, RSI floor, excluded RSI ranges, session (bar_time of the closed bar)."""
+    rsi, t = scored["rsi"], scored["bar_time"]
+    ok = (scored["replay_buy_prob"] >= threshold) & (rsi >= gemini.MIN_ENTRY_RSI)
+    for low, high in gemini.EXCLUDED_RSI_RANGES:
+        ok &= ~((rsi >= low) & (rsi <= high))
+    return (ok & t.dt.hour.isin(hours) & t.dt.dayofweek.isin(weekdays)).to_numpy()
+
+
+def execute(m1, scored, mask, threshold, tp_atr, sl_atr, max_hold, entry_cost, cache):
+    previous = sr.gemini
+    sr.gemini = rules(threshold, tp_atr, sl_atr, max_hold)
+    try:
+        exits = cache.setdefault((tp_atr, sl_atr, max_hold, entry_cost), {})
+        return sr.execute(m1, scored, mask, entry_cost=entry_cost, exits=exits, exit_occupies_bar=True)
+    finally:
+        sr.gemini = previous
+
+
+def summarize(trades, days):
+    r = trades["r"].to_numpy(float)
+    if len(r) == 0:
+        return {"trades": 0, "trades_per_day": 0.0, "pnl": 0.0, "win_rate": 0.0, "profit_factor": None,
+                "mean_r": None, "max_drawdown_pct": 0.0, "stopped_out": False}
+    equity = 10000 * np.cumprod(1 + RISK * r)
+    peak = np.maximum.accumulate(np.concatenate([[10000.0], equity]))[1:]
+    loss = -r[r < 0].sum()
+    wins = r[r > 0]
+    be = loss / len(r[r < 0]) / (loss / len(r[r < 0]) + wins.mean()) if len(wins) and loss else None
+    return {"trades": int(len(r)), "trades_per_day": round(len(r) / days, 3), "pnl": float(equity[-1] - 10000),
+            "win_rate": float((r > 0).mean()), "profit_factor": float(wins.sum() / loss) if loss else None,
+            "mean_r": float(r.mean()), "max_drawdown_pct": float((equity / peak - 1).min()), "stopped_out": False,
+            "break_even_wr": be, "wr_edge": None if be is None else float((r > 0).mean() - be),
+            "tp_exits": int((trades["exit_reason"] == "tp").sum()), "sl_exits": int((trades["exit_reason"] == "sl").sum()),
+            "timeout_exits": int((trades["exit_reason"] == "timeout").sum())}
+
+
+def is_qualified(stats, min_trades):
+    """The original gate (gold_long_recent_walk_forward.is_qualified), unchanged."""
+    pf = stats["profit_factor"]
+    return bool(not stats["stopped_out"] and stats["trades"] >= min_trades and stats["pnl"] > 0
+                and stats["win_rate"] >= 0.60 and (pf is None or pf >= 1.15) and stats["max_drawdown_pct"] >= -0.20)
+
+
+def score(stats):
+    """The original ranking (gold_long_recent_walk_forward.score), unchanged."""
+    if not is_qualified(stats, 15):
+        return -1e12 + float(stats["pnl"])
+    return (stats["pnl"] + stats["trades"] * 4.0 + stats["win_rate"] * 600.0 + min(stats["profit_factor"] or 3.0, 3.0) * 100.0
+            + stats["max_drawdown_pct"] * 400.0)
+
+
+def feature_columns(frame):
+    return list(BASE_FEATURES) + [f"{n}_TREND" for n in gemini.MTF_ORDER]
+
+
+def scored_bars(frame, m1, probs, start, end):
+    """Rows in [start, end) with a next M1 bar to enter on, as sr.execute expects (i indexes m1)."""
+    pos = pd.Series(np.arange(len(m1)), index=m1["TIME_DT"])
+    # live returns no features (so no decision) while any feature is missing
+    sel = ((frame["TIME_DT"] >= start) & (frame["TIME_DT"] < end) & frame[feature_columns(frame)].notna().all(axis=1)).to_numpy()
+    out = pd.DataFrame({"i": pos.loc[frame["TIME_DT"][sel]].to_numpy(), "bar_time": frame["TIME_DT"][sel].to_numpy(),
+                        "replay_buy_prob": probs[sel], "rsi": frame["M1_RSI"][sel].to_numpy(),
+                        "atr": frame["ATR"][sel].to_numpy()})
+    return out[out["i"] + 1 < len(m1)].reset_index(drop=True)
+
+
+def search(m1, scored, grid, days):
+    cache, rows = {}, []
+    for threshold, tp_atr, sl_atr, max_hold, (profile, (hours, weekdays)) in product(
+            grid["thresholds"], grid["tp_atr"], grid["sl_atr"], grid["max_hold"], grid["sessions"].items()):
+        mask = signal_mask(scored, threshold, hours, weekdays)
+        stats = summarize(execute(m1, scored, mask, threshold, tp_atr, sl_atr, max_hold, BASE_ENTRY_COST, cache), days)
+        rows.append({"threshold": threshold, "tp_atr": tp_atr, "sl_atr": sl_atr, "max_hold": max_hold,
+                     "session_profile": profile, **stats, "qualified": is_qualified(stats, 15), "score": score(stats)})
+    return pd.DataFrame(rows)
+
+
+def run_training(run_dir, configuration, m1=None, higher=None):
+    """configuration: the parsed config JSON. m1/higher: injected bars (tests); otherwise fetched from MT5."""
+    import xgboost  # noqa: F401  (fail early if the training stack is missing)
+    from barrier_research_suite import make_direction_probs, predict_positive, train_binary_model
+
+    run_dir = Path(run_dir)
+    if not run_dir.is_dir():
+        raise SystemExit(f"run directory missing (create it with training_run_history.py create): {run_dir}")
+    c = configuration
+    start, val_start, test_start, end = (pd.Timestamp(c[k], tz="UTC") for k in ("start", "validation_start", "test_start", "end"))
+    if m1 is None:
+        m1, higher = fetch_bars(start, end)
+    frame, features = build_feature_frame_v2(m1, higher)
+
+    rng = np.random.default_rng(c["seed"])
+    parity = {name: live_parity(frame, features, m1, higher, rows) for name, rows in parity_rows(frame, features, rng).items()}
+    if not all(p["pass"] for p in parity.values()):
+        (run_dir / "parity.json").write_text(json.dumps(parity, indent=2), encoding="utf-8")
+        raise SystemExit("feature frame does not match gemini's live features; nothing trained")
+
+    usable = frame.iloc[:-HORIZON].dropna(subset=features + ["BARRIER_TARGET", "ATR"])
+    usable = usable[usable["TIME_DT"] >= start]
+    train_val = usable[usable["TIME_DT"] < val_start].iloc[:-HORIZON]  # purge: labels look HORIZON rows ahead
+    train_test = usable[usable["TIME_DT"] < test_start].iloc[:-HORIZON]
+    grid = {**c["grid"], "sessions": {k: (tuple(v[0]), tuple(v[1])) for k, v in c["grid"]["sessions"].items()}}
+
+    val_model = train_binary_model(train_val, features, 1, c["n_estimators"])
+    val_scored = scored_bars(frame, m1, predict_positive(val_model, frame, features), val_start, test_start)
+    val_days = (test_start - val_start).days
+    candidates = search(m1, val_scored, grid, val_days)
+    qualified = candidates[candidates["qualified"]]
+    best = (qualified if len(qualified) else candidates).sort_values("score", ascending=False).iloc[0]
+
+    test_model = train_binary_model(train_test, features, 1, c["n_estimators"])
+    test_model.save_model(run_dir / "model.json")
+    test_scored = scored_bars(frame, m1, predict_positive(test_model, frame, features), test_start, end)
+    test_days = (end - test_start).days
+    mask = signal_mask(test_scored, best["threshold"], *grid["sessions"][best["session_profile"]])
+    args = (best["threshold"], best["tp_atr"], best["sl_atr"], int(best["max_hold"]))
+    test = summarize(execute(m1, test_scored, mask, *args, BASE_ENTRY_COST, {}), test_days)
+    stress = summarize(execute(m1, test_scored, mask, *args, BASE_ENTRY_COST + STRESS_EXTRA, {}), test_days)
+
+    candidates.to_csv(run_dir / "candidates.csv", index=False)
+    metrics = {"fixes": ["no_row_shift", "htf_close_time", "live_executor_minutes", "stress_plus_10_over_base"],
+               "rows": {"train_validation": len(train_val), "train_test": len(train_test)},
+               "parity": parity, "selected": best.to_dict(), "qualified_count": int(len(qualified)),
+               "validation": best[["trades", "trades_per_day", "win_rate", "profit_factor", "mean_r", "pnl",
+                                   "max_drawdown_pct"]].to_dict(),
+               "test": test, "test_stress_plus10": stress,
+               "evidence_level": "development (2026-06-01+ test period was already inspected; not untouched)"}
+    metrics["original_gate_pass"] = bool(len(qualified) and is_qualified(test, 20) and stress["pnl"] > 0
+                                         and (stress["profit_factor"] is None or stress["profit_factor"] >= 1.05))
+    (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str), encoding="utf-8")
+    return metrics
+
+
+def fetch_bars(start, end):
+    import MetaTrader5 as mt5
+    import os
+
+    if not mt5.initialize(path=os.environ.get("XM_TERMINAL_PATH", r"D:\XM2\terminal64.exe")):
+        raise SystemExit(f"MT5 initialize failed: {mt5.last_error()}")
+    try:
+        # load_frames fetches warmup history before start and HORIZON-days margin after end
+        frames = sr.load_frames(start - pd.Timedelta(days=7), end, exit_margin_days=4)
+    finally:
+        mt5.shutdown()
+    return frames.pop("M1"), frames
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--config", required=True, type=Path)
+    parser.add_argument("--run-dir", required=True, type=Path)
+    args = parser.parse_args(argv)
+    print(json.dumps(run_training(args.run_dir, json.loads(args.config.read_text(encoding="utf-8"))), indent=2,
+                     default=str))
+
+
+if __name__ == "__main__":
+    main()
