@@ -100,11 +100,23 @@ def check(output):
     live = (frame["TIME_DT"] >= cutoff).to_numpy()
     f, s, rr, aa = frame[live], scores[live], r[live], after[live]
     taken = trade(f, s, config["threshold"], rr, aa)
-    open_signals = f[(s >= config["threshold"]) & ~np.isfinite(rr)]  # signals whose trade has not resolved yet
+    # One position at a time: the first signal reached while flat whose outcome is still unknown is the open
+    # position. trade() skips unknown outcomes, so any trade it took after that point would really be blocked.
+    busy, open_at = 0, None
+    for i in np.flatnonzero(s >= config["threshold"]):
+        if i < busy:
+            continue
+        if not np.isfinite(rr[i]):
+            open_at = i
+            break
+        busy = i + aa[i]
     summary = {"cutoff_utc": config["cutoff_utc"], "bars_since_cutoff": int(live.sum()),
                "last_closed_bar": str(frame["TIME_DT"].iloc[-1]), "model": stats(taken["r"]),
                "always_long": stats(trade(f, np.ones(len(f)), 0.5, rr, aa)["r"]),
-               "unresolved_signals": [str(t) for t in open_signals["TIME_DT"]],
+               "open_position": None if open_at is None else str(f["TIME_DT"].iloc[open_at]),
+               "trades_after_open_position": 0 if open_at is None else int((taken.index > f.index[open_at]).sum()),
+               "open_position_semantics": "一次一單語義下，空倉時遇到的第一個結果未定訊號；"
+                                          "trades_after_open_position 是 trade() 在它之後計入、實際上會被擋掉的交易數",
                "development_test_for_reference": config["development_test"]}
     output.mkdir(parents=True, exist_ok=True)
     taken.assign(score=s[np.searchsorted(f.index, taken.index)] if len(taken) else [])[

@@ -1,8 +1,13 @@
 """Offline test for T-001's evaluate(): an oracle beats random, a no-information scorer does not."""
 import sys
 import unittest
+import json
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
+import pandas as pd
 
 import h1_forward_check_v1 as fc
 
@@ -36,6 +41,55 @@ class FrozenImportTests(unittest.TestCase):
         out = subprocess.run([sys.executable, "-B", "-c", code], cwd=fc.ROOT, capture_output=True, text=True)
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("not the frozen copy", out.stderr)
+
+
+class OpenPositionTests(unittest.TestCase):
+    def test_only_first_unresolved_entry_after_last_exit(self):
+        frame = pd.DataFrame(
+            {"TIME_DT": pd.date_range("2026-01-01", periods=6, freq="h"),
+             "OPEN": np.ones(6), "ATR": np.ones(6)},
+            index=[10, 12, 15, 20, 21, 30],
+        )
+        config = {"spec": {"side": "long", "tp": 3, "sl": 1.5, "hold": 48},
+                  "threshold": 0.5, "cutoff_utc": "2026-01-01T00:00:00Z",
+                  "development_test": {}}
+        cases = [
+            # 排除兩筆已完成交易持倉期間的訊號；出場 bar 可以進場。
+            ([1, np.nan, -1, np.nan, np.nan, np.nan],
+             [2, 1, 2, 1, 1, 1], np.ones(6), 4),
+            # 未定訊號全在持倉期間，沒有未結束部位。
+            ([1, np.nan, -1, np.nan, 0, 0],
+             [2, 1, 4, 1, 1, 1], np.ones(6), None),
+            # 沒有已完成交易，只回報第一個未定訊號。
+            ([np.nan] * 6, [1] * 6, np.ones(6), 0),
+            # 未達門檻的未定訊號不能進場。
+            ([np.nan] * 6, [1] * 6, np.array([0, 0, 1, 1, 1, 1]), 2),
+            # 沒有達門檻訊號。
+            ([np.nan] * 6, [1] * 6, np.zeros(6), None),
+            # 所有結果均已確定。
+            ([1] * 6, [1] * 6, np.ones(6), None),
+            # Claude 審查補的反例：未定訊號在前、較晚的訊號很快結束；未結束部位是第一個。
+            ([np.nan, 1, np.nan, np.nan, np.nan, np.nan], [1] * 6, np.ones(6), 0),
+        ]
+        for returns, after, scores, expected in cases:
+            with self.subTest(returns=returns, scores=scores, expected=expected), \
+                 tempfile.TemporaryDirectory() as tmp:
+                output = Path(tmp)
+                with patch.object(fc, "load_forward", return_value=(
+                        config, frame["TIME_DT"].iloc[0], frame, scores)), \
+                     patch("strategy_lab_v1.first_touch", return_value=(
+                         np.array(returns, dtype=float), np.array(after))), \
+                     patch("builtins.print"):
+                    fc.check(output)
+                summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
+                self.assertEqual(
+                    summary["open_position"],
+                    str(frame["TIME_DT"].iloc[expected]) if expected is not None else None,
+                )
+                self.assertIn("一次一單", summary["open_position_semantics"])
+                if expected == 0 and returns[1] == 1:
+                    self.assertEqual(summary["trades_after_open_position"], 1)
+                self.assertNotIn("unresolved_signals", summary)
 
 
 if __name__ == "__main__":
