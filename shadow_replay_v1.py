@@ -175,9 +175,9 @@ def execute(m1, scored, signal, entry_cost=0.0, exits=None, exit_occupies_bar=Fa
     return pd.DataFrame(trades, columns=TRADE_COLUMNS)
 
 
-def replay(frames, model, start, end, entry_cost=0.0):
+def replay(frames, model, start, end, entry_cost=0.0, exit_occupies_bar=True):
     scored = score_bars(frames, model, start, end)
-    trades = execute(frames["M1"], scored, entry_signal(scored), entry_cost)
+    trades = execute(frames["M1"], scored, entry_signal(scored), entry_cost, exit_occupies_bar=exit_occupies_bar)
     return scored[["bar_time", "replay_buy_prob"]], trades
 
 
@@ -251,6 +251,8 @@ def main(argv=None):
     # Live ask spread at the order is ~8.5 points wider than the bar SPREAD field (a minute minimum): use 0.085.
     # Fill-time drift added 0.08 on average but is noise (sd 0.49); 67 matched trades, RESEARCH_SESSION_2026_12_17.md.
     parser.add_argument("--entry-cost", type=float, default=0.0, help="extra price paid per entry, e.g. 0.085")
+    # Before 2026-12-17 the default freed a position at its exit bar's open (look-ahead, ledger O-029/O-032).
+    parser.add_argument("--legacy-exit-minute", action="store_true", help="reproduce pre-2026-12-17 replays only")
     args = parser.parse_args(argv)
     if args.output.exists():
         raise SystemExit(f"Output already exists: {args.output}")
@@ -271,11 +273,12 @@ def main(argv=None):
     model = xgb.XGBClassifier()
     model.load_model(ROOT / gemini.MODEL_FILE)
     model.set_params(device="cpu")
-    scores, trades = replay(frames, model, start, end, args.entry_cost)
+    scores, trades = replay(frames, model, start, end, args.entry_cost, not args.legacy_exit_minute)
     log, opened = load_live(start, end)
     table, summary = compare(scores, trades, log, opened)
     summary = {"window": [str(start), str(end)], "model_file": gemini.MODEL_FILE,
-               "overrides": overrides, "entry_cost": args.entry_cost, **summary}
+               "overrides": overrides, "entry_cost": args.entry_cost,
+               "exit_minute_semantics": "legacy" if args.legacy_exit_minute else "strict", **summary}
 
     args.output.mkdir(parents=True)
     table.to_csv(args.output / "comparison.csv", index=False)

@@ -105,7 +105,8 @@ def main(argv=None):
     parser.add_argument("--start", required=True)
     parser.add_argument("--end", required=True)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--strict-exit-minute", action="store_true", help="T-009: exit minute still holds the position")
+    # strict is the default since 2026-12-17 (ledger O-029/O-032); --legacy-exit-minute reproduces older runs
+    parser.add_argument("--legacy-exit-minute", action="store_true", help="free a position at its exit bar's open")
     args = parser.parse_args(argv)
     if args.output.exists():
         raise SystemExit(f"Output already exists: {args.output}")
@@ -125,7 +126,7 @@ def main(argv=None):
     model.load_model(ROOT / v1.MODEL_FILE)
     model.set_params(device="cpu")
     meta_model, meta_config = v1.load_meta_overlay()
-    scores, trades = replay(v1, model, meta_model, meta_config, frames, start, end, args.strict_exit_minute)
+    scores, trades = replay(v1, model, meta_model, meta_config, frames, start, end, not args.legacy_exit_minute)
 
     live_end = min(end, V1_END)
     log, opened = sr.load_live(start, live_end)
@@ -133,7 +134,7 @@ def main(argv=None):
     table, parity = sr.compare(scores[scores["bar_time"] < live_end], trades[in_live].drop(columns="risk_mult"),
                                log, opened)
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    summary = {"window": [str(start), str(end)], "script_commit": head, "strict_exit_minute": args.strict_exit_minute, "v1_commit": V1_COMMIT,
+    summary = {"window": [str(start), str(end)], "script_commit": head, "strict_exit_minute": not args.legacy_exit_minute, "v1_commit": V1_COMMIT,
                "model_file": v1.MODEL_FILE,
                "v1_settings": {k: getattr(v1, k) for k in ("CONF_THRESHOLD", "TP_ATR_MULT", "SL_ATR_MULT",
                                                            "MAX_HOLD_MINUTES", "MAX_OPEN_POSITIONS",
