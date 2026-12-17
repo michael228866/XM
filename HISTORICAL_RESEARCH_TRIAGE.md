@@ -38,7 +38,8 @@
 | 用同一組 M1 特徵微調 gemini 進場時機 | D | O-028：時機有相對隨機的優勢，但扣成本後為負；成本占比是 5 分鐘尺度（T-020） | — | O-028 的措辭不能延伸到排除所有條件式濾網 |
 | Gen21 舊 cutoff 2026-09-01 仍可當 untouched gate | D（主張失效） | M21、AGENTS §7 | — | — |
 | PPO／commander／candidate（RL） | E | M11 已確認，但還沒綁定到各模型版本 | 尚未查證 | — |
-| S4 證據鏈（09-14～09-19、S4 v2–v4、trade economics、secondary improvement） | E | 第 2c 批進行中 | — | — |
+| S4 證據鏈數字（09-14～09-19、improvement v1–v4、trade economics） | E（原結論多為負期望或 NO_IMPROVEMENT_FOUND） | 第 2c 批（O-037）：M9、M10、M23、M22 可能影響數字；修正後是否改變尚未查證 | 有條件：部分 run 沒保留原始快照 | 任何新的效力主張都需要 |
+| S4 的「certification 證明資料未見」、舊 TARGET 標籤等於通過經濟門檻、事後選出的候選是新 OOS | C／D（主張失效） | O-037、M25 | — | — |
 | rules／ratio／trend_daily／cross_asset 實驗、貴金屬研究 | E | 第 2d 批未開始 | — | — |
 | 12-02 gemini 2,080 組參數搜尋 | E | 來源 OOF 未追溯，程式未被 git 追蹤 | — | — |
 | 09-02 core gate、09-03 S0–S5／C1 | E | 只查過部位釋放與成熟度 | — | — |

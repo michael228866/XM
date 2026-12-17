@@ -37,6 +37,10 @@
 | M19 | 每天先把整天的訊號依分數排序，再取前 K 筆：上午要不要進場，取決於下午才出現的分數（前視） | `gold_generation15_signal_mining.py:674`、`gold_generation16_independent_families.py:610-614`、`gold_generation18_payoff_alignment.py:137` | Gen15 | Codex 合成驗證：加入下午資料後，原本選上的上午被撤掉。Claude 讀碼確認（Gen16 `:610-614` 先依 date、priority 排序，再 `groupby(date).head(K)`） | Gen16／17 直接受影響，Gen18–21 的基準和固定 cohort 繼承此問題；validator 的 execution PASS 沒有檢查這一點 |
 | M20 | ledger 執行器沒有限制出場必須落在評估切片內，`exit_index` 可以超出切片；Gen15 還會把上一個 fold 的紀錄帶進下一個 fold 的 discovery | `gold_generation16_independent_families.py:655-677`、`gold_generation15_signal_mining.py:1130-1187` | Gen15 | Codex 合成驗證（2 列切片寫出 exit_index=3）；Claude 讀碼確認（`:668` 和 `:677` 沒有上界） | 機制已確認，歷史上實際出現幾筆尚未查證 |
 | M21 | Gen21 的 forward protocol 只要檔案存在就直接沿用，沒有確認候選是否已凍結、區間是否已被看過；檔案裡的 cutoff 2026-09-01 已被 AGENTS §7 宣告為污染 | `gold_generation21_new_information.py:620-623`、`gold_generation21_forward_protocol.md:3` | Gen21 | Codex；Claude 讀碼確認 | 「舊 cutoff 目前仍可當 untouched gate」的說法失效 |
+| M22 | S4 內部 fit／calibration／dev 切分用 B0 的樣本內分數（`b0_train < .75`）決定樣本資格，B0 是用整段外層訓練窗擬合；內部 dev／cal 的結果可能透過 B0 影響較早的 fit 樣本 | `gold_s4_secondary_improvement_v2_support.py:112-116`、`gold_s4_v4_label_definitions.py:57-62`；validator `validate_gold_s4_secondary_improvement_v3_run.py:85-103` 沒有檢查 | S4 improvement v1 | Codex 合成驗證（改一筆路由分數，fit 成員就改變）；Claude 讀碼確認 `split()` 直接用 `data['b0_train']` | 內部獨立性的保證失效；候選數字可能受影響；外層 score 沒有證據洩漏 |
+| M23 | broker 伺服器時間被標成 UTC（`offset_hours=0`），再加 8 小時當台灣日界做每日虧損閘門，並用於 UTC 時段分桶 | `gold_s4_secondary_improvement_v2.py:92`、`gold_gemini_execution_semantics_v1.py:418,720-727`、`gold_s4_entry_edge_decomposition_v1_support.py:199-202` | S4 鏈 | Codex 合成反例；Claude 讀碼確認 `:418` 和 `:720-721` | 日界與時段解讀可能受影響；實際 offset、DST、受影響筆數尚未查證。這是對齊錯誤，不是使用未來資訊 |
+| M24 | untouched availability 稽核工具遍歷 repo 讀取文字檔和 CSV，沒有阻擋 protected／frozen／unseen 路徑 | `audit_gold_s4_untouched_availability_v1.py:361-386,609-623` | — | Codex 只用虛構路徑測試；Claude 讀碼確認 `research_text()` 只看副檔名 | **修好之前不得執行此工具。** 過去是否真的讀過受保護資料尚未查證，不能從程式推定 |
+| M25 | S4 研究 gate 在 PF 0.8、Mean-R 為負時仍可標 TARGET／STRONG／INTERESTING，排序先看勝率 | `gold_s4_secondary_improvement_v2_support.py:65-88`；v1、v3、v4 同類 | S4 improvement v1 | Codex 合成反例（PF 0.9、Mean-R −0.05 → TARGET）；Claude 讀碼確認 `:67-68` 的門檻 | 這是結論語義和現行政策（AGENTS §2、§12）不一致，不是前視。舊標籤不能解讀為通過目前的經濟門檻 |
 
 ## 二、受影響研究
 
@@ -57,7 +61,13 @@
 | PPO／commander／candidate 的績效與 checkpoint 選擇 | 尚未查證 | M11 已確認存在，但還沒綁定到各個模型和執行版本 |
 | O-028／O-030／O-031／O-032 | 確認不受影響（限 M1） | 都用嚴格執行器；仍受 M10 的近似影響 |
 | 09-02 core gate、09-03 S0–S5／C1 | 尚未查證整體 | 部位釋放與成熟度檢查已確認安全；有 M9 類的近似 |
-| 09-14～09-19 S4 證據鏈、S4 v2–v4、trade economics | 尚未查證 | 待第二批 |
+| 09-14～09-19 S4 證據鏈、S4 v2–v4、trade economics、entry edge decomposition 的數字與排名 | 可能受影響 | 第 2c 批：M9、M10、M23；內部校準／dev 選門檻的候選另有 M22。原本的結論多為負期望或 NO_IMPROVEMENT_FOUND，修正後是否改變尚未查證 |
+| S4 certification、來源一致、事件鏈 PASS 可證明「資料未見」或「全面沒有前視」 | 已確認失效（只限這項主張） | certification 只證明靜態與合成測試；availability 工具自己承認無法排除人工查看（`audit_gold_s4_untouched_availability_v1.py:665-685`）。沒有證據顯示原報告做過這種擴張主張 |
+| S4 舊研究的 TARGET／STRONG／INTERESTING 等於通過目前的經濟門檻 | 已確認失效（只限這項解讀） | M25 |
+| S4 事後選出的候選（F5、A_NO_LONG_HTF 等）可當新的 untouched OOS | 已確認失效（只限這項主張） | M14 類的重複開發使用；報告本身已標 development |
+| S4 主路徑的 M1、M4、M6、M19 | 確認不受影響（只限所列機制） | S5 執行器以 OPEN 處理 timeout、用 HIGH／LOW、按分鐘計時；09-14 ranking 先查歷史分布再加入當下 batch |
+| S4 各類 infrastructure certification 本身 | 確認不受影響（只限其明示的靜態／合成範圍） | 第 2c 批逐項表 |
+| 09-16～09-18 是否有未登錄的決策或資料查看 | 尚未查證 | 找不到獨立執行紀錄 |
 | E-005～E-008、E-010、E-013 | 確認不受影響（限 S.first_touch 傳播） | 只呼叫統計函式 |
 | E-014／E-015 成本研究 | 確認不受影響（限 M1） | 不使用重播執行器 |
 | 12-02 gemini 2,080 組參數搜尋 | 尚未查證 | 出場結算正確，但來源 OOF 未追溯，程式未被 git 追蹤 |
@@ -76,7 +86,7 @@
 
 ## 三、剩餘待查（第二批）
 
-~~barrier 舊研究與各類 sweep~~（第 2a 批已完成，見 `research_evidence/agent_tasks/T-011_codex_batch2a.md`）、long／short 最佳化、~~Generation 8–21~~（第 2b 批已完成，`research_evidence/agent_tasks/T-011_codex_batch2b.md`）、S4 證據鏈、其他 strategy lab（rules／ratio／trend_daily／cross_asset）、其他 label／reward、貴金屬研究、舊檔與歷史複本。清單與入口行號見 Codex 第一批盤點檔末。
+~~barrier 舊研究與各類 sweep~~（第 2a 批已完成，見 `research_evidence/agent_tasks/T-011_codex_batch2a.md`）、long／short 最佳化、~~Generation 8–21~~（第 2b 批已完成，`research_evidence/agent_tasks/T-011_codex_batch2b.md`）、~~S4 證據鏈~~（第 2c 批已完成，`research_evidence/agent_tasks/T-011_codex_batch2c.md`）、其他 strategy lab（rules／ratio／trend_daily／cross_asset）、其他 label／reward、貴金屬研究、舊檔與歷史複本。清單與入口行號見 Codex 第一批盤點檔末。
 
 ## 四、修正後仍成立的結論（目前）
 
