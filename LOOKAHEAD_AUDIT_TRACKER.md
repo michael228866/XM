@@ -61,7 +61,7 @@
 | E-005～E-008、E-010、E-013 | 確認不受影響（限 S.first_touch 傳播） | 只呼叫統計函式 |
 | E-014／E-015 成本研究 | 確認不受影響（限 M1） | 不使用重播執行器 |
 | 12-02 gemini 2,080 組參數搜尋 | 尚未查證 | 出場結算正確，但來源 OOF 未追溯，程式未被 git 追蹤 |
-| barrier meta overlay：overlay 4325.27、274 筆、PF 1.70（VERSION_LOG.md:31-52） | 可能受影響 | M13、M6、M18；沒有重算（第 2a 批） |
+| barrier meta overlay：overlay 4325.27、274 筆、PF 1.70（VERSION_LOG.md:31-52） | 已確認失效（數字；PENDING_REVIEW） | T-019：V0 原樣重現；只把出場改成盤中高低價（M6），基準 PF 1.606 降到 1.044、overlay 1.703 降到 1.092，額外成本 10 點時基準 1.004。M9、M10、M13、M14 都還沒修，而且都對結果有利 |
 | overlay 規則「有獨立 validation／test 支持」的說法 | 已確認失效（只限獨立性的說法） | M14、M15 |
 | overlay 成本壓力（額外成本 5～12.5 時 PF > 1） | 可能受影響；M5 類的誤稱不適用 | 繼承模型和選參的問題 |
 | high_win_profit 第一名、GOLD axis smoke test 的「兩個獨立區間確認」 | 已確認失效（只限獨立性的說法）；數字本身可能受影響 | M14、M15 |
