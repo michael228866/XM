@@ -22,9 +22,9 @@
 | M4 | timeout 用列數計算，不是分鐘 | `barrier_classifier_strategy.py:571,607`、`strategy_grid_search.py`、RL 環境 | 0e6423d（05-18） | 雙方確認 | v2 改用分鐘制的執行器 |
 | M5 | 「+10 點」壓力測試只比基準多 5 點 | `gold_long_recent_walk_forward.py:218`、`barrier_final_train.py:41` | 8f15e4a | 雙方確認 | v2 明定為基準 +10 點 |
 | M6 | 只用收盤價評估，不看盤中高低；進場要求訊號改變，和實盤不同 | `gold_short_rule_research.py:48-58`、`barrier_classifier_strategy.py:496` | 8f15e4a／0e6423d | Claude 讀碼確認 | v2 改用實盤規則的執行器 |
-| M7 | validation 和 test 交界沒有 purge：validation 最後 hold 根內進場的交易，結果在 test 期間才揭曉，卻拿來選門檻 | `strategy_lab_v1.py:95-110`（H1 C、combo、LSTM 共用） | c78f0c1（11-11） | Claude 讀碼確認 | T-014 量化對 H1 C 選擇的影響 |
+| M7 | validation 和 test 交界沒有 purge：validation 最後 hold 根內進場的交易，結果在 test 期間才揭曉，卻拿來選門檻 | `strategy_lab_v1.py:95-110`（H1 C、combo、LSTM 共用） | c78f0c1（11-11） | Claude 讀碼確認 | T-014：對 H1 C 的選擇沒有影響（O-033，Codex 已審查）；其他策略待查 |
 | M8 | `trade()` 先篩掉結果未定的交易，再判斷持倉；結果未定的部位之後的交易仍被計入 | `strategy_lab_v1.py:76` | c78f0c1 | Claude 讀碼確認；T-003 已加診斷 | 待量化 H1 C 前推 headline（目前只有診斷欄位） |
-| M9 | 跳空穿過 SL 時仍按 SL 價成交（−1R），對策略有利 | `strategy_lab_v1.py:62`；S5／C1 也類似 | c78f0c1 | E-012 快照已自行揭露 | 待量化 |
+| M9 | 跳空穿過 SL 時仍按 SL 價成交（−1R），對策略有利 | `strategy_lab_v1.py:62`；S5／C1 也類似 | c78f0c1 | E-012 快照已自行揭露 | T-015：對 H1 C 影響小（O-034，Codex 已審查）；E-012 等待查 |
 | M10 | 把 bar SPREAD（該分鐘最小點差）當成開盤時的點差 | R、S 共用 | — | O-020 已記錄 | 已用 +0.085 近似，沒有重建 tick 點差 |
 | M11 | RL：剛開倉就把進場前的漲跌計入 reward；訓練切片尾端沒有 purge 90 列 | `drl_trading_v2.py:301-313`、`:268` | 0e6423d | Claude 讀碼確認第一點；purge 待覆核 | 標記；RL 績效尚未逐一綁定 |
 | M12 | 月配對隨機對照沒有套用部位占用 | `research_eval_v1.py:60-63` | e455ca2（11-11） | 待覆核 | 標記 |
@@ -38,7 +38,7 @@
 | 「舊語義必然高估」 | 已確認失效 | O-032 是反例 |
 | 正式模型 288 組選模、15 筆 test、成本壓力驗收 | 可能受影響 | M2–M6；T-013 v2 會在使用者啟動後提供修正後的對照 |
 | 原報告「相對基準再加 10 點成本」的說法 | 已確認失效 | M5 |
-| H1 C 開發期門檻選擇與 +0.161R | 確認不受影響（限 M7、M9，待 Codex 審查）；可能受影響（M10） | T-014：重現原報告後做 purge，四個候選完全相同；T-015：160 筆 SL 中 2 筆跳空，平均 R 差 −0.0008 |
+| H1 C 開發期門檻選擇與 +0.161R | 確認不受影響（限 M7、M9；Codex 已審查）；可能受影響（M10） | T-014（O-033）：重現原報告後做 purge，四個候選的彙總完全相同；只比了彙總，沒有逐筆比對。T-015（O-034）：160 筆 SL 中 2 筆跳空，都是週末跳空，平均 R 差 −0.0008 |
 | M1 S1–S4、combo stacked、LSTM 的門檻與排名 | 可能受影響 | M7 |
 | H1 C 前推 O-023／O-024 的 headline | 確認不受影響（限 M8，資料到 2026-12-17 07:00） | 前推檢查 `forward_reports/20261217_153902_h1_C_forward`：open_position=null、trades_after_open_position=0；43 筆 −0.163R 和先前相同 |
 | T-001／O-025 | 確認不受影響（限 M1、M8） | 主要進場集合都有完整的持有窗 |
