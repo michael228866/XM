@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 128；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 129；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -54,6 +54,8 @@
   證據：forward_reports/20261216_225554_replay_current_sep_dec/comparison.csv、summary.json；forward_reports/20261217_125452_t005_gemini_shift_null_v22/summary.json（semantics_change）；shadow_replay_v1.py execute 的 exit_occupies_bar；research_evidence/agent_tasks/T-005_codex_round2.md 第 3–5 點
 - **O-030** T-008（Claude 主導，Codex 審查事前宣告與結果）：期間 2026-09-01～12-12，實盤模型 gold_long_recent_candidate_xgb.json，比較兩種對齊：A 是實盤現行，B 是訓練的對齊。抽樣 300 列，B 的特徵和訓練程式算出的相符（取整到 6 位；缺口和邊界沒有分層驗證）。事前規則判定『實質不一致』：有訊號的 bar 中，39.7% 決策不同；交易集合 Jaccard 0.076。事後診斷：在連續分鐘上，B(t) 的分數約等於前一分鐘的 A（相關 0.999），所以訓練對齊大致等於『實盤的決策晚一分鐘執行』；但在高階時框換棒時（整點相關 0.964）以及交易路徑上並不等價。逐 bar 差異大，主因是訊號每分鐘都在閃動。期間平均 R：A −0.045、B −0.075，但誰比較好會隨月份翻轉，不能據此判定錯位造成實盤經濟損失，也不能說沒有損失。重訓時，要把特徵截止時間、高階時框收盤可用時間、標籤進場價、執行時點四者統一定義，不只是拿掉一個 shift。不授權修改正式模型。  
   證據：forward_reports/20261217_125452_t008_feature_lag/summary.json；AGENT_TASKS.md T-008 事前宣告、修正、結果與審查；research_evidence/agent_tasks/T-008_codex_round1.md；feature_lag_check_v1.py（commit 096b086）
+- **O-031** T-010（Claude 主導，Codex 審查；固定既有出場的成本加回診斷）：gemini 目前規則，嚴格語義，額外成本 0.085，2026-09～12 共 214 筆，淨 R −0.0446。每筆模型成本 0.058R，其中點差 0.044R、額外成本 0.015R。在出場固定的前提下把成本加回，平均 R 為 +0.0136，95% 區間 [−0.108, +0.135]（t 分布；按交易日群聚修正後為 [−0.119, +0.146]），判『無法區分』。成本前期望是正是負無法分辨；這個分析也不代表完全零成本策略的表現，不能把虧損歸因到候選池、時機或報酬結構。實務含意只有一點：要在目前的點差下轉正，平均毛 R 必須高於約 0.06R／筆，而現有資料無法證明這組訊號做得到。  
+  證據：forward_reports/20261217_125452_t008_feature_lag/trades_A.csv；AGENT_TASKS.md T-010 事前宣告、結果與審查；research_evidence/agent_tasks/T-010_codex_round1.md
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
