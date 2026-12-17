@@ -890,3 +890,22 @@ Therefore current research should prioritize narrowly defined quality-preserving
 * large feature sweeps.
 
 Do not assume this conclusion remains permanently true; update it when sufficient new production evidence shows otherwise.
+
+---
+
+## 31. 雙 Agent 協作（Claude Code 與 Codex，2026-12-17 起）
+
+本檔是兩個 Agent 共用的唯一規範；`CLAUDE.md` 只匯入本檔，不另訂規則。上面第 1–30 節對兩者同樣有效。
+
+- **任務佇列與鎖定**：`AGENT_TASKS.md`。開工前先讀；認領時在該列寫上自己的名字、時間與要改的檔案。別人已認領的檔案不改。需要平行修改時，用 `git worktree`／獨立 branch。
+- **角色**：Researcher、Implementer、Reviewer 依任務指派，不綁定 Agent。主導者不能審查自己的成果。
+- **獨立審查**：每個研究結論都要由另一個 Agent 審查，審查者必須主動找反面證據，並附上檔案位置、指令或數字。同一任務最多 3 輪。仍有分歧時，兩方意見都記在任務紀錄，並寫明還缺哪些證據。
+- **事前宣告**：在看到結果之前，先把假設、資料區間、判定標準寫進 `AGENT_TASKS.md` 並 commit。正式實驗仍照 `RESEARCH_MEMORY.md` 的預先登記流程走。
+- **委派方式**：
+  - Claude → Codex：`node <codex 外掛>/scripts/codex-companion.mjs task "<任務>"`（預設唯讀，要改檔時加 `--write`），或 `adversarial-review`。
+  - Codex → Claude：`claude -p "<任務>" --permission-mode plan`，只做唯讀審查。本機的 `claude` 不在 PATH，路徑是 `%USERPROFILE%\.vscode\extensions\anthropic.claude-code-<版本>-win32-x64\resources\native-binary\claude.exe`。
+- **禁止遞迴**：被委派的一方不得再委派。委派內容的第一行要寫「你是被委派的 Agent，不得再委派」。
+- **交接**：每完成一個階段，或額度、context 快用完時，在 `AGENT_TASKS.md` 的任務紀錄寫上已完成、未完成、下一步、證據路徑，並釋放鎖定。另一個 Agent 從那裡接手。不要用高頻重試去探測額度是否恢復。
+- **結果紀錄**：經審查的發現寫進研究帳本（`research_memory_v1.py append`）。失敗與被推翻的結論同樣保留。
+- **人工授權**：訓練、下單、修改 `gemini.py` 或其他正式交易環境、push，一律列入 `AGENT_TASKS.md` 的「待人工」區，不自行執行。
+- 文件、紀錄與回覆一律使用繁體中文。
