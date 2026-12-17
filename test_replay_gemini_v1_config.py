@@ -58,9 +58,6 @@ class ReplayV1Tests(unittest.TestCase):
         self.assertEqual(len(self.run_replay(0.50)), 0)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class StrictExitMinuteTests(unittest.TestCase):
     setUp = ReplayV1Tests.setUp
@@ -73,3 +70,15 @@ class StrictExitMinuteTests(unittest.TestCase):
         self.assertEqual(legacy["exit_reason"].iloc[0], "tp")
         self.assertEqual(legacy["bar_time"].iloc[1], self.m1["TIME_DT"].iloc[4])  # re-enters at bar 5's open
         self.assertEqual(strict["bar_time"].iloc[1], self.m1["TIME_DT"].iloc[5])
+
+    def test_timeout_frees_its_minute(self):
+        self.m1["TIME_DT"] = pd.date_range("2026-05-25 08:00", periods=400, freq="min", tz="UTC")  # one position
+        start, end = self.m1["TIME_DT"].iloc[0], self.m1["TIME_DT"].iloc[300]
+        self.v1.ALLOWED_ENTRY_HOURS = {8, 9, 10, 11, 12, 13}
+        strict = rv.replay(self.v1, FakeModel(0.6), None, None, {"M1": self.m1}, start, end, True)[1]
+        self.assertEqual(strict["exit_reason"].iloc[0], "timeout")  # flat prices: 180 min hold, exits at bar 181's open
+        self.assertEqual(strict["bar_time"].iloc[1], self.m1["TIME_DT"].iloc[180])  # decides at that open, enters
+
+
+if __name__ == "__main__":
+    unittest.main()

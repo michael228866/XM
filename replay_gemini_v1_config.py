@@ -63,7 +63,7 @@ def replay(v1, model, meta_model, meta_config, frames, start, end, exit_occupies
         probs = model.predict_proba(feat)[0]
         buy, sell = float(probs[1]), float(probs[2])
         scores.append({"bar_time": bar_time, "replay_buy_prob": buy})
-        open_exits = [t for t in open_exits if (t >= now if exit_occupies_bar else t > now)]
+        open_exits = [(t, held) for t, held in open_exits if (t >= now if held else t > now)]
         rsi = float(feat["M1_RSI"].iloc[0])
         early = bar_time < V1_TP_SWITCH
         # Mirrors is_valid in the old live_trading_loop. shortcut: no daily loss guard or lot-minimum skip.
@@ -82,7 +82,8 @@ def replay(v1, model, meta_model, meta_config, frames, start, end, exit_occupies
         trade = sr.simulate_exit(m1.iloc[i + 1:], entry, sl, tp)
         trades.append({"bar_time": bar_time, "buy_prob": buy, "entry_price": entry, "sl_distance": sl,
                        "tp_distance": tp, "spread_points": spread, "risk_mult": risk_mult, **trade})
-        open_exits.append(trade["exit_time"])
+        # timeout fills at the exit bar's open (known then); TP/SL fill inside that minute
+        open_exits.append((trade["exit_time"], exit_occupies_bar and trade["exit_reason"] != "timeout"))
     trades = pd.DataFrame(trades, columns=sr.TRADE_COLUMNS + ["risk_mult"])
     return pd.DataFrame(scores, columns=["bar_time", "replay_buy_prob"]), trades
 

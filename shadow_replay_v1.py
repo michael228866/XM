@@ -138,15 +138,16 @@ def execute(m1, scored, signal, entry_cost=0.0, exits=None, exit_occupies_bar=Fa
     shortcut: no daily loss guard or lot-minimum skip; matters only on loss streaks or tiny balances.
     exits: optional dict cache {m1 index: simulate_exit result} shared across calls with the same entry_cost.
     exit_occupies_bar: exit_time is the exit bar's open, but the TP/SL fill happens somewhere inside that minute,
-    so live still sees the position at that open; True blocks re-entry there (T-005, Codex review). False keeps
+    so live still sees the position at that open; True blocks re-entry there (T-005, Codex review). A timeout fills at
+    that open and is closed before entry checks, so it frees the minute either way (T-009, Codex review). False keeps
     the earlier replays reproducible.
     entry_cost (price) also counts toward the spread limit, as a wider real spread would."""
     trades = []
     busy_until = last_loss_exit = None
+    busy_inclusive = False
     for row in scored[signal].itertuples(index=False):
         decision_time = row.bar_time + pd.Timedelta(minutes=1)
-        if busy_until is not None and (decision_time <= busy_until if exit_occupies_bar
-                                       else decision_time < busy_until):
+        if busy_until is not None and (decision_time <= busy_until if busy_inclusive else decision_time < busy_until):
             continue
         if (last_loss_exit is not None and decision_time - last_loss_exit
                 < pd.Timedelta(minutes=gemini.LOSS_COOLDOWN_MINUTES)):
@@ -169,6 +170,7 @@ def execute(m1, scored, signal, entry_cost=0.0, exits=None, exit_occupies_bar=Fa
                        "sl_distance": sl_distance, "tp_distance": tp_distance,
                        "spread_points": spread_points, **trade})
         busy_until = trade["exit_time"]
+        busy_inclusive = exit_occupies_bar and trade["exit_reason"] != "timeout"
         last_loss_exit = trade["exit_time"] if trade["r"] < 0 else None
     return pd.DataFrame(trades, columns=TRADE_COLUMNS)
 

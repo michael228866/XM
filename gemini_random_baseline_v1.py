@@ -35,27 +35,30 @@ class FastExecutor:
         self.decision = (self.scored["bar_time"] + pd.Timedelta(minutes=1)).dt.as_unit("ns").astype("int64").to_numpy()
         n = len(self.scored)
         self.exit_ns, self.r, self.ok = np.full(n, -1, np.int64), np.full(n, np.nan), np.zeros(n, bool)
+        self.timeout = np.zeros(n, bool)  # a timeout fills at the exit bar's open, so that minute is free again
         for j in range(n):  # one-row execute = this bar's own entry, spread gate and exit
             t = sr.execute(m1, self.scored.iloc[[j]], np.array([True]), entry_cost)
             if len(t):
                 self.ok[j], self.exit_ns[j], self.r[j] = True, pd.Timestamp(t["exit_time"].iloc[0]).value, t["r"].iloc[0]
+                self.timeout[j] = t["exit_reason"].iloc[0] == "timeout"
         if np.isnan(self.r[self.ok]).any():
             raise SystemExit("a candidate has no resolved exit (data_end); the 1-day exit margin is not enough")
 
     def run(self, signal_idx):
         busy = last_loss = None
+        inclusive = True
         taken = []
         cool = gemini.LOSS_COOLDOWN_MINUTES * NS_MIN
         for j in signal_idx:
             d = self.decision[j]
-            if busy is not None and d <= busy:
+            if busy is not None and (d <= busy if inclusive else d < busy):
                 continue
             if last_loss is not None and d - last_loss < cool:
                 continue
             if not self.ok[j]:
                 continue
             taken.append(j)
-            busy = self.exit_ns[j]
+            busy, inclusive = self.exit_ns[j], not self.timeout[j]
             last_loss = busy if self.r[j] < 0 else None
         return np.array(taken, int)
 

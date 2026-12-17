@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 129；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 130；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -56,6 +56,8 @@
   證據：forward_reports/20261217_125452_t008_feature_lag/summary.json；AGENT_TASKS.md T-008 事前宣告、修正、結果與審查；research_evidence/agent_tasks/T-008_codex_round1.md；feature_lag_check_v1.py（commit 096b086）
 - **O-031** T-010（Claude 主導，Codex 審查；固定既有出場的成本加回診斷）：gemini 目前規則，嚴格語義，額外成本 0.085，2026-09～12 共 214 筆，淨 R −0.0446。每筆模型成本 0.058R，其中點差 0.044R、額外成本 0.015R。在出場固定的前提下把成本加回，平均 R 為 +0.0136，95% 區間 [−0.108, +0.135]（t 分布；按交易日群聚修正後為 [−0.119, +0.146]），判『無法區分』。成本前期望是正是負無法分辨；這個分析也不代表完全零成本策略的表現，不能把虧損歸因到候選池、時機或報酬結構。實務含意只有一點：要在目前的點差下轉正，平均毛 R 必須高於約 0.06R／筆，而現有資料無法證明這組訊號做得到。  
   證據：forward_reports/20261217_125452_t008_feature_lag/trades_A.csv；AGENT_TASKS.md T-010 事前宣告、結果與審查；research_evidence/agent_tasks/T-010_codex_round1.md
+- **O-032** T-009（Claude 主導，Codex 審查；修正 O-029 的範圍）：v1 設定（git 152b05a）的重播，改用嚴格語義（出場那一分鐘仍算持倉；timeout 例外）重跑 2026-05-18～12-12，未加額外成本。v1 實盤期 248 筆 +0.122R（舊語義 269 筆 +0.107R）；after_v1 289 筆 +0.020R，PF 1.05（舊語義 309 筆 +0.007R）；嚴格語義 9 月為 −0.397R。修正後 v1 的 R 反而略高，和 gemini 目前規則的方向相反。所以舊語義的前視偏誤方向取決於規則和執行路徑，不能把舊語義結果一概當作高估或上界；O-029 中應撤回的是『必然高估』，『可能高估』仍成立。依事前規則，只記為『修正後 v1 重播為正』，不據此建議退回 v1：區間已檢視過、沒有加 0.085 的點差差距、分段不穩定，而且重播和實盤的交易集合落差很大（成對 47 筆：重播 +0.012R，實盤 +0.050R），執行對齊尚未證明。順帶修正：嚴格語義原本也擋掉 timeout 出場的那一分鐘，現已改為在開盤釋放；已提交的數字不受影響。  
+  證據：forward_reports/20261217_130439_t009_replay_v1_strict/summary.json；forward_reports/20261216_225554_replay_v1_config/trades.csv；AGENT_TASKS.md T-009 事前宣告、結果與審查；research_evidence/agent_tasks/T-009_codex_round1.md
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 

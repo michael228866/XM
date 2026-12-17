@@ -89,6 +89,14 @@ class ExecuteBoundaryTests(unittest.TestCase):
         self.assertEqual(len(legacy), 2)
         self.assertEqual(len(strict), 1)
 
+    def test_timeout_frees_its_minute(self):
+        m1 = self.market()
+        m1.loc[91, "OPEN"] = 100.5  # entry 100.2 at bar 1; 90-min timeout at bar 91's open, a win, so no cooldown
+        strict = self.run_exec(m1, [0, 90], exit_occupies_bar=True)
+        self.assertEqual(strict["exit_reason"].tolist()[0], "timeout")
+        self.assertGreater(strict["r"].iloc[0], 0)
+        self.assertEqual(len(strict), 2)  # decides at bar 91's open, after the timeout filled there
+
     def test_loss_cooldown_edge(self):
         m1 = self.market(lows={5: 98.0})  # SL exit, exit_time = bar 5
         blocked = self.run_exec(m1, [0, 18], exit_occupies_bar=True)  # decision bar 19: 14 min after
