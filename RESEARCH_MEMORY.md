@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 139；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 140；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -76,6 +76,8 @@
   證據：T-017：risk_sensitivity_v1.py v1.1、forward_reports/20261217_risk_sensitivity_v11/；Codex 審查同上
 - **O-041** 其他實驗程式與貴金屬研究的前視稽核：新增 M26（貴金屬標籤先在完整序列建立，訓練切片沒有 purge）、M27（共享模型各商品按列數比例切分，沒有共同時間 cutoff）、M28（共享模型合併商品後才計算向後看的樣本權重）、M29（各 fold PF 等權平均，不能當 pooled PF）、M30（news straddle 用事件後點差決定事件前掛單）、M31（four-metal 紙上前推的進場價與點差時點不一致）。貴金屬候選、各實驗程式與舊 long／short 研究的數字都可能受影響，修正後是否改變尚未查證；平均 fold PF 當 pooled PF、歷史末 fold 當紙上 holdout、研究角色字串當驗證通過，這三種解讀已失效。  
   證據：T-011 第 2d 批：research_evidence/agent_tasks/T-011_codex_batch2d.md（Codex 稽核）＋ LOOKAHEAD_AUDIT_TRACKER.md M26–M31（Claude 讀碼覆核）
+- **O-042** H-012 成本校準（只估成本，沒有計算事件後價格）：MT5 GOLD# tick 2023-08-04 至 2026-09-01（1.98 億筆），bar SPREAD 等於該分鐘 tick 最小點差 99.81%，CSV 與 MT5 重疊期 SPREAD／OPEN 100% 相同。下一分鐘第一筆報價 ÷ 同分鐘 bar 欄位的平均成本比：一般分鐘 1.204 [1.198, 1.210]；急動（|C−O| > 3 ATR，60 分鐘去重，排除跳空）1.346 [1.324, 1.371]，逐筆 p90 1.67；低流動時段（伺服器 23、0、1 時）急動進場 1.450 [1.374, 1.532]，逐筆 p90 2.06；出場若用「≥ 目標的第一根」並跨每日休市，+60 分鐘 1.88 [1.73, 2.06]，逐筆 p90 3.87。倍數隨急動程度單調上升（≥ 6 ATR 為 1.93），2024、2025 年穩定（1.374／1.373）。依事前規則，D-020 的 1.21 在急動環境下低估；這只限定為『事件下一分鐘報價 ÷ bar 欄位』，不否定 D-020 整套成本模型。低流動小時（tick 數 ≤ 全時段中位數 50%，2018–2025 每年成立）為 23、0、1 時；依點差缺失規則，開發期起點為 2018-11。近期倍數用到 2018–2022 只是估計成本情境，實際倍數能否移轉未驗證。H-012 草稿 v3 的證據範圍修改待使用者核准。  
+  證據：T-024 v1.1（h012_cost_calibration_v1.py；forward_reports/20261217_t024_h012_cost/result.json；Codex 2 輪審查 research_evidence/agent_tasks/T-024_codex_round1.md、review_r2_T024_T026.md，第 2 輪 PASS）
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
