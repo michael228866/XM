@@ -29,6 +29,10 @@ class ShadowReplayTests(unittest.TestCase):
         self.assertEqual(bars("GOLD#", replay.TIMEFRAMES["H1"], 80)["OPEN"].tolist(), [1])
         bars.now = pd.Timestamp("2026-10-01 10:30", tz="UTC")
         self.assertIsNone(bars("GOLD#", replay.TIMEFRAMES["H1"], 80))
+        # training alignment (T-008): the H1 bar closing exactly at the clock is one minute too new; M1 unaffected
+        bars.now, bars.htf_lag = pd.Timestamp("2026-10-01 12:00", tz="UTC"), pd.Timedelta(minutes=1)
+        self.assertEqual(bars("GOLD#", replay.TIMEFRAMES["M1"], 400)["OPEN"].tolist(), [1, 2])
+        self.assertEqual(bars("GOLD#", replay.TIMEFRAMES["H1"], 80)["OPEN"].tolist(), [1])
 
     def test_exit_rules(self):
         times = pd.date_range("2026-10-01 10:00", periods=100, freq="min", tz="UTC")

@@ -48,10 +48,12 @@ class ClosedBars:
             for name, df in frames.items()
         }
         self.now = None
+        self.htf_lag = pd.Timedelta(0)  # extra delay for non-M1 bars only (T-008 training alignment)
 
     def __call__(self, symbol, timeframe, count, start_pos=1):
         df, close_times = self.frames[timeframe]
-        end = int(np.searchsorted(close_times, epoch_seconds(self.now), side="right"))
+        now = self.now if timeframe == mt5.TIMEFRAME_M1 else self.now - self.htf_lag
+        end = int(np.searchsorted(close_times, epoch_seconds(now), side="right"))
         if end == 0:
             return None
         return df.iloc[max(0, end - count):end].reset_index(drop=True)
@@ -96,8 +98,11 @@ def load_frames(start, end, exit_margin_days=1):
 
 def score_bars(frames, model, start, end, feature_lag=0):
     """Every bar gemini would score live (its hours and weekdays, features ready, a next bar to enter on).
-    feature_lag=1 scores bar i with the bars closed one minute earlier, as the training frame's shift(1) did (T-008)."""
+    feature_lag=1 reproduces the training frame (gold_recent_walk_forward.build_feature_frame): M1 bars closed by bar i's
+    open, higher-timeframe bars closed by one minute before that (HTF shift, merge on M1 open, then whole-row shift).
+    Entry stays at bar i+1's open either way (T-008)."""
     bars = ClosedBars(frames)
+    bars.htf_lag = pd.Timedelta(minutes=feature_lag)
     gemini.get_mt5_data = bars
     m1 = frames["M1"]
     times = m1["TIME_DT"]

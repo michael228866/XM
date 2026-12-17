@@ -1,6 +1,6 @@
 """T-008: how much does the training frame's one-bar feature lag change gemini's live decisions and trades?
 
-A = live (features through bar i), B = training-aligned (features through bar i-1); both enter at bar i+1's open.
+A = live (features through bar i), B = training-aligned (M1 through bar i-1, higher timeframes one minute staler); both enter at bar i+1's open.
 Descriptive only: the pre-declared verdict (AGENT_TASKS.md, T-008) uses decision disagreement and trade overlap,
 never which variant earns more.
 
@@ -26,6 +26,8 @@ MIN_DISAGREEMENT, MIN_JACCARD = 0.10, 0.70  # pre-declared
 
 def compare(a, b, ta, tb):
     """a, b: scored frames (same bars by i); ta, tb: their executed trades."""
+    if not a["i"].equals(b["i"]):  # a bar scored on one side only would silently drop out of every comparison
+        raise SystemExit(f"A and B scored different bars: {len(set(a['i']) ^ set(b['i']))} differ")
     both = a.merge(b, on="i", suffixes=("_a", "_b"))
     da, db = sr.entry_signal(a), sr.entry_signal(b)
     sig = pd.DataFrame({"i": a["i"], "sa": da}).merge(pd.DataFrame({"i": b["i"], "sb": db}), on="i")
@@ -41,12 +43,51 @@ def compare(a, b, ta, tb):
         "decision_disagreement_all_bars": float((sig["sa"] != sig["sb"]).mean()),
         "trades": {"A": sr.stats(ta["r"]), "B": sr.stats(tb["r"])},
         "trade_jaccard": len(ka & kb) / len(union) if union else 1.0,
-        "shared_trades_r": sr.stats(ta[ta["bar_time"].isin(kb)]["r"]),
+        # same entry bar can still exit differently: B's stale ATR sets other TP/SL distances
+        "shared_A_r": sr.stats(ta[ta["bar_time"].isin(kb)]["r"]),
+        "shared_B_r": sr.stats(tb[tb["bar_time"].isin(ka)]["r"]),
+        "shared_paired_r_diff_B_minus_A": sr.stats(
+            ta[["bar_time", "r"]].merge(tb[["bar_time", "r"]], on="bar_time").eval("r_y - r_x")),
         "only_A_r": sr.stats(ta[~ta["bar_time"].isin(kb)]["r"]),
         "only_B_r": sr.stats(tb[~tb["bar_time"].isin(ka)]["r"]),
     }
-    out["verdict"] = ("實質不一致" if out["decision_disagreement"] >= MIN_DISAGREEMENT
+    out["verdict"] = ("證據不足（沒有訊號或交易）" if not union or not (sig["sa"] | sig["sb"]).any() else
+                      "實質不一致" if out["decision_disagreement"] >= MIN_DISAGREEMENT
                       or out["trade_jaccard"] < MIN_JACCARD else "影響小")
+    return out
+
+
+def training_alignment(frames, start, end, sample=300, seed=20261217):
+    """Precondition: B's live-path features must equal the training frame's row for the same bar; A's should not.
+    Builds the training frame with gold_recent_walk_forward's own code fed from the same MT5 bars."""
+    import gold_recent_walk_forward as gwf
+
+    def copy_rates(timeframe, s, e):
+        df = frames[timeframe].rename(columns={"TICK_VOLUME": "TICKVOL", "REAL_VOLUME": "VOL"})
+        naive = df["TIME_DT"].dt.tz_localize(None)
+        return df.assign(TIME_DT=naive)[(naive >= s) & (naive <= e)].reset_index(drop=True)
+
+    gwf.copy_rates = copy_rates
+    train, features = gwf.build_feature_frame(start.tz_localize(None).to_pydatetime(),
+                                              end.tz_localize(None).to_pydatetime())
+    train = train.set_index("TIME_DT")
+    bars = sr.ClosedBars(frames)
+    gemini.get_mt5_data = bars
+    rng = np.random.default_rng(seed)
+    times = train.index[rng.choice(len(train), min(sample, len(train)), replace=False)]
+    out = {}
+    for name, lag in (("A_live", 0), ("B_training", 1)):
+        bars.htf_lag = pd.Timedelta(minutes=lag)
+        diffs = []
+        for t in times:
+            bars.now = pd.Timestamp(t, tz="UTC") + pd.Timedelta(minutes=1 - lag)
+            pack = gemini.get_current_features()
+            if pack is not None:
+                diffs.append((pack[0][features].iloc[0].to_numpy(float) - train.loc[t, features].to_numpy(float)))
+        d = np.abs(np.array(diffs))
+        out[name] = {"rows": len(d), "max_abs_diff": dict(zip(features, np.round(d.max(axis=0), 6).tolist())),
+                     "rows_all_trends_equal": float((d[:, [f.endswith("_TREND") for f in features]] == 0)
+                                                    .all(axis=1).mean())}
     return out
 
 
@@ -69,6 +110,7 @@ def main(argv=None):
     model.load_model(sr.ROOT / gemini.MODEL_FILE)
     model.set_params(device="cpu")
     m1 = frames["M1"]
+    alignment = training_alignment(frames, start, end)
     a = sr.score_bars(frames, model, start, end)
     b = sr.score_bars(frames, model, start, end, feature_lag=1)
     ta = sr.execute(m1, a, sr.entry_signal(a), entry_cost=ENTRY_COST, exit_occupies_bar=True)
@@ -79,7 +121,7 @@ def main(argv=None):
     summary = {"task": "T-008", "window": [str(start), str(end)], "entry_cost": ENTRY_COST,
                "script_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=sr.ROOT, capture_output=True,
                                                text=True).stdout.strip(), "model_file": gemini.MODEL_FILE,
-               **compare(a, b, ta, tb)}
+               "training_alignment": alignment, **compare(a, b, ta, tb)}
     (args.output / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False, default=str),
                                               encoding="utf-8")
     print(json.dumps(summary, indent=2, ensure_ascii=False, default=str))
