@@ -94,7 +94,7 @@ def load_frames(start, end):
     return frames
 
 
-def replay(frames, model, start, end):
+def replay(frames, model, start, end, entry_cost=0.0):
     bars = ClosedBars(frames)
     gemini.get_mt5_data = bars
     m1 = frames["M1"]
@@ -133,7 +133,7 @@ def replay(frames, model, start, end):
         spread_points = float(entry_bar["SPREAD"])
         if spread_points > gemini.get_spread_limit_points(tp_distance):
             continue
-        entry = entry_bar["OPEN"] + spread_points * gemini.PRICE_PER_POINT  # buy at ask
+        entry = entry_bar["OPEN"] + spread_points * gemini.PRICE_PER_POINT + entry_cost  # buy at ask
         trade = simulate_exit(m1.iloc[i + 1:], entry, sl_distance, tp_distance)
         trades.append({"bar_time": bar_time, "buy_prob": buy_prob, "entry_price": entry,
                        "sl_distance": sl_distance, "tp_distance": tp_distance,
@@ -210,6 +210,9 @@ def main(argv=None):
     parser.add_argument("--sl-atr", type=float, help="override gemini.SL_ATR_MULT")
     parser.add_argument("--max-hold", type=int, help="override gemini.MAX_HOLD_MINUTES")
     parser.add_argument("--threshold", type=float, help="override gemini.CONF_THRESHOLD")
+    # Live fills averaged 0.17 above replay entry (wider spread than the bar field + drift before the order),
+    # 67 matched trades Sep-Dec 2026, RESEARCH_SESSION_2026_12_17.md.
+    parser.add_argument("--entry-cost", type=float, default=0.0, help="extra price paid per entry, e.g. 0.17")
     args = parser.parse_args(argv)
     if args.output.exists():
         raise SystemExit(f"Output already exists: {args.output}")
@@ -230,11 +233,11 @@ def main(argv=None):
     model = xgb.XGBClassifier()
     model.load_model(ROOT / gemini.MODEL_FILE)
     model.set_params(device="cpu")
-    scores, trades = replay(frames, model, start, end)
+    scores, trades = replay(frames, model, start, end, args.entry_cost)
     log, opened = load_live(start, end)
     table, summary = compare(scores, trades, log, opened)
     summary = {"window": [str(start), str(end)], "model_file": gemini.MODEL_FILE,
-               "overrides": overrides, **summary}
+               "overrides": overrides, "entry_cost": args.entry_cost, **summary}
 
     args.output.mkdir(parents=True)
     table.to_csv(args.output / "comparison.csv", index=False)
