@@ -371,6 +371,9 @@ def simulate_barrier(
     replaces the fixed SPREAD_POINTS. Both default None = original behaviour (T-022)."""
     if opens is not None and highs is None:
         raise ValueError("opens needs highs and lows")
+    for name, values in (("opens", opens), ("spread_points_values", spread_points_values)):
+        if values is not None and len(values) != len(prices):
+            raise ValueError(f"{name} must have the same length as prices")
     if (highs is None) != (lows is None):
         raise ValueError("highs and lows must be provided together")
     use_intrabar_exits = highs is not None
