@@ -28,7 +28,8 @@ from drl_trading_v2 import BASE_FEATURES, add_indicators
 
 BASE_ENTRY_COST = 0.085  # price; bar SPREAD is the minute's minimum tick spread (O-020/O-021)
 STRESS_EXTRA = 0.10  # +10 points over base
-RISK = 0.028  # FINAL_PARAMS risk_per_trade, only to express R as the old gate's PnL/DD percentages
+RISK = 0.014  # gold_long_recent_walk_forward.make_params risk_per_trade; only to express R as PnL/DD percentages
+MIN_PARITY_ROWS = {"hour_end": 20, "day_end": 5, "after_gap": 5, "week_end": 1, "month_end": 1, "any": 20}
 TREND_MIN_BARS = 25  # gemini.get_trend returns None below this
 
 
@@ -65,18 +66,24 @@ def build_feature_frame_v2(m1, higher):
 def live_parity(frame, features, m1, higher, rows, tol=1e-6):
     """Precondition: for the given row positions, the frame must equal gemini's live feature path."""
     bars = sr.ClosedBars({"M1": m1, **higher})
+    original = gemini.get_mt5_data
     gemini.get_mt5_data = bars
-    worst, missing = 0.0, 0
-    for r in rows:
-        bars.now = frame["DECISION_DT"].iloc[r]
-        pack = gemini.get_current_features()
-        if pack is None:
-            missing += 1
-            continue
-        live = pack[0][features].iloc[0].to_numpy(float)
-        trained = frame[features].iloc[r].to_numpy(float)
-        worst = max(worst, float(np.nanmax(np.abs(live - trained))))
-    return {"rows": len(rows), "live_missing": missing, "max_abs_diff": worst, "pass": worst <= tol}
+    worst, missing, compared = 0.0, 0, 0
+    try:
+        for r in rows:
+            bars.now = frame["DECISION_DT"].iloc[r]
+            pack = gemini.get_current_features()
+            if pack is None:
+                missing += 1
+                continue
+            diff = np.abs(pack[0][features].iloc[0].to_numpy(float) - frame[features].iloc[r].to_numpy(float))
+            worst = max(worst, float(diff.max()) if np.isfinite(diff).all() else float("inf"))
+            compared += 1
+    finally:
+        gemini.get_mt5_data = original
+    # nothing compared is not a pass; a row live cannot score but the frame can is a mismatch too
+    return {"rows": len(rows), "compared": compared, "live_missing": missing, "max_abs_diff": worst,
+            "pass": compared > 0 and missing == 0 and worst <= tol}
 
 
 def parity_rows(frame, features, rng, per_group=100):
@@ -84,8 +91,11 @@ def parity_rows(frame, features, rng, per_group=100):
     t = frame["TIME_DT"]
     ok = frame[features].notna().all(axis=1).to_numpy() & (np.arange(len(frame)) >= 400)
     gap = (t.diff() > pd.Timedelta(minutes=1)).to_numpy()
+    nxt = t.shift(-1)
     groups = {"hour_end": (t.dt.minute == 59).to_numpy(), "day_end": ((t.dt.hour == 23) & (t.dt.minute == 59)).to_numpy(),
-              "after_gap": gap, "any": np.ones(len(frame), bool)}
+              "after_gap": gap, "week_end": ((nxt - t) > pd.Timedelta(hours=24)).to_numpy(),
+              "month_end": (nxt.dt.month != t.dt.month).to_numpy() & nxt.notna().to_numpy(),
+              "any": np.ones(len(frame), bool)}
     picked = {}
     for name, mask in groups.items():
         idx = np.flatnonzero(mask & ok)
@@ -118,6 +128,7 @@ def execute(m1, scored, mask, threshold, tp_atr, sl_atr, max_hold, entry_cost, c
 
 
 def summarize(trades, days):
+    """trades: resolved trades only (see resolved())."""
     r = trades["r"].to_numpy(float)
     if len(r) == 0:
         return {"trades": 0, "trades_per_day": 0.0, "pnl": 0.0, "win_rate": 0.0, "profit_factor": None,
@@ -133,6 +144,12 @@ def summarize(trades, days):
             "break_even_wr": be, "wr_edge": None if be is None else float((r > 0).mean() - be),
             "tp_exits": int((trades["exit_reason"] == "tp").sum()), "sl_exits": int((trades["exit_reason"] == "sl").sum()),
             "timeout_exits": int((trades["exit_reason"] == "timeout").sum())}
+
+
+def resolved(trades):
+    """Drop trades whose exit needs bars past the slice (r NaN, 'data_end'); the count is reported, never hidden."""
+    ok = np.isfinite(trades["r"].to_numpy(float))
+    return trades[ok], int((~ok).sum())
 
 
 def is_qualified(stats, min_trades):
@@ -154,6 +171,18 @@ def feature_columns(frame):
     return list(BASE_FEATURES) + [f"{n}_TREND" for n in gemini.MTF_ORDER]
 
 
+def days_between(start, end):
+    days = (end - start).total_seconds() / 86400
+    if days <= 0:
+        raise SystemExit(f"empty or reversed period: {start} -> {end}")
+    return days
+
+
+def run_slice(m1, scored, mask, args, cost, days):
+    done, unresolved = resolved(execute(m1, scored, mask, *args, cost, {}))
+    return summarize(done, days), unresolved
+
+
 def scored_bars(frame, m1, probs, start, end):
     """Rows in [start, end) with a next M1 bar to enter on, as sr.execute expects (i indexes m1)."""
     pos = pd.Series(np.arange(len(m1)), index=m1["TIME_DT"])
@@ -166,13 +195,16 @@ def scored_bars(frame, m1, probs, start, end):
 
 
 def search(m1, scored, grid, days):
+    """m1 must end where the slice ends, so no exit can read prices from the next period."""
     cache, rows = {}, []
     for threshold, tp_atr, sl_atr, max_hold, (profile, (hours, weekdays)) in product(
             grid["thresholds"], grid["tp_atr"], grid["sl_atr"], grid["max_hold"], grid["sessions"].items()):
         mask = signal_mask(scored, threshold, hours, weekdays)
-        stats = summarize(execute(m1, scored, mask, threshold, tp_atr, sl_atr, max_hold, BASE_ENTRY_COST, cache), days)
+        done, unresolved = resolved(execute(m1, scored, mask, threshold, tp_atr, sl_atr, max_hold, BASE_ENTRY_COST, cache))
+        stats = summarize(done, days)
         rows.append({"threshold": threshold, "tp_atr": tp_atr, "sl_atr": sl_atr, "max_hold": max_hold,
-                     "session_profile": profile, **stats, "qualified": is_qualified(stats, 15), "score": score(stats)})
+                     "session_profile": profile, **stats, "unresolved_at_slice_end": unresolved,
+                     "qualified": is_qualified(stats, 15), "score": score(stats)})
     return pd.DataFrame(rows)
 
 
@@ -191,8 +223,12 @@ def run_training(run_dir, configuration, m1=None, higher=None):
     frame, features = build_feature_frame_v2(m1, higher)
 
     rng = np.random.default_rng(c["seed"])
-    parity = {name: live_parity(frame, features, m1, higher, rows) for name, rows in parity_rows(frame, features, rng).items()}
-    if not all(p["pass"] for p in parity.values()):
+    picked = parity_rows(frame, features, rng)
+    parity = {name: live_parity(frame, features, m1, higher, rows) for name, rows in picked.items()}
+    min_rows = c.get("min_parity_rows", MIN_PARITY_ROWS)
+    for name, p in parity.items():
+        p["enough_rows"] = p["compared"] >= min_rows.get(name, 1)
+    if not all(p["pass"] and p["enough_rows"] for p in parity.values()):
         (run_dir / "parity.json").write_text(json.dumps(parity, indent=2), encoding="utf-8")
         raise SystemExit("feature frame does not match gemini's live features; nothing trained")
 
@@ -203,20 +239,20 @@ def run_training(run_dir, configuration, m1=None, higher=None):
     grid = {**c["grid"], "sessions": {k: (tuple(v[0]), tuple(v[1])) for k, v in c["grid"]["sessions"].items()}}
 
     val_model = train_binary_model(train_val, features, 1, c["n_estimators"])
-    val_scored = scored_bars(frame, m1, predict_positive(val_model, frame, features), val_start, test_start)
-    val_days = (test_start - val_start).days
-    candidates = search(m1, val_scored, grid, val_days)
+    m1_val = m1[m1["TIME_DT"] < test_start].reset_index(drop=True)  # validation exits never see test prices
+    val_scored = scored_bars(frame, m1_val, predict_positive(val_model, frame, features), val_start, test_start)
+    candidates = search(m1_val, val_scored, grid, days_between(val_start, test_start))
     qualified = candidates[candidates["qualified"]]
     best = (qualified if len(qualified) else candidates).sort_values("score", ascending=False).iloc[0]
 
     test_model = train_binary_model(train_test, features, 1, c["n_estimators"])
     test_model.save_model(run_dir / "model.json")
     test_scored = scored_bars(frame, m1, predict_positive(test_model, frame, features), test_start, end)
-    test_days = (end - test_start).days
+    test_days = days_between(test_start, end)
     mask = signal_mask(test_scored, best["threshold"], *grid["sessions"][best["session_profile"]])
     args = (best["threshold"], best["tp_atr"], best["sl_atr"], int(best["max_hold"]))
-    test = summarize(execute(m1, test_scored, mask, *args, BASE_ENTRY_COST, {}), test_days)
-    stress = summarize(execute(m1, test_scored, mask, *args, BASE_ENTRY_COST + STRESS_EXTRA, {}), test_days)
+    test, test_unresolved = run_slice(m1, test_scored, mask, args, BASE_ENTRY_COST, test_days)
+    stress, _ = run_slice(m1, test_scored, mask, args, BASE_ENTRY_COST + STRESS_EXTRA, test_days)
 
     incumbent = None
     if c.get("incumbent_model"):  # read-only: what live does now, on the same corrected executor and period
@@ -228,9 +264,9 @@ def run_training(run_dir, configuration, m1=None, higher=None):
         inc_mask = signal_mask(inc_scored, gemini.CONF_THRESHOLD, gemini.ALLOWED_ENTRY_HOURS, gemini.ALLOWED_ENTRY_WEEKDAYS)
         inc_args = (gemini.CONF_THRESHOLD, gemini.TP_ATR_MULT, gemini.SL_ATR_MULT, gemini.MAX_HOLD_MINUTES)
         incumbent = {"model": c["incumbent_model"], "rules": dict(zip(("threshold", "tp_atr", "sl_atr", "max_hold"), inc_args)),
-                     "test": summarize(execute(m1, inc_scored, inc_mask, *inc_args, BASE_ENTRY_COST, {}), test_days),
-                     "test_stress_plus10": summarize(execute(m1, inc_scored, inc_mask, *inc_args,
-                                                             BASE_ENTRY_COST + STRESS_EXTRA, {}), test_days)}
+                     "test": run_slice(m1, inc_scored, inc_mask, inc_args, BASE_ENTRY_COST, test_days)[0],
+                     "test_stress_plus10": run_slice(m1, inc_scored, inc_mask, inc_args, BASE_ENTRY_COST + STRESS_EXTRA,
+                                                     test_days)[0]}
 
     candidates.to_csv(run_dir / "candidates.csv", index=False)
     metrics = {"fixes": ["no_row_shift", "htf_close_time", "live_executor_minutes", "stress_plus_10_over_base"],
@@ -239,6 +275,12 @@ def run_training(run_dir, configuration, m1=None, higher=None):
                "validation": best[["trades", "trades_per_day", "win_rate", "profit_factor", "mean_r", "pnl",
                                    "max_drawdown_pct"]].to_dict(),
                "test": test, "test_stress_plus10": stress, "incumbent": incumbent,
+               "test_unresolved_at_data_end": test_unresolved,
+               "selection_rule": "legacy weighted score (gold_long_recent_walk_forward.score) kept to isolate the fixes; "
+                                 "PnL/DD here are fixed-risk compounding on R, not the original dollar engine, so the "
+                                 "legacy gate is legacy-style, not numerically comparable",
+               "label_note": "label unchanged: bar-t close, 240 rows, TP1.8/SL1.2 whole-window barrier (not first touch); "
+                             "a proxy target, not the probability of the executed trade winning",
                "evidence_level": "development (2026-06-01+ test period was already inspected; not untouched)"}
     # pre-declared in RETRAIN_PROPOSAL_GOLD_LONG_V2.md before any run
     metrics["proposal_gate_pass"] = bool(
