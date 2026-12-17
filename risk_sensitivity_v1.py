@@ -22,7 +22,7 @@ def lot_for(balance, risk, stop_cost):
     raw = balance * risk / stop_cost
     if raw < MIN_LOT:
         return MIN_LOT if raw * MIN_MULT >= MIN_LOT else None
-    return math.floor(round(raw / STEP, 9)) * STEP
+    return round(math.floor(raw / STEP) * STEP, 2)  # same as gemini.normalize_lot (no volume_max cap)
 
 
 def simulate(trades, start_balance, risk, compound):

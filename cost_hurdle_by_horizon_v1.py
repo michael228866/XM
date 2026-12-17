@@ -44,9 +44,9 @@ _cache = {}
 
 
 def range_query(a, lo, hi, op, key):
-    if key not in _cache:
-        _cache[key] = sparse(a, op)
-    table = _cache[key]
+    if _cache.get(key, (None,))[0] is not a:  # table belongs to this exact array
+        _cache[key] = (a, sparse(a, op))
+    table = _cache[key][1]
     hi = np.maximum(hi, lo)
     length = hi - lo + 1
     level = np.floor(np.log2(np.maximum(length, 1))).astype(int)
@@ -71,6 +71,7 @@ def self_test():
     _cache.clear()
     assert list(range_max(a, np.array([0, 2, 5]), np.array([3, 4, 6]))) == [4.0, 5.0, 9.0]
     assert list(range_min(a, np.array([0, 2, 5]), np.array([3, 4, 6]))) == [1.0, 1.0, 2.0]
+    assert range_max(np.array([10.0, 20.0]), np.array([0]), np.array([1]))[0] == 20.0  # new data, no stale table
     _cache.clear()
 
 
@@ -82,9 +83,12 @@ def main(src, out_dir):
         s = horizon_stats(df, h)
         for year, g in list(s.groupby("year")) + [("all", s)]:
             cost, move, rng = g["cost"].median(), g["move"].median(), g["range"].median()
+            per_bar = (g["cost"] / g["range"]).replace(np.inf, np.nan)  # declared statistic: median of per-bar ratios
             rows.append({"horizon_min": h, "year": year, "n": len(g), "cost_median": round(cost, 3),
                          "abs_move_median": round(move, 3), "range_median": round(rng, 3),
-                         "cost_over_move": round(cost / move, 3), "cost_over_range_R": round(cost / rng, 4)})
+                         "cost_over_move": round(cost / move, 3), "cost_over_range_R": round(cost / rng, 4),
+                         "median_per_bar_cost_over_range": round(per_bar.median(), 4),
+                         "zero_range_bars": int((g["range"] == 0).sum())})
     res = pd.DataFrame(rows)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -93,6 +97,8 @@ def main(src, out_dir):
                                                   "end": str(df["t"].iloc[-1]), "rows": len(df)}), encoding="utf-8")
     print(res[res.year == "all"].to_string(index=False))
     print(res.pivot(index="year", columns="horizon_min", values="cost_over_range_R").to_string())
+    print(res.pivot(index="year", columns="horizon_min", values="median_per_bar_cost_over_range").to_string())
+    print(res.pivot(index="year", columns="horizon_min", values="range_median").to_string())
 
 
 if __name__ == "__main__":
