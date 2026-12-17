@@ -94,8 +94,9 @@ def load_frames(start, end, exit_margin_days=1):
     return frames
 
 
-def score_bars(frames, model, start, end):
-    """Every bar gemini would score live (its hours and weekdays, features ready, a next bar to enter on)."""
+def score_bars(frames, model, start, end, feature_lag=0):
+    """Every bar gemini would score live (its hours and weekdays, features ready, a next bar to enter on).
+    feature_lag=1 scores bar i with the bars closed one minute earlier, as the training frame's shift(1) did (T-008)."""
     bars = ClosedBars(frames)
     gemini.get_mt5_data = bars
     m1 = frames["M1"]
@@ -106,7 +107,7 @@ def score_bars(frames, model, start, end):
         if (i + 1 >= len(m1) or bar_time.hour not in gemini.ALLOWED_ENTRY_HOURS
                 or bar_time.dayofweek not in gemini.ALLOWED_ENTRY_WEEKDAYS):
             continue
-        bars.now = bar_time + pd.Timedelta(minutes=1)
+        bars.now = bar_time + pd.Timedelta(minutes=1 - feature_lag)
         pack = gemini.get_current_features()
         if pack is None:
             continue
