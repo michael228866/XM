@@ -64,6 +64,12 @@ def score_forming_bar(config, lab, model):
     return last["TIME_DT"].iloc[0], score, float(last["ATR"].iloc[0])
 
 
+def connect():
+    if not mt5.initialize(path=os.environ.get("XM_TERMINAL_PATH", r"D:\XM2\terminal64.exe")):
+        raise TradingSafetyError(f"MT5 initialize failed: {mt5.last_error()}")
+    require_demo_account(mt5, os.environ.get("XM_EXPECTED_LOGIN"), os.environ.get("XM_EXPECTED_SERVER"))
+
+
 def own_positions():
     positions = mt5.positions_get(symbol=SYMBOL)
     if positions is None:
@@ -116,15 +122,16 @@ def main(argv=None):
     parser.add_argument("--dry-run", action="store_true", help="score the current bar once, never trade")
     args = parser.parse_args(argv)
     config, lab, model = load_frozen()
-    if not mt5.initialize(path=os.environ.get("XM_TERMINAL_PATH", r"D:\XM2\terminal64.exe")):
-        raise SystemExit(f"MT5 initialize failed: {mt5.last_error()}")
-    require_demo_account(mt5, os.environ.get("XM_EXPECTED_LOGIN"), os.environ.get("XM_EXPECTED_SERVER"))
+    connect()
     if args.dry_run:
         return on_new_bar(config, lab, model, dry_run=True)
     print(f"H1 runner: magic {MAGIC_NUMBER}, threshold {config['threshold']}, lot {LOT}", flush=True)
     last_bar = None
     while True:
         try:
+            if mt5.terminal_info() is None:  # IPC lost (terminal restart): 11-14 the runner looped on errors for 33 h
+                mt5.shutdown()
+                connect()
             close_expired(config["spec"]["hold"])
             rates = mt5.copy_rates_from_pos(SYMBOL, mt5.TIMEFRAME_H1, 0, 1)
             if rates is not None and len(rates) and rates[0]["time"] != last_bar:
