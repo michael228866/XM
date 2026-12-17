@@ -2,7 +2,7 @@
 
 **狀態**：程式已備妥並通過離線測試，**尚未執行任何真實資料的訓練**。要不要執行，由你決定。即使執行了，結果也只是 `research_only`，不會替換正式模型。
 
-**位置**：git worktree `D:\XM\數據_trainfix`，分支 `research/train-fix-v1`。只在本機，尚未併入 main，也尚未 push。
+**位置**：git worktree `D:\XM\數據_trainfix`，分支 `research/train-fix-v1`。尚未併入 main；branch 已在 2026-12-17 依使用者要求 push 到遠端（1af4ec8，之後的 commit 尚未 push）。
 
 ## 1. 目的
 
