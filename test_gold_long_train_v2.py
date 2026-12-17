@@ -110,13 +110,15 @@ import test_gold_long_train_v2 as t
 m1, higher = t.market()
 config = {"start": "2026-03-03 07:00", "validation_start": "2026-03-03 13:00", "test_start": "2026-03-03 18:00",
           "end": "2026-03-04 05:00", "seed": 1, "n_estimators": 5,
+          "incumbent_model": "gold_long_recent_candidate_xgb.json",  # read-only
           "grid": {"thresholds": [0.3, 0.5], "tp_atr": [1.3], "sl_atr": [1.6], "max_hold": [90],
                    "sessions": {"all": [list(range(24)), [0, 1, 2, 3, 4]]}}}
 with tempfile.TemporaryDirectory() as d:
     metrics = v2.run_training(d, config, m1, higher)
     files = sorted(p.name for p in Path(d).iterdir())
 print(json.dumps({"files": files, "parity": all(p["pass"] for p in metrics["parity"].values()),
-                  "stress": "test_stress_plus10" in metrics}))
+                  "stress": "test_stress_plus10" in metrics,
+                  "incumbent": metrics["incumbent"]["rules"]["threshold"] == v2.gemini.CONF_THRESHOLD}))
 """
 
 
@@ -129,8 +131,8 @@ class SmokeTests(unittest.TestCase):
         out = subprocess.run([sys.executable, "-B", "-c", SMOKE], capture_output=True, text=True, timeout=600)
         self.assertEqual(out.returncode, 0, out.stderr[-2000:])
         result = json.loads(out.stdout.strip().splitlines()[-1])
-        self.assertEqual(result, {"files": ["candidates.csv", "metrics.json", "model.json"], "parity": True,
-                                  "stress": True})
+        self.assertEqual(result, {"files": ["candidates.csv", "metrics.json", "model.json", "report.md"], "parity": True,
+                                  "stress": True, "incumbent": True})
 
 if __name__ == "__main__":
     unittest.main()

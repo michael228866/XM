@@ -218,18 +218,61 @@ def run_training(run_dir, configuration, m1=None, higher=None):
     test = summarize(execute(m1, test_scored, mask, *args, BASE_ENTRY_COST, {}), test_days)
     stress = summarize(execute(m1, test_scored, mask, *args, BASE_ENTRY_COST + STRESS_EXTRA, {}), test_days)
 
+    incumbent = None
+    if c.get("incumbent_model"):  # read-only: what live does now, on the same corrected executor and period
+        import xgboost as xgb
+
+        live_model = xgb.XGBClassifier()
+        live_model.load_model(Path(__file__).resolve().parent / c["incumbent_model"])
+        inc_scored = scored_bars(frame, m1, predict_positive(live_model, frame, features), test_start, end)
+        inc_mask = signal_mask(inc_scored, gemini.CONF_THRESHOLD, gemini.ALLOWED_ENTRY_HOURS, gemini.ALLOWED_ENTRY_WEEKDAYS)
+        inc_args = (gemini.CONF_THRESHOLD, gemini.TP_ATR_MULT, gemini.SL_ATR_MULT, gemini.MAX_HOLD_MINUTES)
+        incumbent = {"model": c["incumbent_model"], "rules": dict(zip(("threshold", "tp_atr", "sl_atr", "max_hold"), inc_args)),
+                     "test": summarize(execute(m1, inc_scored, inc_mask, *inc_args, BASE_ENTRY_COST, {}), test_days),
+                     "test_stress_plus10": summarize(execute(m1, inc_scored, inc_mask, *inc_args,
+                                                             BASE_ENTRY_COST + STRESS_EXTRA, {}), test_days)}
+
     candidates.to_csv(run_dir / "candidates.csv", index=False)
     metrics = {"fixes": ["no_row_shift", "htf_close_time", "live_executor_minutes", "stress_plus_10_over_base"],
                "rows": {"train_validation": len(train_val), "train_test": len(train_test)},
                "parity": parity, "selected": best.to_dict(), "qualified_count": int(len(qualified)),
                "validation": best[["trades", "trades_per_day", "win_rate", "profit_factor", "mean_r", "pnl",
                                    "max_drawdown_pct"]].to_dict(),
-               "test": test, "test_stress_plus10": stress,
+               "test": test, "test_stress_plus10": stress, "incumbent": incumbent,
                "evidence_level": "development (2026-06-01+ test period was already inspected; not untouched)"}
+    # pre-declared in RETRAIN_PROPOSAL_GOLD_LONG_V2.md before any run
+    metrics["proposal_gate_pass"] = bool(
+        test["trades"] >= 20 and test["win_rate"] >= 0.58 and (test["profit_factor"] or 0) > 1.0 and (test["mean_r"] or 0) > 0
+        and (stress["profit_factor"] or 0) > 1.0 and (incumbent is None or (test["mean_r"] or 0) > (incumbent["test"]["mean_r"] or 0)))
     metrics["original_gate_pass"] = bool(len(qualified) and is_qualified(test, 20) and stress["pnl"] > 0
                                          and (stress["profit_factor"] is None or stress["profit_factor"] >= 1.05))
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str), encoding="utf-8")
+    (run_dir / "report.md").write_text(report_md(metrics), encoding="utf-8")
     return metrics
+
+
+def report_md(m):
+    def row(name, s):
+        pf = "—" if s.get("profit_factor") is None else f"{s['profit_factor']:.3f}"
+        mean = "—" if s.get("mean_r") is None else f"{s['mean_r']:+.4f}"
+        return f"| {name} | {s['trades']} | {s.get('trades_per_day', 0)} | {s['win_rate']:.1%} | {pf} | {mean} | {s['max_drawdown_pct']:.1%} |"
+
+    sel = m["selected"]
+    return "\n".join([
+        "# gold_long_train_v2（研究用重訓，research_only）", "",
+        f"證據等級：{m['evidence_level']}", "",
+        f"修正項目：{', '.join(m['fixes'])}", "",
+        "特徵與實盤路徑比對：" + "、".join(f"{k} {'通過' if v['pass'] else '失敗'}（{v['rows']} 列）" for k, v in m["parity"].items()), "",
+        f"選中：門檻 {sel['threshold']}、TP {sel['tp_atr']}、SL {sel['sl_atr']}、持有 {sel['max_hold']} 分鐘、時段 {sel['session_profile']}"
+        f"（{m['qualified_count']} 組符合原版資格）", "",
+        "| 區段 | 筆數 | 筆／日 | 勝率 | PF | 平均 R | 最大回撤 |", "|---|---:|---:|---:|---:|---:|---:|",
+        row("validation", {**m["validation"], "max_drawdown_pct": m["validation"]["max_drawdown_pct"]}),
+        row("test（基準成本）", m["test"]), row("test（基準 +10 點）", m["test_stress_plus10"]), "",
+        *([row("現行模型＋現行規則（test，基準成本）", m["incumbent"]["test"]),
+           row("現行模型＋現行規則（test，+10 點）", m["incumbent"]["test_stress_plus10"])] if m.get("incumbent") else []), "",
+        f"原版閘門（validation 符合、test ≥ 20 筆且符合、壓力 PnL > 0 且 PF ≥ 1.05）：{'通過' if m['original_gate_pass'] else '未通過'}",
+        f"提案閘門（RETRAIN_PROPOSAL_GOLD_LONG_V2.md）：{'通過' if m['proposal_gate_pass'] else '未通過'}",
+        "", "通過原版閘門也只是開發證據；正式替換需要凍結後的新前推資料與使用者授權。", ""])
 
 
 def fetch_bars(start, end):
