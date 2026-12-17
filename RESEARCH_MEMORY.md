@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 131；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 132；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -60,6 +60,8 @@
   證據：forward_reports/20261217_130439_t009_replay_v1_strict/summary.json；forward_reports/20261216_225554_replay_v1_config/trades.csv；AGENT_TASKS.md T-009 事前宣告、結果與審查；research_evidence/agent_tasks/T-009_codex_round1.md
 - **O-033** T-014（Claude 主導，Codex 審查）：H1 C 的 validation／test 交界原本沒有 purge（追蹤表 M7）。前置檢查通過：不 purge 時完全重現原報告。共有 9 個 validation 進場列的持有窗跨進 2024-01-01。purge 之後，固定模型的四個候選（top 0.5／1／2／5%）彙總都不變，仍選 top 2%、門檻 0.6094。Codex 確認 purge 條件用 > 是正確的。結論限於『這個固定模型、這四個候選，邊界 purge 不改變選擇』。原本寫的『9 列都沒成為實際交易』已撤回，因為沒有逐筆比較，只比了彙總。這個結論也不恢復 2024 之後資料的獨立樣本外地位。  
   證據：forward_reports/20261217_153824_t014_h1c_boundary/summary.json；h1c_boundary_purge_check_v1.py；AGENT_TASKS.md T-014 事前宣告、結果與審查；research_evidence/agent_tasks/T-013_codex_round1.md（T-014 段）
+- **O-034** T-015（Claude 主導，Codex 審查）：strategy_lab_v1.first_touch 遇到跳空穿過停損時，仍按停損價記 −1R（追蹤表 M9）。對 H1 C，只把『SL 出場 bar 開盤時已穿過停損價』的成交改按開盤價計，交易集合和持倉路徑不變。開發 test 期（2024-01-01 到凍結日）：268 筆中有 160 筆 SL 出場，其中 2 筆跳空，都是週末跳空，R 分別改為 −1.127 和 −1.090。平均 R 變化 −0.0008，PF 從 1.270 變成 1.269。前推期（到 12-17 07:00）：43 筆中有 31 筆 SL 出場，0 筆跳空。依事前規則判為『影響小』，兩段都先重現參考數字才做判定。不涵蓋一般滑價、tick 點差、TP 跳空和其他策略，也不代表 H1 C 有經濟可行性：前推期是 −0.163R。  
+  證據：forward_reports/20261217_155301_t015_h1c_gap_fill_v11/summary.json；h1c_gap_fill_check_v1.py；test_h1c_gap_fill_check_v1.py；AGENT_TASKS.md T-015；research_evidence/agent_tasks/T-013_T-015_codex_round2.md
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
