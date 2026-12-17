@@ -41,6 +41,12 @@
 | M23 | broker 伺服器時間被標成 UTC（`offset_hours=0`），再加 8 小時當台灣日界做每日虧損閘門，並用於 UTC 時段分桶 | `gold_s4_secondary_improvement_v2.py:92`、`gold_gemini_execution_semantics_v1.py:418,720-727`、`gold_s4_entry_edge_decomposition_v1_support.py:199-202` | S4 鏈 | Codex 合成反例；Claude 讀碼確認 `:418` 和 `:720-721` | 日界與時段解讀可能受影響；實際 offset、DST、受影響筆數尚未查證。這是對齊錯誤，不是使用未來資訊 |
 | M24 | untouched availability 稽核工具遍歷 repo 讀取文字檔和 CSV，沒有阻擋 protected／frozen／unseen 路徑 | `audit_gold_s4_untouched_availability_v1.py:361-386,609-623` | — | Codex 只用虛構路徑測試；Claude 讀碼確認 `research_text()` 只看副檔名 | **修好之前不得執行此工具。** 過去是否真的讀過受保護資料尚未查證，不能從程式推定 |
 | M25 | S4 研究 gate 在 PF 0.8、Mean-R 為負時仍可標 TARGET／STRONG／INTERESTING，排序先看勝率 | `gold_s4_secondary_improvement_v2_support.py:65-88`；v1、v3、v4 同類 | S4 improvement v1 | Codex 合成反例（PF 0.9、Mean-R −0.05 → TARGET）；Claude 讀碼確認 `:67-68` 的門檻 | 這是結論語義和現行政策（AGENTS §2、§12）不一致，不是前視。舊標籤不能解讀為通過目前的經濟門檻 |
+| M26 | 貴金屬研究先在完整序列建立向後看 240 列的標籤，再切 train／validation／test，訓練尾端沒有 purge；只刪掉整份資料最後 240 列，保護不了中間的邊界 | `precious_metals_axis_research/axis_timeframe_smoke.py:145-148,233-242`、`walk_forward_long_tf_cost.py:216-225`、`xpd_alternate_target_exit.py:120-144` 等 | 21b6a26 | Codex 合成驗證（改 test 的一根 HIGH，train 最後一列標籤 0→1）；Claude 讀碼確認 `axis_timeframe_smoke.py:145` 建標籤、`:239-241` 直接切 | 貴金屬候選數字可能受影響；walk-forward 相鄰切片的訓練尾端直接用到 test 價格 |
+| M27 | 共享模型對每個商品各自按 70% 列數切分，再合併訓練，沒有共同的時間 cutoff；B 商品的訓練資料可能晚於 A 商品的評估起點 | `axis_shared_model.py:126-141`、`train_all_metals_h1_shared.py:109-126`、`walk_forward_all_metals_shared.py:217-224` | 21b6a26 | Codex 合成反例；Claude 讀碼確認 `axis_shared_model.py:126-141` | 時間隔離沒有保證；實際有沒有跨期、跨多少，尚未查證 |
+| M28 | 共享模型先合併商品，再沿整張表計算向後看的樣本權重，A 商品尾端的權重會用到緊接著的 B 商品價格 | `barrier_classifier_strategy.py:272-302`（`build_profit_sample_weight` 沒有分組）＋ `axis_shared_model.py:141-148` | 21b6a26 | Codex 合成驗證（只改 B 的價格，A 最後一列權重 0.33→0.67）；Claude 讀碼確認 | 跨商品的權重錯配；對模型和排名的影響未量化 |
+| M29 | 各 fold 的 PF 等權平均（沒有虧損的 fold 記 999），回撤取最差 fold；不能當成整段 pooled PF 或連續帳戶回撤 | `cost_aware_xaueur_m5.py:156-172`、`final_silver_xaueur_robustness.py:131`、`optimize_xpt_xpd_extended_timeframes.py:363-397` | 21b6a26 | Codex 合成反例（三個 fold 平均 PF 666，真正 pooled PF 0.3）；Claude 讀碼確認 `:172` 的 999 和 `:131` 的平均 | XAUEUR PF 334.68、XPT PF 251.65、SILVER regime PF 600.53 等數字，當作 pooled PF 解讀已失效 |
+| M30 | news straddle 用事件前 10 分鐘到事件後 60 分鐘整段的點差中位數，決定事件前的掛單區間 | `web_strategies_v1.py:163-164`、`:92-108` | c78f0c1 | Codex 合成檢查；Claude 讀碼確認 `:163-164` | 使用了未來資料；新聞策略的數字可能受影響 |
+| M31 | four-metal 前推紙上記帳以 bar 起始時間和已知 CLOSE 記進場，但點差在程式執行當下才取；特徵時點也和研究的整組 shift 不同 | `four_metal_forward_paper_logger.py:553-554,631`；研究 `axis_timeframe_smoke.py:143-145`；`multi_precious_metals_trader.py:340-370` | d741caf | Codex；Claude 讀碼確認 `:553-554` 和 `:631` | 紙上前推不能直接當作可成交的前推績效；沒讀交易紀錄，實際錯價筆數尚未查證 |
 
 ## 二、受影響研究
 
@@ -83,10 +89,28 @@
 | Gen15 展示的 fallback、Gen18 把 TP-first 和 net-win 分開、Gen20／21 沒有擴頻也沒有建立候選 | 確認不受影響（只限所列的機制或紀錄） | 第 2b 批的反證 |
 | Gen21 舊 cutoff 2026-09-01 目前仍可當 untouched gate | 已確認失效 | M21、AGENTS §7 |
 | Gen9 | 尚未查證 | 找不到程式和報告 |
+| M1 S1–S4、rules、trend_daily、ratio、LSTM、combo A／B、cross-asset、web 規則的數字 | 可能受影響 | 第 2d 批：繼承 M7–M10；trend_daily 和 ratio 把目前的點差和 swap 套回歷史。修正後是否改變尚未查證 |
+| news straddle（slip 0／50／100） | 可能受影響 | M30；日曆與伺服器時間對應也尚未查證 |
+| recent-long／short、aligned、ensemble、long-rule、short-rule、Gen1–7 等舊 long／short 研究（原本多為 FAIL） | 可能受影響 | M2–M6、M18；舊 long optimizer 和舊 full-history 報告的執行版本尚未綁定 |
+| full-history first-touch／reward | 確認不受影響（只限 close-only，M6） | 有傳 HIGH／LOW（`gold_long_full_history_walk_forward.py:114-124`） |
+| 貴金屬所有候選與排名（XAUEUR、SILVER、XPT、XPD、共享模型） | 可能受影響 | M26；共享模型另有 M27、M28；多數報告另有 M14、M6 |
+| 貴金屬報告的平均 fold PF 等於 pooled PF、最差 fold DD 等於帳戶 DD | 已確認失效（只限這項解讀） | M29 |
+| 「歷史最後一個 fold」等於新的紙上 holdout | 已確認失效 | `readiness_silver_xaueur.py:184-196` |
+| `all_four_research_main` 等研究角色標記等於四個策略都通過驗證 | 已確認失效 | `build_four_metal_main_promotion.py:142-144` 只檢查角色字串 |
+| four-metal 紙上前推的績效 | 尚未查證 | M31；沒有讀交易紀錄 |
+| 亞洲／倫敦 range、前日 range、LSTM 標準化、trend_daily 報酬位移、Expected-R champion | 確認不受影響（只限所列機制） | 第 2d 批的反證與合成前綴檢查 |
 
 ## 三、剩餘待查（第二批）
 
-~~barrier 舊研究與各類 sweep~~（第 2a 批已完成，見 `research_evidence/agent_tasks/T-011_codex_batch2a.md`）、long／short 最佳化、~~Generation 8–21~~（第 2b 批已完成，`research_evidence/agent_tasks/T-011_codex_batch2b.md`）、~~S4 證據鏈~~（第 2c 批已完成，`research_evidence/agent_tasks/T-011_codex_batch2c.md`）、其他 strategy lab（rules／ratio／trend_daily／cross_asset）、其他 label／reward、貴金屬研究、舊檔與歷史複本。清單與入口行號見 Codex 第一批盤點檔末。
+~~barrier 舊研究與各類 sweep~~（第 2a 批已完成，見 `research_evidence/agent_tasks/T-011_codex_batch2a.md`）、long／short 最佳化、~~Generation 8–21~~（第 2b 批已完成，`research_evidence/agent_tasks/T-011_codex_batch2b.md`）、~~S4 證據鏈~~（第 2c 批）、~~其他 strategy lab、其他 label／reward、貴金屬研究、舊檔引用~~（第 2d 批，`research_evidence/agent_tasks/T-011_codex_batch2d.md`）。
+
+**仍未被任何一批完整涵蓋的範圍**（第 2d 批列出）：
+1. 原始資料資格與跨市場共同時間（各商品起訖、缺列、DST、歷史點差與 swap）；
+2. Gen1–7 的完整來源與選擇歷史；
+3. information study 的完整因果鏈（TICKVOL、總經、公債、COT、匯率的發布時間與可得時間）；
+4. 前推與實盤一致性的全鏈（`codex.py`、four-metal logger 的實際紀錄）；
+5. 沒有寫進正式報告的探索（EMA 相鄰參數、combo leave-one-out、recent threshold scan）；
+6. 歷史結果和程式版本的綁定與合法重算。這是所有批次都還沒完成的驗收工作。清單與入口行號見 Codex 第一批盤點檔末。
 
 ## 四、修正後仍成立的結論（目前）
 

@@ -40,7 +40,10 @@
 | PPO／commander／candidate（RL） | E | M11 已確認，但還沒綁定到各模型版本 | 尚未查證 | — |
 | S4 證據鏈數字（09-14～09-19、improvement v1–v4、trade economics） | E（原結論多為負期望或 NO_IMPROVEMENT_FOUND） | 第 2c 批（O-037）：M9、M10、M23、M22 可能影響數字；修正後是否改變尚未查證 | 有條件：部分 run 沒保留原始快照 | 任何新的效力主張都需要 |
 | S4 的「certification 證明資料未見」、舊 TARGET 標籤等於通過經濟門檻、事後選出的候選是新 OOS | C／D（主張失效） | O-037、M25 | — | — |
-| rules／ratio／trend_daily／cross_asset 實驗、貴金屬研究 | E | 第 2d 批未開始 | — | — |
+| rules、ratio、trend_daily、cross_asset、web、combo、LSTM 的數字（含 combo A +0.19R、EMA H1 +0.24R、LSTM +0.14R） | E | 第 2d 批（O-041）：繼承 M7–M10；多數是看過規則後才形成的組合（事後選擇） | 有條件 | 任何效力主張都需要 |
+| news straddle | B（先修 M30） | 事件前掛單用到事件後點差（M30）；有新資訊來源（事件時間） | 可以，但要先確認日曆時間對應 | 需要 |
+| 貴金屬候選（XAUEUR、SILVER、XPT、XPD、共享模型） | E | M26（標籤跨界）、M27、M28（共享模型）、M29、M14、M6；原本多數沒通過，通過的都是同 folds 選出 | 有條件：要先建共同時間 cutoff、分商品權重、做 purge | 需要 |
+| 貴金屬報告的平均 fold PF（例如 334.68、251.65、600.53）當作 pooled PF、歷史末 fold 當紙上 holdout、研究角色標記當驗證通過 | C／D（主張失效） | M29 等 | — | — |
 | 12-02 gemini 2,080 組參數搜尋 | E | 來源 OOF 未追溯，程式未被 git 追蹤 | — | — |
 | 09-02 core gate、09-03 S0–S5／C1 | E | 只查過部位釋放與成熟度 | — | — |
 | H-013（可交易性預測） | E（使用者決定中） | 見 H013_DECISIONS_FOR_USER.md | — | — |

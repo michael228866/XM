@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 138；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 139；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -74,6 +74,8 @@
   證據：T-020：cost_hurdle_by_horizon_v1.py v1.1、forward_reports/20261217_t020_cost_hurdle_v11/；Codex 審查同上
 - **O-040** 更正：「RISK_PER_TRADE 0.5% 約跳過 2/3 進場」在現有資料上無法重現。以 214 筆嚴格語義交易、最小手數與步進 0.01、風險倍率 1 的簡化假設，0.5% 的跳過比例為：餘額 1,781.01 時 1.87%（複利 2.80%）；餘額 1,000 時 40.2%。此組交易平均 −0.045R，提高風險只放大虧損與回撤（2% 時最大回撤約 33%）。  
   證據：T-017：risk_sensitivity_v1.py v1.1、forward_reports/20261217_risk_sensitivity_v11/；Codex 審查同上
+- **O-041** 其他實驗程式與貴金屬研究的前視稽核：新增 M26（貴金屬標籤先在完整序列建立，訓練切片沒有 purge）、M27（共享模型各商品按列數比例切分，沒有共同時間 cutoff）、M28（共享模型合併商品後才計算向後看的樣本權重）、M29（各 fold PF 等權平均，不能當 pooled PF）、M30（news straddle 用事件後點差決定事件前掛單）、M31（four-metal 紙上前推的進場價與點差時點不一致）。貴金屬候選、各實驗程式與舊 long／short 研究的數字都可能受影響，修正後是否改變尚未查證；平均 fold PF 當 pooled PF、歷史末 fold 當紙上 holdout、研究角色字串當驗證通過，這三種解讀已失效。  
+  證據：T-011 第 2d 批：research_evidence/agent_tasks/T-011_codex_batch2d.md（Codex 稽核）＋ LOOKAHEAD_AUDIT_TRACKER.md M26–M31（Claude 讀碼覆核）
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
