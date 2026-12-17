@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 125；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 127；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -48,6 +48,10 @@
   證據：research_evidence/agent_tasks/T-006_codex_round1.md；AGENT_TASKS.md T-006 紀錄；forward_reports/20261216_225554_replay_current_sep_dec/comparison.csv；gemini_signal_log.csv
 - **O-027** T-007（Codex 稽核實盤模型 gold_long_recent_candidate_xgb.json 的訓練程式，Claude 核對，Codex 第 2 輪確認 Claude 的延伸）：沒有找到未來資料洩漏或用 test 選門檻，train 邊界 purge 足夠。確認 4 項訓練／評估缺陷：(1) 訓練把 31 個特徵整組 shift(1)（gold_recent_walk_forward.py:145），所以訓練第 t 列用 bar t−1 的特徵、以 bar t 收盤進場；實盤用剛收完的 bar t 特徵。模型學的特徵比實盤餵的舊一筆，這是不一致，不是洩漏。(2) 高階時框在此之前已先 shift 一根再 merge，邊界上又再舊一分鐘。(3) 原回測的 max_hold=90 是 90 列資料，不是 90 分鐘，有缺口時持有會比實盤長。(4) 報告裡的『+10 點成本壓力測試』只比基準多 5 點，因為基準的 extra_cost_points 已經是 5。影響：該模型當初的驗收數字（含成本壓力測試）比字面上寬鬆；第 1 項的實際影響由 T-008 量化。這些只影響重訓時的修正清單，不授權修改正式模型。  
   證據：research_evidence/agent_tasks/T-007_codex_round1.md；research_evidence/agent_tasks/T-007_codex_round2.md；AGENT_TASKS.md T-007 紀錄；gold_recent_walk_forward.py:134-145；barrier_classifier_strategy.py:45,571,607；barrier_final_train.py:41；gold_long_recent_walk_forward.py:218
+- **O-028** T-005（Claude 主導，Codex 審查兩輪，事前宣告）：期間 2026-09-01～12-12，gemini M1 用目前規則，嚴格語義（出場那一分鐘仍算持倉），額外成本 0.085。模型 214 筆，2.10 筆／日，勝率 52.8%，−0.045R，PF 0.91。同一組 RSI 候選的循環平移虛無，中位數 −0.165R；Δ=+0.120R，單尾 p=0.0225（可偵測差異 0.100R），依事前規則判『增量時機價值（探索性）』。限縮的解讀：在已檢視過的開發區間、指定成本和平移基準下，呈現相對優勢；拿掉冷卻規則後 Δ 只剩約 +0.037（描述性），所以優勢大多來自訊號聚集與持倉／冷卻路徑的互動。這個結果尚未證明在控制時段後、或在新資料上仍有增量時機能力；和 T-001 一起看並做多重檢定校正後，已不顯著（0.045～0.067）。結論和 H1 C 一樣：模型挑時機比隨機好，但候選池本身是負期望（全部 RSI 候選都進場是 −0.153R），扣成本後平均 R 為負。相對優勢不等於可獲利；要轉正，必須改變候選池或出場結構，而不是再調時機。  
+  證據：forward_reports/20261217_125452_t005_gemini_shift_null_v22/summary.json；AGENT_TASKS.md T-005 v2–v2.2 事前宣告、結果與審查；research_evidence/agent_tasks/T-005_codex_round2.md；gemini_random_baseline_v1.py（commit fc51706）
+- **O-029** 舊語義重播的前視偏誤（Claude 發現，Codex 驗證並限縮）：shadow_replay_v1.execute 的舊語義（exit_occupies_bar=False）在出場那根 bar 的開盤時間就釋放持倉，允許在上一筆 TP 出場的同一分鐘以開盤價再進場。目前規則 9/1～12/12 的 237 筆中有 56 筆屬於這種情況，平均 +0.230R，勝率 67.9%；其餘 181 筆平均 −0.020R。改用嚴格語義重跑是 217 筆、−0.033R，接近同期實盤的 123 筆、−0.048R。其中 55 筆的開盤價還沒到 TP，等於用『該分鐘會漲過 TP』來釋放持倉；另 1 筆開盤已越過 TP，是反例。實盤在 TP 先成交後，同一分鐘仍可能進場，但用的是當下 tick 價，所以嚴格語義是保守的分鐘級近似。這次只證明『這一份重播』被高估；其他用舊語義做的重播（例如 v1 重播 +0.007R），其正值也應視為可能被高估，結論要等嚴格語義重跑。原訓練回測（barrier_classifier_strategy.py）沒有同一列再進場的問題。  
+  證據：forward_reports/20261216_225554_replay_current_sep_dec/comparison.csv、summary.json；forward_reports/20261217_125452_t005_gemini_shift_null_v22/summary.json（semantics_change）；shadow_replay_v1.py execute 的 exit_occupies_bar；research_evidence/agent_tasks/T-005_codex_round2.md 第 3–5 點
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
