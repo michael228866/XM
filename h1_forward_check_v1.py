@@ -64,6 +64,11 @@ def load_forward(last_bar=None):
     import pandas as pd
     import xgboost as xgb
     import h1_lab_v1 as lab
+    import strategy_lab_v1
+
+    for module in (lab, strategy_lab_v1):  # a root copy imported earlier would stay cached and win silently
+        if Path(module.__file__).resolve().parent != FROZEN.resolve():
+            raise SystemExit(f"{module.__name__} loaded from {module.__file__}, not the frozen copy")
 
     cutoff = pd.Timestamp(config["cutoff_utc"]).tz_convert(None)
     end = datetime.now(timezone.utc) + timedelta(hours=1)
@@ -86,10 +91,10 @@ def load_forward(last_bar=None):
 
 
 def check(output):
+    config, cutoff, frame, scores = load_forward()  # must run first: it puts the frozen code on sys.path
     import numpy as np
     from strategy_lab_v1 import first_touch, stats, trade
 
-    config, cutoff, frame, scores = load_forward()
     spec = config["spec"]
     r, after = first_touch(frame, spec["side"], spec["tp"], spec["sl"], spec["hold"])
     live = (frame["TIME_DT"] >= cutoff).to_numpy()

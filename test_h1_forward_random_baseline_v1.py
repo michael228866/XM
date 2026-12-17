@@ -28,5 +28,15 @@ class EvaluateTests(unittest.TestCase):
         self.assertEqual(out["verdict"], "本次未顯示優於隨機")
 
 
+class FrozenImportTests(unittest.TestCase):
+    def test_root_copy_imported_first_is_refused(self):
+        """Codex T-001 round 2: an early root import used to shadow the frozen code silently."""
+        import subprocess
+        code = "import h1_forward_check_v1 as fc, strategy_lab_v1\nfc.load_forward()"
+        out = subprocess.run([sys.executable, "-B", "-c", code], cwd=fc.ROOT, capture_output=True, text=True)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("not the frozen copy", out.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

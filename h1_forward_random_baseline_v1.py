@@ -66,7 +66,8 @@ def main(argv=None):
     result["regression_forward_check"] = stats(trade(frame.iloc[live], scores[live], config["threshold"],
                                                      r[live], after[live])["r"])
     args.output.mkdir(parents=True)
-    bars = frame[["TIME_DT", "OPEN", "HIGH", "LOW", "CLOSE", "ATR"]]
+    bars = frame[["TIME_DT", "OPEN", "HIGH", "LOW", "CLOSE", "SPREAD", "ATR"]].assign(
+        score=scores, r=r, exit_after=after, entry_set=np.isin(np.arange(len(frame)), entry))
     bars.to_csv(args.output / "bars.csv", index=False)
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=fc.ROOT, capture_output=True, text=True).stdout.strip()
     summary = {"task": "T-001", "script_commit": head, "cutoff_utc": config["cutoff_utc"],
