@@ -158,6 +158,28 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(v2.undefined_as_text(all_win["profit_factor"], all_win), "undefined: no losing trades")
         self.assertEqual(v2.undefined_as_text(all_win["mean_r"], all_win), 0.8)
 
+    def test_fetch_record_matches_the_real_request_end(self):
+        """fetch_end_utc must be the date actually passed to copy_rates_from (end + EXIT_MARGIN_DAYS)."""
+        requested = []
+
+        def copy_rates_from(symbol, timeframe, date_from, count):
+            requested.append(pd.Timestamp(date_from))
+            times = (pd.date_range(end=pd.Timestamp(date_from), periods=20000, freq="1min") - pd.Timestamp(0, tz="UTC")) // pd.Timedelta(seconds=1)
+            return np.array([(t, 1.0, 1.0, 1.0, 1.0, 1, 20, 0) for t in times],
+                            dtype=[("time", "i8"), ("open", "f8"), ("high", "f8"), ("low", "f8"), ("close", "f8"),
+                                   ("tick_volume", "i8"), ("spread", "i4"), ("real_volume", "i8")])
+
+        fake = types.SimpleNamespace(initialize=lambda **k: True, terminal_info=lambda: None,
+                                     account_info=lambda: None, shutdown=lambda: None, last_error=lambda: None,
+                                     copy_rates_from=copy_rates_from)
+        start, end = pd.Timestamp("2026-03-02", tz="UTC"), pd.Timestamp("2026-03-03", tz="UTC")
+        with patch.dict(sys.modules, {"MetaTrader5": fake}), patch.object(v2.sr, "mt5", fake), \
+                patch.object(v2.sr, "TIMEFRAMES", {"M1": 1}):
+            _, _, fetch = v2.fetch_bars(start, end)
+        self.assertEqual(set(requested), {end + pd.Timedelta(days=v2.EXIT_MARGIN_DAYS)})
+        self.assertEqual(pd.Timestamp(fetch["fetch_end_utc"]), requested[0])
+        self.assertEqual(pd.Timestamp(fetch["returned_range"]["M1"][1]), requested[0])
+
     def test_days_between_rejects_empty_periods(self):
         a = pd.Timestamp("2026-03-03", tz="UTC")
         self.assertEqual(v2.days_between(a, a + pd.Timedelta(hours=12)), 0.5)
