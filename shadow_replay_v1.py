@@ -94,53 +94,77 @@ def load_frames(start, end):
     return frames
 
 
-def replay(frames, model, start, end, entry_cost=0.0):
+def score_bars(frames, model, start, end):
+    """Every bar gemini would score live (its hours and weekdays, features ready, a next bar to enter on)."""
     bars = ClosedBars(frames)
     gemini.get_mt5_data = bars
     m1 = frames["M1"]
     times = m1["TIME_DT"]
-    scores, trades = [], []
-    busy_until = last_loss_exit = None
+    rows = []
     for i in np.flatnonzero(((times >= start) & (times < end)).to_numpy()):
         bar_time = times.iloc[i]
         if (i + 1 >= len(m1) or bar_time.hour not in gemini.ALLOWED_ENTRY_HOURS
                 or bar_time.dayofweek not in gemini.ALLOWED_ENTRY_WEEKDAYS):
             continue
-        decision_time = bar_time + pd.Timedelta(minutes=1)
-        bars.now = decision_time
+        bars.now = bar_time + pd.Timedelta(minutes=1)
         pack = gemini.get_current_features()
         if pack is None:
             continue
         feat = pack[0]
-        buy_prob = float(gemini.normalize_model_probs(model.predict_proba(feat)[0])[1])
-        scores.append({"bar_time": bar_time, "replay_buy_prob": buy_prob})
+        rows.append({"i": i, "bar_time": bar_time,
+                     "replay_buy_prob": float(gemini.normalize_model_probs(model.predict_proba(feat)[0])[1]),
+                     "rsi": float(feat["M1_RSI"].iloc[0]), "atr": float(feat["ATR"].iloc[0])})
+    return pd.DataFrame(rows, columns=["i", "bar_time", "replay_buy_prob", "rsi", "atr"])
+
+
+def entry_signal(scored):
+    """Mirrors the entry gates written inline in gemini.live_trading_loop; keep in sync."""
+    rsi, prob = scored["rsi"], scored["replay_buy_prob"]
+    excluded = np.zeros(len(scored), bool)
+    for low, high in gemini.EXCLUDED_RSI_RANGES:
+        excluded |= (rsi >= low) & (rsi <= high)
+    base = np.array([gemini.get_entry_mode(True, False, p, p, None) == "base" for p in prob], bool)
+    return ((rsi >= gemini.MIN_ENTRY_RSI) & ~excluded).to_numpy() & base
+
+
+def execute(m1, scored, signal, entry_cost=0.0, exits=None):
+    """Live position rules on any signal mask: one position, loss cooldown, spread limit.
+    shortcut: no daily loss guard or lot-minimum skip; matters only on loss streaks or tiny balances.
+    exits: optional dict cache {m1 index: simulate_exit result} shared across calls with the same entry_cost."""
+    trades = []
+    busy_until = last_loss_exit = None
+    for row in scored[signal].itertuples(index=False):
+        decision_time = row.bar_time + pd.Timedelta(minutes=1)
         if busy_until is not None and decision_time < busy_until:
             continue
         if (last_loss_exit is not None and decision_time - last_loss_exit
                 < pd.Timedelta(minutes=gemini.LOSS_COOLDOWN_MINUTES)):
             continue
-        # Mirrors the entry gates written inline in gemini.live_trading_loop; keep in sync.
-        # shortcut: no daily loss guard or lot-minimum skip; matters only on loss streaks or tiny balances.
-        rsi = float(feat["M1_RSI"].iloc[0])
-        if (rsi < gemini.MIN_ENTRY_RSI
-                or any(low <= rsi <= high for low, high in gemini.EXCLUDED_RSI_RANGES)
-                or gemini.get_entry_mode(True, False, buy_prob, buy_prob, None) != "base"):
-            continue
-        atr = float(feat["ATR"].iloc[0])
-        sl_distance = max(atr * gemini.SL_ATR_MULT, gemini.MIN_SL_PRICE)
-        tp_distance = max(atr * gemini.TP_ATR_MULT, gemini.MIN_TP_PRICE)
-        entry_bar = m1.iloc[i + 1]
+        sl_distance = max(row.atr * gemini.SL_ATR_MULT, gemini.MIN_SL_PRICE)
+        tp_distance = max(row.atr * gemini.TP_ATR_MULT, gemini.MIN_TP_PRICE)
+        entry_bar = m1.iloc[row.i + 1]
         spread_points = float(entry_bar["SPREAD"])
         if spread_points > gemini.get_spread_limit_points(tp_distance):
             continue
         entry = entry_bar["OPEN"] + spread_points * gemini.PRICE_PER_POINT + entry_cost  # buy at ask
-        trade = simulate_exit(m1.iloc[i + 1:], entry, sl_distance, tp_distance)
-        trades.append({"bar_time": bar_time, "buy_prob": buy_prob, "entry_price": entry,
+        if exits is not None and row.i in exits:
+            trade = exits[row.i]
+        else:
+            trade = simulate_exit(m1.iloc[row.i + 1:], entry, sl_distance, tp_distance)
+            if exits is not None:
+                exits[row.i] = trade
+        trades.append({"bar_time": row.bar_time, "buy_prob": row.replay_buy_prob, "entry_price": entry,
                        "sl_distance": sl_distance, "tp_distance": tp_distance,
                        "spread_points": spread_points, **trade})
         busy_until = trade["exit_time"]
         last_loss_exit = trade["exit_time"] if trade["r"] < 0 else None
-    return pd.DataFrame(scores, columns=["bar_time", "replay_buy_prob"]), pd.DataFrame(trades, columns=TRADE_COLUMNS)
+    return pd.DataFrame(trades, columns=TRADE_COLUMNS)
+
+
+def replay(frames, model, start, end, entry_cost=0.0):
+    scored = score_bars(frames, model, start, end)
+    trades = execute(frames["M1"], scored, entry_signal(scored), entry_cost)
+    return scored[["bar_time", "replay_buy_prob"]], trades
 
 
 def load_live(start, end):
