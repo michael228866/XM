@@ -51,7 +51,8 @@ def freeze():
     print(json.dumps(config, indent=2, ensure_ascii=False))
 
 
-def check(output):
+def load_forward(last_bar=None):
+    """Frozen config, H1 feature frame (closed bars only, up to last_bar if given) and frozen-model scores."""
     config = json.loads((FROZEN / "config.json").read_text(encoding="utf-8"))
     for name, digest in config["sha256"].items():
         path = FROZEN / name if (FROZEN / name).exists() else ROOT / name
@@ -63,7 +64,6 @@ def check(output):
     import pandas as pd
     import xgboost as xgb
     import h1_lab_v1 as lab
-    from strategy_lab_v1 import first_touch, stats, trade
 
     cutoff = pd.Timestamp(config["cutoff_utc"]).tz_convert(None)
     end = datetime.now(timezone.utc) + timedelta(hours=1)
@@ -76,11 +76,21 @@ def check(output):
     finally:
         mt5.shutdown()
     h1 = h1.iloc[:-1]  # drop the bar still forming
+    if last_bar is not None:
+        h1 = h1[h1["TIME_DT"] <= last_bar]
     frame = lab.make_features(h1, higher)
-    spec = config["spec"]
     model = xgb.XGBClassifier()
     model.load_model(FROZEN / "model_xgb.json")
     scores = model.predict_proba(frame[config["features"]].astype(np.float32))[:, 1]
+    return config, cutoff, frame, scores
+
+
+def check(output):
+    import numpy as np
+    from strategy_lab_v1 import first_touch, stats, trade
+
+    config, cutoff, frame, scores = load_forward()
+    spec = config["spec"]
     r, after = first_touch(frame, spec["side"], spec["tp"], spec["sl"], spec["hold"])
     live = (frame["TIME_DT"] >= cutoff).to_numpy()
     f, s, rr, aa = frame[live], scores[live], r[live], after[live]
