@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 121；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 123；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -40,6 +40,10 @@
   證據：h1_runner_signal_log.csv；runtime_logs/demo_foundation_v1/*/events.jsonl；gemini_signal_log.csv；RESEARCH_SESSION_2026_12_17.md
 - **O-023** H1 C 凍結後前推（cutoff 2026-11-04 16:19 UTC 至 2026-12-17 03:00，696 根 H1，凍結模型與程式只讀行情計算）：43 筆訊號，勝率 27.9%，平均 -0.163R（95% CI -0.57~+0.24），PF 0.77；同期一直做多 65 筆 -0.287R（CI -0.60~+0.02）。STRATEGY_RESEARCH_2026_11 §6 事前條件『30–50 筆新交易、平均 R > 0 且贏過一直做多』：贏過一直做多，但平均 R < 0，未達成，不考慮真實帳戶。訊號以每根 bar 計，48 小時持有可能重疊，與開發期計法相同；runner 實際一次只持一單。區間為黃金回檔期，CI 很寬，不能據此判定 H1 C 無優勢。  
   證據：forward_reports/20261217_111532_h1_C_forward/summary.json；STRATEGY_RESEARCH_2026_11.md §6
+- **O-024** 更正 O-023（Codex 審查 T-001 第 1 輪指出，已核對）：(1) 凍結的 trade() 本來就一次只持一單，模型與一直做多都是，O-023 說『可能重疊』是錯的；(2) 43 筆是凍結程式在前推資料上的模擬交易，不是 Demo 實際成交；(3) 『贏過一直做多』只是平均 R 較高，沒有統計檢定；(4) 95% CI 是忽略時間相依的常態近似；(5) 『黃金回檔期』是事後描述，沒有驗證。O-023 『平均 R < 0、未達 STRATEGY_RESEARCH_2026_11 §6 條件』的結論不變。  
+  證據：frozen/h1_C_long_v1/strategy_lab_v1.py:73；AGENT_TASKS.md T-001
+- **O-025** T-001（事前宣告 v2 commit e9e9518，在計算前；Codex 審查兩輪）：H1 C 凍結後前推 2026-11-04 17:00 至 12-15 01:00（648 根可進場 bar，固定終點 12-17 03:00，每根進場都有完整 48 根後續 bar），模型 190 個訊號、一次一單成交 43 筆，平均 -0.163R；同樣抽 190 個隨機訊號 2,000 次（seed 20261217）：隨機平均 R 中位數 -0.285（5–95 百分位 -0.411～-0.153），隨機成交數中位數 50（37–62）；Δ = +0.122R，單尾 p = 135/2001 = 0.0675 > 0.05，依事前判定為『本次未顯示優於隨機』。不能解讀為 H1 C 沒有優勢（約需 0.5R 差異才有 80% 檢定力），也不能解讀為有優勢；模型本身平均 R 仍為負。隨機基準不保留訊號聚集結構，屬探索性結果。Codex 用 bars 快照獨立重算，得到相同的 p 與 Δ。  
+  證據：forward_reports/20261217_113044_t001_h1c_random_baseline_r2/summary.json（含 SPREAD、分數、r 的快照）；forward_reports/20261217_112707_t001_h1c_random_baseline/summary.json（第一次執行，快照缺 SPREAD／分數）；h1_forward_random_baseline_v1.py commit 43cda7c
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
