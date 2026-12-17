@@ -25,9 +25,15 @@
 1. 決定 `RISK_PER_TRADE`（0.5% 約跳過 2/3 進場）。
 2. 套用 gemini 重連修改並重啟 gemini（修改內容見 RESEARCH_SESSION_2026_12_17.md）。
 3. 是否重啟 H1 C runner。
-4. H-013 的四項決定（H013_PREREG_DRAFT_V2.md §9）。
-5. push 本機 commit。
-6. 在 Claude Code 執行 `/reload-plugins`，`/codex:*` 指令才會出現（外掛已裝在專案範圍）。
+4. H-013 的四項決定：看 `H013_DECISIONS_FOR_USER.md` 最後的「需要你回覆的四件事」。Claude 和 Codex 各自獨立給的建議一致。
+5. push 本機 commit：fe82494 之後的主 repo commit，以及 worktree branch `research/train-fix-v1`。
+6. 是否核准 v2 研究訓練（T-013）。要等 Codex 第 2 輪審查通過。流程如下：
+   1. 合併並 push branch；
+   2. 手動雙擊 `RUN_TRAINING_GOLD_LONG_V2.bat`。
+
+   產出只會是 research_only。說明見 worktree 的 `RETRAIN_PROPOSAL_GOLD_LONG_V2.md`。
+7. 是否把 v2 登記進正式的手動訓練入口（MANUAL_TRAINING_POLICY 的核准清單）。
+8. 在 Claude Code 執行 `/reload-plugins`，`/codex:*` 指令才會出現（外掛已裝在專案範圍）。
 
 ---
 
