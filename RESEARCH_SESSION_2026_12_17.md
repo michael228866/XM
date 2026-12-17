@@ -63,13 +63,33 @@ gemini 待人工的修改（`gemini.py` 的 `live_trading_loop` 最後一個 exc
 - **嚴格語義修正**：timeout 在開盤成交，所以那一分鐘不再算持倉。已提交的數字不受影響。
 - **下一題**：Codex 提案、Claude 同意，目前沒有不需人工授權、又有決策價值的實證題目。H1 C 經靜態稽核，沒有「出場同根再進場」的問題。
 
+## 傍晚：第二階段授權下的工作（細節見 `AGENT_TASKS.md`）
+
+- **T-012**：H-013 四項決策已整理在 `H013_DECISIONS_FOR_USER.md`。Claude 和 Codex 各自獨立給的建議一致，等你決定。
+- **T-013**：在隔離的 worktree（`D:\XM\數據_trainfix`，branch `research/train-fix-v1`）修正訓練程式。
+  - 3 輪 Codex 審查都已用完，最後一輪的問題也已修正（1af4ec8），但那批修正沒有再審查；
+  - 12 項測試全部通過，包含完整的封存流程；
+  - 提案文件是 worktree 裡的 `RETRAIN_PROPOSAL_GOLD_LONG_V2.md`；
+  - 沒有啟動訓練。
+- **T-014**（O-033）：H1 C 的 validation／test 交界沒有 purge，但這不影響門檻的選擇。
+- **T-015**（O-034）：跳空穿過 SL 的影響很小。268 筆中有 2 筆，都是週末跳空，平均 R 只差 −0.0008。
+- **T-011 前視稽核**（`LOOKAHEAD_AUDIT_TRACKER.md`）：第 1、2a、2b 批完成，共確認 21 個機制。
+  - 這次新確認的前視問題：
+    - M13：barrier meta 的標籤跨進 test；
+    - M14／M15：用 test 或樣本內資料選參；
+    - M19：每天先看完整天的訊號再取前 K 筆。
+  - 已確認失效的只有「有獨立 validation／test 證據」這類說法；
+  - 相關候選原本大多就是 FAIL，**沒有推翻任何原本正面、而且仍被使用的結論**；
+  - 第 2c 批（S4 鏈）因 Codex 額度用完而中斷，交接寫在 AGENT_TASKS 的 T-011 交接段。
+
 ## 待人工執行（依重要性）
 
 1. **決定 `RISK_PER_TRADE`**：0.5% 約跳過 2/3 進場，1% 約跳過三成；或接受並記錄。
 2. **套用上面的 gemini 重連修改並重啟 gemini**（正式交易環境，需你同意）。
 3. **重新啟動 H1 C runner**（`start_h1_runner_hidden.vbs`）。重連修改已在程式裡。是否繼續跑 H1 C 由你決定：事前條件未達成，但樣本小。
 4. **H-013 的四項決定**（`H013_PREREG_DRAFT_V2.md` §9）：成本公式、模型身分觀察、方案 1／2、H-023 = supported。沒有這些決定，排名第一的假說無法往下做。
-5. 本機所有 commit（含下午的 T-001～T-010）都還沒 push。
+5. 本機所有 commit（含下午的 T-001～T-010、傍晚的 T-011～T-015）和 worktree branch `research/train-fix-v1` 都還沒 push。
+7. 是否核准 v2 研究訓練（T-013）；是否先讓 Codex 再確認第 3 輪的修正。
 6. `/reload-plugins`：啟用 `/codex:*` 指令（外掛已裝在專案範圍）。
 
 ## 要恢復實證研究，需要你決定（依價值排序）
