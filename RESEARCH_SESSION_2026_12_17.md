@@ -79,7 +79,8 @@ gemini 待人工的修改（`gemini.py` 的 `live_trading_loop` 最後一個 exc
     - M14／M15：用 test 或樣本內資料選參；
     - M19：每天先看完整天的訊號再取前 K 筆。
   - 已確認失效的只有「有獨立 validation／test 證據」這類說法；
-  - 相關候選原本大多就是 FAIL，**沒有推翻任何原本正面、而且仍被使用的結論**；
+  - 有正面數字的結果（例如 barrier overlay PF 1.70）沒有重算，改列為「可能受影響」，不能再當作獨立證據；
+  - Gen8–21 原本就全部 FAIL；
   - 第 2c 批（S4 鏈）因 Codex 額度用完而中斷，交接寫在 AGENT_TASKS 的 T-011 交接段。
 
 ## 待人工執行（依重要性）
