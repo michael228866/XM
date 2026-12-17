@@ -37,6 +37,7 @@ STRESS_EXTRA = 0.10  # +10 points over base
 RISK = 0.014  # gold_long_recent_walk_forward.make_params risk_per_trade; only to express R as PnL/DD percentages
 MIN_PARITY_ROWS = {"hour_end": 20, "day_last": 5, "day_first": 5, "after_gap": 5, "week_last": 5, "week_first": 5,
                    "month_last": 3, "month_first": 3, "any": 20}
+EXIT_MARGIN_DAYS = 4  # fetch past end so the last trade can exit
 DATA_END_SLACK = pd.Timedelta(days=3)  # the last M1 bar may precede `end` by a weekend, not more
 TREND_MIN_BARS = 25  # gemini.get_trend returns None below this
 
@@ -358,6 +359,13 @@ def archive_columns(candidates, fold):
     return out
 
 
+def undefined_as_text(value, summary):
+    """Registry needs a value; 0 trades or no losers leave PF/mean R undefined, so say why instead of None."""
+    if value is not None:
+        return value
+    return "undefined: 0 trades" if summary["trades"] == 0 else "undefined: no losing trades"
+
+
 def fill_manifest(run_dir, c, grid, m1, fetch, snapshot, model, features, metrics, slices):
     """What training_run_history.validate_run needs; registry.validator_result stays empty until a review is recorded."""
     path = Path(run_dir) / "manifest.json"
@@ -398,8 +406,9 @@ def fill_manifest(run_dir, c, grid, m1, fetch, snapshot, model, features, metric
         "parent_or_incumbent": f"{incumbent} sha256 {sha256_file(Path(__file__).resolve().parent / incumbent)}"
                                if incumbent else "gold_long_recent_walk_forward.py (legacy trainer)",
         "selected_configuration": {k: sel[k] for k in ("threshold", "tp_atr", "sl_atr", "max_hold", "session_profile")},
-        "trades_per_day": test["trades_per_day"], "realized_win_rate": test["win_rate"], "pf": test["profit_factor"],
-        "mean_r": test["mean_r"], "pnl": test["pnl"], "max_dd": test["max_drawdown_pct"], "validator_result": None})
+        "trades_per_day": test["trades_per_day"], "realized_win_rate": test["win_rate"],
+        "pf": undefined_as_text(test["profit_factor"], test), "mean_r": undefined_as_text(test["mean_r"], test),
+        "pnl": test["pnl"], "max_dd": test["max_drawdown_pct"], "validator_result": None})
     path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
 
 
@@ -455,12 +464,15 @@ def fetch_bars(start, end):
         raise SystemExit(f"MT5 initialize failed: {mt5.last_error()}")
     try:
         # load_frames fetches warmup history before start and HORIZON-days margin after end
-        frames = sr.load_frames(start - pd.Timedelta(days=7), end, exit_margin_days=4)
+        frames = sr.load_frames(start - pd.Timedelta(days=7), end, exit_margin_days=EXIT_MARGIN_DAYS)
         terminal, account = mt5.terminal_info(), mt5.account_info()
         fetch = {"terminal_path": terminal.path if terminal else None,
                  "terminal_info": terminal._asdict() if terminal else None,
                  "broker_info": {"company": account.company, "server": account.server} if account else None,
-                 "fetch_start_utc": str(start - pd.Timedelta(days=7)), "fetch_end_utc": str(end),
+                 "fetch_start_utc": str(start - pd.Timedelta(days=7)), "fetch_end_utc": str(end + pd.Timedelta(days=EXIT_MARGIN_DAYS)),
+                 "fetch_note": "copy_rates_from(fetch_end, count): rows are counted back from fetch_end, see returned_range",
+                 "returned_range": {name: [str(df["TIME_DT"].iloc[0]), str(df["TIME_DT"].iloc[-1])]
+                                    for name, df in frames.items()},
                  "retrieved_at_utc": str(pd.Timestamp.now(tz="UTC")),
                  "returned_rows": {name: len(df) for name, df in frames.items()}}
     finally:

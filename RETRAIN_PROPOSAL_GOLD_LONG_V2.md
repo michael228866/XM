@@ -68,7 +68,12 @@
     - `create` → 訓練；
     - 還沒記錄審查時，finalize 會被擋下；
     - `--record-review` 之後，finalize 和 validate 都通過（`TRAINING_RUN_PROVENANCE_PASS` 等級）；
-    - 資料比 `end` 早一週結束時，中止且不留檔。
+    - 資料比 `end` 早一週結束時，中止且不留檔；
+    - manifest 記的原始 bar 雜湊和檔案實際雜湊一致；
+    - 合法的零成交結果（門檻高於所有機率）也能封存：PF 和平均 R 記為「undefined: 0 trades」，不是空值。
+13. **無定義指標的寫法**：零成交記「undefined: 0 trades」；全勝時 PF 記「undefined: no losing trades」。這是最終驗收（T-016）指出的問題：原本寫 None，驗證器會當成缺欄位，合法結果無法封存。拿掉修正後，這項測試會失敗。
+
+MT5 抓取紀錄另外修正：`fetch_end_utc` 改記實際請求終點（`end` + 4 天出場緩衝），並新增各時框實際回傳的第一根、最後一根時間。這部分要連 MT5 才會執行，沒有自動測試。
 
 **正式執行時的前置檢查**：用真實資料分九組抽樣比對，每組最多 100 列：
 - 整點最後一分鐘；

@@ -151,6 +151,13 @@ class ExecutionTests(unittest.TestCase):
         done, unresolved = v2.resolved(trades)
         self.assertEqual((len(done), unresolved), (0, 1))  # its 15-min timeout lies past the slice
 
+    def test_undefined_metrics_are_named_not_none(self):
+        none = v2.summarize(pd.DataFrame({"r": [], "exit_reason": []}), 1.0)
+        all_win = v2.summarize(pd.DataFrame({"r": [0.8, 0.8], "exit_reason": ["tp", "tp"]}), 1.0)
+        self.assertEqual(v2.undefined_as_text(none["profit_factor"], none), "undefined: 0 trades")
+        self.assertEqual(v2.undefined_as_text(all_win["profit_factor"], all_win), "undefined: no losing trades")
+        self.assertEqual(v2.undefined_as_text(all_win["mean_r"], all_win), 0.8)
+
     def test_days_between_rejects_empty_periods(self):
         a = pd.Timestamp("2026-03-03", tz="UTC")
         self.assertEqual(v2.days_between(a, a + pd.Timedelta(hours=12)), 0.5)
@@ -189,8 +196,19 @@ with tempfile.TemporaryDirectory() as root:
     review.write_text("independent review (smoke)", encoding="utf-8")
     v2.record_review(d, "PASS", review)
     archived = h.finalize_run(d, "research_only", model=d / "model.json") == [] and h.validate_run(d) == []
+    sources = json.loads((d / "manifest.json").read_text(encoding="utf-8"))["data"]["source_files"]
+    snapshot_hashes = all(v2.sha256_file(d / f["path"]) == f["sha256"] for f in sources) and len(sources) == 1 + len(higher)
+    # a legal no-trade result (threshold above every probability) must archive too: PF/mean R are undefined
+    d0 = h.create_run("gold_long_train_v2_smoke_none", Path("gold_long_train_v2.py"), "smoke", seeds={"xgboost": "1"},
+                      runs_root=Path(root), root=Path("."))
+    v2.run_training(d0, {**config, "grid": {**config["grid"], "thresholds": [1.01]}}, m1, higher)
+    v2.record_review(d0, "FAIL", review)
+    none_pf = json.loads((d0 / "manifest.json").read_text(encoding="utf-8"))["registry"]["pf"]
+    no_trade_archived = (h.finalize_run(d0, "research_only", model=d0 / "model.json") == []
+                         and h.validate_run(d0) == [] and none_pf == "undefined: 0 trades")
 print(json.dumps({"files": files, "review_required": any("validator_result" in e for e in before_review),
-                  "archived": archived, "parity": all(p["pass"] for p in metrics["parity"].values()),
+                  "archived": archived, "snapshot_hashes": snapshot_hashes,
+                  "no_trade_archived": no_trade_archived, "parity": all(p["pass"] for p in metrics["parity"].values()),
                   "stress": "test_stress_plus10" in metrics,
                   "incumbent": metrics["incumbent"]["rules"]["threshold"] == v2.gemini.CONF_THRESHOLD,
                   "traded": metrics["test"]["trades"] > 0, "short_data_stops": short_data_stops,
@@ -211,7 +229,8 @@ class SmokeTests(unittest.TestCase):
         result = json.loads(out.stdout.strip().splitlines()[-1])
         files = ["candidates.csv", "environment.txt", "manifest.json", "metrics.json", "model.json", "raw_bars", "report.md",
                  "stdout.log", "training_script.py"]
-        self.assertEqual(result, {"files": files, "review_required": True, "archived": True, "parity": True,
+        self.assertEqual(result, {"files": files, "review_required": True, "archived": True, "snapshot_hashes": True,
+                                  "no_trade_archived": True, "parity": True,
                                   "stress": True, "incumbent": True, "traded": True,
                                   "short_data_stops": True, "unresolved_reported": True, "report_discloses": True})
 
