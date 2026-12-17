@@ -29,7 +29,9 @@ from drl_trading_v2 import BASE_FEATURES, add_indicators
 BASE_ENTRY_COST = 0.085  # price; bar SPREAD is the minute's minimum tick spread (O-020/O-021)
 STRESS_EXTRA = 0.10  # +10 points over base
 RISK = 0.014  # gold_long_recent_walk_forward.make_params risk_per_trade; only to express R as PnL/DD percentages
-MIN_PARITY_ROWS = {"hour_end": 20, "day_end": 5, "after_gap": 5, "week_end": 1, "month_end": 1, "any": 20}
+MIN_PARITY_ROWS = {"hour_end": 20, "day_last": 5, "day_first": 5, "after_gap": 5, "week_last": 5, "week_first": 5,
+                   "month_last": 3, "month_first": 3, "any": 20}
+DATA_END_SLACK = pd.Timedelta(days=3)  # the last M1 bar may precede `end` by a weekend, not more
 TREND_MIN_BARS = 25  # gemini.get_trend returns None below this
 
 
@@ -87,15 +89,19 @@ def live_parity(frame, features, m1, higher, rows, tol=1e-6):
 
 
 def parity_rows(frame, features, rng, per_group=100):
-    """Rows where alignment breaks first: HTF bar boundaries (on the hour, midnight, Monday) and right after gaps."""
+    """Rows where alignment breaks first: the last and the first actual bar of each server day, week and month (where
+    D1/W1/MN1 bars roll over), the hour's last minute, and right after gaps. Boundaries come from the bars themselves,
+    not from clock times such as 23:59 that the broker may never print."""
     t = frame["TIME_DT"]
     ok = frame[features].notna().all(axis=1).to_numpy() & (np.arange(len(frame)) >= 400)
     gap = (t.diff() > pd.Timedelta(minutes=1)).to_numpy()
-    nxt = t.shift(-1)
-    groups = {"hour_end": (t.dt.minute == 59).to_numpy(), "day_end": ((t.dt.hour == 23) & (t.dt.minute == 59)).to_numpy(),
-              "after_gap": gap, "week_end": ((nxt - t) > pd.Timedelta(hours=24)).to_numpy(),
-              "month_end": (nxt.dt.month != t.dt.month).to_numpy() & nxt.notna().to_numpy(),
-              "any": np.ones(len(frame), bool)}
+    keys = {"day": t.dt.normalize(), "week": (t - pd.to_timedelta(t.dt.weekday, unit="D")).dt.normalize(),
+            "month": t.dt.year * 100 + t.dt.month}
+    groups = {"hour_end": (t.dt.minute == 59).to_numpy(), "after_gap": gap}
+    for name, key in keys.items():
+        groups[f"{name}_last"] = (key != key.shift(-1)).to_numpy() & t.shift(-1).notna().to_numpy()
+        groups[f"{name}_first"] = (key != key.shift(1)).to_numpy() & t.shift(1).notna().to_numpy()
+    groups["any"] = np.ones(len(frame), bool)
     picked = {}
     for name, mask in groups.items():
         idx = np.flatnonzero(mask & ok)
@@ -180,7 +186,7 @@ def days_between(start, end):
 
 def run_slice(m1, scored, mask, args, cost, days):
     done, unresolved = resolved(execute(m1, scored, mask, *args, cost, {}))
-    return summarize(done, days), unresolved
+    return {**summarize(done, days), "unresolved_at_data_end": unresolved}
 
 
 def scored_bars(frame, m1, probs, start, end):
@@ -220,6 +226,9 @@ def run_training(run_dir, configuration, m1=None, higher=None):
     start, val_start, test_start, end = (pd.Timestamp(c[k], tz="UTC") for k in ("start", "validation_start", "test_start", "end"))
     if m1 is None:
         m1, higher = fetch_bars(start, end)
+    last_bar = m1["TIME_DT"].max()
+    if last_bar < end - DATA_END_SLACK:  # otherwise trades/day would be divided by days that have no data
+        raise SystemExit(f"M1 ends {last_bar}, more than {DATA_END_SLACK} before end {end}; nothing trained")
     frame, features = build_feature_frame_v2(m1, higher)
 
     rng = np.random.default_rng(c["seed"])
@@ -251,8 +260,8 @@ def run_training(run_dir, configuration, m1=None, higher=None):
     test_days = days_between(test_start, end)
     mask = signal_mask(test_scored, best["threshold"], *grid["sessions"][best["session_profile"]])
     args = (best["threshold"], best["tp_atr"], best["sl_atr"], int(best["max_hold"]))
-    test, test_unresolved = run_slice(m1, test_scored, mask, args, BASE_ENTRY_COST, test_days)
-    stress, _ = run_slice(m1, test_scored, mask, args, BASE_ENTRY_COST + STRESS_EXTRA, test_days)
+    test = run_slice(m1, test_scored, mask, args, BASE_ENTRY_COST, test_days)
+    stress = run_slice(m1, test_scored, mask, args, BASE_ENTRY_COST + STRESS_EXTRA, test_days)
 
     incumbent = None
     if c.get("incumbent_model"):  # read-only: what live does now, on the same corrected executor and period
@@ -264,9 +273,9 @@ def run_training(run_dir, configuration, m1=None, higher=None):
         inc_mask = signal_mask(inc_scored, gemini.CONF_THRESHOLD, gemini.ALLOWED_ENTRY_HOURS, gemini.ALLOWED_ENTRY_WEEKDAYS)
         inc_args = (gemini.CONF_THRESHOLD, gemini.TP_ATR_MULT, gemini.SL_ATR_MULT, gemini.MAX_HOLD_MINUTES)
         incumbent = {"model": c["incumbent_model"], "rules": dict(zip(("threshold", "tp_atr", "sl_atr", "max_hold"), inc_args)),
-                     "test": run_slice(m1, inc_scored, inc_mask, inc_args, BASE_ENTRY_COST, test_days)[0],
+                     "test": run_slice(m1, inc_scored, inc_mask, inc_args, BASE_ENTRY_COST, test_days),
                      "test_stress_plus10": run_slice(m1, inc_scored, inc_mask, inc_args, BASE_ENTRY_COST + STRESS_EXTRA,
-                                                     test_days)[0]}
+                                                     test_days)}
 
     candidates.to_csv(run_dir / "candidates.csv", index=False)
     metrics = {"fixes": ["no_row_shift", "htf_close_time", "live_executor_minutes", "stress_plus_10_over_base"],
@@ -275,7 +284,7 @@ def run_training(run_dir, configuration, m1=None, higher=None):
                "validation": best[["trades", "trades_per_day", "win_rate", "profit_factor", "mean_r", "pnl",
                                    "max_drawdown_pct"]].to_dict(),
                "test": test, "test_stress_plus10": stress, "incumbent": incumbent,
-               "test_unresolved_at_data_end": test_unresolved,
+               "m1_last_bar": str(last_bar),
                "selection_rule": "legacy weighted score (gold_long_recent_walk_forward.score) kept to isolate the fixes; "
                                  "PnL/DD here are fixed-risk compounding on R, not the original dollar engine, so the "
                                  "legacy gate is legacy-style, not numerically comparable",
@@ -306,13 +315,19 @@ def report_md(m):
         f"修正項目：{', '.join(m['fixes'])}", "",
         "特徵與實盤路徑比對：" + "、".join(f"{k} {'通過' if v['pass'] else '失敗'}（{v['rows']} 列）" for k, v in m["parity"].items()), "",
         f"選中：門檻 {sel['threshold']}、TP {sel['tp_atr']}、SL {sel['sl_atr']}、持有 {sel['max_hold']} 分鐘、時段 {sel['session_profile']}"
-        f"（{m['qualified_count']} 組符合原版資格）", "",
+        f"（{m['qualified_count']} 組符合仿原版資格）", "",
+        f"選擇規則：{m['selection_rule']}", "", f"標籤：{m['label_note']}", "",
+        "結果未定（資料在出場前結束）而排除的交易：validation "
+        f"{sel['unresolved_at_slice_end']}、test {m['test']['unresolved_at_data_end']}、test +10 點 "
+        f"{m['test_stress_plus10']['unresolved_at_data_end']}"
+        + (f"、現行模型 {m['incumbent']['test']['unresolved_at_data_end']}／"
+           f"{m['incumbent']['test_stress_plus10']['unresolved_at_data_end']}" if m.get("incumbent") else ""), "",
         "| 區段 | 筆數 | 筆／日 | 勝率 | PF | 平均 R | 最大回撤 |", "|---|---:|---:|---:|---:|---:|---:|",
         row("validation", {**m["validation"], "max_drawdown_pct": m["validation"]["max_drawdown_pct"]}),
         row("test（基準成本）", m["test"]), row("test（基準 +10 點）", m["test_stress_plus10"]), "",
         *([row("現行模型＋現行規則（test，基準成本）", m["incumbent"]["test"]),
            row("現行模型＋現行規則（test，+10 點）", m["incumbent"]["test_stress_plus10"])] if m.get("incumbent") else []), "",
-        f"原版閘門（validation 符合、test ≥ 20 筆且符合、壓力 PnL > 0 且 PF ≥ 1.05）：{'通過' if m['original_gate_pass'] else '未通過'}",
+        f"仿原版閘門（統計方式不同，數值不能和原報告直接比較；validation 符合、test ≥ 20 筆且符合、壓力 PnL > 0 且 PF ≥ 1.05）：{'通過' if m['original_gate_pass'] else '未通過'}",
         f"提案閘門（RETRAIN_PROPOSAL_GOLD_LONG_V2.md）：{'通過' if m['proposal_gate_pass'] else '未通過'}",
         "", "通過原版閘門也只是開發證據；正式替換需要凍結後的新前推資料與使用者授權。", ""])
 

@@ -57,8 +57,20 @@ class FeatureAlignmentTests(unittest.TestCase):
     def test_parity_needs_compared_rows(self):
         self.assertFalse(v2.live_parity(self.frame, self.features, self.m1, self.higher, [])["pass"])
         self.assertFalse(v2.live_parity(self.frame, self.features, self.m1, self.higher, [5])["pass"])  # live: no features yet
-        self.assertGreater(len(self.rows["week_end"]), 0)
-        self.assertGreater(len(self.rows["month_end"]), 0)
+        self.assertEqual(set(self.rows), set(v2.MIN_PARITY_ROWS))
+
+    def test_boundary_groups_use_actual_bars(self):
+        t = self.frame["TIME_DT"]
+        when = lambda name: sorted(str(x)[:16] for x in t.iloc[self.rows[name]])
+        # Friday ends at 23:59 here; Monday 03-02 01:05 opens the new day, week and month
+        self.assertEqual(when("day_last"), ["2026-02-27 23:59"])
+        for name in ("day_first", "week_first", "month_first"):
+            self.assertEqual(when(name), ["2026-03-02 01:05"], name)
+        self.assertEqual(when("week_last"), ["2026-02-27 23:59"])
+        self.assertEqual(when("month_last"), ["2026-02-27 23:59"])
+        late = self.frame[t != pd.Timestamp("2026-02-27 23:59", tz="UTC")].reset_index(drop=True)
+        rows = v2.parity_rows(late, self.features, np.random.default_rng(1))  # broker printed no 23:59 bar
+        self.assertEqual(sorted(str(x)[:16] for x in late["TIME_DT"].iloc[rows["day_last"]]), ["2026-02-27 23:58"])
 
     def test_old_whole_row_shift_fails_parity(self):
         old = self.frame.copy()
@@ -140,16 +152,26 @@ m1, higher = t.market()
 config = {"start": "2026-02-27 07:00", "validation_start": "2026-02-27 13:00", "test_start": "2026-02-27 18:00",
           "end": "2026-03-02 05:00", "seed": 1, "n_estimators": 5,
           "incumbent_model": "gold_long_recent_candidate_xgb.json",  # read-only
-          "min_parity_rows": {"hour_end": 1, "day_end": 1, "after_gap": 1, "week_end": 1, "month_end": 1, "any": 1},
+          "min_parity_rows": dict.fromkeys(v2.MIN_PARITY_ROWS, 1),
           "grid": {"thresholds": [0.0], "tp_atr": [1.3], "sl_atr": [1.6], "max_hold": [90],
                    "sessions": {"all": [list(range(24)), [0, 1, 2, 3, 4]]}}}
 with tempfile.TemporaryDirectory() as d:
+    try:  # data ending a week before `end` must stop before anything is trained
+        v2.run_training(d, {**config, "end": "2026-03-09 05:00"}, m1, higher)
+        short_data_stops = False
+    except SystemExit:
+        short_data_stops = not any(Path(d).iterdir())
+with tempfile.TemporaryDirectory() as d:
     metrics = v2.run_training(d, config, m1, higher)
+    report = (Path(d) / "report.md").read_text(encoding="utf-8")
     files = sorted(p.name for p in Path(d).iterdir())
 print(json.dumps({"files": files, "parity": all(p["pass"] for p in metrics["parity"].values()),
                   "stress": "test_stress_plus10" in metrics,
                   "incumbent": metrics["incumbent"]["rules"]["threshold"] == v2.gemini.CONF_THRESHOLD,
-                  "traded": metrics["test"]["trades"] > 0}))
+                  "traded": metrics["test"]["trades"] > 0, "short_data_stops": short_data_stops,
+                  "unresolved_reported": all("unresolved_at_data_end" in x for x in (metrics["test"],
+                      metrics["test_stress_plus10"], metrics["incumbent"]["test"], metrics["incumbent"]["test_stress_plus10"])),
+                  "report_discloses": "仿原版閘門" in report and "標籤：" in report and "結果未定" in report}))
 """
 
 
@@ -163,7 +185,8 @@ class SmokeTests(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr[-2000:])
         result = json.loads(out.stdout.strip().splitlines()[-1])
         self.assertEqual(result, {"files": ["candidates.csv", "metrics.json", "model.json", "report.md"], "parity": True,
-                                  "stress": True, "incumbent": True, "traded": True})
+                                  "stress": True, "incumbent": True, "traded": True,
+                                  "short_data_stops": True, "unresolved_reported": True, "report_discloses": True})
 
 if __name__ == "__main__":
     unittest.main()
