@@ -23,6 +23,7 @@
 | T-017 | RISK_PER_TRADE 離線敏感度（描述性，不選參數） | Claude | Codex | PENDING_REVIEW | risk_sensitivity_v1.py | 2026-12-17 |
 | T-019 | barrier 基準與 meta overlay 的診斷性重算：盤中高低價出場（M6）下，PF 1.61／1.70 還剩多少 | Claude | Codex | PENDING_REVIEW：V1 基準 PF 1.044，依事前規則屬 B（邊緣） | — | 2026-12-17 |
 | T-020 | 各持倉時間尺度的成本門檻（最低有效 Alpha）：成本占典型波動的比例 | Claude | Codex | PENDING_REVIEW（描述性） | — | 2026-12-17 |
+| T-021 | H-012 預先登記草稿（design_only，未計算） | Claude | Codex | 草稿完成，待使用者決定 2 項後送審 | H012_PREREG_DRAFT_V1.md | 2026-12-17 |
 | T-018 | 歷史研究資產重新評估（A–E 分類）與復原優先順序（第三階段 §3、§4） | Claude | Codex | 進行中：等 T-011 第 2c、2d 批 | HISTORICAL_RESEARCH_TRIAGE.md | 2026-12-17 |
 
 ## 待審查佇列（PENDING_REVIEW，Codex 額度恢復後優先處理）
