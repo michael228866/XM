@@ -21,6 +21,7 @@
 | T-015 | H1 C：跳空穿 SL 仍按 SL 價成交（M9）的影響量化 | Claude | Codex | 已審查（公式正確；已補前置檢查控制、逐筆證據並重跑，結論不變） | — | 2026-12-17 |
 | T-016 | v2 訓練程式最終驗收：只驗第 3 輪修正 1af4ec8（第三階段 §2 額外授權一次，不受 3 輪上限） | Claude | Codex | **驗收 FAIL**（2 項）；Claude 已修正於 af4110f，修正 PENDING_REVIEW；**不標記可合併** | — | 2026-12-17 |
 | T-017 | RISK_PER_TRADE 離線敏感度（描述性，不選參數） | Claude | Codex | PENDING_REVIEW | risk_sensitivity_v1.py | 2026-12-17 |
+| T-019 | barrier 基準與 meta overlay 的診斷性重算：盤中高低價出場（M6）下，PF 1.61／1.70 還剩多少 | Claude | Codex | 事前宣告已 commit，計算中 | barrier_recheck_v1.py | 2026-12-17 |
 | T-018 | 歷史研究資產重新評估（A–E 分類）與復原優先順序（第三階段 §3、§4） | Claude | Codex | 進行中：等 T-011 第 2c、2d 批 | HISTORICAL_RESEARCH_TRIAGE.md | 2026-12-17 |
 
 ## 待審查佇列（PENDING_REVIEW，Codex 額度恢復後優先處理）
@@ -738,3 +739,29 @@ M11、M12 由 Claude 讀碼覆核。各批的關鍵機制由 Claude 讀碼抽查
   - 共 13 項 OK。反向檢查：拿掉 PF 修正後，冒煙測試失敗。
 - 未測：抓取紀錄要連 MT5 才會執行，沒有自動測試。
 - 狀態：v2 **不是**「可供人工審核與合併」。等使用者決定要不要確認 af4110f。
+
+---
+
+## T-019 事前宣告（2026-12-17，計算前）
+
+**問題**：VERSION_LOG 記錄的 barrier 基準（277 筆，PF 1.61）和 meta overlay（274 筆，PF 1.70），是在「只看收盤價判斷 TP／SL、以收盤價出場」的評估器下得到的（M6）。改用盤中高低價、同一根同時碰到時算 SL 之後，還剩多少？
+
+**資料與模型（固定，不重新訓練）**：
+- `split_overlay_data()` 的 test 切片（資料到 2026-05-08；開發期，已被 M14 的 sweep 用過，不是 OOS）；
+- 存檔模型 `gold_barrier_final_xgb.json`、`gold_meta_regime_xgb.json`、`gold_meta_regime_overlay.json`；
+- 參數 `FINAL_PARAMS` 與 overlay 設定原樣。
+
+**變體**：
+- V0：原評估器（應重現 277／PF 1.61、274／PF 1.70；重現不了就停止，只報差異）；
+- V1：同一個 `simulate_barrier`，傳入 HIGH／LOW 開啟它內建的盤中出場（同根同時碰到算 SL，按 TP／SL 價成交）；
+- 兩個變體各跑額外成本 5（原設定）與 10 點。
+
+**要報**：筆數、勝率、PF、期末資金、最大回撤；overlay 減基準的 PF 差。
+
+**判讀（事前固定）**：
+- V1 基準在額外成本 5 下 PF ≤ 1：這組設定在修正語義後沒有優勢，歸類建議 D（只限此設定，不淘汰整個方向）；
+- V1 基準 PF > 1，且額外成本 10 仍 > 1：歸類建議 B（值得用新資料重新驗證；本結果不是 OOS 證據）；
+- 其他：E；
+- overlay：V1 下 overlay PF ≤ 基準 PF，判「overlay 的增益在修正語義下不成立」。
+
+**不處理**：M13（overlay 訓練區未 purge）需要重新訓練 meta 模型，另開任務；M10（固定點差）與跳空按 SL 價成交（M9 類）只揭露，不修正。結果只作分類依據，不據此調任何參數。
