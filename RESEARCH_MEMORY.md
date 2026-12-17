@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 127；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 128；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -52,6 +52,8 @@
   證據：forward_reports/20261217_125452_t005_gemini_shift_null_v22/summary.json；AGENT_TASKS.md T-005 v2–v2.2 事前宣告、結果與審查；research_evidence/agent_tasks/T-005_codex_round2.md；gemini_random_baseline_v1.py（commit fc51706）
 - **O-029** 舊語義重播的前視偏誤（Claude 發現，Codex 驗證並限縮）：shadow_replay_v1.execute 的舊語義（exit_occupies_bar=False）在出場那根 bar 的開盤時間就釋放持倉，允許在上一筆 TP 出場的同一分鐘以開盤價再進場。目前規則 9/1～12/12 的 237 筆中有 56 筆屬於這種情況，平均 +0.230R，勝率 67.9%；其餘 181 筆平均 −0.020R。改用嚴格語義重跑是 217 筆、−0.033R，接近同期實盤的 123 筆、−0.048R。其中 55 筆的開盤價還沒到 TP，等於用『該分鐘會漲過 TP』來釋放持倉；另 1 筆開盤已越過 TP，是反例。實盤在 TP 先成交後，同一分鐘仍可能進場，但用的是當下 tick 價，所以嚴格語義是保守的分鐘級近似。這次只證明『這一份重播』被高估；其他用舊語義做的重播（例如 v1 重播 +0.007R），其正值也應視為可能被高估，結論要等嚴格語義重跑。原訓練回測（barrier_classifier_strategy.py）沒有同一列再進場的問題。  
   證據：forward_reports/20261216_225554_replay_current_sep_dec/comparison.csv、summary.json；forward_reports/20261217_125452_t005_gemini_shift_null_v22/summary.json（semantics_change）；shadow_replay_v1.py execute 的 exit_occupies_bar；research_evidence/agent_tasks/T-005_codex_round2.md 第 3–5 點
+- **O-030** T-008（Claude 主導，Codex 審查事前宣告與結果）：期間 2026-09-01～12-12，實盤模型 gold_long_recent_candidate_xgb.json，比較兩種對齊：A 是實盤現行，B 是訓練的對齊。抽樣 300 列，B 的特徵和訓練程式算出的相符（取整到 6 位；缺口和邊界沒有分層驗證）。事前規則判定『實質不一致』：有訊號的 bar 中，39.7% 決策不同；交易集合 Jaccard 0.076。事後診斷：在連續分鐘上，B(t) 的分數約等於前一分鐘的 A（相關 0.999），所以訓練對齊大致等於『實盤的決策晚一分鐘執行』；但在高階時框換棒時（整點相關 0.964）以及交易路徑上並不等價。逐 bar 差異大，主因是訊號每分鐘都在閃動。期間平均 R：A −0.045、B −0.075，但誰比較好會隨月份翻轉，不能據此判定錯位造成實盤經濟損失，也不能說沒有損失。重訓時，要把特徵截止時間、高階時框收盤可用時間、標籤進場價、執行時點四者統一定義，不只是拿掉一個 shift。不授權修改正式模型。  
+  證據：forward_reports/20261217_125452_t008_feature_lag/summary.json；AGENT_TASKS.md T-008 事前宣告、修正、結果與審查；research_evidence/agent_tasks/T-008_codex_round1.md；feature_lag_check_v1.py（commit 096b086）
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
