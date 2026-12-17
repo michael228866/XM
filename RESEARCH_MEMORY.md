@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 130；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 131；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -58,6 +58,8 @@
   證據：forward_reports/20261217_125452_t008_feature_lag/trades_A.csv；AGENT_TASKS.md T-010 事前宣告、結果與審查；research_evidence/agent_tasks/T-010_codex_round1.md
 - **O-032** T-009（Claude 主導，Codex 審查；修正 O-029 的範圍）：v1 設定（git 152b05a）的重播，改用嚴格語義（出場那一分鐘仍算持倉；timeout 例外）重跑 2026-05-18～12-12，未加額外成本。v1 實盤期 248 筆 +0.122R（舊語義 269 筆 +0.107R）；after_v1 289 筆 +0.020R，PF 1.05（舊語義 309 筆 +0.007R）；嚴格語義 9 月為 −0.397R。修正後 v1 的 R 反而略高，和 gemini 目前規則的方向相反。所以舊語義的前視偏誤方向取決於規則和執行路徑，不能把舊語義結果一概當作高估或上界；O-029 中應撤回的是『必然高估』，『可能高估』仍成立。依事前規則，只記為『修正後 v1 重播為正』，不據此建議退回 v1：區間已檢視過、沒有加 0.085 的點差差距、分段不穩定，而且重播和實盤的交易集合落差很大（成對 47 筆：重播 +0.012R，實盤 +0.050R），執行對齊尚未證明。順帶修正：嚴格語義原本也擋掉 timeout 出場的那一分鐘，現已改為在開盤釋放；已提交的數字不受影響。  
   證據：forward_reports/20261217_130439_t009_replay_v1_strict/summary.json；forward_reports/20261216_225554_replay_v1_config/trades.csv；AGENT_TASKS.md T-009 事前宣告、結果與審查；research_evidence/agent_tasks/T-009_codex_round1.md
+- **O-033** T-014（Claude 主導，Codex 審查）：H1 C 的 validation／test 交界原本沒有 purge（追蹤表 M7）。前置檢查通過：不 purge 時完全重現原報告。共有 9 個 validation 進場列的持有窗跨進 2024-01-01。purge 之後，固定模型的四個候選（top 0.5／1／2／5%）彙總都不變，仍選 top 2%、門檻 0.6094。Codex 確認 purge 條件用 > 是正確的。結論限於『這個固定模型、這四個候選，邊界 purge 不改變選擇』。原本寫的『9 列都沒成為實際交易』已撤回，因為沒有逐筆比較，只比了彙總。這個結論也不恢復 2024 之後資料的獨立樣本外地位。  
+  證據：forward_reports/20261217_153824_t014_h1c_boundary/summary.json；h1c_boundary_purge_check_v1.py；AGENT_TASKS.md T-014 事前宣告、結果與審查；research_evidence/agent_tasks/T-013_codex_round1.md（T-014 段）
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
