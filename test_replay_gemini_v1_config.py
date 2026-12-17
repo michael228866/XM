@@ -60,3 +60,16 @@ class ReplayV1Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StrictExitMinuteTests(unittest.TestCase):
+    setUp = ReplayV1Tests.setUp
+    def test_exit_minute_still_holds_the_position(self):
+        self.m1["TIME_DT"] = pd.date_range("2026-05-25 08:00", periods=400, freq="min", tz="UTC")  # one position
+        self.m1.loc[5, "HIGH"] = 102.0  # entry 100.2 at bar 1, TP 101.7 hit inside bar 5
+        start, end = self.m1["TIME_DT"].iloc[0], self.m1["TIME_DT"].iloc[60]
+        run = lambda strict: rv.replay(self.v1, FakeModel(0.6), None, None, {"M1": self.m1}, start, end, strict)[1]
+        legacy, strict = run(False), run(True)
+        self.assertEqual(legacy["exit_reason"].iloc[0], "tp")
+        self.assertEqual(legacy["bar_time"].iloc[1], self.m1["TIME_DT"].iloc[4])  # re-enters at bar 5's open
+        self.assertEqual(strict["bar_time"].iloc[1], self.m1["TIME_DT"].iloc[5])

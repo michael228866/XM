@@ -38,8 +38,10 @@ def load_v1(out_dir):
     return module
 
 
-def replay(v1, model, meta_model, meta_config, frames, start, end):
-    """Old live loop, bar by bar: long only, up to MAX_OPEN_POSITIONS at once, no loss cooldown, no RSI floor."""
+def replay(v1, model, meta_model, meta_config, frames, start, end, exit_occupies_bar=False):
+    """Old live loop, bar by bar: long only, up to MAX_OPEN_POSITIONS at once, no loss cooldown, no RSI floor.
+    exit_occupies_bar: a position exiting inside the decision minute still counts as open at its open (T-009; the
+    legacy False frees it there and lets a re-entry use that minute's open, see ledger O-029)."""
     bars = sr.ClosedBars(frames)
     v1.get_mt5_data = bars  # v1.get_trend also reads through this
     sr.gemini = v1  # simulate_exit reads MAX_HOLD_MINUTES (180 in v1)
@@ -61,7 +63,7 @@ def replay(v1, model, meta_model, meta_config, frames, start, end):
         probs = model.predict_proba(feat)[0]
         buy, sell = float(probs[1]), float(probs[2])
         scores.append({"bar_time": bar_time, "replay_buy_prob": buy})
-        open_exits = [t for t in open_exits if t > now]
+        open_exits = [t for t in open_exits if (t >= now if exit_occupies_bar else t > now)]
         rsi = float(feat["M1_RSI"].iloc[0])
         early = bar_time < V1_TP_SWITCH
         # Mirrors is_valid in the old live_trading_loop. shortcut: no daily loss guard or lot-minimum skip.
@@ -102,6 +104,7 @@ def main(argv=None):
     parser.add_argument("--start", required=True)
     parser.add_argument("--end", required=True)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--strict-exit-minute", action="store_true", help="T-009: exit minute still holds the position")
     args = parser.parse_args(argv)
     if args.output.exists():
         raise SystemExit(f"Output already exists: {args.output}")
@@ -121,7 +124,7 @@ def main(argv=None):
     model.load_model(ROOT / v1.MODEL_FILE)
     model.set_params(device="cpu")
     meta_model, meta_config = v1.load_meta_overlay()
-    scores, trades = replay(v1, model, meta_model, meta_config, frames, start, end)
+    scores, trades = replay(v1, model, meta_model, meta_config, frames, start, end, args.strict_exit_minute)
 
     live_end = min(end, V1_END)
     log, opened = sr.load_live(start, live_end)
@@ -129,7 +132,7 @@ def main(argv=None):
     table, parity = sr.compare(scores[scores["bar_time"] < live_end], trades[in_live].drop(columns="risk_mult"),
                                log, opened)
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    summary = {"window": [str(start), str(end)], "script_commit": head, "v1_commit": V1_COMMIT,
+    summary = {"window": [str(start), str(end)], "script_commit": head, "strict_exit_minute": args.strict_exit_minute, "v1_commit": V1_COMMIT,
                "model_file": v1.MODEL_FILE,
                "v1_settings": {k: getattr(v1, k) for k in ("CONF_THRESHOLD", "TP_ATR_MULT", "SL_ATR_MULT",
                                                            "MAX_HOLD_MINUTES", "MAX_OPEN_POSITIONS",
