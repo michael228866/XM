@@ -75,8 +75,8 @@ def simulate_exit(bars, entry, sl_distance, tp_distance):
     return record(bars["TIME_DT"].iloc[-1], np.nan, "data_end")
 
 
-def load_frames(start, end):
-    fetch_end = end + pd.Timedelta(days=1)  # room for the last trade's exit
+def load_frames(start, end, exit_margin_days=1):
+    fetch_end = end + pd.Timedelta(days=exit_margin_days)  # room for the last trade's exit
     frames = {}
     for name, timeframe in TIMEFRAMES.items():
         step = pd.Timedelta(days=30) if name == "Monthly" else bar_duration(name)

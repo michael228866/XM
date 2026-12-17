@@ -143,7 +143,7 @@ def main(argv=None):
     if not mt5.initialize(path=os.environ.get("XM_TERMINAL_PATH", r"D:\XM2\terminal64.exe")):
         raise SystemExit(f"MT5 initialize failed: {mt5.last_error()}")
     try:
-        frames = sr.load_frames(start, end)
+        frames = sr.load_frames(start, end, exit_margin_days=4)  # v2.1: Friday-night entries exit after the weekend
     finally:
         mt5.shutdown()
     model = xgb.XGBClassifier()
