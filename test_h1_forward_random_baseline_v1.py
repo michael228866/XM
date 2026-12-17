@@ -69,9 +69,11 @@ class OpenPositionTests(unittest.TestCase):
             # 所有結果均已確定。
             ([1] * 6, [1] * 6, np.ones(6), None),
             # Claude 審查補的反例：未定訊號在前、較晚的訊號很快結束；未結束部位是第一個。
-            ([np.nan, 1, np.nan, np.nan, np.nan, np.nan], [1] * 6, np.ones(6), 0),
+            ([np.nan, 1, np.nan, np.nan, np.nan, np.nan], [1] * 6, np.ones(6), 0, 1),
+            # Codex 第 2 輪補的：開倉前已有成交；trade() 之後又算了 2 筆，實際上都會被擋掉。
+            ([1, np.nan, np.nan, 1, np.nan, 1], [2, 1, 1, 1, 1, 1], np.ones(6), 2, 2),
         ]
-        for returns, after, scores, expected in cases:
+        for returns, after, scores, expected, *count in cases:
             with self.subTest(returns=returns, scores=scores, expected=expected), \
                  tempfile.TemporaryDirectory() as tmp:
                 output = Path(tmp)
@@ -87,8 +89,8 @@ class OpenPositionTests(unittest.TestCase):
                     str(frame["TIME_DT"].iloc[expected]) if expected is not None else None,
                 )
                 self.assertIn("一次一單", summary["open_position_semantics"])
-                if expected == 0 and returns[1] == 1:
-                    self.assertEqual(summary["trades_after_open_position"], 1)
+                if count:
+                    self.assertEqual(summary["trades_after_open_position"], count[0])
                 self.assertNotIn("unresolved_signals", summary)
 
 
