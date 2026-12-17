@@ -14,7 +14,7 @@
 | T-008 | 訓練與實盤的特徵時間差一根 bar（T-007 #1 延伸），對實盤決策與交易的實際影響（事前宣告見下） | Claude | Codex | 完成：1 輪審查，帳本 O-030 | — | 2026-12-17 |
 | T-009 | v1 重播改用嚴格語義重跑（修正 O-029 的前視偏誤），重新檢查「不值得退回 v1」的依據 | Claude | Codex | 完成：1 輪審查，帳本 O-032 | — | 2026-12-17 |
 | T-010 | gemini 嚴格語義 214 筆的 R 拆解：毛 R（成本前）、點差、額外成本、出場類型 | Claude | Codex | 完成：1 輪審查，帳本 O-031 | — | 2026-12-17 |
-| T-011 | 前視偏誤與時間序列因果全面稽核：盤點所有評估器、追蹤受影響研究（第二階段 §二、§三） | Codex | Claude | 盤點中 | （唯讀盤點；修正另開任務） | 2026-12-17 |
+| T-011 | 前視偏誤與時間序列因果全面稽核：盤點所有評估器、追蹤受影響研究（第二階段 §二、§三） | Codex | Claude | 第 1、2a、2b 批完成（M1–M21）；2c（S4 鏈）因 Codex 額度用完而中斷 | （唯讀盤點；修正另開任務） | 2026-12-17 |
 | T-012 | H-013 §9 四項待決策整理（第二階段 §五） | Claude | Codex | 完成：雙方獨立建議一致，待使用者決定 | — | 2026-12-17 |
 | T-013 | 在隔離 worktree 修正訓練程式四項缺陷並準備手動訓練配置（第二階段 §四；不得啟動正式訓練） | Claude | Codex | 3 輪審查已用完；第 3 輪的問題已修（worktree 1af4ec8），這些修正尚未經獨立審查 | worktree research/train-fix-v1 | 2026-12-17 |
 | T-014 | H1 C：validation／test 交界未 purge（M7）是否改變選擇 | Claude | Codex | 已審查（Codex：purge 條件正確、結論需限縮；已限縮） | — | 2026-12-17 |
@@ -654,4 +654,22 @@ worktree `D:\XM\數據_trainfix`，branch `research/train-fix-v1`。
 **尚缺的證據**：
 - 第 3 輪修正的獨立審查；
 - 在真實的完整訓練區間（2025-01～2026-12）上跑 parity。這要等你核准執行才會發生；比對失敗時程式會自己中止。
+
+## T-011 交接（2026-12-17，Codex 額度用完）
+
+**已完成**：
+
+| 批次 | 範圍 | 機制 | 證據 | 帳本 |
+|---|---|---|---|---|
+| 第 1 批 | 23 支評估與訓練程式 | M1–M12 | `research_evidence/agent_tasks/T-011_codex_batch1.md` | — |
+| 第 2a 批 | barrier 系列 | M13–M18 | `research_evidence/agent_tasks/T-011_codex_batch2a.md` | O-035 |
+| 第 2b 批 | Generation 8–21 | M19–M21 | `research_evidence/agent_tasks/T-011_codex_batch2b.md` | O-036 |
+
+M11、M12 由 Claude 讀碼覆核。各批的關鍵機制由 Claude 讀碼抽查確認。
+
+**未完成**：
+- 第 2c 批：S4 證據鏈，包括 gold_s4_*、gold_manual_s4_*、certify_gold_s4_*、approve／audit 和相關 training_runs 的中繼資料。Codex 只讀到一半，中斷前留下的線索是：「untouched availability 程式會把『找不到污染紀錄』和『證明未見』分開處理」。這句還沒查證，不能當結論。
+- 第 2d 批：其他 strategy lab（rules／ratio／trend_daily／cross_asset）、long／short 最佳化、其他標籤和 reward、貴金屬研究、舊檔。
+
+**下一步**：Codex 額度恢復後（它回報的時間是 4:23 PM），用相同的提示重送第 2c 批。提示存在 scratchpad 的 `codex_t011_b2c.txt` 開頭；提示裡要保留「禁止讀受保護、凍結或未見資料」的限制。不要高頻重試。
 
