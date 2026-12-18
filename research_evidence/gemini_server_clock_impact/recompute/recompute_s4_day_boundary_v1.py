@@ -1,8 +1,8 @@
 """O-050 item 10 (O-037 / M23): S4-chain simulations put broker server time into exit_time_actual_utc (offset 0 for
-the 2018-2020 secondary cohort) and then used +8 h as the Taiwan day of the daily-loss guard. Bound the effect on the
-archived development ledgers: under the buggy and the corrected day assignment, on which days does the realized
-running loss reach the 5% guard? If the guard days are the same (or never reached), the day-boundary error cannot have
-changed which trades were taken. Reads only archived training_runs ledgers (development data; no protected path).
+the 2018-2020 secondary cohort) and then used +8 h as the Taiwan day of the daily-loss guard. Diagnose, on the
+fixed old trade paths of the archived development ledgers, on which days the realized running loss reaches the 5%
+guard under the buggy and the corrected day assignment. This is not a re-simulation: the lock moment, trades the
+lock blocked (absent from the ledger) and path effects on later balance/RG are not covered. Reads only archived training_runs ledgers (development data; no protected path).
     .venv\\Scripts\\python.exe -B research_evidence/gemini_server_clock_impact/recompute/recompute_s4_day_boundary_v1.py
 """
 import glob
@@ -24,7 +24,7 @@ def guard_days(t, day):
     hit = set()
     for d, g in t.assign(day=day).groupby("day", sort=False):
         run = g["account_pnl"].cumsum()
-        if (run <= -LIMIT * g["balance_before"]).any():
+        if (run <= -LIMIT * g["balance_after"]).any():
             hit.add(str(d))
     return hit
 

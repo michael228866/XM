@@ -23,20 +23,30 @@
   "cooldown_rows_model_live_block": 7
  },
  "cooldown": {
-  "entries_true_rule_would_block": 36,
-  "their_net_pnl": -185.36,
+  "entries_true_rule_would_block": 38,
+  "their_net_pnl": -205.79,
   "their_wins": 17,
   "live_blocks": 8,
   "live_blocks_true_rule_would_allow": 8,
-  "live_blocks_median_true_minutes_since_loss": 74.11666666666666
+  "live_blocks_last_close_loss": 1,
+  "live_blocks_true_minutes_since_loss": [
+   74.1,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
  },
  "post_loss_cap": "never binding: logged runtime multipliers are only 0.5/1.0, meta overlay off, cap = 1.0",
  "rolling_guard": {
   "entries": 131,
-  "entries_true_mult_differs": 19,
-  "their_net_pnl": -75.21,
-  "true_0.5_logged_1.0": 15,
-  "true_1.0_logged_0.5": 4
+  "entries_true_mult_differs": 22,
+  "their_net_pnl": -85.32,
+  "true_0.5_logged_1.0": 17,
+  "true_1.0_logged_0.5": 5
  },
  "daily_lock": {
   "logged_locks": 21,

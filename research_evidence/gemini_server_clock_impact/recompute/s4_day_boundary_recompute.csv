@@ -54,7 +54,7 @@ execution_semantics/SECONDARY_W0_2018_2020/S5,240,0,0,0,[],0,0.0,0
 20261003T172302Z_gold_s4_secondary_improvement_v2\ledgers\D_GAMMA010.json,768,181,2,1,['2020-11-24'],4,0.0052,0
 20261003T172302Z_gold_s4_secondary_improvement_v2\ledgers\D_LAMBDA2.json,765,161,3,2,['2020-11-24'],4,0.0052,0
 20261003T172302Z_gold_s4_secondary_improvement_v2\ledgers\D_SUB080.json,808,190,2,1,['2020-11-24'],6,0.0074,0
-20261003T172302Z_gold_s4_secondary_improvement_v2\ledgers\E_ALIGN.json,810,202,3,1,"['2020-11-10', '2020-11-24']",12,0.0148,0
+20261003T172302Z_gold_s4_secondary_improvement_v2\ledgers\E_ALIGN.json,810,202,3,2,['2020-11-24'],6,0.0074,0
 20261003T172302Z_gold_s4_secondary_improvement_v2\ledgers\E_DIRECTION.json,768,175,2,1,['2020-11-24'],4,0.0052,0
 20261003T172302Z_gold_s4_secondary_improvement_v2\ledgers\E_MACD.json,785,194,1,0,['2020-11-24'],4,0.0051,0
 20261003T172302Z_gold_s4_secondary_improvement_v2\ledgers\E_VOL.json,772,179,1,0,['2020-11-24'],4,0.0052,0
@@ -63,9 +63,9 @@ execution_semantics/SECONDARY_W0_2018_2020/S5,240,0,0,0,[],0,0.0,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\CAL_ISOTONIC.json,703,148,1,0,['2020-11-24'],4,0.0057,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\CAL_PLATT.json,689,146,1,0,['2020-11-24'],4,0.0058,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\HC_ALIGNMENT_RATIO.json,821,210,1,0,['2020-11-24'],4,0.0049,0
-20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\HC_DIRECTION_COUNT.json,791,190,2,1,['2020-11-24'],4,0.0051,0
+20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\HC_DIRECTION_COUNT.json,791,190,3,1,"['2020-03-13', '2020-11-24']",16,0.0202,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\HC_DISAGREEMENT_SCORE.json,843,210,1,0,['2020-11-24'],4,0.0047,0
-20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\HC_TREND_CONSENSUS.json,791,190,2,1,['2020-11-24'],4,0.0051,0
+20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\HC_TREND_CONSENSUS.json,791,190,3,1,"['2020-03-13', '2020-11-24']",16,0.0202,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\H_NEAREST_H1.json,787,170,1,0,['2020-11-24'],4,0.0051,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\H_NO_DAILY.json,760,162,2,0,"['2019-09-10', '2020-11-24']",9,0.0118,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\H_NO_H1.json,783,167,2,1,['2020-11-24'],4,0.0051,0
@@ -78,15 +78,15 @@ execution_semantics/SECONDARY_W0_2018_2020/S5,240,0,0,0,[],0,0.0,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\T_078.json,689,146,1,0,['2020-11-24'],4,0.0058,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\T_080.json,689,146,1,0,['2020-11-24'],4,0.0058,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\W_POS_0975.json,760,175,2,1,['2020-11-24'],4,0.0053,0
-20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\W_POS_1025.json,922,257,2,1,['2020-11-24'],4,0.0043,0
+20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\W_POS_1025.json,922,257,3,1,"['2020-03-12', '2020-11-24']",11,0.0119,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\X_BODY_QUALITY.json,803,185,1,0,['2020-11-24'],4,0.005,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\X_TIMING_PAIR.json,832,188,3,1,"['2020-11-10', '2020-11-24']",8,0.0096,0
 20261004T120848Z_gold_s4_secondary_improvement_v3\ledgers\X_TRIGGER_DISTANCE.json,816,187,1,0,['2020-11-24'],4,0.0049,0
 20261004T155532Z_gold_s4_secondary_improvement_v4_label_objective\ledgers\A_NO_LONG_HTF_CONTROL.json,787,184,2,1,['2020-11-24'],4,0.0051,0
 20261004T155532Z_gold_s4_secondary_improvement_v4_label_objective\ledgers\L0_CURRENT_ISO.json,3669,1926,7,5,"['2020-11-24', '2021-06-17', '2021-06-18', '2022-08-26', '2022-08-27', '2024-11-06']",56,0.0153,0
-20261004T155532Z_gold_s4_secondary_improvement_v4_label_objective\ledgers\L0_CURRENT_RAW.json,5822,2964,7,14,"['2020-11-24', '2021-03-05', '2022-05-06', '2022-10-12', '2023-05-04', '2024-04-05', '2024-04-19', '2024-04-23', '2024-05-23', '2024-08-08', '2024-08-28', '2024-08-30', '2024-08-31', '2024-11-06', '2024-11-08', '2024-11-26', '2024-12-03']",338,0.0581,0
+20261004T155532Z_gold_s4_secondary_improvement_v4_label_objective\ledgers\L0_CURRENT_RAW.json,5822,2964,10,17,"['2020-08-11', '2020-11-24', '2021-01-29', '2022-05-06', '2022-10-12', '2023-05-04', '2024-04-05', '2024-04-17', '2024-04-19', '2024-04-23', '2024-05-23', '2024-06-07', '2024-07-19', '2024-08-08', '2024-08-28', '2024-08-30', '2024-08-31', '2024-11-06', '2024-11-08', '2024-11-26', '2024-12-03']",411,0.0706,0
 20261004T155532Z_gold_s4_secondary_improvement_v4_label_objective\ledgers\L1_R025_ISO.json,3344,1907,4,3,"['2020-03-13', '2020-11-24', '2021-06-17', '2022-08-26', '2022-08-27']",33,0.0099,0
-20261004T155532Z_gold_s4_secondary_improvement_v4_label_objective\ledgers\L1_R_GE_025_RAW.json,5148,2666,12,13,"['2020-11-10', '2020-11-24', '2021-03-05', '2022-08-26', '2022-08-27', '2024-04-17', '2024-04-18', '2024-06-07', '2024-07-19', '2024-07-31', '2024-08-01', '2024-08-05', '2024-10-17']",203,0.0394,0
+20261004T155532Z_gold_s4_secondary_improvement_v4_label_objective\ledgers\L1_R_GE_025_RAW.json,5148,2666,12,14,"['2020-11-10', '2020-11-24', '2021-03-05', '2022-08-26', '2022-08-27', '2024-04-17', '2024-04-18', '2024-06-07', '2024-07-19', '2024-07-31', '2024-08-01', '2024-08-05', '2024-10-02', '2024-10-17']",224,0.0435,0
 20261004T155532Z_gold_s4_secondary_improvement_v4_label_objective\ledgers\L1_R_GE_050_RAW.json,4447,2238,7,7,"['2020-11-10', '2020-11-24', '2023-03-16', '2024-04-05', '2024-08-31', '2024-10-02', '2024-11-06', '2024-11-14']",156,0.0351,0
 20261004T155532Z_gold_s4_secondary_improvement_v4_label_objective\ledgers\L2_NONLOSS_GT_M025_RAW.json,6382,2948,9,16,"['2021-02-26', '2022-03-02', '2022-03-17', '2023-10-18', '2023-10-19', '2024-04-03', '2024-04-05', '2024-04-13', '2024-04-17', '2024-05-20', '2024-05-23', '2024-07-17', '2024-07-19', '2024-08-05', '2024-08-08', '2024-10-08', '2024-11-06']",353,0.0553,0
-20261004T155532Z_gold_s4_secondary_improvement_v4_label_objective\ledgers\L2_NONLOSS_GT_M050_RAW.json,6816,2874,10,11,"['2021-02-26', '2022-03-02', '2023-05-04', '2024-04-13', '2024-05-23', '2024-05-24', '2024-06-07', '2024-07-25', '2024-08-01', '2024-08-05', '2024-08-28', '2024-08-29', '2024-08-31', '2024-11-12', '2024-12-06']",331,0.0486,0
+20261004T155532Z_gold_s4_secondary_improvement_v4_label_objective\ledgers\L2_NONLOSS_GT_M050_RAW.json,6816,2874,10,12,"['2021-02-26', '2022-03-02', '2023-05-04', '2024-04-13', '2024-05-23', '2024-05-24', '2024-06-07', '2024-07-19', '2024-07-25', '2024-08-01', '2024-08-05', '2024-08-28', '2024-08-29', '2024-08-31', '2024-11-12', '2024-12-06']",353,0.0518,0

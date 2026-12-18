@@ -7,5 +7,5 @@
  "ledgers_where_guard_days_differ": 78,
  "rows_with_daily_reason": 0,
  "max_share_trades_on_differing_days": 0.0797,
- "median_share_trades_on_differing_days": 0.0053
+ "median_share_trades_on_differing_days": 0.0057
 }

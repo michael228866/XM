@@ -50,6 +50,17 @@ def load_trades():
     return t.reset_index(), daily_deals
 
 
+def decision_utc(s):
+    """Decision time = the logged event_time (gemini's real clock). Rows with a +00:00 suffix are UTC; older rows without
+    a suffix were written in Taipei local time (UTC+8): they lag bar_time by 481-482 min instead of 1-2 min."""
+    ev = pd.to_datetime(s["event_time"].str[:19])
+    naive = ~s["event_time"].str[19:].fillna("").str.startswith("+00:00")
+    ev = ev.where(~naive, ev - pd.Timedelta(hours=8))
+    lag = (ev - to_utc(pd.to_datetime(s["bar_time"].str[:19]))).dt.total_seconds() / 60
+    assert lag.between(0.5, 2.5).all(), lag.value_counts()
+    return ev
+
+
 def guard(closed, now_minutes_since):
     """closed: trades visible, ordered by exit; returns (cooldown_block, cap_active, rg_mult, pf, minutes_since_loss)."""
     if not len(closed):
@@ -70,7 +81,7 @@ def main():
     trades, daily_deals = load_trades()
     s = pd.read_csv(ROOT / "gemini_signal_log.csv", dtype=str, on_bad_lines="skip")
     s = s[s["status"].isin(VALID)].copy()
-    s["decision_utc"] = to_utc(pd.to_datetime(s["bar_time"].str[:19])) + pd.Timedelta(minutes=1)
+    s["decision_utc"] = decision_utc(s)
     rows = []
     for _, r in s.iterrows():
         d = r["decision_utc"]
@@ -124,7 +135,8 @@ def main():
             "their_wins": int((x.loc[opened & x["true_cooldown_block"], "trade_net"] > 0).sum()),
             "live_blocks": int(x["status"].eq("loss_cooldown").sum()),
             "live_blocks_true_rule_would_allow": int((x["status"].eq("loss_cooldown") & ~x["true_cooldown_block"]).sum()),
-            "live_blocks_median_true_minutes_since_loss": float(x.loc[x["status"].eq("loss_cooldown"), "true_msl"].median())},
+            "live_blocks_last_close_loss": int(x.loc[x["status"].eq("loss_cooldown"), "true_msl"].notna().sum()),
+            "live_blocks_true_minutes_since_loss": x.loc[x["status"].eq("loss_cooldown"), "true_msl"].round(1).astype(object).where(lambda v: v.notna(), None).tolist()},
         "post_loss_cap": "never binding: logged runtime multipliers are only 0.5/1.0, meta overlay off, cap = 1.0",
         "rolling_guard": {
             "entries": int(opened.sum()),
