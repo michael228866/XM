@@ -1,0 +1,55 @@
+{
+ "valid_decisions": 313,
+ "by_status": {
+  "order_opened": 203,
+  "lot_below_minimum": 38,
+  "order_failed": 36,
+  "daily_loss_guard": 21,
+  "loss_cooldown": 8,
+  "spread_too_wide": 7
+ },
+ "trades": 216,
+ "guard_era_start_utc": "2026-07-14 00:08:00",
+ "max_hold_min": 76.7,
+ "holds_over_90_min": 0,
+ "model_check": {
+  "pf_rows_compared": 229,
+  "pf_abs_err_le_0.01": 228,
+  "mult_match": 229,
+  "mult_rows": 229,
+  "daily_rows": 252,
+  "daily_abs_err_le_0.05": 252,
+  "cooldown_rows_logged": 8,
+  "cooldown_rows_model_live_block": 7
+ },
+ "cooldown": {
+  "entries_true_rule_would_block": 36,
+  "their_net_pnl": -185.36,
+  "their_wins": 17,
+  "live_blocks": 8,
+  "live_blocks_true_rule_would_allow": 8,
+  "live_blocks_median_true_minutes_since_loss": 74.11666666666666
+ },
+ "post_loss_cap": "never binding: logged runtime multipliers are only 0.5/1.0, meta overlay off, cap = 1.0",
+ "rolling_guard": {
+  "entries": 131,
+  "entries_true_mult_differs": 19,
+  "their_net_pnl": -75.21,
+  "true_0.5_logged_1.0": 15,
+  "true_1.0_logged_0.5": 4
+ },
+ "daily_lock": {
+  "logged_locks": 21,
+  "logged_locks_true_rule_also_locks": 20,
+  "entries_true_rule_would_lock": 19,
+  "their_net_pnl": 22.42,
+  "logged_lock_days_true_rule_no_lock": [
+   "2026-11-12"
+  ],
+  "lock_days_logged": [
+   "2026-06-08",
+   "2026-11-12",
+   "2026-11-30"
+  ]
+ }
+}

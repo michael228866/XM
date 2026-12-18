@@ -1,0 +1,5 @@
+﻿label,text,n,source,limitation,observed_cohort_net_pnl,coverage
+Confirmed,UTC段記錄勝率55.06%、損益兩平勝率58.74%；平均獲利14.5445、平均虧損絕對值20.7082，每筆記錄期望-1.2994，PF=0.8604。,89,cohorts.UTC.metrics,這是該批記錄的代數分解，不證明現行版本的未來期望；不確定性請見分組bootstrap，非獨立績效驗證。,,
+Confirmed,早期與UTC分組的獲利結構必須分開，合併總數不能代表現行0.70或0.75策略。,126,cohorts and coverage,分組差異可能涉及版本、市況、風險額度或資料情境，尚無因果歸屬。,"{""UTC"": -115.65, ""recorded_clock_unknown_timezone"": 0.0}",
+Insufficient Evidence,帳戶、版本及完整費用證據不足，無法確認可持續成本後正期望；固定追加成本情境僅揭露脆弱度。,126,coverage and cost_sensitivity,不把假設費用當真實費用，不以診斷資料宣稱untouched OOS。,,"{""account_verified_n"": 0, ""broker_cost_completeness_verified_n"": 0, ""currency_recorded_n"": 0, ""model_version_verified_n"": 0}"
+Supported Hypothesis,在同一個已凍結且可追溯的Demo模型版本中，檢驗成本後平均獲利／虧損比是否足以覆蓋損益兩平勝率；先確認記錄改善後是否仍呈現UTC段的負期望。,126,cohorts.*.metrics and coverage,下一階段只預先固定資料契約、模型hash、原門檻與費用核對，再收集新Forward；不改Session、分數門檻或出場條件，不在本次啟動。,,

@@ -1,0 +1,279 @@
+{
+ "E-014": {
+  "original_end": {
+   "query_end_epoch_as_server_clock": "2026-11-16 15:31:37.998770+00:00",
+   "deals": 1162,
+   "fills": 1162,
+   "skipped_no_quote_within_60s": 0,
+   "execution": {
+    "fills": 1162,
+    "adverse_points": {
+     "n": 1162,
+     "mean": -0.04,
+     "median": 0.0,
+     "p90": 0.0,
+     "p95": 0.0,
+     "p99": 0.0
+    },
+    "share_adverse_gt_0": 0.0017,
+    "quoted_spread_points": {
+     "n": 1162,
+     "mean": 29.64,
+     "median": 29.0,
+     "p90": 33.0,
+     "p95": 33.0,
+     "p99": 44.3900000000001
+    },
+    "effective_cost_points_mean": 14.78,
+    "quote_lag_ms": {
+     "n": 1162,
+     "mean": 98.86,
+     "median": 24.0,
+     "p90": 236.0,
+     "p95": 417.7500000000002,
+     "p99": 980.9500000000005
+    },
+    "by_reason": {
+     "0": {
+      "fills": 12,
+      "adverse_mean": 0.0
+     },
+     "3": {
+      "fills": 669,
+      "adverse_mean": -0.11
+     },
+     "4": {
+      "fills": 249,
+      "adverse_mean": 0.0
+     },
+     "5": {
+      "fills": 231,
+      "adverse_mean": 0.1
+     },
+     "6": {
+      "fills": 1,
+      "adverse_mean": 0.0
+     }
+    }
+   },
+   "deals_after_original_end": []
+  },
+  "server_clock_end": {
+   "query_end_epoch_as_server_clock": "2026-11-16 17:31:37.998770+00:00",
+   "deals": 1162,
+   "fills": 1162,
+   "skipped_no_quote_within_60s": 0,
+   "execution": {
+    "fills": 1162,
+    "adverse_points": {
+     "n": 1162,
+     "mean": -0.04,
+     "median": 0.0,
+     "p90": 0.0,
+     "p95": 0.0,
+     "p99": 0.0
+    },
+    "share_adverse_gt_0": 0.0017,
+    "quoted_spread_points": {
+     "n": 1162,
+     "mean": 29.64,
+     "median": 29.0,
+     "p90": 33.0,
+     "p95": 33.0,
+     "p99": 44.3900000000001
+    },
+    "effective_cost_points_mean": 14.78,
+    "quote_lag_ms": {
+     "n": 1162,
+     "mean": 98.86,
+     "median": 24.0,
+     "p90": 236.0,
+     "p95": 417.7500000000002,
+     "p99": 980.9500000000005
+    },
+    "by_reason": {
+     "0": {
+      "fills": 12,
+      "adverse_mean": 0.0
+     },
+     "3": {
+      "fills": 669,
+      "adverse_mean": -0.11
+     },
+     "4": {
+      "fills": 249,
+      "adverse_mean": 0.0
+     },
+     "5": {
+      "fills": 231,
+      "adverse_mean": 0.1
+     },
+     "6": {
+      "fills": 1,
+      "adverse_mean": 0.0
+     }
+    }
+   },
+   "deals_after_original_end": []
+  }
+ },
+ "E-015": {
+  "original_end": {
+   "query_end_epoch_as_server_clock": "2026-11-17 02:17:37.214805+00:00",
+   "deals": 1162,
+   "fills": 1162,
+   "skipped_no_quote_within_60s": 0,
+   "execution": {
+    "fills": 1162,
+    "adverse_points": {
+     "n": 1162,
+     "mean": -0.04,
+     "median": 0.0,
+     "p90": 0.0,
+     "p95": 0.0,
+     "p99": 0.0
+    },
+    "share_adverse_gt_0": 0.0017,
+    "quoted_spread_points": {
+     "n": 1162,
+     "mean": 29.64,
+     "median": 29.0,
+     "p90": 33.0,
+     "p95": 33.0,
+     "p99": 44.3900000000001
+    },
+    "effective_cost_points_mean": 14.78,
+    "quote_lag_ms": {
+     "n": 1162,
+     "mean": 98.86,
+     "median": 24.0,
+     "p90": 236.0,
+     "p95": 417.7500000000002,
+     "p99": 980.9500000000005
+    },
+    "by_reason": {
+     "0": {
+      "fills": 12,
+      "adverse_mean": 0.0
+     },
+     "3": {
+      "fills": 669,
+      "adverse_mean": -0.11
+     },
+     "4": {
+      "fills": 249,
+      "adverse_mean": 0.0
+     },
+     "5": {
+      "fills": 231,
+      "adverse_mean": 0.1
+     },
+     "6": {
+      "fills": 1,
+      "adverse_mean": 0.0
+     }
+    }
+   },
+   "round_trips": {
+    "round_trips": 581,
+    "profit_equals_price_difference_share": 1.0,
+    "commission_total": 0.0,
+    "fee_total": 0.0,
+    "swap_total": 0.0,
+    "lots_total": 53.01
+   },
+   "deals_after_original_end": []
+  },
+  "server_clock_end": {
+   "query_end_epoch_as_server_clock": "2026-11-17 04:17:37.214805+00:00",
+   "deals": 1168,
+   "fills": 1168,
+   "skipped_no_quote_within_60s": 0,
+   "execution": {
+    "fills": 1168,
+    "adverse_points": {
+     "n": 1168,
+     "mean": -0.04,
+     "median": 0.0,
+     "p90": 0.0,
+     "p95": 0.0,
+     "p99": 0.0
+    },
+    "share_adverse_gt_0": 0.0017,
+    "quoted_spread_points": {
+     "n": 1168,
+     "mean": 29.65,
+     "median": 29.0,
+     "p90": 33.0,
+     "p95": 33.0,
+     "p99": 44.32999999999993
+    },
+    "effective_cost_points_mean": 14.78,
+    "quote_lag_ms": {
+     "n": 1168,
+     "mean": 98.52,
+     "median": 24.0,
+     "p90": 236.0,
+     "p95": 416.2499999999993,
+     "p99": 980.6499999999996
+    },
+    "by_reason": {
+     "0": {
+      "fills": 12,
+      "adverse_mean": 0.0
+     },
+     "3": {
+      "fills": 672,
+      "adverse_mean": -0.11
+     },
+     "4": {
+      "fills": 251,
+      "adverse_mean": 0.0
+     },
+     "5": {
+      "fills": 232,
+      "adverse_mean": 0.1
+     },
+     "6": {
+      "fills": 1,
+      "adverse_mean": 0.0
+     }
+    }
+   },
+   "round_trips": {
+    "round_trips": 584,
+    "profit_equals_price_difference_share": 1.0,
+    "commission_total": 0.0,
+    "fee_total": 0.0,
+    "swap_total": 0.0,
+    "lots_total": 53.09
+   },
+   "deals_after_original_end": [
+    {
+     "server_time": "2026-11-17 03:13:00",
+     "entry": 0
+    },
+    {
+     "server_time": "2026-11-17 03:15:39",
+     "entry": 1
+    },
+    {
+     "server_time": "2026-11-17 03:45:00",
+     "entry": 0
+    },
+    {
+     "server_time": "2026-11-17 03:53:52",
+     "entry": 1
+    },
+    {
+     "server_time": "2026-11-17 03:54:00",
+     "entry": 0
+    },
+    {
+     "server_time": "2026-11-17 04:13:06",
+     "entry": 1
+    }
+   ]
+  }
+ }
+}

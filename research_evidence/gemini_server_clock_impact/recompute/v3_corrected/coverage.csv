@@ -1,0 +1,2 @@
+﻿n_trades,account_verified_n,currency_recorded_n,model_version_verified_n,threshold_070_verified_n,threshold_075_verified_n,score_linked_n,initial_risk_valid_n,explicit_cost_fields_complete_deal_n,broker_cost_completeness_verified_n,limitation
+126,0,0,0,0,0,101,0,252,0,Field presence and mathematically balanced positions are not external broker/account verification.

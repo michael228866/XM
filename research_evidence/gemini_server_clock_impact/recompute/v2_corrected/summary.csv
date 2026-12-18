@@ -1,0 +1,17 @@
+﻿metric,value,n,unit,limitation
+total_net_pnl,-115.65,89,recorded_file_units,Recorded file values only; account/server/currency and unrecorded charges are not verified
+average_net_pnl,-1.299438202247191,89,recorded_file_units,Recorded file values only; account/server/currency and unrecorded charges are not verified
+win_rate,0.550561797752809,89,fraction,Recorded file values only; account/server/currency and unrecorded charges are not verified
+profit_factor,0.8603817319184383,89,ratio,Recorded file values only; account/server/currency and unrecorded charges are not verified
+mean_r,,0,R,Only complete captured initial-SL risk; planned budget is not substituted
+average_win,14.544489795918366,49,recorded_file_units,Recorded file values only; account/server/currency and unrecorded charges are not verified
+average_loss,-20.70825,40,recorded_file_units,Recorded file values only; account/server/currency and unrecorded charges are not verified
+payoff_ratio,0.7023524342191333,89,ratio,Recorded file values only; account/server/currency and unrecorded charges are not verified
+realized_max_drawdown,-200.07,178,recorded_file_units,Recorded file values only; account/server/currency and unrecorded charges are not verified
+trades_per_day,,89,trades/calendar_day,Explicit observation window required; no inferred activity coverage
+observed_cash_pnl,-115.65,178,recorded_file_units,Recorded file values only; account/server/currency and unrecorded charges are not verified
+max_losing_streak,5,89,trades,Descriptive only; ties with mixed outcomes remain Unknown
+gross_trade_profit,-115.65,89,recorded_file_units,Recorded file values only; account/server/currency and unrecorded charges are not verified
+explicit_cost,0.0,89,recorded_file_units,Recorded file values only; account/server/currency and unrecorded charges are not verified
+cost_to_net_gross_profit,,89,ratio,Explicit commission/swap/fee divided by signed total broker profit; unavailable when denominator <=0
+cost_to_positive_gross_profit,0.0,89,ratio,Recorded explicit cost only; spread already embedded in fill profit
