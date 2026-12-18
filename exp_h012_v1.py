@@ -125,7 +125,8 @@ def base_net(e, h, spec):
 
 def path_metrics(x, exit_times, days, years):
     """One unit (1 oz) per event, booked on its exit time (server date), base cost. days = every server date with a
-    bar in the evaluation window (Saturday server minutes included); years = evaluation window length. max_dd is the
+    bar in the evaluation window (Saturday server minutes included) plus any later exit date; years = evaluation
+    window length (dev_start..dev_end). max_dd is the
     drawdown of realized (closed-event) equity; open-position marks are not included. Events are >= 60 min apart
     and exit at the first bar at/after +60, so holds do not overlap."""
     s = pd.Series(np.asarray(x, float), index=pd.DatetimeIndex(exit_times)).dropna().sort_index()
@@ -133,7 +134,9 @@ def path_metrics(x, exit_times, days, years):
         return {"sharpe_daily_ann": None, "max_dd_realized": None, "calmar": None, "total": None}
     eq = s.cumsum()
     dd = float((eq - np.maximum.accumulate(np.r_[0.0, eq.to_numpy()])[1:]).min())
-    d = s.groupby(s.index.normalize()).sum().reindex(pd.DatetimeIndex(days), fill_value=0.0)
+    # calendar = server dates with bars in the evaluation window, plus any later date on which an exit actually fell
+    cal = pd.DatetimeIndex(days).union(pd.DatetimeIndex(s.index.normalize().unique()))
+    d = s.groupby(s.index.normalize()).sum().reindex(cal, fill_value=0.0)
     assert abs(d.sum() - s.sum()) < 1e-9, "an exit fell outside the trading-day calendar"
     sd = d.std(ddof=1)
     return {"sharpe_daily_ann": float(d.mean() / sd * np.sqrt(len(d) / years)) if sd > 0 else None,
@@ -232,8 +235,7 @@ def run(run_dir, spec, trials):
     bars = load_csv(spec["csv"], spec["load_start"], spec["data_end"])
     ev = build_events(bars, spec)
     in_eval = (bars["TIME_DT"] >= spec["dev_start"]) & (bars["TIME_DT"] < spec["dev_end"])
-    # calendar through data_end so a late exit of the last events is still booked
-    days = pd.DatetimeIndex(sorted(bars.loc[bars["TIME_DT"] >= spec["dev_start"], "TIME_DT"].dt.normalize().unique()))
+    days = pd.DatetimeIndex(sorted(bars.loc[in_eval, "TIME_DT"].dt.normalize().unique()))  # evaluation window only
     res = evaluate(ev, spec, drift_control(bars, ev, spec), days)
     h0 = str(spec["primary_horizon"])
     if "net" not in res:  # empty effective sample
@@ -356,6 +358,9 @@ def selftest():
     ex = pd.to_datetime(["2019-01-04 23:30", "2019-01-05 00:30", "2019-01-07 00:10"])  # Fri, Sat, Mon
     pm = path_metrics([10.0, -100.0, 20.0], ex, pd.to_datetime(["2019-01-04", "2019-01-05", "2019-01-07"]), 1.0)
     assert pm["total"] == -70.0 and pm["sharpe_daily_ann"] < 0 and pm["max_dd_realized"] == -100.0
+    # an exit after the evaluation window is added to the calendar; empty tail days are not
+    pm2 = path_metrics([10.0, -100.0, 20.0], ex, pd.to_datetime(["2019-01-04", "2019-01-05"]), 1.0)
+    assert pm2["calendar_days_with_bars"] == 3 and pm2["total"] == -70.0
     big = tiny.copy(); big["EXIT60_PX"] = 200.0
     assert evaluate(big, sp1)["break_even_m"]["status"] == "still_positive_at_10"
     # bootstrap cluster is the event day (spike bar), not the entry day: 23:59 event, 00:00 entry
