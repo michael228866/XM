@@ -371,7 +371,15 @@ def build_report(deals, signals, orders, manifests, windows):
         for row in rows:
             try:
                 value = time_value(row.get(field))
-                grouped[LEGACY_CLOCK if value.tzinfo is None else "UTC"].append(value.isoformat())
+                offset = row.get("server_utc_offset_seconds") if field == "deal_time" else None
+                if value.tzinfo is None:
+                    basis = LEGACY_CLOCK
+                elif offset not in (None, ""):
+                    value, basis = value - timedelta(seconds=float(offset)), "UTC"
+                else:
+                    # gemini rows before the server-clock fix: tagged +00:00 but broker server time
+                    basis = "UTC" if field != "deal_time" else "UTC_tag_without_server_clock_offset"
+                grouped[basis].append(value.isoformat())
             except (ValueError, TypeError):
                 continue
         integrity[key] = {basis: {"first": min(v), "last": max(v), "rows": len(v)} for basis, v in grouped.items()}

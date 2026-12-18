@@ -149,17 +149,41 @@ class ServerClockTests(unittest.TestCase):
             self.assertEqual(bool(closed), closes, entry)
 
     def test_ledger_converts_server_clock_to_utc(self):
-        from forward_trading_ledger_v1 import build_ledger
+        from forward_trading_ledger_v1 import build_ledger, calculate_metrics
         exit_true = datetime(2026, 12, 4, 1, 27, tzinfo=UTC)
-        def row(i, entry, true_t, profit=0.0):
+        def row(i, entry, true_t, profit=0.0, new=True):
             st = datetime.fromtimestamp(server_epoch(true_t, 2), UTC)
-            return dict(deal_id=str(i), order_id=str(i), position_id="P1", deal_time=st.isoformat(),
-                        time_msc=int(st.timestamp() * 1000), server_utc_offset_seconds=7200,
-                        account_login="1", account_server="S", currency="USD", symbol="GOLD#",
-                        magic=gemini.MAGIC_NUMBER, type=0 if entry == 0 else 1, entry=entry, volume=0.01,
-                        price=2000, profit=profit, commission=0, swap=0, fee=0)
-        trade = build_ledger([row(1, 0, exit_true - timedelta(minutes=10)), row(2, 1, exit_true, -5.0)])["trades"][0]
-        self.assertEqual(datetime.fromisoformat(str(trade["exit_time"]).replace("Z", "+00:00")), exit_true)
+            r = dict(deal_id=str(i), order_id=str(i), position_id="P1", deal_time=st.isoformat(),
+                     time_msc=int(st.timestamp() * 1000), account_login="1", account_server="S",
+                     currency="USD", symbol="GOLD#", magic=gemini.MAGIC_NUMBER, type=0 if entry == 0 else 1,
+                     entry=entry, volume=0.01, price=2000, profit=profit, commission=0, swap=0, fee=0)
+            if new:
+                r["server_utc_offset_seconds"] = 7200
+            return r
+        entry_true = exit_true - timedelta(minutes=10)
+        fresh = [row(1, 0, entry_true), row(2, 1, exit_true, -5.0)]
+        old = [row(1, 0, entry_true, new=False), row(2, 1, exit_true, -5.0, new=False)]
+        hour = (datetime(2026, 12, 4, 1, 0, tzinfo=UTC), datetime(2026, 12, 4, 2, 0, tzinfo=UTC))
+        # Codex r2: the result must not depend on whether the pre-fix observation comes first.
+        for deals in (fresh, old + fresh, fresh + old):
+            ledger = build_ledger(deals)
+            trade = ledger["trades"][0]
+            self.assertEqual(trade["state"], "complete")
+            self.assertEqual(datetime.fromisoformat(trade["exit_time"]), exit_true)
+            self.assertTrue(trade["server_clock_converted"])
+            m = calculate_metrics(ledger, *hour)
+            self.assertEqual((m["trades"], m["trades_without_server_clock_offset"]), (1, 0))
+        legacy = build_ledger(old)["trades"][0]
+        self.assertFalse(legacy["server_clock_converted"])
+        mixed = build_ledger([old[0], fresh[1]])["trades"][0]
+        self.assertIn("mixed_server_clock_conversion", mixed["issues"])
+        self.assertEqual(mixed["time_basis"], "Unknown")
+        from forward_test_report_v2 import build_report
+        bounds = build_report(fresh, [], [], [], {"UTC": hour})["integrity"]["deal_time_bounds"]
+        self.assertEqual(list(bounds), ["UTC"])
+        self.assertEqual(datetime.fromisoformat(bounds["UTC"]["last"]), exit_true)
+        clash = dict(fresh[1], server_utc_offset_seconds=10800)
+        self.assertIn("conflicting_server_clock_offset", build_ledger([fresh[0], fresh[1], clash])["trades"][0]["issues"])
 
     def test_clock_ahead_fails_closed(self):
         now = datetime(2026, 12, 4, 10, 0, tzinfo=UTC)

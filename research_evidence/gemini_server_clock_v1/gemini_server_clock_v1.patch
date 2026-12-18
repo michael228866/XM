@@ -1,5 +1,26 @@
+diff --git a/forward_test_report_v2.py b/forward_test_report_v2.py
+index 44e2ceb..d29537c 100644
+--- a/forward_test_report_v2.py
++++ b/forward_test_report_v2.py
+@@ -371,7 +371,15 @@ def build_report(deals, signals, orders, manifests, windows):
+         for row in rows:
+             try:
+                 value = time_value(row.get(field))
+-                grouped[LEGACY_CLOCK if value.tzinfo is None else "UTC"].append(value.isoformat())
++                offset = row.get("server_utc_offset_seconds") if field == "deal_time" else None
++                if value.tzinfo is None:
++                    basis = LEGACY_CLOCK
++                elif offset not in (None, ""):
++                    value, basis = value - timedelta(seconds=float(offset)), "UTC"
++                else:
++                    # gemini rows before the server-clock fix: tagged +00:00 but broker server time
++                    basis = "UTC" if field != "deal_time" else "UTC_tag_without_server_clock_offset"
++                grouped[basis].append(value.isoformat())
+             except (ValueError, TypeError):
+                 continue
+         integrity[key] = {basis: {"first": min(v), "last": max(v), "rows": len(v)} for basis, v in grouped.items()}
 diff --git a/forward_trading_ledger_v1.py b/forward_trading_ledger_v1.py
-index 309ba97..feb0feb 100644
+index 309ba97..db2f5ae 100644
 --- a/forward_trading_ledger_v1.py
 +++ b/forward_trading_ledger_v1.py
 @@ -6,7 +6,7 @@ import csv
@@ -11,17 +32,81 @@ index 309ba97..feb0feb 100644
  from decimal import Decimal, InvalidOperation
  from pathlib import Path
  
-@@ -142,6 +142,10 @@ def build_ledger(deals, orders=(), signals=()):
+@@ -42,6 +42,9 @@ def order_key(row, order_id=None):
+     return (*scope(row), identifier(order_id if order_id is not None else row.get("order_id")))
+ 
+ 
++OFFSET_FIELD = "server_utc_offset_seconds"
++
++
+ def build_ledger(deals, orders=(), signals=()):
+     """Link only explicit identifiers. capture_run_id never supplies trade-origin identity."""
+     groups = defaultdict(list)
+@@ -90,13 +93,20 @@ def build_ledger(deals, orders=(), signals=()):
+                 fingerprint.append(str(value))
+             fingerprint = tuple(fingerprint)
+             if deal_key in seen:
+-                previous_key, previous_fingerprint = seen[deal_key]
++                previous_key, previous_fingerprint, kept = seen[deal_key]
+                 duplicate_count += 1
+                 if fingerprint != previous_fingerprint:
+                     issues[key].add("conflicting_duplicate_deal")
+                     issues[previous_key].add("conflicting_duplicate_deal")
++                # A later observation may carry the broker clock offset an older one lacked (gemini server clock).
++                new_offset, old_offset = row.get(OFFSET_FIELD), kept.get(OFFSET_FIELD)
++                if new_offset not in (None, ""):
++                    if old_offset in (None, ""):
++                        kept[OFFSET_FIELD] = new_offset
++                    elif number(old_offset) != number(new_offset):
++                        issues[previous_key].add("conflicting_server_clock_offset")
+                 continue
+-            seen[deal_key] = (key, fingerprint)
++            seen[deal_key] = (key, fingerprint, row)
+         if position is None:
+             issues[key].add("missing_or_ambiguous_position_id")
+         groups[key].append(row)
+@@ -142,6 +152,10 @@ def build_ledger(deals, orders=(), signals=()):
                      if abs((precise_time - time).total_seconds()) >= 1:
                          raise ValueError("Conflicting deal_time/time_msc")
                      time = precise_time
-+                offset = row.get("server_utc_offset_seconds")
++                offset = row.get(OFFSET_FIELD)
 +                if offset not in (None, ""):
 +                    # gemini records MT5 broker server-clock times; this converts them to true UTC.
 +                    time -= timedelta(seconds=float(number(offset)))
                  if not identifier(row.get("order_id")):
                      reasons.add("missing_order_id")
                  parsed.append((time, int(entry), int(side), fields, row))
+@@ -149,6 +163,9 @@ def build_ledger(deals, orders=(), signals=()):
+                 reasons.add("invalid_deal:" + str(exc))
+         if len({r[0].tzinfo is None for r in parsed}) > 1:
+             reasons.add("mixed_timestamp_context")
++        converted = {r[4].get(OFFSET_FIELD) not in (None, "") for r in parsed}
++        if len(converted) > 1:
++            reasons.add("mixed_server_clock_conversion")
+         parsed.sort(key=lambda r: (r[0].tzinfo is not None, r[0], int(r[4].get("time_msc") or 0), r[1]))
+         for time in {r[0] for r in parsed}:
+             tied = [r for r in parsed if r[0] == time]
+@@ -248,7 +265,11 @@ def build_ledger(deals, orders=(), signals=()):
+             "exit_time": parsed[-1][0].isoformat() if state == "complete" else None,
+             "accounting_entry_time": parsed[0][0].isoformat() if parsed else None,
+             "accounting_exit_time": parsed[-1][0].isoformat() if accounting_state == "complete" else None,
+-            "time_basis": ("recorded_clock_unknown_timezone" if parsed[0][0].tzinfo is None else "UTC") if parsed and "mixed_timestamp_context" not in reasons else "Unknown",
++            "time_basis": ("recorded_clock_unknown_timezone" if parsed[0][0].tzinfo is None else "UTC")
++                          if parsed and not reasons & {"mixed_timestamp_context", "mixed_server_clock_conversion"}
++                          else "Unknown",
++            # False: tagged +00:00 but no offset; gemini runs before the server-clock fix stored broker time.
++            "server_clock_converted": converted == {True},
+             "entry_volume": float(entry_volume), "exit_volume": float(exit_volume),
+             "remaining_volume": float(balance),
+             "observed_net_pnl": float(cash_pnl) if cash_pnl is not None else None,
+@@ -317,6 +338,7 @@ def calculate_metrics(ledger, start, end):
+         "missing_data_samples": sum(t["state"] == "Unknown" for t in all_trades),
+         "version_pairs": sorted({tuple(pair) for t in complete for pair in t["version_pairs"]}),
+         "duplicate_deals": ledger["duplicate_deals"],
++        "trades_without_server_clock_offset": sum(not t["server_clock_converted"] for t in complete),
+     }
+ 
+ 
 diff --git a/gemini.py b/gemini.py
 index 44be68a..a1f72f0 100644
 --- a/gemini.py
@@ -209,10 +294,10 @@ index b3933c5..81e19b7 100644
                  self.assertEqual(close.call_count, count)
 diff --git a/test_gemini_server_clock_v1.py b/test_gemini_server_clock_v1.py
 new file mode 100644
-index 0000000..59ca840
+index 0000000..b9cecc6
 --- /dev/null
 +++ b/test_gemini_server_clock_v1.py
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,198 @@
 +"""Offline tests for gemini.py broker server-clock handling (no MT5 connection, no orders).
 +
 +FakeMT5 copies the behaviour measured read-only on 2026-12-18 (terminal D:\\XM2, host UTC+8):
@@ -364,17 +449,41 @@ index 0000000..59ca840
 +            self.assertEqual(bool(closed), closes, entry)
 +
 +    def test_ledger_converts_server_clock_to_utc(self):
-+        from forward_trading_ledger_v1 import build_ledger
++        from forward_trading_ledger_v1 import build_ledger, calculate_metrics
 +        exit_true = datetime(2026, 12, 4, 1, 27, tzinfo=UTC)
-+        def row(i, entry, true_t, profit=0.0):
++        def row(i, entry, true_t, profit=0.0, new=True):
 +            st = datetime.fromtimestamp(server_epoch(true_t, 2), UTC)
-+            return dict(deal_id=str(i), order_id=str(i), position_id="P1", deal_time=st.isoformat(),
-+                        time_msc=int(st.timestamp() * 1000), server_utc_offset_seconds=7200,
-+                        account_login="1", account_server="S", currency="USD", symbol="GOLD#",
-+                        magic=gemini.MAGIC_NUMBER, type=0 if entry == 0 else 1, entry=entry, volume=0.01,
-+                        price=2000, profit=profit, commission=0, swap=0, fee=0)
-+        trade = build_ledger([row(1, 0, exit_true - timedelta(minutes=10)), row(2, 1, exit_true, -5.0)])["trades"][0]
-+        self.assertEqual(datetime.fromisoformat(str(trade["exit_time"]).replace("Z", "+00:00")), exit_true)
++            r = dict(deal_id=str(i), order_id=str(i), position_id="P1", deal_time=st.isoformat(),
++                     time_msc=int(st.timestamp() * 1000), account_login="1", account_server="S",
++                     currency="USD", symbol="GOLD#", magic=gemini.MAGIC_NUMBER, type=0 if entry == 0 else 1,
++                     entry=entry, volume=0.01, price=2000, profit=profit, commission=0, swap=0, fee=0)
++            if new:
++                r["server_utc_offset_seconds"] = 7200
++            return r
++        entry_true = exit_true - timedelta(minutes=10)
++        fresh = [row(1, 0, entry_true), row(2, 1, exit_true, -5.0)]
++        old = [row(1, 0, entry_true, new=False), row(2, 1, exit_true, -5.0, new=False)]
++        hour = (datetime(2026, 12, 4, 1, 0, tzinfo=UTC), datetime(2026, 12, 4, 2, 0, tzinfo=UTC))
++        # Codex r2: the result must not depend on whether the pre-fix observation comes first.
++        for deals in (fresh, old + fresh, fresh + old):
++            ledger = build_ledger(deals)
++            trade = ledger["trades"][0]
++            self.assertEqual(trade["state"], "complete")
++            self.assertEqual(datetime.fromisoformat(trade["exit_time"]), exit_true)
++            self.assertTrue(trade["server_clock_converted"])
++            m = calculate_metrics(ledger, *hour)
++            self.assertEqual((m["trades"], m["trades_without_server_clock_offset"]), (1, 0))
++        legacy = build_ledger(old)["trades"][0]
++        self.assertFalse(legacy["server_clock_converted"])
++        mixed = build_ledger([old[0], fresh[1]])["trades"][0]
++        self.assertIn("mixed_server_clock_conversion", mixed["issues"])
++        self.assertEqual(mixed["time_basis"], "Unknown")
++        from forward_test_report_v2 import build_report
++        bounds = build_report(fresh, [], [], [], {"UTC": hour})["integrity"]["deal_time_bounds"]
++        self.assertEqual(list(bounds), ["UTC"])
++        self.assertEqual(datetime.fromisoformat(bounds["UTC"]["last"]), exit_true)
++        clash = dict(fresh[1], server_utc_offset_seconds=10800)
++        self.assertIn("conflicting_server_clock_offset", build_ledger([fresh[0], fresh[1], clash])["trades"][0]["issues"])
 +
 +    def test_clock_ahead_fails_closed(self):
 +        now = datetime(2026, 12, 4, 10, 0, tzinfo=UTC)

@@ -42,6 +42,9 @@ def order_key(row, order_id=None):
     return (*scope(row), identifier(order_id if order_id is not None else row.get("order_id")))
 
 
+OFFSET_FIELD = "server_utc_offset_seconds"
+
+
 def build_ledger(deals, orders=(), signals=()):
     """Link only explicit identifiers. capture_run_id never supplies trade-origin identity."""
     groups = defaultdict(list)
@@ -90,13 +93,20 @@ def build_ledger(deals, orders=(), signals=()):
                 fingerprint.append(str(value))
             fingerprint = tuple(fingerprint)
             if deal_key in seen:
-                previous_key, previous_fingerprint = seen[deal_key]
+                previous_key, previous_fingerprint, kept = seen[deal_key]
                 duplicate_count += 1
                 if fingerprint != previous_fingerprint:
                     issues[key].add("conflicting_duplicate_deal")
                     issues[previous_key].add("conflicting_duplicate_deal")
+                # A later observation may carry the broker clock offset an older one lacked (gemini server clock).
+                new_offset, old_offset = row.get(OFFSET_FIELD), kept.get(OFFSET_FIELD)
+                if new_offset not in (None, ""):
+                    if old_offset in (None, ""):
+                        kept[OFFSET_FIELD] = new_offset
+                    elif number(old_offset) != number(new_offset):
+                        issues[previous_key].add("conflicting_server_clock_offset")
                 continue
-            seen[deal_key] = (key, fingerprint)
+            seen[deal_key] = (key, fingerprint, row)
         if position is None:
             issues[key].add("missing_or_ambiguous_position_id")
         groups[key].append(row)
@@ -142,7 +152,7 @@ def build_ledger(deals, orders=(), signals=()):
                     if abs((precise_time - time).total_seconds()) >= 1:
                         raise ValueError("Conflicting deal_time/time_msc")
                     time = precise_time
-                offset = row.get("server_utc_offset_seconds")
+                offset = row.get(OFFSET_FIELD)
                 if offset not in (None, ""):
                     # gemini records MT5 broker server-clock times; this converts them to true UTC.
                     time -= timedelta(seconds=float(number(offset)))
@@ -153,6 +163,9 @@ def build_ledger(deals, orders=(), signals=()):
                 reasons.add("invalid_deal:" + str(exc))
         if len({r[0].tzinfo is None for r in parsed}) > 1:
             reasons.add("mixed_timestamp_context")
+        converted = {r[4].get(OFFSET_FIELD) not in (None, "") for r in parsed}
+        if len(converted) > 1:
+            reasons.add("mixed_server_clock_conversion")
         parsed.sort(key=lambda r: (r[0].tzinfo is not None, r[0], int(r[4].get("time_msc") or 0), r[1]))
         for time in {r[0] for r in parsed}:
             tied = [r for r in parsed if r[0] == time]
@@ -252,7 +265,11 @@ def build_ledger(deals, orders=(), signals=()):
             "exit_time": parsed[-1][0].isoformat() if state == "complete" else None,
             "accounting_entry_time": parsed[0][0].isoformat() if parsed else None,
             "accounting_exit_time": parsed[-1][0].isoformat() if accounting_state == "complete" else None,
-            "time_basis": ("recorded_clock_unknown_timezone" if parsed[0][0].tzinfo is None else "UTC") if parsed and "mixed_timestamp_context" not in reasons else "Unknown",
+            "time_basis": ("recorded_clock_unknown_timezone" if parsed[0][0].tzinfo is None else "UTC")
+                          if parsed and not reasons & {"mixed_timestamp_context", "mixed_server_clock_conversion"}
+                          else "Unknown",
+            # False: tagged +00:00 but no offset; gemini runs before the server-clock fix stored broker time.
+            "server_clock_converted": converted == {True},
             "entry_volume": float(entry_volume), "exit_volume": float(exit_volume),
             "remaining_volume": float(balance),
             "observed_net_pnl": float(cash_pnl) if cash_pnl is not None else None,
@@ -321,6 +338,7 @@ def calculate_metrics(ledger, start, end):
         "missing_data_samples": sum(t["state"] == "Unknown" for t in all_trades),
         "version_pairs": sorted({tuple(pair) for t in complete for pair in t["version_pairs"]}),
         "duplicate_deals": ledger["duplicate_deals"],
+        "trades_without_server_clock_offset": sum(not t["server_clock_converted"] for t in complete),
     }
 
 

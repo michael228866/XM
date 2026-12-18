@@ -29,10 +29,13 @@
 - 成交同步改用伺服器時鐘查詢，剛出場的成交在 60 秒內就會寫入紀錄。
 - 冷卻計時傳入 `server_clock_now()`，因為成交紀錄的時間也是伺服器時鐘：
   - `get_runtime_risk_guard` 與 `get_closed_trade_results` 都在 `test_demo_trading_foundation_v1.py` 的鎖定名單中，所以這兩個函式不改；
-  - 夏令切換發生在週日 01:00Z，這時 GOLD 休市。2014–2026 共 420 萬根 M1 bar 中，週六與週日各只有 1 根異常 bar，所以從平倉起算 15 分鐘或 120 分鐘的區間，不可能跨越切換時點。
+  - 夏令切換發生在週日 01:00Z，這時 GOLD 休市。2014–2026 共 420 萬根 M1 bar 中，週六與週日各只有 1 根異常 bar，所以在目前的 GOLD 交易時段下，從平倉起算 15 分鐘或 120 分鐘的區間，不會跨越切換時點。這個理由只限目前的交易時段；如果日後允許週末成交，或把窗口延長，就必須改用真實 UTC 計算。此外，秋季重複的那一小時，一律採較早的偏移，無法唯一還原。
 - runtime 帳本：
   - 每筆 deal 紀錄新增 `server_utc_offset_seconds`；`forward_trading_ledger_v1.build_ledger` 會依此把時間換成真實 UTC；
   - `deal_time` 與 `time_msc` 保持券商原值，所以和舊紀錄的去重指紋一致，`time_msc` 檢查也照常運作；
+  - （第 3 版）去重時，若新的觀測帶有時差欄位而舊的沒有，會把時差補進保留下來的那一列，所以結果不受輸入順序影響；兩者時差互相矛盾時，標記為 `conflicting_server_clock_offset`；同一筆交易的各列若有的換算、有的沒有，標記為 `mixed_server_clock_conversion`，狀態判為 Unknown；
+  - 每筆交易新增 `server_clock_converted` 欄位，`calculate_metrics` 輸出 `trades_without_server_clock_offset`；
+  - `forward_test_report_v2` 的 `deal_time_bounds` 會依時差換成 UTC；沒有時差欄位的列，改標為 `UTC_tag_without_server_clock_offset`；
   - manifest 設定改為 `daily_boundary=broker_server_midnight`，並記錄 `server_timezone`、`server_clock_margin_seconds` 與 `deal_time_domain`。
   - 舊的 runtime 紀錄沒有這個欄位，時間仍是伺服器時鐘（快 2 或 3 小時）。分析舊紀錄時，要先用 Europe/Athens 換算。
 - `check_server_clock()`：tick 比假設的時差快超過 5 分鐘就拋出例外。主迴圈每 5 秒重試一次，進場會被擋住，但每一輪仍會先執行 `manage_open_positions()`，所以平倉不受影響。tick 遺失、過舊或券商時鐘落後的情況偵測不到（已在程式中註明）。
@@ -40,7 +43,7 @@
 
 ## 驗證
 
-- `test_gemini_server_clock_v1.py` 共 10 項：
+- `test_gemini_server_clock_v1.py` 共 10 項（帳本測試涵蓋三種輸入順序、新舊混用、時差衝突與報表時間範圍）：
   - 午夜跨日（冬令與夏令）；
   - 最近 3 分鐘與 2 小時 50 分鐘前的成交，並證明舊寫法會漏算；
   - 2026-10-25 與 2027-03-28 的夏令切換；
@@ -63,6 +66,7 @@ mkdir backup_20261218
 copy gemini.py backup_20261218\
 copy forward_trading_ledger_v1.py backup_20261218\
 copy test_demo_trading_foundation_v1.py backup_20261218\
+copy forward_test_report_v2.py backup_20261218\
 git apply --check D:\XM\數據_dailyloss\research_evidence\gemini_server_clock_v1\gemini_server_clock_v1.patch
 git apply D:\XM\數據_dailyloss\research_evidence\gemini_server_clock_v1\gemini_server_clock_v1.patch
 C:\Users\User\AppData\Local\Programs\Python\Python310\python.exe -B -m unittest test_gemini_server_clock_v1
@@ -71,9 +75,9 @@ C:\Users\User\AppData\Local\Programs\Python\Python310\python.exe -B -m unittest 
 1. 最後一行應顯示 10 項 OK。`test_demo_trading_foundation_v1` 中的 `test_strategy_constants_and_core_functions_match_prechange_commit`，因為你的 RISK 0.005 而本來就會失敗；這項失敗與本次修正無關。
 2. 停止目前的 gemini.py（PID 22344）。
 3. 照平常的方式重新啟動。啟動訊息應出現新的 `Demo research run`。
-4. 回復方式：把 `backup_20261218` 裡的三個檔案複製回來，再刪除 `test_gemini_server_clock_v1.py`，然後重新啟動。
+4. 回復方式：把 `backup_20261218` 裡的四個檔案複製回來，再刪除 `test_gemini_server_clock_v1.py`，然後重新啟動。
 
-patch 已確認可以套用到正式工作目錄目前的三個檔案上（含 RISK 0.005）。
+patch 共 5 個檔案，已用 `git -C D:/XM/數據 apply --check` 確認可以套用到正式工作目錄目前的檔案上（含 RISK 0.005）。
 
 ## 其他程式（未修改）
 
