@@ -6,7 +6,7 @@ import csv
 import json
 import math
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -142,6 +142,10 @@ def build_ledger(deals, orders=(), signals=()):
                     if abs((precise_time - time).total_seconds()) >= 1:
                         raise ValueError("Conflicting deal_time/time_msc")
                     time = precise_time
+                offset = row.get("server_utc_offset_seconds")
+                if offset not in (None, ""):
+                    # gemini records MT5 broker server-clock times; this converts them to true UTC.
+                    time -= timedelta(seconds=float(number(offset)))
                 if not identifier(row.get("order_id")):
                     reasons.add("missing_order_id")
                 parsed.append((time, int(entry), int(side), fields, row))

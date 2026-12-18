@@ -122,7 +122,7 @@ class ServerClockTests(unittest.TestCase):
                 gemini.sync_trade_history()
                 with open(log, newline="", encoding="utf-8") as f:
                     self.assertEqual(len(list(csv.DictReader(f))), 1)
-                guard = gemini.get_runtime_risk_guard(gemini.server_clock_now())
+                guard = gemini.get_runtime_risk_guard(gemini.server_clock_now())  # as the live loop
         self.assertFalse(guard["allow_entry"])
         self.assertAlmostEqual(guard["minutes_since_loss"], 3.0)
 
@@ -135,6 +135,31 @@ class ServerClockTests(unittest.TestCase):
                     gemini, DRY_RUN=False, close_position=lambda p: closed.append(p) or True):
                 gemini.manage_open_positions()
             self.assertEqual(bool(closed), closes, held)
+
+    def test_durations_across_dst_switch(self):
+        # Codex r1 counter-examples: spring 00:50Z->01:30Z is 40 min (no close); autumn 00:20Z->02:00Z is 100 min.
+        for entry, now, closes in ((datetime(2027, 3, 28, 0, 50, tzinfo=UTC), datetime(2027, 3, 28, 1, 30, tzinfo=UTC), False),
+                                   (datetime(2026, 10, 25, 0, 20, tzinfo=UTC), datetime(2026, 10, 25, 2, 0, tzinfo=UTC), True)):
+            off = entry.astimezone(gemini.SERVER_TIMEZONE).utcoffset()
+            pos = SimpleNamespace(ticket=1, magic=gemini.MAGIC_NUMBER, time=int((entry + off).timestamp()))
+            closed = []
+            with self.run_at(now, FakeMT5(positions=[pos])), patch.multiple(
+                    gemini, DRY_RUN=False, close_position=lambda p: closed.append(p) or True):
+                gemini.manage_open_positions()
+            self.assertEqual(bool(closed), closes, entry)
+
+    def test_ledger_converts_server_clock_to_utc(self):
+        from forward_trading_ledger_v1 import build_ledger
+        exit_true = datetime(2026, 12, 4, 1, 27, tzinfo=UTC)
+        def row(i, entry, true_t, profit=0.0):
+            st = datetime.fromtimestamp(server_epoch(true_t, 2), UTC)
+            return dict(deal_id=str(i), order_id=str(i), position_id="P1", deal_time=st.isoformat(),
+                        time_msc=int(st.timestamp() * 1000), server_utc_offset_seconds=7200,
+                        account_login="1", account_server="S", currency="USD", symbol="GOLD#",
+                        magic=gemini.MAGIC_NUMBER, type=0 if entry == 0 else 1, entry=entry, volume=0.01,
+                        price=2000, profit=profit, commission=0, swap=0, fee=0)
+        trade = build_ledger([row(1, 0, exit_true - timedelta(minutes=10)), row(2, 1, exit_true, -5.0)])["trades"][0]
+        self.assertEqual(datetime.fromisoformat(str(trade["exit_time"]).replace("Z", "+00:00")), exit_true)
 
     def test_clock_ahead_fails_closed(self):
         now = datetime(2026, 12, 4, 10, 0, tzinfo=UTC)

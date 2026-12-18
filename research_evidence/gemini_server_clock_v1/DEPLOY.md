@@ -21,41 +21,70 @@
 | `sync_trade_history` | 以真實 UTC 作為查詢終點 | 成交要延遲 2～3 小時才寫入紀錄，連帶讓下列三項規則延遲 2～3 小時才反映：①虧損冷卻 15 分鐘、②虧損後 120 分鐘的風險上限、③Rolling PF 與連虧計數。冷卻並不是「沒有」，而是在虧損 2～3 小時後才擋住 15 分鐘。 |
 | `manage_open_positions` | `time.time() - position.time` | 持倉時間少算 2～3 小時，90 分鐘逾時平倉實際會在 210～270 分鐘才觸發。實盤 216 筆交易皆以停利或停損出場，最長持倉 76 分鐘，所以這個錯誤至今尚未實際發生。 |
 
-## 修正內容（約 40 行）
+## 修正內容（第 2 版，依 Codex 第 1 輪審查修改）
 
-- 新增 `server_clock_now()`：以 Europe/Athens 的 UTC 偏移換算到 `deal.time` 所在的伺服器時鐘。
-- **每日虧損的日界**定義為券商伺服器日 00:00 至現在，與 D1 bar 是同一天，查詢終點另加 5 分鐘緩衝。
-- 成交同步、持倉計時、冷卻計時都改用伺服器時鐘。
-- `check_server_clock()`：若 tick 時間比假設的時差還快超過 5 分鐘就拒絕運作（fail closed）。
-- `gemini_trade_history.csv` 的 `deal_time` 欄位維持原本的寫法（伺服器時鐘但標記為 +00:00），以免新舊列的語義混用。
+- `server_clock_now()`：以 Europe/Athens 的 UTC 偏移，換算到 `deal.time` 所在的伺服器時鐘，作為查詢 MT5 時使用。
+- `server_to_utc()`：把伺服器時鐘換回真實 UTC。計算持倉時間時使用，所以跨夏令切換也正確（例如春季 00:50Z → 01:30Z 算成 40 分鐘，而不是 100 分鐘）。
+- 每日虧損的日界定義為**券商伺服器日 00:00 至現在**，與 D1 bar 是同一天，查詢終點另加 5 分鐘緩衝。
+- 成交同步改用伺服器時鐘查詢，剛出場的成交在 60 秒內就會寫入紀錄。
+- 冷卻計時傳入 `server_clock_now()`，因為成交紀錄的時間也是伺服器時鐘：
+  - `get_runtime_risk_guard` 與 `get_closed_trade_results` 都在 `test_demo_trading_foundation_v1.py` 的鎖定名單中，所以這兩個函式不改；
+  - 夏令切換發生在週日 01:00Z，這時 GOLD 休市。2014–2026 共 420 萬根 M1 bar 中，週六與週日各只有 1 根異常 bar，所以從平倉起算 15 分鐘或 120 分鐘的區間，不可能跨越切換時點。
+- runtime 帳本：
+  - 每筆 deal 紀錄新增 `server_utc_offset_seconds`；`forward_trading_ledger_v1.build_ledger` 會依此把時間換成真實 UTC；
+  - `deal_time` 與 `time_msc` 保持券商原值，所以和舊紀錄的去重指紋一致，`time_msc` 檢查也照常運作；
+  - manifest 設定改為 `daily_boundary=broker_server_midnight`，並記錄 `server_timezone`、`server_clock_margin_seconds` 與 `deal_time_domain`。
+  - 舊的 runtime 紀錄沒有這個欄位，時間仍是伺服器時鐘（快 2 或 3 小時）。分析舊紀錄時，要先用 Europe/Athens 換算。
+- `check_server_clock()`：tick 比假設的時差快超過 5 分鐘就拋出例外。主迴圈每 5 秒重試一次，進場會被擋住，但每一輪仍會先執行 `manage_open_positions()`，所以平倉不受影響。tick 遺失、過舊或券商時鐘落後的情況偵測不到（已在程式中註明）。
+- `gemini_trade_history.csv` 的 `deal_time` 欄位維持原寫法，避免新舊列語義混用。
 
 ## 驗證
 
-- `test_gemini_server_clock_v1.py`：
+- `test_gemini_server_clock_v1.py` 共 10 項：
   - 午夜跨日（冬令與夏令）；
-  - 最近 3 分鐘與 2 小時 50 分鐘前的成交（並證明舊寫法漏算）；
+  - 最近 3 分鐘與 2 小時 50 分鐘前的成交，並證明舊寫法會漏算；
   - 2026-10-25 與 2027-03-28 的夏令切換；
-  - 5% 觸發邊界（−49.99 不觸發，−50.00 觸發）；
+  - 5% 觸發邊界；
   - 冷卻計時；
   - 逾時平倉 89 分鐘與 91 分鐘；
+  - Codex 提出的兩個跨夏令持倉反例；
+  - 帳本換算成 UTC；
   - 時鐘超前時拒絕運作。
-- `test_demo_trading_foundation_v1.py`：其中 2 項原本寫死舊語義的測試已改成新語義。
-- 結果：.venv 共 67 項通過；正式環境的 Python 3.10 共 66 項通過。
-- 唯讀實測：`live_readonly_before_after.json`，由 `compare_live.py` 產生，對真實 MT5 只呼叫 `history_deals_get`。以「12-04 那筆出場後 3 分鐘」當作現在：
-  - 舊版每日損益為 0，新版為 +13.68；
-  - 舊版同步到的最後成交是前一天的，新版包含剛出場的那筆。
+- 另外跑了 `test_demo_trading_foundation_v1`、`test_forward_test_report_v2`、`test_gemini_random_baseline_v1`，合計 90 項全部通過（.venv）。
+- 唯讀實測：`live_readonly_before_after.json`，由 `compare_live.py` 產生。
 
-## 部署（由你執行；不得由 Agent 重啟）
+## 部署（由你執行；Agent 不會停止或啟動程序）
 
-1. 停止目前的 gemini.py（PID 22344，2026-12-15 12:14 啟動）。
-2. 在 `D:\XM\數據` 執行 `git apply research_evidence\gemini_server_clock_v1\gemini_server_clock_v1.patch`。這個 patch 已確認可以套用在你目前含 RISK 0.005 的工作檔上。
-3. 執行 `python -B -m unittest test_gemini_server_clock_v1`（用系統的 Python 3.10）。
-4. 照平常的方式重新啟動 gemini.py。
-5. 回復方式：`git apply -R` 同一個 patch。
+前提：在**沒有持倉**的時候進行，最好在週末休市時。
 
-## 同樣的錯誤也出現在其他程式（未修改）
+```bat
+cd /d D:\XM\數據
+mkdir backup_20261218
+copy gemini.py backup_20261218\
+copy forward_trading_ledger_v1.py backup_20261218\
+copy test_demo_trading_foundation_v1.py backup_20261218\
+git apply --check D:\XM\數據_dailyloss\research_evidence\gemini_server_clock_v1\gemini_server_clock_v1.patch
+git apply D:\XM\數據_dailyloss\research_evidence\gemini_server_clock_v1\gemini_server_clock_v1.patch
+C:\Users\User\AppData\Local\Programs\Python\Python310\python.exe -B -m unittest test_gemini_server_clock_v1
+```
 
-- `codex.py`（目前以 `--paper` 執行，PID 6448）的 `current_day_range` 也用 naive 本機時間，紙上交易的每日虧損有相同問題。
-- `compare_runners_v1.py` 只是報表工具，以真實 UTC 作為查詢終點，會漏掉最近 2～3 小時的成交。
-- `h1_runner_v1.py:89` 用 `tick.time - p.time`，兩者都是伺服器時鐘，是正確的。
+1. 最後一行應顯示 10 項 OK。`test_demo_trading_foundation_v1` 中的 `test_strategy_constants_and_core_functions_match_prechange_commit`，因為你的 RISK 0.005 而本來就會失敗；這項失敗與本次修正無關。
+2. 停止目前的 gemini.py（PID 22344）。
+3. 照平常的方式重新啟動。啟動訊息應出現新的 `Demo research run`。
+4. 回復方式：把 `backup_20261218` 裡的三個檔案複製回來，再刪除 `test_gemini_server_clock_v1.py`，然後重新啟動。
+
+patch 已確認可以套用到正式工作目錄目前的三個檔案上（含 RISK 0.005）。
+
+## 其他程式（未修改）
+
+- `codex.py` 的 `current_day_range` 有相同錯誤。但 `--paper` 模式（目前 PID 6448）不會執行每日虧損查詢（`codex.py:867`），只有 live 模式才會用到，所以這是潛在的 live 風控缺陷。（第 1 版說「紙上交易受影響」是錯的。）
+- `compare_runners_v1.py` 只是報表工具，deals 與 orders 的查詢都以真實 UTC 為終點，會漏掉最近 2～3 小時的資料。
+- `h1_runner_v1.py:89` 用 `tick.time - p.time`。在同一個時差期間內是正確的；跨夏令切換時，只會發生在週末持倉的情況。
 - `gemini_clean.py` 是你的未追蹤檔案，有相同錯誤，我沒有修改。
+- `exp_cost_bound_v1.py`、`exp_spread_cost_v1.py` 是研究用的抓取程式，以真實 UTC 為終點，會漏掉最近 2～3 小時的成交。只影響研究抓取，不影響風控。
+
+## 限制
+
+- 時間語義只在本機的 XM 環境中實測過。MT5 官方文件把這些時間描述為 UTC，所以這個結論不能推廣到所有券商。
+- 春季的切換規則沒有券商的實際紀錄可以佐證，目前是依歐盟規則推定；`check_server_clock` 只能偵測時鐘超前的情況。
+- `position.time` 是伺服器時鐘的這一點，是由 `h1_runner_v1` 的註解及成交時間推論而來，Codex 還沒有直接驗證過（審查時沒有持倉）。

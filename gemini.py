@@ -45,7 +45,10 @@ def start_runtime_run():
     }
     configuration["expected_login"] = os.environ.get("XM_EXPECTED_LOGIN")
     configuration["expected_server"] = os.environ.get("XM_EXPECTED_SERVER")
-    configuration["daily_boundary"] = "host_local_midnight_legacy"
+    configuration["daily_boundary"] = "broker_server_midnight"
+    configuration["server_timezone"] = str(SERVER_TIMEZONE)
+    configuration["server_clock_margin_seconds"] = SERVER_CLOCK_MARGIN.total_seconds()
+    configuration["deal_time_domain"] = "server_clock; observation server_utc_offset_seconds converts to UTC"
     RUNTIME_RUN = RuntimeRun(
         Path(__file__).resolve().parent / "runtime_logs" / "demo_foundation_v1",
         configuration, MODEL_FILE, __file__, account,
@@ -316,6 +319,15 @@ def server_day_window():
     return now.replace(hour=0, minute=0, second=0, microsecond=0), now + SERVER_CLOCK_MARGIN
 
 
+def server_to_utc(server_time):
+    """Server-clock reading (epoch seconds, or a datetime tagged +00:00) -> true UTC. Durations must use this,
+    not server-clock differences, so they stay right across DST switches; the repeated autumn hour takes the
+    earlier (summer) offset."""
+    if not isinstance(server_time, datetime):
+        server_time = datetime.fromtimestamp(server_time, timezone.utc)
+    return server_time.replace(tzinfo=SERVER_TIMEZONE).astimezone(timezone.utc)
+
+
 def check_server_clock():
     # shortcut: only catches a broker clock AHEAD of the assumed offset (stale ticks hide one that is behind);
     # upgrade to a fresh-tick two-sided check if the broker ever changes its time zone rule.
@@ -483,6 +495,7 @@ def sync_trade_history():
                 "volume": deal.volume, "price": deal.price, "profit": deal.profit,
                 "commission": deal.commission, "swap": deal.swap,
                 "fee": getattr(deal, "fee", None),
+                "server_utc_offset_seconds": int(deal.time - server_to_utc(deal.time).timestamp()),
             }
             fingerprint = canonical_bytes(observation)
             if _captured_deals.get(str(deal.ticket)) != fingerprint:
@@ -1020,7 +1033,7 @@ def manage_open_positions():
     if DRY_RUN:
         return
     for position in get_strategy_positions():
-        held_seconds = server_clock_now().timestamp() - position.time
+        held_seconds = (utc_now() - server_to_utc(position.time)).total_seconds()
         if held_seconds >= MAX_HOLD_MINUTES * 60:
             if close_position(position):
                 print(f"Timeout close: ticket={position.ticket}")
@@ -1205,7 +1218,8 @@ def live_trading_loop():
                 time.sleep(1)
                 continue
 
-            # Trade-history exit times are server clock, so the cooldown clock must be too.
+            # Trade-history exit times are server clock, so the cooldown clock must be too. A DST switch
+            # (Sunday 01:00Z) falls while GOLD is closed, so a 15/120-minute post-exit window never spans it.
             runtime_guard = get_runtime_risk_guard(server_clock_now())
             effective_risk_mult = get_effective_risk_mult(
                 meta_risk_mult,
