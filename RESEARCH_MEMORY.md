@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 142；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 144；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -208,6 +208,9 @@
 
 - ~~E-003~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-004~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- **E-016** → H-012（exploratory）：`exp_h012_v1`；審查：未通過：no approving independent critic review  
+  判定規則：Single primary statistic (trials_declared=1, so no Sidak/Bonferroni widening is needed beyond the runner's family count): mean 60-minute net reversion in USD/oz at BASE estimated cost (spread x base multipliers + 0.085 + base swap) over the effective sample (events with entry, +60 exit within 180 minutes and a positive paid spread), day-clustered bootstrap 2000 draws (event-day clusters, seed 20261217), full precision. In order: 1) effective events < 200 -> outcome inconclusive with underpowered flag; 2) base mean <= 0 -> refuted; 3) base 95% CI lower bound > 0 AND conservative-cost mean > 0 -> supported (development evidence only); 4) otherwise inconclusive. 15/30-minute horizons, S1 (1.21), S2 (x1.5), S4 (no swap), S3 break-even multiplier, direction/year splits, drift control and path metrics are reported, never decisive. cost_dependent = sign of the mean differs across base/conservative/S1/S2/S4.
+  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: D-016 sets 2019-01-01 for M1 prices; 2018-11..12 is included because the user agreed in principle (phase 5, 2026-12-17) to start the dev period at 2018-11 by the objective SPREAD-missing rule (T-024, declared in 0ed7c5b: 2018-10 33.2% missing, 2018-11 onward 0%), not by performance. Pre-2018-11 bars are read only as ATR warm-up.；data reuse: evaluation windows overlap 12 earlier uses; evidence is development only
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -305,6 +308,7 @@
 | 2014-01-01 → 2099-01-01 | E-013 |
 | 2023-01-01 → 2099-01-01 | E-014 |
 | 2025-01-01 → 2099-01-01 | E-015 |
+| 2018-11-01 → 2023-01-01 | E-016 |
 
 ## 9. 研究空間覆蓋與自動產生的候選問題
 
