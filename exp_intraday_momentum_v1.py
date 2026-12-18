@@ -160,7 +160,7 @@ def run(run_dir, spec, trials):
     spec = {**SPEC_DEFAULT, **spec}
     if pd.Timestamp(spec["read_until"]) >= pd.Timestamp(spec["protection_floor"]):
         raise SystemExit("read_until reaches the S4 v5 protection floor")
-    a = load_csv(ROOT / spec["csv"], pd.Timestamp(spec["start"]) - pd.Timedelta(days=1), pd.Timestamp(spec["csv_until"]) + pd.Timedelta(days=20))
+    a = load_csv(ROOT / spec["csv"], pd.Timestamp(spec["start"]), pd.Timestamp(spec["csv_until"]) + pd.Timedelta(days=20))
     b = load_raw(ROOT / spec["raw_m1"], spec["raw_from"], spec["read_until"], spec["raw_m1_sha256"])
     bars, check = stitch(a, b, spec["raw_from"])
     print(f"stitch check: {check}")
@@ -272,7 +272,7 @@ def selftest():
 def probe():
     """Feasibility only: tradable-day counts per year, no returns."""
     spec = SPEC_DEFAULT
-    a = load_csv(ROOT / spec["csv"], pd.Timestamp(spec["start"]) - pd.Timedelta(days=1), pd.Timestamp(spec["csv_until"]) + pd.Timedelta(days=20))
+    a = load_csv(ROOT / spec["csv"], pd.Timestamp(spec["start"]), pd.Timestamp(spec["csv_until"]) + pd.Timedelta(days=20))
     b = load_raw(ROOT / spec["raw_m1"], spec["raw_from"], spec["read_until"], spec["raw_m1_sha256"])
     bars, check = stitch(a, b, spec["raw_from"])
     d, skipped = build_days(bars, spec)
