@@ -60,7 +60,7 @@ def build_events(bars, spec):
         ok &= (t[jj] - target) <= np.timedelta64(spec["max_exit_delay_min"], "m")
         ev[f"EXIT{h}_PX"] = np.where(ok, b["OPEN"].to_numpy()[jj], np.nan)
         ev[f"EXIT{h}_SPREAD"] = np.where(ok, b["SPREAD"].to_numpy(float)[jj], np.nan)
-    ev["DAY"] = ev["ENTRY_T"].dt.normalize()
+    ev["DAY"] = ev["TIME_DT"].dt.normalize()  # bootstrap cluster = event (spike bar) day, as the draft says
     return ev.reset_index(drop=True)
 
 
@@ -75,32 +75,40 @@ def net(ev, h, m_entry, m_exit, extra):
 def boot_ci(x, day, draws, seed):
     f = pd.DataFrame({"x": x, "d": day}).dropna()
     g = f.groupby("d")["x"].agg(["sum", "count"]).to_numpy()
+    if len(g) == 0:
+        return {"n": 0, "days": 0, "mean": None, "ci95": None}
     rng = np.random.default_rng(seed)
     k = rng.integers(0, len(g), size=(draws, len(g)))
     bs = g[k, 0].sum(1) / g[k, 1].sum(1)
-    return {"n": int(len(f)), "days": int(len(g)), "mean": round(float(f["x"].mean()), 4),
-            "ci95": [round(float(np.quantile(bs, .025)), 4), round(float(np.quantile(bs, .975)), 4)]}
+    # full precision: decisions compare these with 0; round only for display
+    return {"n": int(len(f)), "days": int(len(g)), "mean": float(f["x"].mean()),
+            "ci95": [float(np.quantile(bs, .025)), float(np.quantile(bs, .975))]}
 
 
 def break_even_m(ev, h, spec):
     mb = spec["mult_base"]
     f = lambda m: np.nanmean(net(ev, h, mb["entry"] * m, mb[str(h)] * m, spec["extra_cost"])[0])
     if f(0.0) <= 0:
-        return 0.0
+        return {"status": "non_positive_at_zero_cost", "m": None}
     if f(10.0) > 0:
-        return 10.0
+        return {"status": "still_positive_at_10", "m": None}
     lo, hi = 0.0, 10.0
     for _ in range(50):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if f(mid) > 0 else (lo, mid)
-    return round((lo + hi) / 2, 4)
+    return {"status": "root", "m": (lo + hi) / 2}
 
 
 def evaluate(ev, spec):
     h0, mb, mc = spec["primary_horizon"], spec["mult_base"], spec["mult_conservative"]
-    valid = ev[f"EXIT{h0}_PX"].notna()
-    e = ev[valid].reset_index(drop=True)
-    res = {"events_low_liquidity": int(len(ev)), "effective_events": int(len(e))}
+    has_exit = ev[f"EXIT{h0}_PX"].notna()
+    paid = np.where(ev["DIR"] > 0, ev["ENTRY_SPREAD"], ev[f"EXIT{h0}_SPREAD"])
+    has_cost = np.isfinite(paid) & (paid > 0)
+    # effective sample (fixed before any result): primary-horizon exit AND the paid spread are both available; the
+    # same rows are used for every scenario and horizon, so no scenario silently drops events
+    e = ev[has_exit & has_cost].reset_index(drop=True)
+    res = {"events_low_liquidity": int(len(ev)), "events_with_exit": int(has_exit.sum()),
+           "events_exit_without_cost": int((has_exit & ~has_cost).sum()), "effective_events": int(len(e))}
     scen = {"base": (mb["entry"], mb), "conservative": (mc["entry"], mc),
             "S1_d020": (spec["mult_d020"], {str(h): spec["mult_d020"] for h in spec["horizons"]}),
             "S2_base_x1.5": (mb["entry"] * spec["stress_s2"], {str(h): mb[str(h)] * spec["stress_s2"] for h in spec["horizons"]})}
@@ -123,15 +131,16 @@ def evaluate(ev, spec):
                                                  spec["bootstrap_draws"], spec["seed"])
                                  for y, g in e.groupby(e["ENTRY_T"].dt.year)}})
     b, c = table["base"][str(h0)], table["conservative"][str(h0)]
-    if res["effective_events"] < spec["min_events"]:
-        outcome = "underpowered"
+    res["underpowered"] = res["effective_events"] < spec["min_events"]
+    if res["underpowered"]:
+        outcome = "inconclusive"  # ledger outcome; underpowered is reported as a flag and quality condition
     elif b["mean"] <= 0:
         outcome = "refuted"
     elif b["ci95"][0] > 0 and c["mean"] > 0:
         outcome = "supported"
     else:
         outcome = "inconclusive"
-    signs = {k: table[k][str(h0)]["mean"] > 0 for k in table}
+    signs = {k: (table[k][str(h0)]["mean"] or 0.0) > 0 for k in table}
     res["outcome"] = outcome
     res["cost_dependent"] = len(set(signs.values())) > 1
     res["signs_by_cost"] = signs
@@ -145,24 +154,34 @@ def run(run_dir, spec, trials):
     res = evaluate(ev, spec)
     h0 = str(spec["primary_horizon"])
     b = res["net"]["base"][h0]
-    summary = (f"H-012 {res['outcome']}: {res['effective_events']} events (low-liquidity 23/0/1, 2018-11..2022), "
-               f"60-min mean net reversion with ESTIMATED cost base {b['mean']} (CI {b['ci95']}), conservative "
-               f"{res['net']['conservative'][h0]['mean']}, D-020 1.21 {res['net']['S1_d020'][h0]['mean']}, "
-               f"base x1.5 {res['net']['S2_base_x1.5'][h0]['mean']}; break-even multiplier scale {res['break_even_m']}; "
-               f"cost_dependent {res['cost_dependent']}")
+    r4 = lambda x: None if x is None else round(x, 4)
+    summary = (f"H-012 {res['outcome']}{' (underpowered)' if res['underpowered'] else ''}: {res['effective_events']} "
+               f"events (low-liquidity 23/0/1, 2018-11..2022), 60-min mean net reversion with ESTIMATED cost base "
+               f"{r4(b['mean'])} (CI {[r4(x) for x in b['ci95'] or []]}), conservative {r4(res['net']['conservative'][h0]['mean'])}, "
+               f"D-020 1.21 {r4(res['net']['S1_d020'][h0]['mean'])}, base x1.5 {r4(res['net']['S2_base_x1.5'][h0]['mean'])}; "
+               f"break-even multiplier scale {res['break_even_m']}; cost_dependent {res['cost_dependent']}")
     report = "\n".join(["# H-012 low-liquidity spike reversion", "", summary, "",
                         "Costs are estimated (recent tick multipliers x historical bar SPREAD), not historical tick costs.",
                         "Evidence class: development (2018-2022 prices were inspected by other studies).", "",
                         "```json", json.dumps(res, indent=1, default=str), "```"])
     sha = hashlib.sha256(open(spec["csv"], "rb").read()).hexdigest()
+    in_eval = (bars["TIME_DT"] >= spec["dev_start"]) & (bars["TIME_DT"] < spec["dev_end"])
     manifest = {"symbols": ["GOLD#"], "data_sources": [spec["csv"]], "source_files": [{"path": spec["csv"], "sha256": sha}],
-                "timezone": "MT5 server time", "data_start_utc": spec["dev_start"], "data_end_utc": spec["data_end"],
+                "timezone": "MT5 server time (UTC+2/+3); the *_utc field names are the runner's, values are server time",
+                "data_start_utc": str(bars["TIME_DT"].iloc[0]), "data_end_utc": str(bars["TIME_DT"].iloc[-1]),
+                "ranges": {"source_file": "2014-01-02 .. 2026-05-08 (file name)",
+                           "loaded": [str(bars["TIME_DT"].iloc[0]), str(bars["TIME_DT"].iloc[-1]), int(len(bars))],
+                           "warmup_before_eval": [str(bars["TIME_DT"].iloc[0]), spec["dev_start"], int((bars["TIME_DT"] < spec["dev_start"]).sum())],
+                           "event_entry_eval": [spec["dev_start"], spec["dev_end"], int(in_eval.sum())],
+                           "exit_tail_after_eval": [spec["dev_end"], spec["data_end"], int((bars["TIME_DT"] >= spec["dev_end"]).sum())],
+                           "warmup_use": "ATR(14) and spike detection need prior bars only; no outcome before dev_start is read"},
                 "train_start_utc": "not_applicable_no_training", "train_end_utc": "not_applicable_no_training",
                 "train_rows": "not_applicable_no_training", "validation_start_utc": "not_applicable_no_training",
                 "validation_end_utc": "not_applicable_no_training", "validation_rows": "not_applicable_no_training",
-                "test_start_utc": spec["dev_start"], "test_end_utc": spec["dev_end"], "test_rows": int(len(bars)),
+                "test_start_utc": spec["dev_start"], "test_end_utc": spec["dev_end"], "test_rows": int(in_eval.sum()),
                 "purge_details": "not_applicable_no_training", "embargo_details": "not_applicable_no_training",
-                "raw_snapshot_retained": True, "reproducibility_claim": "CSV file with sha256",
+                "raw_snapshot_retained": "local file only (gitignored GOLD#_*.csv in the repo folder); identity by sha256, no durable copy elsewhere",
+                "reproducibility_claim": "reproducible only while the CSV with this sha256 is kept",
                 "mt5_fetch": {"used": False, "not_applicable_reason": "CSV input"}}
     return {"outcome": res["outcome"], "evidence_class": "development", "summary": summary,
             "failure_cause": "none" if res["outcome"] == "supported" else "information",
@@ -194,6 +213,33 @@ def selftest():
     assert abs(n60s[0] - (-1.0 - (20 * 2.06 * 0.01 + 0.085))) < 1e-9  # short pays exit spread
     r = evaluate(ev, spec)
     assert r["outcome"] in ("supported", "inconclusive") and r["effective_events"] == 1
+    # decisions use full precision: a tiny positive mean is not "refuted"
+    tiny = pd.DataFrame({"DIR": [1.0] * 4, "ENTRY_PX": [100.0] * 4, "EXIT60_PX": [100.0 + 0.085 + 20 * 0.01 + 4e-5] * 4,
+                         "ENTRY_SPREAD": [20.0] * 4, "EXIT60_SPREAD": [20.0] * 4, "ATR": [1.0] * 4,
+                         "TIME_DT": pd.to_datetime(["2019-01-01", "2019-01-02", "2019-01-03", "2019-01-04"]),
+                         "ENTRY_T": pd.to_datetime(["2019-01-01", "2019-01-02", "2019-01-03", "2019-01-04"])})
+    tiny["DAY"] = tiny["TIME_DT"]
+    for h in (15, 30):
+        tiny[f"EXIT{h}_PX"], tiny[f"EXIT{h}_SPREAD"] = tiny["EXIT60_PX"], tiny["EXIT60_SPREAD"]
+    sp1 = {**spec, "mult_base": {"entry": 1.0, "15": 1.0, "30": 1.0, "60": 1.0}}
+    rt = evaluate(tiny, sp1)
+    assert 0 < rt["net"]["base"]["60"]["mean"] < 1e-4 and rt["outcome"] != "refuted", rt["net"]["base"]["60"]
+    # missing paid spread drops the event from the effective sample for every scenario
+    t2 = tiny.copy(); t2.loc[0, "ENTRY_SPREAD"] = 0.0
+    r2 = evaluate(t2, sp1)
+    assert r2["effective_events"] == 3 and r2["events_exit_without_cost"] == 1
+    assert all(r2["net"][s]["60"]["n"] == 3 for s in r2["net"])
+    # underpowered is a flag; the ledger outcome stays legal
+    r3 = evaluate(tiny, {**sp1, "min_events": 200})
+    assert r3["underpowered"] and r3["outcome"] == "inconclusive"
+    # break-even: root / non-positive at zero cost / still positive at 10
+    assert rt["break_even_m"]["status"] == "root"
+    neg = tiny.copy(); neg["EXIT60_PX"] = 99.0
+    assert evaluate(neg, sp1)["break_even_m"]["status"] == "non_positive_at_zero_cost"
+    big = tiny.copy(); big["EXIT60_PX"] = 200.0
+    assert evaluate(big, sp1)["break_even_m"]["status"] == "still_positive_at_10"
+    # bootstrap cluster is the event day (spike bar), not the entry day: 23:59 event, 00:00 entry
+    assert (ev["DAY"] == ev["TIME_DT"].dt.normalize()).all()
     print("selftest OK")
 
 
