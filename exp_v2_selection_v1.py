@@ -189,9 +189,11 @@ def load_bars(spec):
             raise SystemExit(f"{path.name} does not match its v2 manifest SHA-256")
         df = pd.read_csv(path)
         df["TIME_DT"] = pd.to_datetime(df["TIME_DT"], utc=True)
-        if df["TIME_DT"].max() >= until:
-            raise SystemExit(f"{path.name} holds bars at or after read_until")
-        frames[path.name.split(".")[0]] = df
+        # hard stop at the S4 v5 floor; the pinned higher-timeframe files hold one bar at the v2 fetch end
+        # (2026-12-16 00:00, already a v2 input), which is dropped here and never used
+        if df["TIME_DT"].max() >= pd.Timestamp(spec["protection_floor"], tz="UTC"):
+            raise SystemExit(f"{path.name} holds bars at or after the protection floor")
+        frames[path.name.split(".")[0]] = df[df["TIME_DT"] < until].reset_index(drop=True)
     return frames.pop("M1"), frames
 
 
