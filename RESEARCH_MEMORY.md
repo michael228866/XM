@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 163；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 164；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -92,6 +92,8 @@
   證據：training_runs/20261218T084806Z_research_e019_exp_h012_v1; research_evidence/agent_tasks/H-012_E019_codex_crossvalidation.md
 - **O-050** Broker server-clock bug impact (Codex read-only assessment): replay/bar-based conclusions T-009/T-010/T-031..T-038, O-002, O-026 unaffected (consistent bar clock, ID-based matching). 10 items need recomputation before their time-based reading is reused: forward_edge_diagnosis_v3 UTC session buckets (36/89 trades change 8h bucket) and daily/monthly groupings (19 exits change day), data_quality_v4 'UTC accepted 89/126', E-014/E-015 fill diagnostics (end=now_utc misses tail fills), live daily-loss/cooldown/RG/timeout behaviour vs replay equivalence, O-037 S4 day-boundary reading.  
   證據：research_evidence/gemini_server_clock_impact/codex_impact_assessment.md
+- **O-051** gold_long_train_v2 research retrain (run 20261218T085516Z, Codex review PASS): proposal and original gates FAIL. Test 2026-06-01..12-12 (development diagnostic, already inspected): v2 selected (thr 0.75/TP0.9/SL2.0/90m) 28 trades PF 0.95 mean R -0.016 (validation 16 trades PF 3.15: small-sample selection); incumbent model + current rules on the corrected executor 381 trades PF 0.806 mean R -0.097. Decomposition (a) execution-side and (c) reselection effects not computable; (b) +0.081R mixes all factors with -93% frequency. T-009's +0.067R belongs to a different strategy (barrier v1 config) and does not show the current rules have positive expectancy.  
+  證據：training_runs/20261218T085516Z_gold_long_train_v2; RETRAIN_PROPOSAL_GOLD_LONG_V2.md §14
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
