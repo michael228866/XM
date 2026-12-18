@@ -214,7 +214,7 @@
   "caveat": "TP/SL are placed from the ASK entry and exits are on the bid, so a win needs a bid move of tp + spread: 'gross R' is mechanically coupled to x and cannot be read as a price-behaviour signal; the declared formula also added a 0.085 cost T-009 never had and used today's SL multiple 1.6 instead of v1's 2.0 (see corrected_v1_params)"
  },
  "provenance": {
-  "script_sha256": "dca4a4e8378e0ae5a741a1d16a3b8c59acd25286161334a30e32d90bdef1ae0f",
+  "script_sha256": "ebcbefbdca2ade5780abe90b24693b90eaa55e31fb2a415d649df16507883d43",
   "seed": 20261218,
   "boot": 2000,
   "inputs_sha256": {
@@ -243,7 +243,74 @@
   },
   "python": "3.11.9",
   "numpy": "2.4.6",
-  "pandas": "3.0.5"
+  "pandas": "3.0.5",
+  "code_sha256": {
+   "sizing_risk_ablation_v1.py": "360e4201e970ea4414177efa3d4c1e4101a4900f95c47d047ca9c2cedb4abda0",
+   "barrier_meta_overlay.py": "2fe80a7287c11bf91fa3e176b8ff619c46c2378c1a02875f42049c1e413b43bd",
+   "barrier_final_train.py": "a221bda6c61fa89bde0592453de7a8ac84efb80f06b74e7686b872484e2edee5",
+   "barrier_classifier_strategy.py": "ec8ff16dc2db96bf35eaf3a232755d7d0eac9df4ce4185aca17fb6a52fa75558",
+   "drl_trading_v2.py": "b129d90d4a4a02cbf6d77903351ed7c3273af3cb3d4464b6a146aa25153ef767",
+   "gold_barrier_final_xgb.json": "46ca910da7e04902eb9224eebc2200539697f6290542b81598792215d8b9a82d"
+  },
+  "barrier_params": {
+   "threshold": 0.525,
+   "edge_threshold": 0.0,
+   "tp_atr": 1.1,
+   "sl_atr": 2.0,
+   "min_tp_price": 1.5,
+   "min_sl_price": 0.6,
+   "max_hold": 180,
+   "cooldown_ticks": 0,
+   "close_on_opposite": false,
+   "direction_mode": "long",
+   "initial_balance": 1000,
+   "stop_out_balance": 0,
+   "risk_per_trade": 0.028,
+   "allowed_entry_hours": [
+    0,
+    1,
+    3,
+    8,
+    9,
+    11,
+    12,
+    17,
+    19,
+    20,
+    22,
+    23
+   ],
+   "allowed_entry_weekdays": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "excluded_rsi_ranges": [
+    [
+     35.0,
+     45.0
+    ]
+   ],
+   "max_daily_loss_pct": 0.05,
+   "max_daily_trades": null,
+   "extra_cost_points": 5.0,
+   "drawdown_guard_start_pct": 0.08,
+   "drawdown_guard_full_pct": 0.35,
+   "drawdown_guard_min_risk_mult": 0.5,
+   "loss_streak_threshold": 3,
+   "loss_streak_risk_mult": 0.55,
+   "loss_streak_pause_threshold": 3,
+   "loss_streak_pause_ticks": 120,
+   "rolling_guard_window": 30,
+   "rolling_guard_min_trades": 18,
+   "rolling_guard_min_profit_factor": 1.15,
+   "rolling_guard_min_win_rate": null,
+   "rolling_guard_risk_mult": 0.5,
+   "rolling_guard_pause_ticks": 0
+  },
+  "extra_cost_points": 5.0,
+  "cost_mult": 1.204
  },
  "cross_system": "not_consistent_or_inconclusive"
 }

@@ -147,7 +147,13 @@ def check_gates():
         raise SystemExit("approval needs approved_by and s4_protocol_ruling")
     if ap.get("s4_execution_permitted") is not True or ap.get("covers_calibration_and_interim_runs") is not True:
         raise SystemExit("approval must state s4_execution_permitted: true and covers_calibration_and_interim_runs: true")
-    approved_server = pd.Timestamp(ap["approved_utc"]).tz_convert(None) + pd.Timedelta(hours=3)
+    try:
+        approved = pd.Timestamp(ap.get("approved_utc"))
+    except (TypeError, ValueError):
+        approved = pd.NaT
+    if pd.isna(approved) or approved.tzinfo is None:
+        raise SystemExit("approval needs approved_utc as an ISO time with a UTC offset")
+    approved_server = approved.tz_convert(None) + pd.Timedelta(hours=3)
     if start <= approved_server:
         raise SystemExit(f"forward start {start} must be later than the approval ({approved_server} server, upper bound)")
     return start, start + pd.Timedelta(weeks=REGISTRATION["observation_weeks"]), fz, ap
@@ -171,7 +177,9 @@ def snapshot(out, start, end=None):
         end = min(pd.Timestamp(end), upper) if end else upper
         out = Path(out); out.mkdir(parents=True, exist_ok=False)
         info = mt5.symbol_info("GOLD#")
-        man = {"retrieved_utc": datetime.now(timezone.utc).isoformat(), "terminal": mt5.terminal_info().path,
+        ti = mt5.terminal_info()
+        man = {"retrieved_utc": datetime.now(timezone.utc).isoformat(), "terminal": ti.path,
+               "terminal_info": {"name": ti.name, "company": ti.company, "build": ti.build},
                "server": mt5.account_info().server if mt5.account_info() else None, "end_server": str(end),
                "start_server": str(start), "symbol": {"volume_min": info.volume_min, "volume_step": info.volume_step,
                                                       "volume_max": info.volume_max, "contract": info.trade_contract_size,
@@ -499,6 +507,14 @@ def run(snap, out, start=None, end=None, reg=REGISTRATION, gated=True, lots_lock
         m.update(open_trades=int((tr["status"] == "open").sum()), rejects=x["rejects"]["reason"].value_counts().to_dict())
         summary["systems"]["gemini"]["accounts"][name] = m
     (out / "summary.json").write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8")
+    (out / "metrics.json").write_text(json.dumps({s: v["accounts"] for s, v in summary["systems"].items()}, indent=1,
+                                                 default=str), encoding="utf-8")
+    (out / "report.md").write_text(f"# parallel_shadow_v1 interim report (descriptive only)\n\nWindow {summary['window']}, "
+                                   f"complete period: {summary['complete_period']}.\n\n" + "\n".join(
+        f"- {s} {a}: closed {m.get('closed_trades')}, net {m.get('net')}, PF {m.get('pf')}, realised max DD "
+        f"{m.get('max_realised_dd_pct')}, open {m.get('open_trades')}" for s, v in summary["systems"].items()
+        for a, m in v["accounts"].items()) + "\n\nSimulation only. No test is run before the full period.\n", encoding="utf-8")
+    fill_manifest(out, "interim", summary=summary)
     return summary
 
 
@@ -560,8 +576,77 @@ def evaluate(src, out, reg=REGISTRATION, gated=True):
         f"- {r['test']}: diff {r.get('diff')} CI {r.get('ci95')} Holm p {r['p_holm']} -> **{r['verdict']}**" for r in rows)
         + "\n\nSimulation only; not evidence of live trading ability; no change is authorised by this result.\n",
         encoding="utf-8")
+    fill_manifest(out, "final", evaluation=res)
     print(json.dumps(res, indent=1, default=str))
     return res
+
+
+def fill_manifest(run_dir, kind, summary=None, evaluation=None):
+    """Fill what training_run_history.validate_run needs; registry.validator_result stays empty until record_review.
+    Only touches a directory created by training_run_history (it has manifest.json)."""
+    path = Path(run_dir) / "manifest.json"
+    if not path.exists():
+        return
+    import gemini
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    na = "not applicable: no model fitting, selection or labels (frozen models, registered rules)"
+    if kind == "interim":
+        snap = Path(run_dir) / "snapshot"
+        sm = json.loads((snap / "snapshot_manifest.json").read_text(encoding="utf-8"))
+        files = [{"path": f"snapshot/{k}", "sha256": v["sha256"], "rows": v["rows"],
+                  "retention_status": "local run directory only; not in git; not durably backed up"} for k, v in sm["files"].items()]
+        w0, w1 = summary["window"]
+        mt5 = {"used": True, "terminal_path": sm["terminal"], "terminal_info": sm.get("terminal_info") or "not recorded",
+               "broker_info": {"server": sm["server"], **sm["symbol"]}, "fetch_start_utc": f"{sm['start_server']} (server clock)",
+               "fetch_end_utc": f"{sm['end_server']} (server clock)", "retrieved_at_utc": sm["retrieved_utc"],
+               "returned_rows": {k: v["rows"] for k, v in sm["files"].items()}, "not_applicable_reason": None}
+        acc = {s: summary["systems"][s]["accounts"]["original"] for s in ("barrier", "gemini")}
+        days = len(window_days(w0, w1))
+        reg = {"parent_or_incumbent": "registered original accounts (live rules)",
+               "selected_configuration": "parallel_shadow_v1 registration; no selection",
+               "trades_per_day": {s: round(a.get("closed_trades", 0) / max(days, 1), 3) for s, a in acc.items()},
+               "realized_win_rate": {s: a.get("win_rate") for s, a in acc.items()},
+               "pf": {s: a.get("pf") for s, a in acc.items()}, "mean_r": "per-trade R in the trade CSVs; not summarised",
+               "pnl": {s: a.get("net") for s, a in acc.items()}, "max_dd": {s: a.get("max_realised_dd_pct") for s, a in acc.items()}}
+        rows = sum(v["rows"] for v in sm["files"].values())
+    else:
+        files = [{"path": k, "sha256": v, "retention_status": "copied into this run directory"}
+                 for k, v in evaluation["source_files_sha256"].items()]
+        w0, w1 = evaluation["window"]
+        mt5 = {**manifest["data"].get("mt5_fetch", {}), "used": False,
+               "not_applicable_reason": "evaluation reads the archived interim run outputs in source/"}
+        reg = {"parent_or_incumbent": "registered original / equal_risk accounts",
+               "selected_configuration": "parallel_shadow_v1 registered tests; no selection",
+               "trades_per_day": "see evaluation.json", "realized_win_rate": "see evaluation.json", "pf": "see evaluation.json",
+               "mean_r": "see evaluation.json", "pnl": "see evaluation.json", "max_dd": "see evaluation.json"}
+        rows = len(files)
+    manifest["data"].update({
+        "symbols": ["GOLD#"], "data_sources": ["MetaTrader5 copy_rates_from, one read-only snapshot per run"],
+        "source_files": files, "timezone": "MT5 server time (UTC+2 winter / UTC+3 summer); the *_utc fields hold server-clock times",
+        "data_start_utc": w0, "data_end_utc": w1, "train_start_utc": na, "train_end_utc": na, "train_rows": na,
+        "validation_start_utc": na, "validation_end_utc": na, "validation_rows": na,
+        "test_start_utc": w0, "test_end_utc": w1, "test_rows": rows, "purge_details": na, "embargo_details": na,
+        "raw_snapshot_retained": kind == "interim",
+        "reproducibility_claim": "partial: snapshot kept only in the local run directory (not durable); code hash-frozen",
+        "mt5_fetch": mt5})
+    manifest["model"].update({"trained": False, "not_applicable_reason": "no training; frozen models "
+                              + ", ".join(f"{m} sha256 {sha256_file(ROOT / m)}" for m in ("gold_barrier_final_xgb.json", gemini.MODEL_FILE))})
+    manifest["search"].update({"performed": False, "not_applicable_reason": "registered accounts and tests; no search"})
+    manifest["registry"].update({**reg, "validator_result": None})
+    path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
+
+
+def record_review(run_dir, result, review):
+    """Copy an independent review into the run and record its verdict; only then can the run be finalized."""
+    import shutil
+    run_dir = Path(run_dir)
+    if result not in ("PASS", "FAIL") or (run_dir / "FINALIZED.json").exists():
+        raise SystemExit("result must be PASS or FAIL, and the run must not be finalized")
+    shutil.copyfile(review, run_dir / "validator_review.md")
+    path = run_dir / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["registry"]["validator_result"] = f"{result} (validator_review.md)"
+    path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- validation on already-inspected history
@@ -667,6 +752,8 @@ def main(argv=None):
     e = sub.add_parser("evaluate"); e.add_argument("--src", required=True); e.add_argument("--out", required=True)
     sub.add_parser("validate").add_argument("--out", required=True)
     sub.add_parser("freeze"); sub.add_parser("selftest"); sub.add_parser("check")
+    rv = sub.add_parser("record-review"); rv.add_argument("run_dir"); rv.add_argument("--result", required=True)
+    rv.add_argument("--review", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "snapshot":
         start, _, _, _ = check_gates()
@@ -677,6 +764,8 @@ def main(argv=None):
         evaluate(a.src, a.out)
     elif a.cmd == "validate":
         validate(a.out)
+    elif a.cmd == "record-review":
+        record_review(a.run_dir, a.result, a.review)
     elif a.cmd == "check":
         start, end, _, _ = check_gates()
         print(f"gates OK: observation period {start} .. {end} (server time)")

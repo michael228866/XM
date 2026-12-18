@@ -97,7 +97,12 @@ def main(out):
         "inputs_sha256": {str(f.name): hashlib.sha256(f.read_bytes()).hexdigest() for f in
                           [ROOT / "forward_reports/20261217_130439_t009_replay_v1_strict/trades.csv",
                            *sorted(Path(drl_trading_v2.DATA_DIR).glob("GOLD#_*.csv"))] if "snapshot" not in f.name},
-        "python": sys.version.split()[0], "numpy": np.__version__, "pandas": pd.__version__}
+        "python": sys.version.split()[0], "numpy": np.__version__, "pandas": pd.__version__,
+        "code_sha256": {m: hashlib.sha256((ROOT / m).read_bytes()).hexdigest() for m in
+                        ("sizing_risk_ablation_v1.py", "barrier_meta_overlay.py", "barrier_final_train.py",
+                         "barrier_classifier_strategy.py", "drl_trading_v2.py", "gold_barrier_final_xgb.json")},
+        "barrier_params": {k: v for k, v in __import__("barrier_final_train").FINAL_PARAMS.items()},
+        "extra_cost_points": sra.EXTRA, "cost_mult": sra.COST_MULT}
     v = {res[s]["verdict"] for s in ("barrier", "gemini")}
     res["cross_system"] = next(iter(v)) if len(v) == 1 and "inconclusive" not in v else "not_consistent_or_inconclusive"
     (out / "result.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")

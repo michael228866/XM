@@ -41,7 +41,7 @@
 | T-031 | gemini 是否也有「優勢集中在高波動」（事後描述） | Claude | Codex | **PENDING_REVIEW**（從未送審；2026-12-18 補列） | — | 2026-12-17 |
 | T-032 | H-VOL 在不重疊期間的 gemini 重現檢驗 | Claude | Codex | **PENDING_REVIEW**（從未送審；2026-12-18 補列） | — | 2026-12-17 |
 | T-038 | 流動性狀態（點差／ATR）是否預測成本前的 R（barrier、gemini；診斷） | Claude | Codex | r1 FAIL 3→r2 FAIL 2→已修正（措辭、執行版本追溯）：無證據顯示流動性預測成本前價格行為；r3 待確認 | liq_gross_edge_v1.py | 2026-12-18 |
-| T-037 | 平行前推模擬系統（Barrier／Gemini 多帳戶，單一資料來源）與登記 v1 | Claude | Codex | r1 FAIL 10→r2 FAIL 5→已修正（末筆結算、凍結清單、期間執行也建正式 run、核准狀態與時間、出場比對）；r3 待確認；前推尚未開始 | parallel_shadow_v1.py, PARALLEL_SHADOW_REGISTRATION_V1.md, run_parallel_shadow.bat | 2026-12-18 |
+| T-037 | 平行前推模擬系統（Barrier／Gemini 多帳戶，單一資料來源）與登記 v1 | Claude | Codex | 3 輪用完（r3 FAIL 2）→ 剩餘 2 項已修正，**未經審查**；尚未凍結；前推未開始（待人工 12、14） | parallel_shadow_v1.py, PARALLEL_SHADOW_REGISTRATION_V1.md, run_parallel_shadow.bat | 2026-12-18 |
 
 ## 待審查佇列（PENDING_REVIEW，Codex 額度恢復後優先處理）
 
@@ -96,6 +96,11 @@
       - `get_daily_entry_count` 有同樣的問題（`MAX_DAILY_TRADES` 目前是 None，沒有實際影響）。
     - 修正方式：改傳 UTC aware 的伺服器日界。屬於正式程式修改，由你決定；修正內容可以先送審。
     - 平行模擬的 original 帳戶照現行（有缺陷的）實際行為模擬。
+14. **T-037／T-038 的審查已用完 3 輪**（原文 `research_evidence/agent_tasks/T-037_T-038_codex_round3.md`）。第 3 輪剩下的項目都已修正，但沒有經過審查：
+    - T-037：核准時間 NaT、保存流程（manifest／report／metrics、record-review；暫存目錄的生命週期模擬驗證 0 錯誤）；
+    - T-038：完整 provenance（依賴程式與模型 sha256、FINAL_PARAMS、成本參數；重跑數字不變）。
+    - 請你決定：是否授權一次限定確認（只驗證這幾項），之後 Agent 才執行 `freeze`。
+    - 不授權的話，T-037 維持未凍結（程式會拒絕執行）；T-038 的結論本來就是「沒有證據」，不影響任何決策。
 ---
 
 ## T-001 事前宣告 v2（2026-12-17，依 Codex 第 1 輪審查修正；仍在計算前）

@@ -66,7 +66,7 @@
 **Gemini 的每日虧損規則照正式版的實際行為**（`gemini.get_daily_realized_pnl`）：
 - 正式版把主機本地時間（UTC+8）的 naive datetime 交給 MT5。MT5 先依主機時區把它換算成 UTC，再和成交時間比較，而成交時間是以伺服器時鐘記錄的。
 - 因此，以伺服器時鐘來看：
-  - 統計窗口從前一天 **16:00** 開始；
+  - 統計窗口從**主機日期**前一天的 16:00（伺服器時鐘）開始，不一定是伺服器日期的前一天；
   - 窗口結束在真實的 UTC 時間，比伺服器時鐘落後 2 到 3 小時。最近 2 到 3 小時內的已實現虧損不會被計入。
 - 門檻是 當下餘額 × 5%。
 - 進場決策時不會有持倉，所以正式版公式中的浮動損益為 0。
@@ -217,3 +217,15 @@
    - 用暫存檔測試：寫「不允許」、核准時間晚於起點、起點不是星期一、缺少範圍欄位，四種情況都會被拒絕。
 5. `validate` 現在逐筆比對 gemini 的進場時間、出場時間、出場原因、進場價、出場價、R、SL 與 TP（`validate_v3.json`）。
 6. 措辭更正：naive datetime 是由 MT5 依主機時區換算成 UTC，不是直接被當成 UTC。
+
+## 12. 第 3 輪審查（最後一輪；A FAIL 2 項、B FAIL 1 項）之後的修正（**未經審查**）
+
+1. **核准時間**：`approved_utc` 缺少、為 NaT，或沒有時區時，直接拒絕。
+2. **保存流程**：
+   - `run` 與 `evaluate` 會寫入 `report.md`、`metrics.json`，並補齊 manifest 的資料、MT5 抓取、模型不適用、搜尋不適用與登記表欄位。
+   - 新增 `record-review` 子指令。BAT 的提示順序改為「獨立審查 → record-review → finalize」。
+   - 模擬測試：以 `create_run(runs_root=暫存目錄)` 建立 run，跑開發期窗口，接著 record-review 與 finalize，`validate_run` 回報 **0 個錯誤**。這次測試沒有寫入 `training_runs` 或登記表。
+   - 原始 snapshot 仍只存在本機的 run 目錄，`reproducibility_claim` 標為 partial。
+3. **措辭**：每日窗口的 16:00 以主機日期為準。
+
+依 AGENTS.md，同一任務最多審查 3 輪，所以這些修正沒有送第 4 輪審查。**凍結（freeze）前，是否追加一次限定確認，由使用者決定**。

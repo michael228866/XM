@@ -32,7 +32,8 @@ if errorlevel 1 (
 )
 echo Interim report (descriptive only): %RUN%\summary.json
 echo Raw snapshot stays local (not durable); its sha256 is in summary.json. Tell Claude/Codex the run directory,
-echo then finalize: "%PY%" -B training_run_history.py finalize "%RUN%" --status research_only --register
+echo After an independent review: "%PY%" -B parallel_shadow_v1.py record-review "%RUN%" --result PASS^|FAIL --review review.md
+echo then: "%PY%" -B training_run_history.py finalize "%RUN%" --status research_only --register
 set "RC=0"
 goto end
 
@@ -60,6 +61,8 @@ if errorlevel 1 (
 )
 type "%RUN%\report.md"
 echo NOT finalized yet (AGENTS.md: independent review first). Tell Claude/Codex the run directory: %RUN%
+echo After the review: "%PY%" -B parallel_shadow_v1.py record-review "%RUN%" --result PASS^|FAIL --review review.md
+echo then: "%PY%" -B training_run_history.py finalize "%RUN%" --status research_only --register
 set "RC=0"
 goto end
 
