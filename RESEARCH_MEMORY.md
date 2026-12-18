@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 160；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 161；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -100,8 +100,8 @@
 |---|---|---|---|---|---|---|---|
 | H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | open | 35.0 | +0 證據品質：成本輸入未通過可靠性門檻（E-014 Q1 not_reliable；D-020 只允許保守水準；狀態變更不會消除）（E-014, O-020, D-020） | 35.0 | 阻擋 3 項 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
 | H-023 | 以交易時點之前的歷史點差，可以建立在前向資料上維持覆蓋率、又不至於過度保守的單筆報價成本上界 | testing | 34.5 | — | 34.5 | 阻擋 1 項 | 預先登記的所有進場候選上界在 2025+ 前向期都未同時達到：覆蓋率 >= 93%（Sidak CI 下界 >= 90%）、每年 >= 90%、換日 >= 85%、其他時段 >= 90%、整點決策時刻 >= 90%、未覆蓋成本占比 <= 3%、上界／實際 <= 1.75（出場上界也要通過才算成立；高成本尖峰的漏判率是強制標籤，不是門檻） |
-| H-012 | 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正 | open | 33.0 | — | 33.0 | 可執行 | 2018-2022 以實際點差計的平均淨回補 <= 0；事件數 < 200 則判定樣本不足 |
 | H-016 | 波動調整倉位只在特定市況（如 2024 年後的高波動趨勢）改善風險調整後報酬；前瞻資料上仍成立 | open | 32.0 | — | 32.0 | 可執行 | 2026-11-12 起至少 12 個月的前瞻資料上，MANAGED 對 CONST_EQUAL_EXPOSURE 的 Sharpe 差 <= 0 |
+| H-012 | 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正 | open | 31.5 | — | 31.5 | 阻擋 1 項 | 2018-2022 以實際點差計的平均淨回補 <= 0；事件數 < 200 則判定樣本不足 |
 | H-003 | US macro surprises (actual vs forecast) cause post-release gold drift | open | 31.0 | — | 31.0 | 可執行 | post-release returns in the surprise direction are not positive beyond spread at the pre-declared horizon in 2014-2022 |
 | H-010 | 重要美國數據公布前後的波動放大可由事件類型和預期差大小預測；公布前後停止進場能改善 M1 策略 | open | 31.0 | — | 31.0 | 可執行 | 公布後／公布前實現波動比與 &#124;預期差&#124; 的等級相關 <= 0，或 ±30 分鐘不交易使回放淨 R 改善 < 0.02R |
 | H-007 | For M1 trading, execution cost (hour-of-day spread, entry method) matters more than the model | open | 28.0 | — | 28.0 | 可執行 | restricting to the cheapest hours does not raise replay mean R by more than 0.03R |
@@ -124,6 +124,8 @@
   - 阻擋：前置條件 trade_sample：gemini 交易樣本足以檢驗第二條款（低可交易性組回放 R 至少低 0.05R） → 解除需要：目前 demo 只有 157 筆來回（2026-05 起，全部多單，中位持倉 4.9 分鐘），差 0.05R 的標準誤約 0.17-0.18R，要約 7,000 筆才到 2 個標準誤；需改用預先登記的歷史回放（並標示模型樣本內期間）或改寫第二條款（需新版預先登記與核准）
 - **H-023**（排名分 34.5，核准層級 formal）：
   - 阻擋：已有判定結果 E-015（supported），狀態待使用者核准 → 解除需要：使用者以決策 set_status 核准（系統建議 supported）（E-015）
+- **H-012**（排名分 31.5，核准層級 formal）：
+  - 阻擋：已有判定結果 E-019（refuted），狀態待使用者核准 → 解除需要：使用者以決策 set_status 核准（系統建議 refuted）（E-019）
 - **H-006**（排名分 20.0，核准層級 unrecorded）：
   - 阻擋：生命週期狀態 parked 不可正式執行 → 解除需要：以決策變更狀態（需核准）
 - **H-015**（排名分 5.0，核准層級 unrecorded）：
@@ -138,6 +140,7 @@
 
 | 節點 | 核准狀態 | 系統建議 | 原因（依賴路徑） | 證據 |
 |---|---|---|---|---|
+| H-012 | open | refuted | 實驗 E-019 依預先登記判定 refuted | E-019 |
 | H-023 | testing | supported | 實驗 E-015 依預先登記判定 supported | E-015 |
 | E-001 | — | annotate_only | E-001 → model:h1_c → data:gold_h1_2014_2017（defective：換日時段型態放大 H1 實現波動（VR_day 0.43，0/1 時占 58%） / 擬合 2014-2022；2023 門檻與 2024+ 測試不受影響，保留）；E-001 → model:h1_c → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起）；E-001 → model:h1_c → data:gold_spread_field_pre_2018_10（defective：SPREAD 欄位一半以上為 0 / 以 0.008% 成本下限代替） | D-017, E-013, O-018 |
 | E-005 | — | annotate_only | E-005 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 時段報酬以 H1 計算，開發期 2018-2022） | D-017, O-018 |
@@ -195,6 +198,8 @@
   失敗原因：`information`；學到：Q1 not_reliable; Q3 field min; H-013 cost input ready False
 - 實驗 **E-018**（H-012）：computation finished but the manifest failed provenance validation (raw_snapshot_retained was a string; source_files[0].retention_status missing); run finalized as aborted; no outcome inspected  
   失敗原因：`method`；學到：manifest field types must match training_run_history validator
+- 實驗 **E-019**（H-012）：H-012 refuted: 590 events (low-liquidity 23/0/1, 2018-11..2022), 60-min mean net reversion with ESTIMATED cost base -0.6289 (CI [-0.9053, -0.4035]), conservative -1.1916, D-020 1.21 -0.4157, base x1.5 -0.9619; break-even multiplier scale {'status': 'root', 'm': 0.05554562092588089}; cost_dependent False  
+  失敗原因：`information`；學到：low-liquidity spike reversion net of estimated cost: refuted
 
 ## 4. 受資料重複使用影響的結論
 
@@ -212,6 +217,7 @@
 - 實驗 **E-014**：refuted（證據等級 `development`，登錄前已有 19 次使用重疊）：Q2 (H-009 volatility clause; replay clause untested) refuted: next-30m volatility ratio after top-decile spread z 0.9647 (CI [0.8841, 1.0471], threshold 1.2; excl. rollover 0.9655, by year {2023: 0.9479, 2024: 0.9074, 2025: 1.0753, 2026: 0.9407}, median-based 1.0159), increment beyond recent variance -0.0045 log RV (CI [-0.047, 0.0442]), anomaly share 0.163; Q1 cost model not_reliable: MAE ratio hour-of-week/global 0.9451 (CI [0.9288, 0.9635], excl. rollover 0.9288), adaptive vs same-window global 0.9549; Q3 bar SPREAD field = min of the minute's tick spreads (tick mean / bar mean 1.2126), demo fills 1162 with mean adverse -0.04 points; H-013 cost input ready: False
 - 實驗 **E-015**：supported（證據等級 `development`，登錄前已有 14 次使用重疊）：supported: recommended entry bound C95, exit bound E95x (spikes covered {'entry': False, 'exit': False}). Forward 2025-01-01+ (242 sampled days). ENTRY: A_fixed cov 0.6829 (CI [0.5388, 0.7936], years {'2025': 0.7322, '2026': 0.6266}, rollover 0.4337, HH:00 0.6605, uncovered 0.0758, bound/cost 0.99, high-cost miss 1.0) fail: coverage,coverage_ci_lower,every_year,rollover,other_hours,hour_start,uncovered_cost_share; A_cal cov 0.7001 (CI [0.5343, 0.8155], years {'2025': 0.7395, '2026': 0.6552}, rollover 0.4503, HH:00 0.6777, uncovered 0.0738, bound/cost 0.996, high-cost miss 1.0) fail: coverage,coverage_ci_lower,every_year,rollover,other_hours,hour_start,uncovered_cost_share; A_x1.5 cov 0.9728 (CI [0.961, 0.9832], years {'2025': 0.9654, '2026': 0.9812}, rollover 0.7978, HH:00 0.9462, uncovered 0.0371, bound/cost 1.484, high-cost miss 1.0) fail: rollover,uncovered_cost_share; A_x2 cov 0.9838 (CI [0.9729, 0.9919], years {'2025': 0.9753, '2026': 0.9936}, rollover 0.8737, HH:00 0.9709, uncovered 0.0268, bound/cost 1.979, high-cost miss 0.9945) fail: not_too_loose; B95 cov 0.9547 (CI [0.9331, 0.9696], years {'2025': 0.9567, '2026': 0.9524}, rollover 0.7363, HH:00 0.9201, uncovered 0.0447, bound/cost 1.186, high-cost miss 1.0) fail: rollover,uncovered_cost_share; C95 cov 0.9573 (CI [0.9226, 0.9794], years {'2025': 0.9663, '2026': 0.947}, rollover 0.9562, HH:00 0.9317, uncovered 0.0275, bound/cost 1.272, high-cost miss 1.0) PASS; D95 cov 0.9591 (CI [0.9307, 0.9797], years {'2025': 0.9566, '2026': 0.962}, rollover 0.9513, HH:00 0.9332, uncovered 0.0261, bound/cost 1.326, high-cost miss 1.0) PASS. EXIT (+60 min): B95 cov 0.9418 (CI [0.9207, 0.956], years {'2025': 0.9496, '2026': 0.933}, rollover 0.5389, HH:00 0.9256, uncovered 0.0676, bound/cost 1.157, high-cost miss 1.0) fail: rollover,uncovered_cost_share; C95x cov 0.9527 (CI [0.917, 0.9744], years {'2025': 0.9561, '2026': 0.9488}, rollover 0.8947, HH:00 0.9345, uncovered 0.0388, bound/cost 1.223, high-cost miss 1.0) fail: uncovered_cost_share; D95x cov 0.954 (CI [0.9252, 0.9776], years {'2025': 0.9454, '2026': 0.9639}, rollover 0.8838, HH:00 0.9364, uncovered 0.0384, bound/cost 1.275, high-cost miss 1.0) fail: uncovered_cost_share; E95x cov 0.9545 (CI [0.9462, 0.9628], years {'2025': 0.9548, '2026': 0.9542}, rollover 0.9509, HH:00 0.9434, uncovered 0.0152, bound/cost 1.427, high-cost miss 0.6574) PASS. Stress coverage {'A_fixed_x1': 0.6829, 'A_fixed_x1.5': 0.9728, 'A_fixed_x2': 0.9838}. Factor tick-mean/bar: calibration 1.2237, forward by year {'2025': 1.2107, '2026': 1.1778}, stable True; rollover flag 23/0/1 holds True (0.9895 of months); demo round trips 581 profit = fill-price difference 1.0
 - 實驗 **E-018**：aborted（證據等級 `development`，登錄前已有 14 次使用重疊）：computation finished but the manifest failed provenance validation (raw_snapshot_retained was a string; source_files[0].retention_status missing); run finalized as aborted; no outcome inspected
+- 實驗 **E-019**：refuted（證據等級 `development`，登錄前已有 15 次使用重疊）：H-012 refuted: 590 events (low-liquidity 23/0/1, 2018-11..2022), 60-min mean net reversion with ESTIMATED cost base -0.6289 (CI [-0.9053, -0.4035]), conservative -1.1916, D-020 1.21 -0.4157, base x1.5 -0.9619; break-even multiplier scale {'status': 'root', 'm': 0.05554562092588089}; cost_dependent False
 
 ## 5. 已登錄、尚未有結果的實驗
 
@@ -219,10 +225,6 @@
 - ~~E-004~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-016~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-017~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-019** → H-012（exploratory）：`exp_h012_v1`；審查：通過，可執行  
-  判定規則：Single primary statistic (trials_declared=1, so no Sidak/Bonferroni widening is needed beyond the runner's family count): mean 60-minute net reversion in USD/oz at BASE estimated cost (spread x base multipliers + 0.085 + base swap) over the effective sample (events with entry, an exit within 180 minutes at EVERY horizon 15/30/60 and a positive paid spread at every horizon; empty sample -> no statistics), day-clustered bootstrap 2000 draws (event-day clusters, seed 20261217), full precision. In order: 1) effective events < 200 -> outcome inconclusive with underpowered flag; 2) base mean <= 0 -> refuted; 3) base 95% CI lower bound > 0 AND conservative-cost mean > 0 -> supported (development evidence only); 4) otherwise inconclusive. 15/30-minute horizons, S1 (1.21), S2 (x1.5), S4 (no swap), S5 (base x2), S3 break-even spread multiplier, direction/year splits, drift control and path metrics are reported, never decisive. cost_dependent = sign of the mean differs across base/conservative/S1/S2/S4/S5.
-  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: D-016 sets 2019-01-01 for M1 prices; 2018-11..12 is included because the user agreed in principle (phase 5, 2026-12-17) to start the dev period at 2018-11 by the objective SPREAD-missing rule (T-024, declared in 0ed7c5b: 2018-10 33.2% missing, 2018-11 onward 0%), not by performance. Pre-2018-11 bars are read only as ATR warm-up.；data reuse: evaluation windows overlap 15 earlier uses; evidence is development only；family 'transient_anomaly' already has 1 result(s); the runner widens the Sidak count
-  - 審查 `codex` → **approve**：E-019 identical to E-018 except id, claim_scope note and exp_h012_v1.py sha256 (recursive Python comparison); code diff is manifest format only (AST identical outside manifest); E-018 aborted run consistent across manifest/ledger/registry; verify OK, selftest OK. Caveat: the registry row of E-018 stores its computed conclusion, so non-inspection is attested only by the absence of any citation. Evidence: research_evidence/agent_tasks/H-012_E019_codex_confirm.md
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -268,6 +270,9 @@
 - **E-018**（H-012）`aborted` / `development`：computation finished but the manifest failed provenance validation (raw_snapshot_retained was a string; source_files[0].retention_status missing); run finalized as aborted; no outcome inspected  
   下一個問題：rerun as E-019 with the format-only fix  
   紀錄：`training_runs/20261218T084442Z_research_e018_exp_h012_v1`
+- **E-019**（H-012）`refuted` / `development`：H-012 refuted: 590 events (low-liquidity 23/0/1, 2018-11..2022), 60-min mean net reversion with ESTIMATED cost base -0.6289 (CI [-0.9053, -0.4035]), conservative -1.1916, D-020 1.21 -0.4157, base x1.5 -0.9619; break-even multiplier scale {'status': 'root', 'm': 0.05554562092588089}; cost_dependent False  
+  下一個問題：spike reversion at low liquidity does not cover estimated cost  
+  紀錄：`training_runs/20261218T084806Z_research_e019_exp_h012_v1`
 
 ## 7. 決策紀錄
 
