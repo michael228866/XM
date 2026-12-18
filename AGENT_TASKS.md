@@ -40,6 +40,7 @@
 | T-036 | barrier 帳戶規模與 0.01 手下限（描述） | Claude | Codex | Codex r6 FAIL 1 項→已揭露手數基準差異：原設定 1k/2k/5k 跳過 68/23/1。**更正**：GOLD# 實際手數步進為 0.001（見下方第七階段） | account_size_floor_v1.py | 2026-12-18 |
 | T-031 | gemini 是否也有「優勢集中在高波動」（事後描述） | Claude | Codex | **PENDING_REVIEW**（從未送審；2026-12-18 補列） | — | 2026-12-17 |
 | T-032 | H-VOL 在不重疊期間的 gemini 重現檢驗 | Claude | Codex | **PENDING_REVIEW**（從未送審；2026-12-18 補列） | — | 2026-12-17 |
+| T-038 | 流動性狀態（點差／ATR）是否預測成本前的 R（barrier、gemini；診斷） | Claude | Codex | 事前宣告已 commit，計算中 | liq_gross_edge_v1.py | 2026-12-18 |
 | T-037 | 平行前推模擬系統（Barrier／Gemini 多帳戶，單一資料來源）與登記 v1 | Claude | Codex | 程式與離線驗證完成；登記 PENDING_REVIEW；前推尚未開始 | parallel_shadow_v1.py, PARALLEL_SHADOW_REGISTRATION_V1.md, run_parallel_shadow.bat | 2026-12-18 |
 
 ## 待審查佇列（PENDING_REVIEW，Codex 額度恢復後優先處理）
@@ -1966,3 +1967,29 @@ MT5 `symbol_info("GOLD#")`：volume_min 0.01、**volume_step 0.001**、contract 
   2. T-033 的固定手數（0.037174 手／1,000）對 2026 年波動太大，固定手數帳戶曝險約為等風險的兩倍；改成事前規則：前推開始前 45 天的停損成本中位數，由程式在執行時計算（看到開發期試跑後才改，已在登記揭露）。
 - 開發期試跑（同一窗口，只確認程式可用，**不是證據**）：`devwindow_summary.json`、`devwindow_evaluation_codecheck.json`（6 週，四項檢定 Holm 後都不顯著）。
 - 未完成：Codex 審查登記與程式；使用者確認待人工 12；前推資料從 2026-12-21 才開始。
+
+### T-038 事前宣告（2026-12-18，計算前；診斷）：流動性狀態是否預測成本前的 R？
+
+第七階段「市場微結構與流動性」「成本意識訊號」方向。T-027／T-033 已知成本吃掉大部分淨利，但那是機械效果。這題問的是另一件事：**進場當下流動性差（點差相對波動大）時，成本前的價格行為本身是否也較差**。如果是，點差就是可用的狀態訊號，而不只是一筆費用。
+
+- 資料（都是已看過的開發資料，在 2026-09-01 之前）：
+  - barrier：T-033 的 test 區段（`sizing_risk_ablation_v1.load()`），每個 S episode 起點單獨進場（`standalone`）；
+  - gemini：T-009 v1 嚴格語義重播的 214 筆交易（2026-05-18..09-01）。
+- x（事前可知）：進場 bar 的原始點差（points）÷（ATR／0.01），即以 ATR 為單位的點差。
+- y（主要）：毛 R，即成本前損益 ÷ 停損成本。
+  - barrier：gross ÷ stop_cost。
+  - gemini：r + (spread_points × 0.01 + 0.085) ÷ sl_distance。
+- 主要檢定：Spearman ρ(x, 毛 R)，以 ISO 週群集 bootstrap 算 95% CI（2000 次，seed 20261218）。
+- 判定（每個系統各自）：
+  - CI 上界 < 0：「流動性差時毛 R 較低」；
+  - CI 下界 > 0：反向；
+  - 其餘：無法判定。
+  - 兩個系統都符合同一方向，才稱跨系統一致。
+- 次要（描述）：
+  - 淨 R 的 ρ（預期因機械效果而更負）；
+  - x 的五分位表（筆數、毛 R、淨 R）；
+  - 小時內排名的 ρ：先在同一小時內對 x 排名，控制時段，因為點差與時段高度相關。
+- 限制（事前承認）：
+  - gemini 已有點差上限（點差 ≤ 0.25 × TP），x 的範圍受限；
+  - bar SPREAD 是該分鐘的最小點差；
+  - 這是開發期診斷，不選門檻、不建立過濾規則。若成立，過濾規則要另立假設，並用新資料驗證。
