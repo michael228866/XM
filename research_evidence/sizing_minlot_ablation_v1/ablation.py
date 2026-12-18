@@ -43,7 +43,7 @@ def simulate(t, balance0, risk, rg_mult, sizing, rule, step, fixed_lot=None, met
     def settle(until):
         nonlocal bal, last_exit
         pending.sort(key=lambda p: p[0])
-        while pending and pending[0][0] <= until:
+        while pending and pending[0][0] < until:  # an exit in the decision minute is not yet visible (r2)
             when, pnl = pending.pop(0)
             bal += pnl; closed.append(pnl); last_exit = (when, pnl)
             day = when.tz_localize(None).date()
