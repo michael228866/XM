@@ -20,7 +20,8 @@ def taipei_day(utc):
 
 
 def guard_days(t, day):
-    """Days on which the running realized pnl of that day reaches -5% of the balance before the trade."""
+    """Days on which the running realized pnl of that day reaches -5% of the balance after that trade
+    (the simulator checks the updated state["balance"])."""
     hit = set()
     for d, g in t.assign(day=day).groupby("day", sort=False):
         run = g["account_pnl"].cumsum()
