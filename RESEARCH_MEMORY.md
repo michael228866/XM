@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 148；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 151；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -211,9 +211,10 @@
 - ~~E-003~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-004~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-016~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-017** → H-012（exploratory）：`exp_h012_v1`；審查：未通過：no approving independent critic review  
+- ~~E-017~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- **E-018** → H-012（exploratory）：`exp_h012_v1`；審查：未通過：no approving independent critic review  
   判定規則：Single primary statistic (trials_declared=1, so no Sidak/Bonferroni widening is needed beyond the runner's family count): mean 60-minute net reversion in USD/oz at BASE estimated cost (spread x base multipliers + 0.085 + base swap) over the effective sample (events with entry, an exit within 180 minutes at EVERY horizon 15/30/60 and a positive paid spread at every horizon; empty sample -> no statistics), day-clustered bootstrap 2000 draws (event-day clusters, seed 20261217), full precision. In order: 1) effective events < 200 -> outcome inconclusive with underpowered flag; 2) base mean <= 0 -> refuted; 3) base 95% CI lower bound > 0 AND conservative-cost mean > 0 -> supported (development evidence only); 4) otherwise inconclusive. 15/30-minute horizons, S1 (1.21), S2 (x1.5), S4 (no swap), S5 (base x2), S3 break-even spread multiplier, direction/year splits, drift control and path metrics are reported, never decisive. cost_dependent = sign of the mean differs across base/conservative/S1/S2/S4/S5.
-  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: D-016 sets 2019-01-01 for M1 prices; 2018-11..12 is included because the user agreed in principle (phase 5, 2026-12-17) to start the dev period at 2018-11 by the objective SPREAD-missing rule (T-024, declared in 0ed7c5b: 2018-10 33.2% missing, 2018-11 onward 0%), not by performance. Pre-2018-11 bars are read only as ATR warm-up.；data reuse: evaluation windows overlap 13 earlier uses; evidence is development only
+  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: D-016 sets 2019-01-01 for M1 prices; 2018-11..12 is included because the user agreed in principle (phase 5, 2026-12-17) to start the dev period at 2018-11 by the objective SPREAD-missing rule (T-024, declared in 0ed7c5b: 2018-10 33.2% missing, 2018-11 onward 0%), not by performance. Pre-2018-11 bars are read only as ATR warm-up.；data reuse: evaluation windows overlap 14 earlier uses; evidence is development only
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -282,6 +283,7 @@
 - **D-021** 使用者授權（2026-11-17，第五階段）：(1) Priority Engine v2 生效：生命週期、證據品質、前提、資料品質、執行資格、使用者核准分開計算；樣本不足改為不隨狀態消失的證據品質條件（修正 D-019 使 H-018 +2 的缺陷，v1 歷史凍結於 research_memory/rerank_history_engine_v1.md）；同一根因每個維度只計一次；研究執行器在任何前置條件未成立時拒絕正式執行。(2) H-013 只核准研究設計與可行性檢查（design_only），不核准正式驗證；成本輸入未通過可靠性門檻（E-014 Q1 not_reliable）列為開放的證據品質條件；正式驗證的前置條件：成本上界（E-015 supported）、新版預先登記通過審查、交易樣本足夠。H-013 原有門檻不變，若要修改需新版預先登記與核准。(3) 新增 H-023（保守成本上界），核准在審查通過後正式執行 E-015。：排名不等於執行資格；負面證據不能因狀態替換而提高優先分數；H-013 排名第一，但成本輸入尚未可靠
 - **D-022** E-015 依預先登記判定 supported（推薦進場上界 C95、出場上界 E95x）。H-023 的狀態變更屬於研究結論，留待使用者核准（系統建議 supported），本決策不設定。H-013 的 cost_upper_bound 前置條件依 D-021 的 met_by 規則機械性成立；H-013 仍因核准層級 design_only、新版預先登記未審查、交易樣本不足而不可正式執行，cost_input_unreliable 條件維持開放，待使用者核准 E-015 結論後再以附證據的決策關閉。H-013 成本規則（綁定，依 E-015 規則）：進場成本 = C95；因 spikes_covered=false，回測與實盤都必須跳過即時報價高於 C95 的進場；出場成本 = E95x × 2（出場尖峰未覆蓋，2 為未驗證的壓力值）；不持倉過週末；一筆來回只計一次點差。限制：C95 在 2026-03 單月覆蓋只有 0.76，gemini 成交分鐘的覆蓋 0.91，代表成本上界在部分月份與實際交易時刻偏低，H-013 必須另報 ×1.5、×2 壓力結果；1.21 係數逐年下降（2026 1.178），不得當作固定常數延用到未來，A 規則不得作為上界：研究結果自動進入排序與前置條件；研究結論與正式核准分開
 - **D-023** E-016 is withdrawn (Codex review r2: revise 5 items) and replaced by E-017 with the same hypothesis and decision order; code and draft v7 fix the five items before any H-012 result was computed.：registered code changed (hash), so the runner requires a new preregistration; E-016 stays in the ledger as history
+- **D-024** E-017 is withdrawn (Codex review r3: revise 1 item, descriptive path calendar) and replaced by E-018; decision rule, sample and costs unchanged.：registered code and draft changed (hash); no H-012 result has been computed
 
 ## 8. 資料區間使用帳（越多次越不能當獨立驗證）
 
@@ -314,6 +316,7 @@
 | 2025-01-01 → 2099-01-01 | E-015 |
 | 2018-11-01 → 2023-01-01 | E-016 |
 | 2018-11-01 → 2023-01-01 | E-017 |
+| 2018-11-01 → 2023-01-01 | E-018 |
 
 ## 9. 研究空間覆蓋與自動產生的候選問題
 
