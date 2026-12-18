@@ -9,6 +9,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 
 def identifier(value):
@@ -43,6 +44,29 @@ def order_key(row, order_id=None):
 
 
 OFFSET_FIELD = "server_utc_offset_seconds"
+# gemini.py (magic 20260514) wrote MT5 broker server-clock times tagged +00:00 before the server-clock fix.
+LEGACY_SERVER_CLOCK_MAGIC = "20260514"
+SERVER_TIMEZONE = ZoneInfo("Europe/Athens")
+
+
+def is_legacy_gemini_capture(row):
+    """A deal captured by the gemini runtime (capture_run_id) before it recorded server_utc_offset_seconds."""
+    return (identifier(row.get("magic")) == LEGACY_SERVER_CLOCK_MAGIC and identifier(row.get("capture_run_id"))
+            and row.get(OFFSET_FIELD) in (None, ""))
+
+
+def server_clock_offset(row):
+    """Seconds to subtract from deal_time for true UTC: the recorded offset, else inferred (Europe/Athens,
+    earlier offset in the repeated autumn hour) for pre-fix gemini rows; None when the row is already UTC."""
+    offset = row.get(OFFSET_FIELD)
+    if offset not in (None, ""):
+        return float(number(offset))
+    if not is_legacy_gemini_capture(row):
+        return None
+    stamp = datetime.fromisoformat(str(row.get("deal_time")).replace("Z", "+00:00"))
+    if stamp.tzinfo is None:
+        return None
+    return SERVER_TIMEZONE.utcoffset(stamp.replace(tzinfo=None)).total_seconds()
 
 
 def build_ledger(deals, orders=(), signals=()):
@@ -101,10 +125,13 @@ def build_ledger(deals, orders=(), signals=()):
                 # A later observation may carry the broker clock offset an older one lacked (gemini server clock).
                 new_offset, old_offset = row.get(OFFSET_FIELD), kept.get(OFFSET_FIELD)
                 if new_offset not in (None, ""):
-                    if old_offset in (None, ""):
-                        kept[OFFSET_FIELD] = new_offset
-                    elif number(old_offset) != number(new_offset):
-                        issues[previous_key].add("conflicting_server_clock_offset")
+                    try:
+                        if old_offset in (None, ""):
+                            kept[OFFSET_FIELD] = new_offset
+                        elif number(old_offset) != number(new_offset):
+                            issues[previous_key].add("conflicting_server_clock_offset")
+                    except ValueError:
+                        issues[previous_key].add("invalid_server_clock_offset")
                 continue
             seen[deal_key] = (key, fingerprint, row)
         if position is None:
@@ -152,10 +179,9 @@ def build_ledger(deals, orders=(), signals=()):
                     if abs((precise_time - time).total_seconds()) >= 1:
                         raise ValueError("Conflicting deal_time/time_msc")
                     time = precise_time
-                offset = row.get(OFFSET_FIELD)
-                if offset not in (None, ""):
-                    # gemini records MT5 broker server-clock times; this converts them to true UTC.
-                    time -= timedelta(seconds=float(number(offset)))
+                offset = server_clock_offset(row) if time.tzinfo is not None else None
+                if offset is not None:
+                    time -= timedelta(seconds=offset)
                 if not identifier(row.get("order_id")):
                     reasons.add("missing_order_id")
                 parsed.append((time, int(entry), int(side), fields, row))
@@ -163,7 +189,7 @@ def build_ledger(deals, orders=(), signals=()):
                 reasons.add("invalid_deal:" + str(exc))
         if len({r[0].tzinfo is None for r in parsed}) > 1:
             reasons.add("mixed_timestamp_context")
-        converted = {r[4].get(OFFSET_FIELD) not in (None, "") for r in parsed}
+        converted = {r[4].get(OFFSET_FIELD) not in (None, "") or bool(is_legacy_gemini_capture(r[4])) for r in parsed}
         if len(converted) > 1:
             reasons.add("mixed_server_clock_conversion")
         parsed.sort(key=lambda r: (r[0].tzinfo is not None, r[0], int(r[4].get("time_msc") or 0), r[1]))

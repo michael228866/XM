@@ -16,7 +16,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from demo_runtime_foundation_v1 import canonical_bytes
-from forward_trading_ledger_v1 import build_ledger, identifier, number, scope, utc_time
+from forward_trading_ledger_v1 import build_ledger, identifier, number, scope, server_clock_offset, utc_time
 from training_holdout_guard_v1 import check_path
 
 ROOT = Path(__file__).resolve().parent
@@ -371,15 +371,10 @@ def build_report(deals, signals, orders, manifests, windows):
         for row in rows:
             try:
                 value = time_value(row.get(field))
-                offset = row.get("server_utc_offset_seconds") if field == "deal_time" else None
-                if value.tzinfo is None:
-                    basis = LEGACY_CLOCK
-                elif offset not in (None, ""):
-                    value, basis = value - timedelta(seconds=float(offset)), "UTC"
-                else:
-                    # gemini rows before the server-clock fix: tagged +00:00 but broker server time
-                    basis = "UTC" if field != "deal_time" else "UTC_tag_without_server_clock_offset"
-                grouped[basis].append(value.isoformat())
+                offset = server_clock_offset(row) if field == "deal_time" and value.tzinfo else None
+                if offset is not None:
+                    value -= timedelta(seconds=offset)
+                grouped[LEGACY_CLOCK if value.tzinfo is None else "UTC"].append(value.isoformat())
             except (ValueError, TypeError):
                 continue
         integrity[key] = {basis: {"first": min(v), "last": max(v), "rows": len(v)} for basis, v in grouped.items()}

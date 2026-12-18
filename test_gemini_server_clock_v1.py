@@ -157,6 +157,7 @@ class ServerClockTests(unittest.TestCase):
                      time_msc=int(st.timestamp() * 1000), account_login="1", account_server="S",
                      currency="USD", symbol="GOLD#", magic=gemini.MAGIC_NUMBER, type=0 if entry == 0 else 1,
                      entry=entry, volume=0.01, price=2000, profit=profit, commission=0, swap=0, fee=0)
+            r["capture_run_id"] = "run-new" if new else "run-old"
             if new:
                 r["server_utc_offset_seconds"] = 7200
             return r
@@ -173,15 +174,22 @@ class ServerClockTests(unittest.TestCase):
             self.assertTrue(trade["server_clock_converted"])
             m = calculate_metrics(ledger, *hour)
             self.assertEqual((m["trades"], m["trades_without_server_clock_offset"]), (1, 0))
-        legacy = build_ledger(old)["trades"][0]
-        self.assertFalse(legacy["server_clock_converted"])
-        mixed = build_ledger([old[0], fresh[1]])["trades"][0]
-        self.assertIn("mixed_server_clock_conversion", mixed["issues"])
-        self.assertEqual(mixed["time_basis"], "Unknown")
+        # Pre-fix gemini rows (no offset) are converted with the inferred Europe/Athens offset (Codex r3 #1),
+        # alone, mixed with new rows in one trade, and next to a new-format trade in the same window.
+        for deals in (old, [old[0], fresh[1]]):
+            trade = build_ledger(deals)["trades"][0]
+            self.assertEqual((trade["state"], datetime.fromisoformat(trade["exit_time"])), ("complete", exit_true))
+            self.assertTrue(trade["server_clock_converted"])
+        other = [dict(r, deal_id="9" + r["deal_id"], order_id="9" + r["order_id"], position_id="P2") for r in old]
+        self.assertEqual(calculate_metrics(build_ledger(fresh + other), *hour)["trades"], 2)
+        # A malformed duplicate offset is flagged, not fatal (Codex r3 #2).
+        bad = build_ledger(fresh + [dict(fresh[1], server_utc_offset_seconds="bad")])["trades"][0]
+        self.assertIn("invalid_server_clock_offset", bad["issues"])
         from forward_test_report_v2 import build_report
-        bounds = build_report(fresh, [], [], [], {"UTC": hour})["integrity"]["deal_time_bounds"]
-        self.assertEqual(list(bounds), ["UTC"])
-        self.assertEqual(datetime.fromisoformat(bounds["UTC"]["last"]), exit_true)
+        for deals in (fresh, old):
+            bounds = build_report(deals, [], [], [], {"UTC": hour})["integrity"]["deal_time_bounds"]
+            self.assertEqual(list(bounds), ["UTC"])
+            self.assertEqual(datetime.fromisoformat(bounds["UTC"]["last"]), exit_true)
         clash = dict(fresh[1], server_utc_offset_seconds=10800)
         self.assertIn("conflicting_server_clock_offset", build_ledger([fresh[0], fresh[1], clash])["trades"][0]["issues"])
 
