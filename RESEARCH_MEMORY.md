@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 172；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 176；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -96,6 +96,8 @@
   證據：training_runs/20261218T085516Z_gold_long_train_v2; RETRAIN_PROPOSAL_GOLD_LONG_V2.md §14
 - **O-052** T-041 (Codex r3 PASS; development, old T-009 trade sequence with current gemini sizing, not a full production replay): with USE_META_OVERLAY False (meta 1), RISK 0.5% and RG x0.5, the effective 0.25% risk occurs only while RG is active (52% of decisions). At balance 1781, 94/537 (17.5%) candidates are skipped for the 0.01 minimum lot (32.3% when RG on, 1.6% when off); skipped mean R -0.023 vs taken +0.086, difference CI [-0.324, +0.044]: effect of this hidden low-volatility filter undetermined. Balance 2500 still skips 4.3%. Unconditional round-up raises realised risk to several times the limit and is not admissible. T-039's 31% was correct under its own fixed-0.25% assumption (33.3% with spread).  
   證據：research_evidence/sizing_minlot_ablation_v1/; AGENT_TASKS.md T-041
+- **O-053** gemini 的模型與策略身分（H013_PREREG_DRAFT_V2.md §4）：存檔模型 gold_long_recent_candidate_xgb.json（sha256 2dc32e3b…a755f2）以 TIME_DT < 2026-06-01 擬合，2026-04..05 的門檻選擇期也在訓練資料內；模型檔與 2026-08-25 報告的對應是時間戳推定，不是雜湊綁定。門檻在 2026-10-26（→0.70，003c2ff）與 2026-11-11（→0.65，c78f0c1）調整，依據未記錄，視為設定選擇用資料。2026-05-15..08-24 的 92 筆 demo 進場下單模型為 Unknown，08-25 之後最多約 68 筆可歸屬現存模型（11-17 的舊盤點）。策略身分還需同時記錄門檻、特徵時間與執行語義（O-027／O-030：兩種特徵對齊下交易集合 Jaccard 0.076）。任何用 demo 交易做的檢驗都必須按模型與設定版本分層。  
+  證據：H013_PREREG_DRAFT_V2.md §4; research_evidence/agent_tasks/T-012_codex.md; git log gemini.py; training_runs/20260929T160233Z_gold_s4_source_binding_validator_repair_v1/source_binding_records_v1.json
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
@@ -107,7 +109,6 @@
 | ID | 項目 | 狀態 | 原始分 | 系統自動調整（證據） | 最終分 | 執行資格 | 推翻條件 |
 |---|---|---|---|---|---|---|---|
 | H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | open | 35.0 | +0 證據品質：成本輸入未通過可靠性門檻（E-014 Q1 not_reliable；D-020 只允許保守水準；狀態變更不會消除）（E-014, O-020, D-020） | 35.0 | 阻擋 3 項 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
-| H-023 | 以交易時點之前的歷史點差，可以建立在前向資料上維持覆蓋率、又不至於過度保守的單筆報價成本上界 | testing | 34.5 | — | 34.5 | 阻擋 1 項 | 預先登記的所有進場候選上界在 2025+ 前向期都未同時達到：覆蓋率 >= 93%（Sidak CI 下界 >= 90%）、每年 >= 90%、換日 >= 85%、其他時段 >= 90%、整點決策時刻 >= 90%、未覆蓋成本占比 <= 3%、上界／實際 <= 1.75（出場上界也要通過才算成立；高成本尖峰的漏判率是強制標籤，不是門檻） |
 | H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | open | 34.0 | — | 34.0 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
 | H-016 | 波動調整倉位只在特定市況（如 2024 年後的高波動趨勢）改善風險調整後報酬；前瞻資料上仍成立 | open | 32.0 | — | 32.0 | 可執行 | 2026-11-12 起至少 12 個月的前瞻資料上，MANAGED 對 CONST_EQUAL_EXPOSURE 的 Sharpe 差 <= 0 |
 | H-012 | 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正 | open | 31.5 | — | 31.5 | 阻擋 1 項 | 2018-2022 以實際點差計的平均淨回補 <= 0；事件數 < 200 則判定樣本不足 |
@@ -131,8 +132,6 @@
   - 阻擋：使用者核准層級為 design_only（只可做設計與可行性檢查） → 解除需要：使用者以決策 set_approval 核准 formal（D-021）
   - 阻擋：前置條件 prereg_v2_reviewed：H-013 新版預先登記（問題 A 事後診斷與問題 B 決策時點預測分開；成本用 E-015 上界；持有時間與 gemini 實際持倉一致）通過機械與獨立 Critic 審查 → 解除需要：依 H013_PREREG_DRAFT_V2.md 寫成實驗程式並預先登記 → Critic → 修正 → 鎖定
   - 阻擋：前置條件 trade_sample：gemini 交易樣本足以檢驗第二條款（低可交易性組回放 R 至少低 0.05R） → 解除需要：目前 demo 只有 157 筆來回（2026-05 起，全部多單，中位持倉 4.9 分鐘），差 0.05R 的標準誤約 0.17-0.18R，要約 7,000 筆才到 2 個標準誤；需改用預先登記的歷史回放（並標示模型樣本內期間）或改寫第二條款（需新版預先登記與核准）
-- **H-023**（排名分 34.5，核准層級 formal）：
-  - 阻擋：已有判定結果 E-015（supported），狀態待使用者核准 → 解除需要：使用者以決策 set_status 核准（系統建議 supported）（E-015）
 - **H-012**（排名分 31.5，核准層級 formal）：
   - 阻擋：已有判定結果 E-019（refuted），狀態待使用者核准 → 解除需要：使用者以決策 set_status 核准（系統建議 refuted）（E-019）
 - **H-006**（排名分 20.0，核准層級 unrecorded）：
@@ -150,7 +149,6 @@
 | 節點 | 核准狀態 | 系統建議 | 原因（依賴路徑） | 證據 |
 |---|---|---|---|---|
 | H-012 | open | refuted | 實驗 E-019 依預先登記判定 refuted | E-019 |
-| H-023 | testing | supported | 實驗 E-015 依預先登記判定 supported | E-015 |
 | E-001 | — | annotate_only | E-001 → model:h1_c → data:gold_h1_2014_2017（defective：換日時段型態放大 H1 實現波動（VR_day 0.43，0/1 時占 58%） / 擬合 2014-2022；2023 門檻與 2024+ 測試不受影響，保留）；E-001 → model:h1_c → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起）；E-001 → model:h1_c → data:gold_spread_field_pre_2018_10（defective：SPREAD 欄位一半以上為 0 / 以 0.008% 成本下限代替） | D-017, E-013, O-018 |
 | E-005 | — | annotate_only | E-005 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 時段報酬以 H1 計算，開發期 2018-2022） | D-017, O-018 |
 | E-006 | — | annotate_only | E-006 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 盤中／持有比較以 H1 計算，開發期 2018-2022） | D-017, O-018 |
@@ -174,6 +172,7 @@
 
 事件 seq < 110 的歷史由引擎 v1 計算並凍結於 `research_memory/rerank_history_engine_v1.md`（不重算、不改寫）；v1→v2 對同一帳本的差異見 `research_memory/engine_v2_rank_diff.md`。以下為 v2 起的紀錄；⚠ 表示負面狀態變更卻加分（引擎缺陷）。
 
+- **D-030**：H-023 34.5 → 未列入（名次 2 → —）
 
 ## 2b. 證據狀態分類（結論不得超出這個範圍）
 
@@ -317,6 +316,9 @@
 - **D-026** S4 協定 v5 的平行前推模擬（parallel_shadow_v1，9 個虛擬帳戶）已凍結並核准：凍結 2026-12-18T15:56:35Z，前推窗口為伺服器時間 2026-12-21 00:00 至 2027-06-21 00:00（26 週，由 first_monday_after 唯一決定）。窗口結束前不計算任何策略結果；期間只做資料健康監控。結果只在截止後以一次 run 加一次 evaluate 產生，屆時證據等級只有在候選完全未變更時才可標為 clean_forward，且仍是模擬證據。：使用者 2026-12-18「XM 下一階段執行授權」第 1 項：授權 Codex 對最後兩項修正做限定確認，通過後由 Agent 凍結、建立核准檔、確認無真實下單能力、依協定計算起點、啟動模擬並建立健康檢查。限定確認 PASS（research_evidence/s4_protocol_v5/codex_review_confirm.md，commit 9c2d35f）。凍結清單 12 個模組不含 order_send/order_check；selftest 通過；guard 實測：2026-12-20 23:59 以前的開發窗口放行，跨過 2026-12-21 的窗口拒絕。
 - **D-027** 核准 H-024 以 E-020 正式執行（formal）：v2 參數選擇方法的逐月前推比較，開發期證據。：使用者 2026-12-18「XM 下一階段執行授權」第 3 項：不要直接放棄 v2，優先改善參數選擇方法（最低有效樣本數、時間區段穩健性、多種子、選擇不確定性、與簡單基準公平比較），並在事前登記後自主執行必要的研究訓練；已看過的資料只能用於開發診斷，不得使用新 S4 資料。
 - **D-028** 撤回 E-020：機械審查指出缺少 spec.cost_accounting（BLOCK）。E-020 未執行、未看任何結果；以 E-021 重新登記，只補上成本計算說明。：帳本 id 不可重用；修正前置欄位需要新的預先登記（同 E-018→E-019 的做法）。
+- **D-029** 核准 D-022 的點差記帳與標籤公式（只限點差部分）：gemini 多單回放的點差成本 = 進場 C95；不分方向的標籤成本 = max(C95, E95x×2)；上界缺失時為『不可評估』，不補 0 或常數。滑價、佣金另計；E95x×2 是未驗證的壓力值，取最大值是標籤的設計選擇，不是已證明的完整上界。一旦用此公式產生結果，改公式需重新登記，舊結果保留。：H013_DECISIONS_FOR_USER.md 決策 1：Claude 與 Codex（T-012）各自獨立建議核准（Codex 加上只限點差的限定）。一筆來回只付一次點差已由手算與測試 test_cost_contract_is_one_spread_and_matches_by_hand 驗證；E-015 581 個來回的損益 100% 等於成交價差。依使用者 2026-12-18 的兩次授權，研究決策由 Agent 自主完成，不再列為人工待辦。
+- **D-030** H-023 設為 supported（限定範圍）：E-015 推薦的進場上界 C95、出場上界 E95x。限制：證據等級 development（登錄前 14 次使用重疊）；尖峰未覆蓋（spikes_covered 進出場皆 false）；2026-03 單月覆蓋 0.76、gemini 成交分鐘 0.91；tick／bar 係數逐年下降（2026 年 1.178），不得當固定常數沿用。cost_input_unreliable 只在『E-015 原定義下已有合格的替代上界』範圍內解除；每日抽樣、排定出場、實際成交三項資格仍是各自的阻擋條件。後續研究須報告 ×1.5 與 ×2 壓力。：H013_DECISIONS_FOR_USER.md 決策 4：Claude 與 Codex 各自建議限定範圍核准；E-015 依預先登記所有門檻通過（C95 覆蓋 0.957，CI 0.923–0.979；E95x 0.955）。依使用者 2026-12-18 授權由 Agent 自主決定。
+- **D-031** H-013 擱置（維持 open／design_only，不是推翻）：方案 1 能判定的 AUC 子題資訊量低，經濟條款兩個方案都檢定力不足（約需 10,684 筆，可歸屬約 68 筆）。重新啟動條件：有執行語義一致的證據支持『留下來的交易』成本後為正期望，並事前界定濾網的經濟效果與損失的交易頻率。O-028『不能再調時機』的措辭不延伸到排除所有條件式濾網。：H013_DECISIONS_FOR_USER.md 決策 3：Claude 建議暫緩、Codex 獨立建議擱置並註明不是推翻；E-021 等 v2 研究與新訊號探索的資訊價值較高。依使用者 2026-12-18 授權由 Agent 自主決定。
 
 ## 8. 資料區間使用帳（越多次越不能當獨立驗證）
 
