@@ -34,6 +34,7 @@
 | T-028 | barrier 訊號在 2 倍、3 倍出場尺度上的選時價值（診斷） | Claude | Codex | 已審查 1 輪並修正：K2/K3 依規則不支持 | barrier_horizon_scale_v1.py | 2026-12-17 |
 | T-029 | barrier 訊號的 Alpha 階梯（候選池→選時→出場→成本→持倉風控）與 5 分鐘–24 小時生命週期（診斷） | Claude | Codex | 審查 r5 FAIL→已修正措辭：L1–L3 下界為正；L4 是否流失尚缺證據 | alpha_ladder_v1.py | 2026-12-17 |
 | T-030 | L3→L4 流失機制：部位大小、風控、持倉占用（診斷） | Claude | Codex | 審查 r5 FAIL→已修正：M1 行為揭露更正；反比歸因降為假設，交 T-033 | portfolio_layer_v1.py | 2026-12-17 |
+| T-033 | 部位規則 × 風控因子消融，風險調整後績效、分組、訊號強度、跨系統（診斷） | Claude | Codex | 完成，PENDING_REVIEW：整套風控 B（Sharpe −1.23）；部位權重 D；機率無部位資訊；0.01 手下限使 68 個訊號段不可執行 | sizing_risk_ablation_v1.py, gemini_sizing_weight_v1.py | 2026-12-18 |
 
 ## 待審查佇列（PENDING_REVIEW，Codex 額度恢復後優先處理）
 
