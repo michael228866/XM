@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 164；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 165；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -94,6 +94,8 @@
   證據：research_evidence/gemini_server_clock_impact/codex_impact_assessment.md
 - **O-051** gold_long_train_v2 research retrain (run 20261218T085516Z, Codex review PASS): proposal and original gates FAIL. Test 2026-06-01..12-12 (development diagnostic, already inspected): v2 selected (thr 0.75/TP0.9/SL2.0/90m) 28 trades PF 0.95 mean R -0.016 (validation 16 trades PF 3.15: small-sample selection); incumbent model + current rules on the corrected executor 381 trades PF 0.806 mean R -0.097. Decomposition (a) execution-side and (c) reselection effects not computable; (b) +0.081R mixes all factors with -93% frequency. T-009's +0.067R belongs to a different strategy (barrier v1 config) and does not show the current rules have positive expectancy.  
   證據：training_runs/20261218T085516Z_gold_long_train_v2; RETRAIN_PROPOSAL_GOLD_LONG_V2.md §14
+- **O-052** T-041 (Codex r3 PASS; development, old T-009 trade sequence with current gemini sizing, not a full production replay): with USE_META_OVERLAY False (meta 1), RISK 0.5% and RG x0.5, the effective 0.25% risk occurs only while RG is active (52% of decisions). At balance 1781, 94/537 (17.5%) candidates are skipped for the 0.01 minimum lot (32.3% when RG on, 1.6% when off); skipped mean R -0.023 vs taken +0.086, difference CI [-0.324, +0.044]: effect of this hidden low-volatility filter undetermined. Balance 2500 still skips 4.3%. Unconditional round-up raises realised risk to several times the limit and is not admissible. T-039's 31% was correct under its own fixed-0.25% assumption (33.3% with spread).  
+  證據：research_evidence/sizing_minlot_ablation_v1/; AGENT_TASKS.md T-041
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 

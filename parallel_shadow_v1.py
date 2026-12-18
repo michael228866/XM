@@ -398,7 +398,13 @@ def gemini_account(m1, scored, signal, acc, reg=REGISTRATION, exits=None, entry_
     import gemini
     import shadow_replay_v1 as sr
     if len(scored):
-        guard_outcomes(scored["bar_time"].iloc[0], scored["bar_time"].iloc[-1] + pd.Timedelta(minutes=1))
+        # exits read later M1 bars (up to the hold limit): guard the whole price range the account can use (r3)
+        last = scored["bar_time"].iloc[-1] + pd.Timedelta(minutes=1)
+        if m1 is not None and len(m1):
+            last = max(server_naive(last), server_naive(m1["TIME_DT"].iloc[-1]) + pd.Timedelta(minutes=1))
+            if end is not None:
+                last = min(last, server_naive(end))
+        guard_outcomes(scored["bar_time"].iloc[0], last)
     if end is not None:
         m1 = m1[m1["TIME_DT"] < pd.Timestamp(end, tz="UTC")]
     br, init, risk = reg["broker"], reg["initial_balance"], reg["gemini"]["risk_per_trade"]
@@ -642,7 +648,7 @@ def evaluate(src, out, reg=REGISTRATION, gated=True):
     summ = json.loads((src / "summary.json").read_text(encoding="utf-8"))
     start, end = (pd.Timestamp(x) for x in summ["window"])
     guard_outcomes(start, end)  # every path, gated or not
-    if gated:
+    if gated or server_naive(end) > PROTECTION_FLOOR:  # protected data: only the completed final run, once (r3)
         g_start, g_end, _, _ = check_gates()
         if not summ.get("complete_period") or (start, end) != (g_start, g_end):
             raise SystemExit(f"window {summ['window']} is not the full registered period: interim reports are descriptive")
@@ -910,6 +916,15 @@ def selftest():
                 raise AssertionError("guard opened without an approval or on NaT")
             except SystemExit:
                 pass
+        # a signal just before the floor whose exit bars run past it (r3 counterexample)
+        tx = pd.date_range("2026-12-20 23:50", periods=60, freq="min", tz="UTC")
+        m_x = pd.DataFrame({"TIME_DT": tx, "OPEN": 2000.0, "HIGH": 2000.05, "LOW": 1990.0, "CLOSE": 2000.0, "SPREAD": 20.0})
+        s_x = pd.DataFrame({"bar_time": tx[[9]], "replay_buy_prob": 0.7, "rsi": 50.0, "atr": 2.0, "i": [9]})
+        try:
+            gemini_account(m_x, s_x, np.ones(1, bool), {"sizing": "PCT", "rg": False, "daily_loss": False})
+            raise AssertionError("gemini_account read exit bars past the floor")
+        except SystemExit:
+            pass
         m_future = pd.DataFrame({"bar_time": pd.to_datetime(["2099-02-02 10:00"], utc=True)})
         try:
             gemini_account(None, m_future, np.ones(1, bool), {})
