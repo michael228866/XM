@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 180；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 181；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -98,6 +98,8 @@
   證據：research_evidence/sizing_minlot_ablation_v1/; AGENT_TASKS.md T-041
 - **O-053** gemini 的模型與策略身分（H013_PREREG_DRAFT_V2.md §4）：存檔模型 gold_long_recent_candidate_xgb.json（sha256 2dc32e3b…a755f2）以 TIME_DT < 2026-06-01 擬合，2026-04..05 的門檻選擇期也在訓練資料內；模型檔與 2026-08-25 報告的對應是時間戳推定，不是雜湊綁定。門檻在 2026-10-26（→0.70，003c2ff）與 2026-11-11（→0.65，c78f0c1）調整，依據未記錄，視為設定選擇用資料。2026-05-15..08-24 的 92 筆 demo 進場下單模型為 Unknown，08-25 之後最多約 68 筆可歸屬現存模型（11-17 的舊盤點）。策略身分還需同時記錄門檻、特徵時間與執行語義（O-027／O-030：兩種特徵對齊下交易集合 Jaccard 0.076）。任何用 demo 交易做的檢驗都必須按模型與設定版本分層。  
   證據：H013_PREREG_DRAFT_V2.md §4; research_evidence/agent_tasks/T-012_codex.md; git log gemini.py; training_runs/20260929T160233Z_gold_s4_source_binding_validator_repair_v1/source_binding_records_v1.json
+- **O-054** 伺服器時鐘錯誤的 10 項受影響分析已重算（T-042，Codex 第 2 輪 PASS）。不變：V3 三個 8 小時時段的 PF 都 < 1（筆數 48/5/36→33/20/36）；V2/V3 全窗口財務數字相同（89 筆，淨 −115.65，PF 0.860），13 天日分組改變；E-014 無漏單；E-015 漏 6 筆成交但統計不變；實盤最長持倉 76.7 分鐘，90 分鐘逾時從未發生。V4 的 UTC 驗收修正後才有實證（88/89 筆與訊號差 −1～0 秒）。改變：實盤日損鎖定 21 次中 11-12 那 1 次是誤鎖，另 19 筆進場應被擋（淨 +22.42）；首次觀察到 guard 記錄（2026-07-14）後 131 筆進場中 38 筆落在真正的 15 分鐘虧損冷卻內（淨 −205.79，17 勝 21 負），實際 8 次冷卻阻擋全部不符合正確規則；22 筆的 RG 倍率與正確規則不同（17 筆應為 0.5、5 筆相反，淨 −85.32）。實盤冷卻與 RG 未依設計運作，實盤不能與 shadow_replay_v1 的重播視為等價（T-009 的 replay_gemini_v1_config 本來就沒有冷卻）。S4 系列日界只做了固定舊路徑的日期差異診斷（91 個帳本中 78 個鎖定日不同，差異日交易占比中位 0.57%、最大 7.97%），未完整重算；若要重用 S4 系列排名，須先修正日界並重跑。損益數字是描述，不是因果效果。  
+  證據：research_evidence/gemini_server_clock_impact/recompute/RESULTS.md；codex_review_round1.md（FAIL）、codex_review_round2.md（PASS）；commit ba39b80、f02d273
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
