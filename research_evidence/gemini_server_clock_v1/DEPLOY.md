@@ -67,6 +67,8 @@ copy gemini.py backup_20261218\
 copy forward_trading_ledger_v1.py backup_20261218\
 copy test_demo_trading_foundation_v1.py backup_20261218\
 copy forward_test_report_v2.py backup_20261218\
+copy codex.py backup_20261218\
+copy compare_runners_v1.py backup_20261218\
 git apply --check D:\XM\數據_dailyloss\research_evidence\gemini_server_clock_v1\gemini_server_clock_v1.patch
 git apply D:\XM\數據_dailyloss\research_evidence\gemini_server_clock_v1\gemini_server_clock_v1.patch
 C:\Users\User\AppData\Local\Programs\Python\Python310\python.exe -B -m unittest test_gemini_server_clock_v1
@@ -75,7 +77,7 @@ C:\Users\User\AppData\Local\Programs\Python\Python310\python.exe -B -m unittest 
 1. 最後一行應顯示 10 項 OK。`test_demo_trading_foundation_v1` 中的 `test_strategy_constants_and_core_functions_match_prechange_commit`，因為你的 RISK 0.005 而本來就會失敗；這項失敗與本次修正無關。
 2. 停止目前的 gemini.py（PID 22344）。
 3. 照平常的方式重新啟動。啟動訊息應出現新的 `Demo research run`。
-4. 回復方式：把 `backup_20261218` 裡的四個檔案複製回來，再刪除 `test_gemini_server_clock_v1.py`，然後重新啟動。
+4. 回復方式：把 `backup_20261218` 裡的六個檔案複製回來，再刪除 `test_gemini_server_clock_v1.py`，然後重新啟動。
 
 patch 共 5 個檔案，已用 `git -C D:/XM/數據 apply --check` 確認可以套用到正式工作目錄目前的檔案上（含 RISK 0.005）。
 
@@ -108,3 +110,24 @@ Codex 第 3 輪結果為 FAIL 2 項（`codex_review_r3.md`）。依 AGENTS.md，
 - 唯讀實測：以正式 runtime 的 744 筆 deal 重建帳本，得到 99 筆完整交易、0 筆 Unknown。12-04 那筆換算為 01:17:00.56Z 進場、01:27:00.79Z 出場，與訊號紀錄的下單時間 01:17:00Z 一致。
 
 影響：部署這個修正之後，過去 gemini 紀錄在帳本與報表中的時間會往前移 2 或 3 小時，所以按日、按週、按交易時段的分組會改變。這是更正，不是新的結果。
+
+## 限定確認（使用者 2026-12-18 授權的一次）與之後的修正
+
+- Codex 限定確認（`codex_review_confirm.md`）：第 3 輪的 2 項**都已修正**（24 種排列、異常 offset 各 6 種排列都通過）。
+- 但發現 1 項回歸：舊紀錄中，gemini 進場、手動平倉（magic 0）的部位只有進場被換算，交易變成 Unknown。正式的 744 筆都是 gemini magic，所以目前沒有實際發生。結論 FAIL。
+- 修正（commit b8d239c，**未再送審**，因為這次限定確認是授權的唯一一次）：
+  - 改成以部位判斷：同一帳戶、同一部位中，只要有修正前的 gemini 列，該部位所有 capture 列都一起換算；
+  - 其他部位的 magic 0 列不受影響（h1_runner 也會寫 capture 列，所以不放寬到所有列）；
+  - 測試直接重現 Codex 的反例（進場 20260514、出場 0），也測試帳本與報表的邊界。
+- 同類錯誤一併修正：
+  - `codex.py` 的 `current_day_range`：改為伺服器日 00:00 到現在加 5 分鐘（只有 live 模式使用；目前 `--paper` 執行中的程序在重啟前不受影響）；
+  - `compare_runners_v1.py`：查詢改在伺服器時鐘範圍內進行，不再漏掉最近 2 到 3 小時。
+  - `exp_cost_bound_v1.py`、`exp_spread_cost_v1.py` 沒有修改：它們屬於已登記並已執行的實驗，雜湊已鎖定；影響只是校準樣本少了執行前 2 到 3 小時的成交（見影響評估）。
+- 驗證：
+  - .venv 117 項 OK；Python 3.10 11 項 OK；
+  - 正式 744 筆 deal 重建結果仍是 99 筆完整交易，全部完成換算；
+  - 部署演練：把 HEAD 加上正式工作目錄的 gemini.py（含你的 RISK 0.005）放到暫存目錄，套用 patch：
+    - 套用成功，RISK 保持 0.005；
+    - 新測試 11 項 OK；
+    - 鎖定常數的測試照預期報錯：原因是你的 RISK 修改，加上暫存目錄沒有 git 歷史，與本修正無關。
+- patch 現在包含 7 個檔案。部署步驟不變，備份清單多了 `codex.py` 與 `compare_runners_v1.py`。

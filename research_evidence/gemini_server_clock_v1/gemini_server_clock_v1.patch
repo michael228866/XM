@@ -1,28 +1,85 @@
+diff --git a/codex.py b/codex.py
+index 9d305e2..24463c6 100644
+--- a/codex.py
++++ b/codex.py
+@@ -6,7 +6,8 @@ import math
+ import os
+ import sys
+ import time
+-from datetime import datetime, timezone
++from datetime import datetime, timedelta, timezone
++from zoneinfo import ZoneInfo
+ from pathlib import Path
+ 
+ PROJECT_ROOT = Path(__file__).resolve().parent
+@@ -469,9 +470,14 @@ def calculate_live_lot(
+     }
+ 
+ 
++SERVER_TIMEZONE = ZoneInfo("Europe/Athens")
++
++
+ def current_day_range() -> tuple[datetime, datetime]:
+-    now = datetime.now()
+-    return datetime(now.year, now.month, now.day), now
++    # deal.time is the broker server clock (EET/EEST); the day starts at server midnight, as in gemini.py.
++    now = datetime.now(timezone.utc)
++    now += now.astimezone(SERVER_TIMEZONE).utcoffset()
++    return now.replace(hour=0, minute=0, second=0, microsecond=0), now + timedelta(minutes=5)
+ 
+ 
+ def get_daily_realized_pnl() -> float:
+diff --git a/compare_runners_v1.py b/compare_runners_v1.py
+index 5b87daa..be95afb 100644
+--- a/compare_runners_v1.py
++++ b/compare_runners_v1.py
+@@ -59,9 +59,11 @@ def main(argv=None):
+     if not mt5.initialize(path=os.environ.get("XM_TERMINAL_PATH", r"D:\XM2\terminal64.exe")):
+         raise SystemExit(f"MT5 initialize failed: {mt5.last_error()}")
+     try:
+-        now = datetime.now(timezone.utc)
+-        deals = mt5.history_deals_get(since, now) or ()
+-        orders = mt5.history_orders_get(since, now) or ()
++        # deal/order times are the broker server clock; query in that domain (gemini.server_clock_now).
++        start = since + since.astimezone(gemini.SERVER_TIMEZONE).utcoffset()
++        end = gemini.server_clock_now() + gemini.SERVER_CLOCK_MARGIN
++        deals = mt5.history_deals_get(start, end) or ()
++        orders = mt5.history_orders_get(start, end) or ()
+         report = {"since": args.since}
+         for name, magic in RUNNERS.items():
+             mine = [d for d in deals if d.symbol == SYMBOL and d.magic == magic]
 diff --git a/forward_test_report_v2.py b/forward_test_report_v2.py
-index 44e2ceb..316add6 100644
+index 44e2ceb..72290f8 100644
 --- a/forward_test_report_v2.py
 +++ b/forward_test_report_v2.py
-@@ -16,7 +16,7 @@ from decimal import Decimal
+@@ -16,7 +16,8 @@ from decimal import Decimal
  from pathlib import Path
  
  from demo_runtime_foundation_v1 import canonical_bytes
 -from forward_trading_ledger_v1 import build_ledger, identifier, number, scope, utc_time
-+from forward_trading_ledger_v1 import build_ledger, identifier, number, scope, server_clock_offset, utc_time
++from forward_trading_ledger_v1 import (build_ledger, identifier, legacy_gemini_positions, number, scope,
++                                      server_clock_offset, utc_time)
  from training_holdout_guard_v1 import check_path
  
  ROOT = Path(__file__).resolve().parent
-@@ -371,6 +371,9 @@ def build_report(deals, signals, orders, manifests, windows):
+@@ -366,11 +367,15 @@ def build_report(deals, signals, orders, manifests, windows):
+         "deal_time_bounds": {}, "signal_time_bounds": {},
+         "claim": "File-internal reconciliation only; not broker statement or account completeness certification",
+     }
++    legacy_positions = legacy_gemini_positions(deals)
+     for key, rows, field in (("deal_time_bounds", deals, "deal_time"), ("signal_time_bounds", signals, "event_time")):
+         grouped = defaultdict(list)
          for row in rows:
              try:
                  value = time_value(row.get(field))
-+                offset = server_clock_offset(row) if field == "deal_time" and value.tzinfo else None
++                offset = server_clock_offset(row, legacy_positions) if field == "deal_time" and value.tzinfo else None
 +                if offset is not None:
 +                    value -= timedelta(seconds=offset)
                  grouped[LEGACY_CLOCK if value.tzinfo is None else "UTC"].append(value.isoformat())
              except (ValueError, TypeError):
                  continue
 diff --git a/forward_trading_ledger_v1.py b/forward_trading_ledger_v1.py
-index 309ba97..8dbe662 100644
+index 309ba97..5347982 100644
 --- a/forward_trading_ledger_v1.py
 +++ b/forward_trading_ledger_v1.py
 @@ -6,9 +6,10 @@ import csv
@@ -37,7 +94,7 @@ index 309ba97..8dbe662 100644
  
  
  def identifier(value):
-@@ -42,6 +43,32 @@ def order_key(row, order_id=None):
+@@ -42,8 +43,46 @@ def order_key(row, order_id=None):
      return (*scope(row), identifier(order_id if order_id is not None else row.get("order_id")))
  
  
@@ -47,19 +104,29 @@ index 309ba97..8dbe662 100644
 +SERVER_TIMEZONE = ZoneInfo("Europe/Athens")
 +
 +
-+def is_legacy_gemini_capture(row):
-+    """A deal captured by the gemini runtime (capture_run_id) before it recorded server_utc_offset_seconds."""
-+    return (identifier(row.get("magic")) == LEGACY_SERVER_CLOCK_MAGIC and identifier(row.get("capture_run_id"))
-+            and row.get(OFFSET_FIELD) in (None, ""))
++def legacy_gemini_positions(rows):
++    """Positions holding a pre-fix gemini deal; gemini also captured their manual (magic 0) closes."""
++    return {(*scope(r), identifier(r.get("position_id"))) for r in rows
++            if identifier(r.get("magic")) == LEGACY_SERVER_CLOCK_MAGIC and identifier(r.get("capture_run_id"))
++            and r.get(OFFSET_FIELD) in (None, "")}
 +
 +
-+def server_clock_offset(row):
++def is_legacy_gemini_capture(row, positions=frozenset()):
++    """A deal captured by the gemini runtime (capture_run_id) before it recorded server_utc_offset_seconds:
++    a gemini-magic deal, or any captured deal of a position that holds one."""
++    if not identifier(row.get("capture_run_id")) or row.get(OFFSET_FIELD) not in (None, ""):
++        return False
++    return (identifier(row.get("magic")) == LEGACY_SERVER_CLOCK_MAGIC
++            or (*scope(row), identifier(row.get("position_id"))) in positions)
++
++
++def server_clock_offset(row, positions=frozenset()):
 +    """Seconds to subtract from deal_time for true UTC: the recorded offset, else inferred (Europe/Athens,
 +    earlier offset in the repeated autumn hour) for pre-fix gemini rows; None when the row is already UTC."""
 +    offset = row.get(OFFSET_FIELD)
 +    if offset not in (None, ""):
 +        return float(number(offset))
-+    if not is_legacy_gemini_capture(row):
++    if not is_legacy_gemini_capture(row, positions):
 +        return None
 +    stamp = datetime.fromisoformat(str(row.get("deal_time")).replace("Z", "+00:00"))
 +    if stamp.tzinfo is None:
@@ -69,8 +136,12 @@ index 309ba97..8dbe662 100644
 +
  def build_ledger(deals, orders=(), signals=()):
      """Link only explicit identifiers. capture_run_id never supplies trade-origin identity."""
++    deals = list(deals)
++    legacy_positions = legacy_gemini_positions(deals)
      groups = defaultdict(list)
-@@ -90,13 +117,23 @@ def build_ledger(deals, orders=(), signals=()):
+     issues = defaultdict(set)
+     order_positions = defaultdict(set)
+@@ -90,13 +129,23 @@ def build_ledger(deals, orders=(), signals=()):
                  fingerprint.append(str(value))
              fingerprint = tuple(fingerprint)
              if deal_key in seen:
@@ -96,27 +167,27 @@ index 309ba97..8dbe662 100644
          if position is None:
              issues[key].add("missing_or_ambiguous_position_id")
          groups[key].append(row)
-@@ -142,6 +179,9 @@ def build_ledger(deals, orders=(), signals=()):
+@@ -142,6 +191,9 @@ def build_ledger(deals, orders=(), signals=()):
                      if abs((precise_time - time).total_seconds()) >= 1:
                          raise ValueError("Conflicting deal_time/time_msc")
                      time = precise_time
-+                offset = server_clock_offset(row) if time.tzinfo is not None else None
++                offset = server_clock_offset(row, legacy_positions) if time.tzinfo is not None else None
 +                if offset is not None:
 +                    time -= timedelta(seconds=offset)
                  if not identifier(row.get("order_id")):
                      reasons.add("missing_order_id")
                  parsed.append((time, int(entry), int(side), fields, row))
-@@ -149,6 +189,9 @@ def build_ledger(deals, orders=(), signals=()):
+@@ -149,6 +201,9 @@ def build_ledger(deals, orders=(), signals=()):
                  reasons.add("invalid_deal:" + str(exc))
          if len({r[0].tzinfo is None for r in parsed}) > 1:
              reasons.add("mixed_timestamp_context")
-+        converted = {r[4].get(OFFSET_FIELD) not in (None, "") or bool(is_legacy_gemini_capture(r[4])) for r in parsed}
++        converted = {r[4].get(OFFSET_FIELD) not in (None, "") or is_legacy_gemini_capture(r[4], legacy_positions) for r in parsed}
 +        if len(converted) > 1:
 +            reasons.add("mixed_server_clock_conversion")
          parsed.sort(key=lambda r: (r[0].tzinfo is not None, r[0], int(r[4].get("time_msc") or 0), r[1]))
          for time in {r[0] for r in parsed}:
              tied = [r for r in parsed if r[0] == time]
-@@ -248,7 +291,11 @@ def build_ledger(deals, orders=(), signals=()):
+@@ -248,7 +303,11 @@ def build_ledger(deals, orders=(), signals=()):
              "exit_time": parsed[-1][0].isoformat() if state == "complete" else None,
              "accounting_entry_time": parsed[0][0].isoformat() if parsed else None,
              "accounting_exit_time": parsed[-1][0].isoformat() if accounting_state == "complete" else None,
@@ -129,7 +200,7 @@ index 309ba97..8dbe662 100644
              "entry_volume": float(entry_volume), "exit_volume": float(exit_volume),
              "remaining_volume": float(balance),
              "observed_net_pnl": float(cash_pnl) if cash_pnl is not None else None,
-@@ -317,6 +364,7 @@ def calculate_metrics(ledger, start, end):
+@@ -317,6 +376,7 @@ def calculate_metrics(ledger, start, end):
          "missing_data_samples": sum(t["state"] == "Unknown" for t in all_trades),
          "version_pairs": sorted({tuple(pair) for t in complete for pair in t["version_pairs"]}),
          "duplicate_deals": ledger["duplicate_deals"],
@@ -324,10 +395,10 @@ index b3933c5..81e19b7 100644
                  self.assertEqual(close.call_count, count)
 diff --git a/test_gemini_server_clock_v1.py b/test_gemini_server_clock_v1.py
 new file mode 100644
-index 0000000..fc439e0
+index 0000000..4cb9538
 --- /dev/null
 +++ b/test_gemini_server_clock_v1.py
-@@ -0,0 +1,206 @@
+@@ -0,0 +1,229 @@
 +"""Offline tests for gemini.py broker server-clock handling (no MT5 connection, no orders).
 +
 +FakeMT5 copies the behaviour measured read-only on 2026-12-18 (terminal D:\\XM2, host UTC+8):
@@ -479,7 +550,9 @@ index 0000000..fc439e0
 +            self.assertEqual(bool(closed), closes, entry)
 +
 +    def test_ledger_converts_server_clock_to_utc(self):
-+        from forward_trading_ledger_v1 import build_ledger, calculate_metrics
++        from forward_trading_ledger_v1 import (build_ledger, calculate_metrics, is_legacy_gemini_capture,
++                                               legacy_gemini_positions)
++        from forward_test_report_v2 import build_report
 +        exit_true = datetime(2026, 12, 4, 1, 27, tzinfo=UTC)
 +        def row(i, entry, true_t, profit=0.0, new=True):
 +            st = datetime.fromtimestamp(server_epoch(true_t, 2), UTC)
@@ -510,6 +583,15 @@ index 0000000..fc439e0
 +            trade = build_ledger(deals)["trades"][0]
 +            self.assertEqual((trade["state"], datetime.fromisoformat(trade["exit_time"])), ("complete", exit_true))
 +            self.assertTrue(trade["server_clock_converted"])
++        # Limited confirmation: a pre-fix manual close (magic 0) of a gemini position converts with its entry;
++        # an uncaptured magic-0 row on another position stays as recorded.
++        manual = [old[0], dict(old[1], magic=0)]
++        trade = build_ledger(manual)["trades"][0]
++        self.assertEqual((trade["state"], datetime.fromisoformat(trade["exit_time"])), ("complete", exit_true))
++        bounds = build_report(manual, [], [], [], {"UTC": hour})["integrity"]["deal_time_bounds"]
++        self.assertEqual(datetime.fromisoformat(bounds["UTC"]["last"]), exit_true)
++        stray = dict(old[1], magic=0, position_id="P9", deal_id="99", order_id="99")
++        self.assertFalse(is_legacy_gemini_capture(stray, legacy_gemini_positions(manual)))
 +        other = [dict(r, deal_id="9" + r["deal_id"], order_id="9" + r["order_id"], position_id="P2") for r in old]
 +        self.assertEqual(calculate_metrics(build_ledger(fresh + other), *hour)["trades"], 2)
 +        # A malformed duplicate offset is flagged, not fatal (Codex r3 #2).
@@ -522,6 +604,18 @@ index 0000000..fc439e0
 +            self.assertEqual(datetime.fromisoformat(bounds["UTC"]["last"]), exit_true)
 +        clash = dict(fresh[1], server_utc_offset_seconds=10800)
 +        self.assertIn("conflicting_server_clock_offset", build_ledger([fresh[0], fresh[1], clash])["trades"][0]["issues"])
++
++    def test_codex_live_daily_window_is_server_day(self):
++        import codex
++        now = datetime(2026, 12, 4, 22, 30, tzinfo=UTC)          # 00:30 server time on 12-05
++        class Clock(datetime):
++            @classmethod
++            def now(cls, tz=None):
++                return now
++        with patch.object(codex, "datetime", Clock):
++            start, end = codex.current_day_range()
++        self.assertEqual(start, datetime(2026, 12, 5, 0, 0, tzinfo=UTC))
++        self.assertEqual(end, datetime(2026, 12, 5, 0, 35, tzinfo=UTC))
 +
 +    def test_clock_ahead_fails_closed(self):
 +        now = datetime(2026, 12, 4, 10, 0, tzinfo=UTC)
