@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 221；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 224；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -100,6 +100,10 @@
   證據：H013_PREREG_DRAFT_V2.md §4; research_evidence/agent_tasks/T-012_codex.md; git log gemini.py; training_runs/20260929T160233Z_gold_s4_source_binding_validator_repair_v1/source_binding_records_v1.json
 - **O-054** 伺服器時鐘錯誤的 10 項受影響分析已重算（T-042，Codex 第 2 輪 PASS）。不變：V3 三個 8 小時時段的 PF 都 < 1（筆數 48/5/36→33/20/36）；V2/V3 全窗口財務數字相同（89 筆，淨 −115.65，PF 0.860），13 天日分組改變；E-014 無漏單；E-015 漏 6 筆成交但統計不變；實盤最長持倉 76.7 分鐘，90 分鐘逾時從未發生。V4 的 UTC 驗收修正後才有實證（88/89 筆與訊號差 −1～0 秒）。改變：實盤日損鎖定 21 次中 11-12 那 1 次是誤鎖，另 19 筆進場應被擋（淨 +22.42）；首次觀察到 guard 記錄（2026-07-14）後 131 筆進場中 38 筆落在真正的 15 分鐘虧損冷卻內（淨 −205.79，17 勝 21 負），實際 8 次冷卻阻擋全部不符合正確規則；22 筆的 RG 倍率與正確規則不同（17 筆應為 0.5、5 筆相反，淨 −85.32）。實盤冷卻與 RG 未依設計運作，實盤不能與 shadow_replay_v1 的重播視為等價（T-009 的 replay_gemini_v1_config 本來就沒有冷卻）。S4 系列日界只做了固定舊路徑的日期差異診斷（91 個帳本中 78 個鎖定日不同，差異日交易占比中位 0.57%、最大 7.97%），未完整重算；若要重用 S4 系列排名，須先修正日界並重跑。損益數字是描述，不是因果效果。  
   證據：research_evidence/gemini_server_clock_impact/recompute/RESULTS.md；codex_review_round1.md（FAIL）、codex_review_round2.md（PASS）；commit ba39b80、f02d273
+- **O-055** Codex 結果審查（獨立，agree）：E-025（H-024）結果更正與限縮（Codex 結果審查 agree）：本次只代表「未建立選擇方法改善 v2 的證據」，不代表選擇方法無法改善，也不足以診斷模型缺少資訊；帳本 result 中 next 的敘述以此為準。report.md 標題的 E-022 應讀作 E-025（run 20261218T163555Z_research_e025_exp_v2_selection_v1）；Max DD −8.05 R 是 5 個種子平均後月末累積曲線的回撤，不是逐筆或單一種子的最大回撤。獲利極薄且集中（93/105 個月×種子棄權）。  
+  證據：research_evidence/agent_tasks/E025_E028_codex_result_review.md
+- **O-056** Codex 結果審查（獨立，agree；判定正確，以 used_bars／day_decisions 重算 2,044 筆、PF 1.0743、Max DD −2,751 bp 一致）：E-028（H-025）結果補充（Codex 結果審查 agree）：每日交易頻率以全部登記平日為分母是 2,044/2,074 = 0.9855（報告 0.9995 用可用日 2,045）。2023 後為正、2019–2022 為負只能作為假設線索；任何以此為基礎的新假設都必須另行預先登記、揭露來源於本次結果，且只能在凍結後的新資料上取得獨立證據，不得以既有歷史重切。  
+  證據：research_evidence/agent_tasks/E025_E028_codex_result_review.md
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
@@ -250,9 +254,10 @@
 - ~~E-027~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-029~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-030~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-031** → H-026（exploratory）：`exp_cross_asset_v1`；審查：未通過：no approving independent critic review  
+- **E-031** → H-026（exploratory）：`exp_cross_asset_v1`；審查：通過，可執行  
   判定規則：主要統計（trials_declared=1，單一模型、固定 alpha、無搜尋）：列 = GOLD# H1 bar t；特徵 = GOLD、EURUSD、USDJPY、US500、SILVER 各自以 bar t 收盤計的 1 小時與 4 小時 log 報酬（bp，各商品自己的前一根／前四根，跨週末與假日時取前一根存在的 bar）；其他商品在 t 沒有 bar 的列丟棄。進場：bar t+1 開盤，只在伺服器 05:00、09:00、13:00、17:00，且 t+1 bar 必須存在（進場時即可知）；出場：進場 + 4 小時或之後的第一根黃金 bar 開盤（不論哪一天，不依持倉期間的資料排除任何交易）；提早收盤時因此持倉過夜，多單依跨越的伺服器換日數扣 swap（每晚 1.682 bp，週三到週四 ×3，週末也計，保守），空單不計收入；資料在出場前結束則整個實驗中止。模型：Ridge(alpha=10)，特徵以訓練列的平均與標準差標準化；FULL（10 個特徵）與 OWN（黃金 2 個特徵）。逐月前推：評估月 2021-01..2026-10，每月以出場時間 <= 月初 − 5 小時、且 t >= 2019-01-01 的全部列訓練（擴張），每個月每個模型都保存。交易：每列一筆，方向 = sign(預測)。淨 bp = 方向 × log 報酬 − (點差成本 + 0.085) / 進場價 × 1e4 − 多單過夜 swap；點差成本 = 多單用進場分鐘、空單用出場分鐘的 M1 SPREAD × 0.01 × 1.21（只取精確同一分鐘的 M1；M1 缺該分鐘時改用 H1 SPREAD × 1.06，並報告次數）。計算報酬前先核對：每筆進場與出場分鐘的黃金 H1 OPEN 與同分鐘 M1 OPEN 的差，超過 0.05 USD 的比例 > 1%（或沒有任何配對）即整個實驗中止，配對數與差異摘要寫入報告。FULL 平均淨 bp 的 95% CI 用 ISO 週區塊 bootstrap 5000 次（seed 20261220）；Δ = FULL − OWN 的每列淨 bp 差，同法取 CI。依序：1) FULL 交易數 < 1000 → inconclusive；2) FULL 平均淨 bp <= 0 → refuted；3) FULL CI 下界 > 0、Δ CI 下界 > 0、2021–2023 與 2024–2026-10 兩段平均淨 bp 都 > 0、點差 ×1.5 下平均淨 bp > 0 → supported；4) 其餘 inconclusive。OOS R²、命中率、OWN、一律做多、逐年、逐月（folds.csv，列出全部預定評估月，FULL 與 OWN 各自的交易數、每平日交易數、勝率、PF、平均與總淨 bp、Max DD、×1.5 壓力）、多空、各進場時段、過夜交易、點差 ×2 只報告，不決定結論。Sharpe／Calmar 以每個評估平日的淨 bp 總和（無交易日記 0）計算；每平日交易數 = 交易數 ÷ 評估期全部平日。
   - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: 抓取從 2018-12-01 開始，只為 2019-01-02 起前幾列的 1 小時與 4 小時落後報酬；2018-12 的列不進訓練、評估或統計。；data reuse: evaluation windows overlap 40 earlier uses; evidence is development only
+  - 審查 `codex` → **approve**：第 3 輪（最後一輪）：E-030 四項必改均已修正（M1 精確分鐘、H1/M1 OPEN 同分鐘核對與中止、OWN 逐月 ×1.5 與全部月份、舊語意清除與 time_note 更正）；code_files SHA-256 與工作副本一致；decision_rule 與程式一致；未見新的前視或事後篩選；證據：research_evidence/agent_tasks/H-026_E031_codex_confirm.md
 
 ## 6. 所有實驗結果與下一個問題
 
