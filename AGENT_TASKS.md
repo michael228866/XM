@@ -84,7 +84,7 @@
     - 沒有凍結檔或核准檔時，程式不會計算任何東西。
     - 之後每週手動執行一次 `run_parallel_shadow.bat`，不要排入排程。
     - 26 週後執行 `run_parallel_shadow.bat evaluate parallel_shadow_runs\<最後一次目錄>`，會建立正式 run 目錄，停在 finalize 之前，等獨立審查。
-13. **（第二輪更新，P0）** 修正已在隔離分支 `fix/gemini-server-clock-v1`（worktree `D:\XM\數據_dailyloss`）完成，影響範圍比下面原文更大：除了每日虧損，成交同步、虧損冷卻、Rolling PF 都延遲 2～3 小時，逾時平倉也會延後 2～3 小時。證據與部署步驟見該分支的 `research_evidence/gemini_server_clock_v1/DEPLOY.md`。Codex 第 1 輪 FAIL 4 項 → 已修正 → 第 2 輪審查中。部署與重啟由你執行。以下為原文：
+13. **（第二輪更新，P0）** 修正已在隔離分支 `fix/gemini-server-clock-v1`（worktree `D:\XM\數據_dailyloss`）完成，影響範圍比下面原文更大：除了每日虧損，成交同步、虧損冷卻、Rolling PF 都延遲 2～3 小時，逾時平倉也會延後 2～3 小時。證據與部署步驟見該分支的 `research_evidence/gemini_server_clock_v1/DEPLOY.md`。Codex 審查經過：r1 FAIL 4 → r2 FAIL 2 → r3 FAIL 2，3 輪都已用完。r3 的 2 項已修正（branch commit 660ced9），**未經審查**。需要你決定是否授權一次限定確認；確認通過後才建議部署。部署與重啟由你執行。以下為原文：
 13. **gemini 正式版的每日虧損防護會漏算最近 2 到 3 小時的虧損（2026-12-18 唯讀實測確認；不修改 gemini.py）**：
     - `gemini.get_daily_realized_pnl` 把本機時間（UTC+8）的 naive datetime 傳給 MT5 的 `history_deals_get`。
     - 實測：以最後一筆成交（伺服器時間 2026-12-04 03:27）為基準：
