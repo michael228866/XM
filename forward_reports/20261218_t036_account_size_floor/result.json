@@ -1,0 +1,405 @@
+{
+ "unit_lot_per_1000": 0.03717,
+ "rows": [
+  {
+   "init": 1000,
+   "rule": "original_PCT_all",
+   "fractional": {
+    "trades": 296,
+    "skipped_min_lot": 0,
+    "pf": 1.0502,
+    "net_over_init": 0.0917,
+    "max_dd_pct": -0.1823,
+    "sharpe": 0.349
+   },
+   "rounded": {
+    "trades": 255,
+    "skipped_min_lot": 68,
+    "pf": 0.9977,
+    "net_over_init": -0.003,
+    "max_dd_pct": -0.1773,
+    "sharpe": 0.065
+   }
+  },
+  {
+   "init": 1000,
+   "rule": "PCT_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2939,
+    "net_over_init": 0.9648,
+    "max_dd_pct": -0.1974,
+    "sharpe": 1.577
+   },
+   "rounded": {
+    "trades": 307,
+    "skipped_min_lot": 7,
+    "pf": 1.2292,
+    "net_over_init": 0.6117,
+    "max_dd_pct": -0.1991,
+    "sharpe": 1.266
+   }
+  },
+  {
+   "init": 1000,
+   "rule": "USD_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2894,
+    "net_over_init": 0.7434,
+    "max_dd_pct": -0.2087,
+    "sharpe": 1.463
+   },
+   "rounded": {
+    "trades": 304,
+    "skipped_min_lot": 15,
+    "pf": 1.2317,
+    "net_over_init": 0.5164,
+    "max_dd_pct": -0.1983,
+    "sharpe": 1.198
+   }
+  },
+  {
+   "init": 1000,
+   "rule": "LOT_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.6129,
+    "net_over_init": 1.6937,
+    "max_dd_pct": -0.0822,
+    "sharpe": 1.678
+   },
+   "rounded": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.6129,
+    "net_over_init": 1.3671,
+    "max_dd_pct": -0.0691,
+    "sharpe": 1.7
+   }
+  },
+  {
+   "init": 2000,
+   "rule": "original_PCT_all",
+   "fractional": {
+    "trades": 296,
+    "skipped_min_lot": 0,
+    "pf": 1.0502,
+    "net_over_init": 0.0917,
+    "max_dd_pct": -0.1823,
+    "sharpe": 0.349
+   },
+   "rounded": {
+    "trades": 287,
+    "skipped_min_lot": 23,
+    "pf": 1.0177,
+    "net_over_init": 0.0267,
+    "max_dd_pct": -0.1896,
+    "sharpe": 0.17
+   }
+  },
+  {
+   "init": 2000,
+   "rule": "PCT_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2939,
+    "net_over_init": 0.9648,
+    "max_dd_pct": -0.1974,
+    "sharpe": 1.577
+   },
+   "rounded": {
+    "trades": 313,
+    "skipped_min_lot": 1,
+    "pf": 1.2638,
+    "net_over_init": 0.7854,
+    "max_dd_pct": -0.2013,
+    "sharpe": 1.434
+   }
+  },
+  {
+   "init": 2000,
+   "rule": "USD_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2894,
+    "net_over_init": 0.7434,
+    "max_dd_pct": -0.2087,
+    "sharpe": 1.463
+   },
+   "rounded": {
+    "trades": 310,
+    "skipped_min_lot": 4,
+    "pf": 1.2616,
+    "net_over_init": 0.6199,
+    "max_dd_pct": -0.2041,
+    "sharpe": 1.341
+   }
+  },
+  {
+   "init": 2000,
+   "rule": "LOT_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.6129,
+    "net_over_init": 1.6937,
+    "max_dd_pct": -0.0822,
+    "sharpe": 1.678
+   },
+   "rounded": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.6129,
+    "net_over_init": 1.5949,
+    "max_dd_pct": -0.0783,
+    "sharpe": 1.684
+   }
+  },
+  {
+   "init": 5000,
+   "rule": "original_PCT_all",
+   "fractional": {
+    "trades": 296,
+    "skipped_min_lot": 0,
+    "pf": 1.0502,
+    "net_over_init": 0.0916,
+    "max_dd_pct": -0.1823,
+    "sharpe": 0.349
+   },
+   "rounded": {
+    "trades": 296,
+    "skipped_min_lot": 1,
+    "pf": 1.0349,
+    "net_over_init": 0.0602,
+    "max_dd_pct": -0.1801,
+    "sharpe": 0.267
+   }
+  },
+  {
+   "init": 5000,
+   "rule": "PCT_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2939,
+    "net_over_init": 0.9648,
+    "max_dd_pct": -0.1974,
+    "sharpe": 1.577
+   },
+   "rounded": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.279,
+    "net_over_init": 0.8839,
+    "max_dd_pct": -0.1954,
+    "sharpe": 1.519
+   }
+  },
+  {
+   "init": 5000,
+   "rule": "USD_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2894,
+    "net_over_init": 0.7434,
+    "max_dd_pct": -0.2087,
+    "sharpe": 1.463
+   },
+   "rounded": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2792,
+    "net_over_init": 0.6955,
+    "max_dd_pct": -0.2072,
+    "sharpe": 1.417
+   }
+  },
+  {
+   "init": 5000,
+   "rule": "LOT_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.6129,
+    "net_over_init": 1.6936,
+    "max_dd_pct": -0.0822,
+    "sharpe": 1.678
+   },
+   "rounded": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.6129,
+    "net_over_init": 1.6405,
+    "max_dd_pct": -0.0801,
+    "sharpe": 1.681
+   }
+  },
+  {
+   "init": 10000,
+   "rule": "original_PCT_all",
+   "fractional": {
+    "trades": 296,
+    "skipped_min_lot": 0,
+    "pf": 1.0502,
+    "net_over_init": 0.0916,
+    "max_dd_pct": -0.1823,
+    "sharpe": 0.349
+   },
+   "rounded": {
+    "trades": 296,
+    "skipped_min_lot": 0,
+    "pf": 1.0385,
+    "net_over_init": 0.0684,
+    "max_dd_pct": -0.181,
+    "sharpe": 0.289
+   }
+  },
+  {
+   "init": 10000,
+   "rule": "PCT_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2939,
+    "net_over_init": 0.9648,
+    "max_dd_pct": -0.1974,
+    "sharpe": 1.577
+   },
+   "rounded": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2951,
+    "net_over_init": 0.9508,
+    "max_dd_pct": -0.1954,
+    "sharpe": 1.578
+   }
+  },
+  {
+   "init": 10000,
+   "rule": "USD_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2894,
+    "net_over_init": 0.7434,
+    "max_dd_pct": -0.2087,
+    "sharpe": 1.463
+   },
+   "rounded": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2873,
+    "net_over_init": 0.7251,
+    "max_dd_pct": -0.2078,
+    "sharpe": 1.451
+   }
+  },
+  {
+   "init": 10000,
+   "rule": "LOT_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.6129,
+    "net_over_init": 1.6936,
+    "max_dd_pct": -0.0822,
+    "sharpe": 1.678
+   },
+   "rounded": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.6129,
+    "net_over_init": 1.686,
+    "max_dd_pct": -0.0819,
+    "sharpe": 1.678
+   }
+  },
+  {
+   "init": 25000,
+   "rule": "original_PCT_all",
+   "fractional": {
+    "trades": 296,
+    "skipped_min_lot": 0,
+    "pf": 1.0502,
+    "net_over_init": 0.0916,
+    "max_dd_pct": -0.1823,
+    "sharpe": 0.349
+   },
+   "rounded": {
+    "trades": 296,
+    "skipped_min_lot": 0,
+    "pf": 1.0469,
+    "net_over_init": 0.0846,
+    "max_dd_pct": -0.1819,
+    "sharpe": 0.332
+   }
+  },
+  {
+   "init": 25000,
+   "rule": "PCT_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2939,
+    "net_over_init": 0.9648,
+    "max_dd_pct": -0.1974,
+    "sharpe": 1.577
+   },
+   "rounded": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2916,
+    "net_over_init": 0.9497,
+    "max_dd_pct": -0.1973,
+    "sharpe": 1.567
+   }
+  },
+  {
+   "init": 25000,
+   "rule": "USD_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2894,
+    "net_over_init": 0.7434,
+    "max_dd_pct": -0.2087,
+    "sharpe": 1.463
+   },
+   "rounded": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.2878,
+    "net_over_init": 0.7348,
+    "max_dd_pct": -0.2084,
+    "sharpe": 1.456
+   }
+  },
+  {
+   "init": 25000,
+   "rule": "LOT_none",
+   "fractional": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.6129,
+    "net_over_init": 1.6936,
+    "max_dd_pct": -0.0822,
+    "sharpe": 1.678
+   },
+   "rounded": {
+    "trades": 313,
+    "skipped_min_lot": 0,
+    "pf": 1.6129,
+    "net_over_init": 1.6769,
+    "max_dd_pct": -0.0815,
+    "sharpe": 1.679
+   }
+  }
+ ]
+}
