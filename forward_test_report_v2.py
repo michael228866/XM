@@ -16,7 +16,8 @@ from decimal import Decimal
 from pathlib import Path
 
 from demo_runtime_foundation_v1 import canonical_bytes
-from forward_trading_ledger_v1 import build_ledger, identifier, number, scope, server_clock_offset, utc_time
+from forward_trading_ledger_v1 import (build_ledger, identifier, legacy_gemini_positions, number, scope,
+                                      server_clock_offset, utc_time)
 from training_holdout_guard_v1 import check_path
 
 ROOT = Path(__file__).resolve().parent
@@ -366,12 +367,13 @@ def build_report(deals, signals, orders, manifests, windows):
         "deal_time_bounds": {}, "signal_time_bounds": {},
         "claim": "File-internal reconciliation only; not broker statement or account completeness certification",
     }
+    legacy_positions = legacy_gemini_positions(deals)
     for key, rows, field in (("deal_time_bounds", deals, "deal_time"), ("signal_time_bounds", signals, "event_time")):
         grouped = defaultdict(list)
         for row in rows:
             try:
                 value = time_value(row.get(field))
-                offset = server_clock_offset(row) if field == "deal_time" and value.tzinfo else None
+                offset = server_clock_offset(row, legacy_positions) if field == "deal_time" and value.tzinfo else None
                 if offset is not None:
                     value -= timedelta(seconds=offset)
                 grouped[LEGACY_CLOCK if value.tzinfo is None else "UTC"].append(value.isoformat())

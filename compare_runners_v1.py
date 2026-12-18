@@ -59,9 +59,11 @@ def main(argv=None):
     if not mt5.initialize(path=os.environ.get("XM_TERMINAL_PATH", r"D:\XM2\terminal64.exe")):
         raise SystemExit(f"MT5 initialize failed: {mt5.last_error()}")
     try:
-        now = datetime.now(timezone.utc)
-        deals = mt5.history_deals_get(since, now) or ()
-        orders = mt5.history_orders_get(since, now) or ()
+        # deal/order times are the broker server clock; query in that domain (gemini.server_clock_now).
+        start = since + since.astimezone(gemini.SERVER_TIMEZONE).utcoffset()
+        end = gemini.server_clock_now() + gemini.SERVER_CLOCK_MARGIN
+        deals = mt5.history_deals_get(start, end) or ()
+        orders = mt5.history_orders_get(start, end) or ()
         report = {"since": args.since}
         for name, magic in RUNNERS.items():
             mine = [d for d in deals if d.symbol == SYMBOL and d.magic == magic]

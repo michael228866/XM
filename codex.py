@@ -6,7 +6,8 @@ import math
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -469,9 +470,14 @@ def calculate_live_lot(
     }
 
 
+SERVER_TIMEZONE = ZoneInfo("Europe/Athens")
+
+
 def current_day_range() -> tuple[datetime, datetime]:
-    now = datetime.now()
-    return datetime(now.year, now.month, now.day), now
+    # deal.time is the broker server clock (EET/EEST); the day starts at server midnight, as in gemini.py.
+    now = datetime.now(timezone.utc)
+    now += now.astimezone(SERVER_TIMEZONE).utcoffset()
+    return now.replace(hour=0, minute=0, second=0, microsecond=0), now + timedelta(minutes=5)
 
 
 def get_daily_realized_pnl() -> float:

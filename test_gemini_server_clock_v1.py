@@ -149,7 +149,9 @@ class ServerClockTests(unittest.TestCase):
             self.assertEqual(bool(closed), closes, entry)
 
     def test_ledger_converts_server_clock_to_utc(self):
-        from forward_trading_ledger_v1 import build_ledger, calculate_metrics
+        from forward_trading_ledger_v1 import (build_ledger, calculate_metrics, is_legacy_gemini_capture,
+                                               legacy_gemini_positions)
+        from forward_test_report_v2 import build_report
         exit_true = datetime(2026, 12, 4, 1, 27, tzinfo=UTC)
         def row(i, entry, true_t, profit=0.0, new=True):
             st = datetime.fromtimestamp(server_epoch(true_t, 2), UTC)
@@ -180,6 +182,15 @@ class ServerClockTests(unittest.TestCase):
             trade = build_ledger(deals)["trades"][0]
             self.assertEqual((trade["state"], datetime.fromisoformat(trade["exit_time"])), ("complete", exit_true))
             self.assertTrue(trade["server_clock_converted"])
+        # Limited confirmation: a pre-fix manual close (magic 0) of a gemini position converts with its entry;
+        # an uncaptured magic-0 row on another position stays as recorded.
+        manual = [old[0], dict(old[1], magic=0)]
+        trade = build_ledger(manual)["trades"][0]
+        self.assertEqual((trade["state"], datetime.fromisoformat(trade["exit_time"])), ("complete", exit_true))
+        bounds = build_report(manual, [], [], [], {"UTC": hour})["integrity"]["deal_time_bounds"]
+        self.assertEqual(datetime.fromisoformat(bounds["UTC"]["last"]), exit_true)
+        stray = dict(old[1], magic=0, position_id="P9", deal_id="99", order_id="99")
+        self.assertFalse(is_legacy_gemini_capture(stray, legacy_gemini_positions(manual)))
         other = [dict(r, deal_id="9" + r["deal_id"], order_id="9" + r["order_id"], position_id="P2") for r in old]
         self.assertEqual(calculate_metrics(build_ledger(fresh + other), *hour)["trades"], 2)
         # A malformed duplicate offset is flagged, not fatal (Codex r3 #2).
@@ -192,6 +203,18 @@ class ServerClockTests(unittest.TestCase):
             self.assertEqual(datetime.fromisoformat(bounds["UTC"]["last"]), exit_true)
         clash = dict(fresh[1], server_utc_offset_seconds=10800)
         self.assertIn("conflicting_server_clock_offset", build_ledger([fresh[0], fresh[1], clash])["trades"][0]["issues"])
+
+    def test_codex_live_daily_window_is_server_day(self):
+        import codex
+        now = datetime(2026, 12, 4, 22, 30, tzinfo=UTC)          # 00:30 server time on 12-05
+        class Clock(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return now
+        with patch.object(codex, "datetime", Clock):
+            start, end = codex.current_day_range()
+        self.assertEqual(start, datetime(2026, 12, 5, 0, 0, tzinfo=UTC))
+        self.assertEqual(end, datetime(2026, 12, 5, 0, 35, tzinfo=UTC))
 
     def test_clock_ahead_fails_closed(self):
         now = datetime(2026, 12, 4, 10, 0, tzinfo=UTC)

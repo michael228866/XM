@@ -49,19 +49,29 @@ LEGACY_SERVER_CLOCK_MAGIC = "20260514"
 SERVER_TIMEZONE = ZoneInfo("Europe/Athens")
 
 
-def is_legacy_gemini_capture(row):
-    """A deal captured by the gemini runtime (capture_run_id) before it recorded server_utc_offset_seconds."""
-    return (identifier(row.get("magic")) == LEGACY_SERVER_CLOCK_MAGIC and identifier(row.get("capture_run_id"))
-            and row.get(OFFSET_FIELD) in (None, ""))
+def legacy_gemini_positions(rows):
+    """Positions holding a pre-fix gemini deal; gemini also captured their manual (magic 0) closes."""
+    return {(*scope(r), identifier(r.get("position_id"))) for r in rows
+            if identifier(r.get("magic")) == LEGACY_SERVER_CLOCK_MAGIC and identifier(r.get("capture_run_id"))
+            and r.get(OFFSET_FIELD) in (None, "")}
 
 
-def server_clock_offset(row):
+def is_legacy_gemini_capture(row, positions=frozenset()):
+    """A deal captured by the gemini runtime (capture_run_id) before it recorded server_utc_offset_seconds:
+    a gemini-magic deal, or any captured deal of a position that holds one."""
+    if not identifier(row.get("capture_run_id")) or row.get(OFFSET_FIELD) not in (None, ""):
+        return False
+    return (identifier(row.get("magic")) == LEGACY_SERVER_CLOCK_MAGIC
+            or (*scope(row), identifier(row.get("position_id"))) in positions)
+
+
+def server_clock_offset(row, positions=frozenset()):
     """Seconds to subtract from deal_time for true UTC: the recorded offset, else inferred (Europe/Athens,
     earlier offset in the repeated autumn hour) for pre-fix gemini rows; None when the row is already UTC."""
     offset = row.get(OFFSET_FIELD)
     if offset not in (None, ""):
         return float(number(offset))
-    if not is_legacy_gemini_capture(row):
+    if not is_legacy_gemini_capture(row, positions):
         return None
     stamp = datetime.fromisoformat(str(row.get("deal_time")).replace("Z", "+00:00"))
     if stamp.tzinfo is None:
@@ -71,6 +81,8 @@ def server_clock_offset(row):
 
 def build_ledger(deals, orders=(), signals=()):
     """Link only explicit identifiers. capture_run_id never supplies trade-origin identity."""
+    deals = list(deals)
+    legacy_positions = legacy_gemini_positions(deals)
     groups = defaultdict(list)
     issues = defaultdict(set)
     order_positions = defaultdict(set)
@@ -179,7 +191,7 @@ def build_ledger(deals, orders=(), signals=()):
                     if abs((precise_time - time).total_seconds()) >= 1:
                         raise ValueError("Conflicting deal_time/time_msc")
                     time = precise_time
-                offset = server_clock_offset(row) if time.tzinfo is not None else None
+                offset = server_clock_offset(row, legacy_positions) if time.tzinfo is not None else None
                 if offset is not None:
                     time -= timedelta(seconds=offset)
                 if not identifier(row.get("order_id")):
@@ -189,7 +201,7 @@ def build_ledger(deals, orders=(), signals=()):
                 reasons.add("invalid_deal:" + str(exc))
         if len({r[0].tzinfo is None for r in parsed}) > 1:
             reasons.add("mixed_timestamp_context")
-        converted = {r[4].get(OFFSET_FIELD) not in (None, "") or bool(is_legacy_gemini_capture(r[4])) for r in parsed}
+        converted = {r[4].get(OFFSET_FIELD) not in (None, "") or is_legacy_gemini_capture(r[4], legacy_positions) for r in parsed}
         if len(converted) > 1:
             reasons.add("mixed_server_clock_conversion")
         parsed.sort(key=lambda r: (r[0].tzinfo is not None, r[0], int(r[4].get("time_msc") or 0), r[1]))
