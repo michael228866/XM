@@ -155,6 +155,8 @@ def sim(a, P, sizing, on, unit_lot=None, init=INIT, stop_out=0.0, lot_round=Fals
     if pos and not stopped:
         unit = (c[-1] - entry) * 100.0 - (e_sp + EXTRA) * 0.01 * 100.0
         bal += unit * scale
+        if stop_out is not None and bal <= stop_out:  # as simulate_barrier's tail close
+            bal, stopped = stop_out, True
         rewards.append(unit * scale)
         trades[-1].update(exit_i=n - 1, reason="data_end", unit=unit, pnl=unit * scale, bal_after=bal)
         bal_hist[-1] = bal
@@ -169,29 +171,60 @@ def pf_of(r):
 
 def verify(a, P, df_cols, probs, cases):
     """Port vs simulate_barrier: balance, trade count, PF and max drawdown."""
-    from barrier_classifier_strategy import simulate_barrier
+    import barrier_classifier_strategy as bcs
+    simulate_barrier = bcs.simulate_barrier
+    captured = {}
+    orig_summarize = bcs.summarize
+
+    def spy(balance_history, rewards, *args, **kw):  # capture the reference path, then summarize as usual
+        captured["bal"], captured["rw"] = list(balance_history), list(rewards)
+        return orig_summarize(balance_history, rewards, *args, **kw)
     out = []
     for name, sizing, on, over in cases:
         kw = {k: v for k, v in P.items()}
         kw.update(guard_params(P, on))
         kw.update(over)
-        ref = simulate_barrier(prices=a["close"], atr=a["atr"], probs=probs, hours=df_cols["hour"], weekdays=df_cols["wd"],
-                               dates=a["date"], rsi_values=a["rsi"], highs=a["high"], lows=a["low"], opens=a["open"],
-                               spread_points_values=a["spread"], **kw)
+        bcs.summarize = spy
+        try:
+            ref = simulate_barrier(prices=a["close"], atr=a["atr"], probs=probs, hours=df_cols["hour"], weekdays=df_cols["wd"],
+                                   dates=a["date"], rsi_values=a["rsi"], highs=a["high"], lows=a["low"], opens=a["open"],
+                                   spread_points_values=a["spread"], **kw)
+        finally:
+            bcs.summarize = orig_summarize
         mine = sim(a, P, sizing, on, init=kw["initial_balance"], stop_out=kw["stop_out_balance"])
         eq = np.asarray(mine["bal_hist"])
         row = {"case": name, "ref_balance": ref["balance"], "port_balance": mine["balance"], "ref_trades": ref["trades"],
                "port_trades": len(mine["trades"]), "ref_pf": ref["profit_factor"], "port_pf": pf_of(mine["rewards"]),
                "ref_maxdd": ref["max_drawdown"], "port_maxdd": float((eq - np.maximum.accumulate(eq)).min())}
-        tol = 1e-6 * max(1.0, abs(ref["balance"]))
+        tol = 1e-6  # absolute, as declared
+        same_rewards = len(captured["rw"]) == len(mine["rewards"]) and bool(np.all(np.abs(np.subtract(captured["rw"], mine["rewards"])) <= tol))
+        same_path = len(captured["bal"]) == len(mine["bal_hist"]) and bool(np.all(np.abs(np.subtract(captured["bal"], mine["bal_hist"])) <= tol))
+        row.update(same_reward_sequence=same_rewards, same_balance_path=same_path, ref_stopped=ref.get("stopped_out"),
+                   port_stopped=mine["stopped"])
         row["ok"] = (abs(row["ref_balance"] - row["port_balance"]) <= tol and row["ref_trades"] == row["port_trades"]
                      and (abs(row["ref_pf"] - row["port_pf"]) < 1e-6 or row["ref_pf"] == row["port_pf"])
-                     and abs(row["ref_maxdd"] - row["port_maxdd"]) <= tol)
+                     and abs(row["ref_maxdd"] - row["port_maxdd"]) <= tol and same_rewards and same_path)
         out.append(row)
     return out
 
 
 # ---------------- metrics ----------------
+
+def longest_dd_days(eq, when, end):
+    """Longest time from a peak to the first recovery to that peak (or to `end` if never recovered); a run of new
+    highs is not a drawdown."""
+    longest, peak, peak_t, in_dd = 0.0, eq[0], when[0], False
+    for k in range(1, len(eq)):
+        if eq[k] >= peak:
+            if in_dd:
+                longest = max(longest, (when[k] - peak_t) / np.timedelta64(1, "D"))
+            peak, peak_t, in_dd = eq[k], when[k], False
+        else:
+            in_dd = True
+    if in_dd:
+        longest = max(longest, (end - peak_t) / np.timedelta64(1, "D"))
+    return longest
+
 
 def daily_series(res, times, days_all, init):
     t = pd.DataFrame(res["trades"])
@@ -224,13 +257,7 @@ def metrics(res, times, close, days_all, init, years):
     # longest drawdown duration in calendar days on exit-time realized equity
     tn = times.to_numpy()
     exit_t = np.r_[tn[:1], tn[t["exit_i"].to_numpy()]] if len(t) else tn[:1]
-    longest, start = 0.0, exit_t[0]
-    for k in range(1, len(eq)):
-        if eq[k] >= peak[k - 1]:
-            longest = max(longest, (exit_t[k] - start) / np.timedelta64(1, "D"))
-            start = exit_t[k]
-    if eq[-1] < peak[-1]:
-        longest = max(longest, (tn[-1] - start) / np.timedelta64(1, "D"))
+    longest = longest_dd_days(eq, exit_t, tn[-1])
     r, _ = daily_series(res, times, days_all, init)
     net = float(eq[-1] - init)
     ann = (eq[-1] / init) ** (1 / years) - 1 if eq[-1] > 0 else -1.0
@@ -274,7 +301,7 @@ def week_boot_sharpe_diff(ra, rb, rng):
     for b in range(BOOT):
         k = rng.integers(0, len(weeks), len(weeks))
         bs[b] = sharpe(np.concatenate([A[j] for j in k])) - sharpe(np.concatenate([B[j] for j in k]))
-    p = float(min(1.0, 2 * min((bs <= 0).mean(), (bs >= 0).mean())))
+    p = float(min(1.0, 2 * min(((bs <= 0).sum() + 1) / (BOOT + 1), ((bs >= 0).sum() + 1) / (BOOT + 1))))  # finite-draw floor
     return {"diff": round(d0, 3), "ci95": [round(float(np.quantile(bs, .025)), 3), round(float(np.quantile(bs, .975)), 3)],
             "p_two_sided": round(p, 4), "weeks": int(len(weeks))}
 
@@ -407,15 +434,22 @@ def main(out_dir):
         table[k], rets[k] = metrics(res, times, a["close"], days_all, INIT, years)
         print(k, {x: table[k][x] for x in ("trades", "net_usd", "pf", "max_dd_pct", "sharpe_daily_ann", "calmar")}, flush=True)
 
-    # equal realized daily volatility (non-compounding variants, descriptive)
+    # equal realized daily volatility (descriptive): re-simulate the guard-free fixed-lot rule with the lot size that
+    # gives the same daily-return SD as USD|none (bisection on the lot; returns are on the re-simulated equity)
     ref_sd = rets["USD|none"].std(ddof=1)
-    eqvol = {}
-    for k in variants:
-        if k.startswith(("LOT", "USD")):
-            pnl_d = rets[k]  # daily return on previous equity; scale is linear in PnL for non-compounding rules
-            f = ref_sd / pnl_d.std(ddof=1)
-            eqvol[k] = {"scale_factor": round(float(f), 3), "net_usd_scaled": round(table[k]["net_usd"] * f, 2),
-                        "max_dd_usd_scaled": round(table[k]["max_dd_usd"] * f, 2)}
+    lo, hi = unit_lot * 0.05, unit_lot * 5
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        r_mid, _ = daily_series(sim(a, P, "LOT", set(), unit_lot=mid), times, days_all, INIT)
+        lo, hi = (mid, hi) if r_mid.std(ddof=1) < ref_sd else (lo, mid)
+    lot_eq = (lo + hi) / 2
+    m_eq, r_eq = metrics(sim(a, P, "LOT", set(), unit_lot=lot_eq), times, a["close"], days_all, INIT, years)
+    eqvol = {"target": "daily-return SD of USD|none", "target_sd": round(float(ref_sd), 6), "lot": round(lot_eq, 5),
+             "lot_over_unit_lot": round(lot_eq / unit_lot, 3), "achieved_sd": round(float(r_eq.std(ddof=1)), 6),
+             "LOT|none_equal_vol": {k: m_eq[k] for k in ("net_usd", "pf", "max_dd_usd", "max_dd_pct", "longest_dd_days",
+                                                         "sharpe_daily_ann", "sortino_daily_ann", "calmar", "cvar5_daily_ret")},
+             "USD|none": {k: table["USD|none"][k] for k in ("net_usd", "pf", "max_dd_usd", "max_dd_pct", "longest_dd_days",
+                                                         "sharpe_daily_ann", "sortino_daily_ann", "calmar", "cvar5_daily_ret")}}
 
     rng = np.random.default_rng(SEED)
     q = {"Q1_lot_minus_usd_none": week_boot_sharpe_diff(rets["LOT|none"], rets["USD|none"], rng),
@@ -562,6 +596,24 @@ def selftest():
     print("same trade set", same_set, "LOT linear", lin)
     ok &= same_set and lin
     assert holm(np.array([0.01, 0.04, 0.03])).round(4).tolist() == [0.03, 0.06, 0.06]
+    # drawdown duration: a run of new highs is not a drawdown; a dip and recovery counts from the peak
+    d = np.array(["2025-01-01", "2025-01-11", "2025-01-21", "2025-01-31"], dtype="datetime64[ns]")
+    assert longest_dd_days(np.array([1000., 1010, 1020, 1030]), d, d[-1]) == 0.0
+    assert longest_dd_days(np.array([1000., 990, 995, 1001]), d, d[-1]) == 30.0
+    assert longest_dd_days(np.array([1000., 1010, 990, 1005]), d, np.datetime64("2025-02-10")) == 30.0
+    # tail close past the stop-out line: port and simulate_barrier both clamp to the line
+    tail = {k: (v[-3:] if isinstance(v, np.ndarray) else v) for k, v in a.items()}
+    tail["base"], tail["base_prev"] = np.array([True, False, False]), np.array([False, False, False])
+    tail["p1"], tail["p2"] = np.array([0.9, 0.1, 0.1]), np.array([0.05, 0.1, 0.1])
+    tail["high"], tail["low"] = tail["close"] + 0.01, tail["close"] - 0.01
+    tail["close"] = np.array([2000.0, 1999.0, 1960.0]); tail["open"] = tail["close"].copy()
+    tail["high"], tail["low"] = tail["close"] + 0.01, tail["close"] - 0.01
+    tail["atr"] = np.array([100.0, 100.0, 100.0])  # stop far away: the position is still open at the data end
+    cols_t = {"hour": tail["hour"].astype(np.int16), "wd": tail["wd"].astype(np.int8)}
+    vt = verify(tail, P, cols_t, np.c_[1 - tail["p1"] - tail["p2"], tail["p1"], tail["p2"]].astype("float32"),
+                [("tail_stopout", "ONE", set(), {"risk_per_trade": None, "initial_balance": 1.0, "stop_out_balance": 0.0})])[0]
+    print("tail stop-out", vt["ok"], vt["ref_balance"], vt["port_balance"])
+    ok &= vt["ok"] and vt["port_balance"] == 0.0
     print("selftest", "OK" if ok else "FAIL")
     if not ok:
         raise SystemExit(1)

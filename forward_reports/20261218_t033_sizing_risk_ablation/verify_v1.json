@@ -1,0 +1,50 @@
+[
+ {
+  "case": "M0_original",
+  "ref_balance": 1091.6484471221984,
+  "port_balance": 1091.6484471221984,
+  "ref_trades": 296,
+  "port_trades": 296,
+  "ref_pf": 1.0501664689813603,
+  "port_pf": 1.0501664689813603,
+  "ref_maxdd": -191.50614936583963,
+  "port_maxdd": -191.50614936583963,
+  "ok": true
+ },
+ {
+  "case": "M1_unit_size",
+  "ref_balance": 1000041242.7357128,
+  "port_balance": 1000041242.7357128,
+  "ref_trades": 303,
+  "port_trades": 303,
+  "ref_pf": 1.5587074441911317,
+  "port_pf": 1.5587074441911317,
+  "ref_maxdd": -5392.095142960548,
+  "port_maxdd": -5392.095142960548,
+  "ok": true
+ },
+ {
+  "case": "M2_no_guards",
+  "ref_balance": 1964.8073354469393,
+  "port_balance": 1964.8073354469393,
+  "ref_trades": 313,
+  "port_trades": 313,
+  "ref_pf": 1.293947987029858,
+  "port_pf": 1.293947987029858,
+  "ref_maxdd": -264.0286586146142,
+  "port_maxdd": -264.0286586146142,
+  "ok": true
+ },
+ {
+  "case": "M3_unit_no_guards",
+  "ref_balance": 1000045568.8345697,
+  "port_balance": 1000045568.8345697,
+  "ref_trades": 313,
+  "port_trades": 313,
+  "ref_pf": 1.6129295333791953,
+  "port_pf": 1.6129295333791953,
+  "ref_maxdd": -5392.095142960548,
+  "port_maxdd": -5392.095142960548,
+  "ok": true
+ }
+]

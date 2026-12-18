@@ -9,6 +9,10 @@
   "port_pf": 1.0501664689813603,
   "ref_maxdd": -191.50614936583963,
   "port_maxdd": -191.50614936583963,
+  "same_reward_sequence": true,
+  "same_balance_path": true,
+  "ref_stopped": false,
+  "port_stopped": false,
   "ok": true
  },
  {
@@ -21,6 +25,10 @@
   "port_pf": 1.5587074441911317,
   "ref_maxdd": -5392.095142960548,
   "port_maxdd": -5392.095142960548,
+  "same_reward_sequence": true,
+  "same_balance_path": true,
+  "ref_stopped": false,
+  "port_stopped": false,
   "ok": true
  },
  {
@@ -33,6 +41,10 @@
   "port_pf": 1.293947987029858,
   "ref_maxdd": -264.0286586146142,
   "port_maxdd": -264.0286586146142,
+  "same_reward_sequence": true,
+  "same_balance_path": true,
+  "ref_stopped": false,
+  "port_stopped": false,
   "ok": true
  },
  {
@@ -45,6 +57,10 @@
   "port_pf": 1.6129295333791953,
   "ref_maxdd": -5392.095142960548,
   "port_maxdd": -5392.095142960548,
+  "same_reward_sequence": true,
+  "same_balance_path": true,
+  "ref_stopped": false,
+  "port_stopped": false,
   "ok": true
  }
 ]

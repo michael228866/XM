@@ -1196,125 +1196,32 @@
   }
  },
  "equal_vol_scaled": {
-  "LOT|none": {
-   "scale_factor": 0.634,
-   "net_usd_scaled": 1074.07,
-   "max_dd_usd_scaled": -127.09
-  },
-  "LOT|DD": {
-   "scale_factor": 0.634,
-   "net_usd_scaled": 1073.79,
-   "max_dd_usd_scaled": -127.08
-  },
-  "LOT|LS": {
-   "scale_factor": 0.632,
-   "net_usd_scaled": 1047.14,
-   "max_dd_usd_scaled": -126.64
-  },
-  "LOT|LP": {
-   "scale_factor": 0.621,
-   "net_usd_scaled": 951.71,
-   "max_dd_usd_scaled": -124.43
-  },
-  "LOT|RG": {
-   "scale_factor": 0.657,
-   "net_usd_scaled": 894.92,
-   "max_dd_usd_scaled": -128.1
-  },
-  "LOT|DL": {
-   "scale_factor": 0.631,
-   "net_usd_scaled": 1063.76,
-   "max_dd_usd_scaled": -126.49
-  },
-  "LOT|all": {
-   "scale_factor": 0.658,
-   "net_usd_scaled": 536.08,
-   "max_dd_usd_scaled": -214.93
-  },
-  "LOT|all-DD": {
-   "scale_factor": 0.658,
-   "net_usd_scaled": 539.52,
-   "max_dd_usd_scaled": -218.32
-  },
-  "LOT|all-LS": {
-   "scale_factor": 0.658,
-   "net_usd_scaled": 554.41,
-   "max_dd_usd_scaled": -209.7
-  },
-  "LOT|all-LP": {
-   "scale_factor": 0.64,
-   "net_usd_scaled": 689.43,
-   "max_dd_usd_scaled": -197.31
-  },
-  "LOT|all-RG": {
-   "scale_factor": 0.618,
-   "net_usd_scaled": 930.3,
-   "max_dd_usd_scaled": -123.9
-  },
-  "LOT|all-DL": {
-   "scale_factor": 0.629,
-   "net_usd_scaled": 751.52,
-   "max_dd_usd_scaled": -122.61
+  "target": "daily-return SD of USD|none",
+  "target_sd": 0.01416,
+  "lot": 0.02104,
+  "lot_over_unit_lot": 0.566,
+  "achieved_sd": 0.01416,
+  "LOT|none_equal_vol": {
+   "net_usd": 958.66,
+   "pf": 1.6129,
+   "max_dd_usd": -113.44,
+   "max_dd_pct": -0.0559,
+   "longest_dd_days": 183.8,
+   "sharpe_daily_ann": 1.736,
+   "sortino_daily_ann": 6.044,
+   "calmar": 8.17,
+   "cvar5_daily_ret": -0.0153
   },
   "USD|none": {
-   "scale_factor": 1.0,
-   "net_usd_scaled": 743.38,
-   "max_dd_usd_scaled": -211.24
-  },
-  "USD|DD": {
-   "scale_factor": 1.027,
-   "net_usd_scaled": 721.97,
-   "max_dd_usd_scaled": -216.98
-  },
-  "USD|LS": {
-   "scale_factor": 0.993,
-   "net_usd_scaled": 721.11,
-   "max_dd_usd_scaled": -214.49
-  },
-  "USD|LP": {
-   "scale_factor": 0.96,
-   "net_usd_scaled": 619.64,
-   "max_dd_usd_scaled": -220.43
-  },
-  "USD|RG": {
-   "scale_factor": 1.202,
-   "net_usd_scaled": 434.55,
-   "max_dd_usd_scaled": -248.0
-  },
-  "USD|DL": {
-   "scale_factor": 1.0,
-   "net_usd_scaled": 743.38,
-   "max_dd_usd_scaled": -211.24
-  },
-  "USD|all": {
-   "scale_factor": 1.24,
-   "net_usd_scaled": 308.86,
-   "max_dd_usd_scaled": -241.89
-  },
-  "USD|all-DD": {
-   "scale_factor": 1.167,
-   "net_usd_scaled": 274.77,
-   "max_dd_usd_scaled": -236.12
-  },
-  "USD|all-LS": {
-   "scale_factor": 1.217,
-   "net_usd_scaled": 342.87,
-   "max_dd_usd_scaled": -234.69
-  },
-  "USD|all-LP": {
-   "scale_factor": 1.22,
-   "net_usd_scaled": 329.23,
-   "max_dd_usd_scaled": -232.41
-  },
-  "USD|all-RG": {
-   "scale_factor": 0.994,
-   "net_usd_scaled": 583.36,
-   "max_dd_usd_scaled": -222.16
-  },
-  "USD|all-DL": {
-   "scale_factor": 1.226,
-   "net_usd_scaled": 361.69,
-   "max_dd_usd_scaled": -239.2
+   "net_usd": 743.38,
+   "pf": 1.2894,
+   "max_dd_usd": -211.24,
+   "max_dd_pct": -0.2087,
+   "longest_dd_days": 295.0,
+   "sharpe_daily_ann": 1.463,
+   "sortino_daily_ann": 2.511,
+   "calmar": 1.748,
+   "cvar5_daily_ret": -0.0331
   }
  },
  "primary_tests": {
@@ -1324,9 +1231,9 @@
     -0.572,
     1.389
    ],
-   "p_two_sided": 0.484,
+   "p_two_sided": 0.4848,
    "weeks": 94,
-   "p_holm": 0.74,
+   "p_holm": 0.7416,
    "significant": false
   },
   "Q2_pct_minus_usd_none": {
@@ -1335,9 +1242,9 @@
     -0.135,
     0.368
    ],
-   "p_two_sided": 0.37,
+   "p_two_sided": 0.3708,
    "weeks": 94,
-   "p_holm": 0.74,
+   "p_holm": 0.7416,
    "significant": false
   },
   "Q3_pct_all_minus_pct_none": {
@@ -1346,9 +1253,9 @@
     -1.959,
     -0.508
    ],
-   "p_two_sided": 0.0,
+   "p_two_sided": 0.001,
    "weeks": 94,
-   "p_holm": 0.0,
+   "p_holm": 0.003,
    "significant": true
   }
  },

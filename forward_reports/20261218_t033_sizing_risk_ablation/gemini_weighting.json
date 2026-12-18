@@ -2,6 +2,7 @@
  "T009_v1_2026-05-18_08-31": {
   "trades": 253,
   "days": 76,
+  "extra_cost_in_r": 0.0,
   "sharpe": {
    "R_net": 2.703,
    "R_gross": 4.103,
@@ -20,7 +21,7 @@
     -3.282,
     1.697
    ],
-   "p_two_sided": 0.648,
+   "p_two_sided": 0.6487,
    "weeks": 16
   },
   "lot_minus_R_gross": {
@@ -29,7 +30,7 @@
     -3.567,
     1.213
    ],
-   "p_two_sided": 0.589,
+   "p_two_sided": 0.5897,
    "weeks": 16
   },
   "pf": {
@@ -42,17 +43,18 @@
  "T010_A_2026-09_12": {
   "trades": 214,
   "days": 73,
+  "extra_cost_in_r": 0.085,
   "sharpe": {
    "R_net": -1.264,
-   "R_gross": -0.027,
+   "R_gross": 0.379,
    "L_net": -0.208,
-   "L_gross": 0.712
+   "L_gross": 1.011
   },
   "per_trade_sharpe": {
    "R_net": -0.0492,
-   "R_gross": -0.0011,
+   "R_gross": 0.0151,
    "L_net": -0.009,
-   "L_gross": 0.0314
+   "L_gross": 0.0448
   },
   "lot_minus_R_net": {
    "diff": 1.056,
@@ -60,23 +62,23 @@
     0.144,
     2.004
    ],
-   "p_two_sided": 0.021,
+   "p_two_sided": 0.022,
    "weeks": 15
   },
   "lot_minus_R_gross": {
-   "diff": 0.738,
+   "diff": 0.632,
    "ci95": [
-    -0.131,
-    1.605
+    -0.239,
+    1.48
    ],
-   "p_two_sided": 0.094,
+   "p_two_sided": 0.1389,
    "weeks": 15
   },
   "pf": {
    "R_net": 0.9056,
-   "R_gross": 0.9979,
+   "R_gross": 1.0307,
    "L_net": 0.9809,
-   "L_gross": 1.0692
+   "L_gross": 1.1004
   }
  }
 }
