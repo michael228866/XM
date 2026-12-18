@@ -40,8 +40,8 @@
 | T-036 | barrier 帳戶規模與 0.01 手下限（描述） | Claude | Codex | Codex r6 FAIL 1 項→已揭露手數基準差異：原設定 1k/2k/5k 跳過 68/23/1。**更正**：GOLD# 實際手數步進為 0.001（見下方第七階段） | account_size_floor_v1.py | 2026-12-18 |
 | T-031 | gemini 是否也有「優勢集中在高波動」（事後描述） | Claude | Codex | **PENDING_REVIEW**（從未送審；2026-12-18 補列） | — | 2026-12-17 |
 | T-032 | H-VOL 在不重疊期間的 gemini 重現檢驗 | Claude | Codex | **PENDING_REVIEW**（從未送審；2026-12-18 補列） | — | 2026-12-17 |
-| T-038 | 流動性狀態（點差／ATR）是否預測成本前的 R（barrier、gemini；診斷） | Claude | Codex | 事前宣告已 commit，計算中 | liq_gross_edge_v1.py | 2026-12-18 |
-| T-037 | 平行前推模擬系統（Barrier／Gemini 多帳戶，單一資料來源）與登記 v1 | Claude | Codex | 程式與離線驗證完成；登記 PENDING_REVIEW；前推尚未開始 | parallel_shadow_v1.py, PARALLEL_SHADOW_REGISTRATION_V1.md, run_parallel_shadow.bat | 2026-12-18 |
+| T-038 | 流動性狀態（點差／ATR）是否預測成本前的 R（barrier、gemini；診斷） | Claude | Codex | Codex r1 FAIL 3 項→已修正：無證據顯示流動性預測成本前價格行為（barrier 主要量為分母耦合＋2026Q1 集中）；r2 待確認 | liq_gross_edge_v1.py | 2026-12-18 |
+| T-037 | 平行前推模擬系統（Barrier／Gemini 多帳戶，單一資料來源）與登記 v1 | Claude | Codex | Codex r1 FAIL 10 項→已重寫（凍結＋核准檔把關、出場才入帳、正式版日損行為、截止一致、Holm 安全）；r2 待審；前推尚未開始 | parallel_shadow_v1.py, PARALLEL_SHADOW_REGISTRATION_V1.md, run_parallel_shadow.bat | 2026-12-18 |
 
 ## 待審查佇列（PENDING_REVIEW，Codex 額度恢復後優先處理）
 
@@ -1993,3 +1993,43 @@ MT5 `symbol_info("GOLD#")`：volume_min 0.01、**volume_step 0.001**、contract 
   - gemini 已有點差上限（點差 ≤ 0.25 × TP），x 的範圍受限；
   - bar SPREAD 是該分鐘的最小點差；
   - 這是開發期診斷，不選門檻、不建立過濾規則。若成立，過濾規則要另立假設，並用新資料驗證。
+
+### T-038 結果（2026-12-18；Codex r1 FAIL 3 項 → 已修正，r2 待確認）
+
+證據放在 `forward_reports/20261218_t038_liquidity_gross/`：
+- `result_v0_deviation_gemini_to_20261211.json`：執行偏差版（gemini 未套截止日）。
+- `result_v1_declared.json`：依宣告重跑。
+- `result_v2_corrected_posthoc.json`：修正版與事後敏感度。
+
+程式：`liq_gross_edge_v1.py`，sha256 2f7b917e…（v2 執行時）。
+
+**偏差與錯誤（全部揭露，原始結果保留）**：
+1. 執行偏差：第一次執行時 gemini 沒套 2026-09-01 截止，用了 537 筆（到 12-11）。已依宣告改為 253 筆重跑。
+   - 宣告寫的「214 筆」是誤用了另一組樣本的筆數：214 是 T-008／T-010 中 2026-09～12 月、現行規則的交易數（Codex r1 第 4 項）。
+2. 宣告本身的錯誤（Codex r1 第 1、2 項）：
+   - gemini 的毛 R 公式多加回 T-009 沒有的 0.085。正確是 r + spread × 0.01 ÷ SL。
+   - ATR 用了現行的 1.6 倍反推；T-009 是 v1 重播，SL = 2.0 × ATR，253 筆都沒有碰到 0.6 的下限。
+   - T-009 的點差閘門是固定 45 points，不是「0.25 × TP」。
+3. 設計缺陷（Codex r1 第 3 項；我原本說 barrier 沒有問題，這是錯的）：
+   - barrier 的主要 y = gross ÷ stop_cost，分母含 1.204 × 點差，所以 y 與 x 有機械耦合。
+   - gemini 從 ask 進場、在 bid 出場的幾何，也讓毛 R 與點差耦合（耦合方向不是「必然上升」，因為點差也會改變出場時間與類型）。
+
+**數字**：
+
+| | ρ | 95% CI | 備註 |
+|---|---|---|---|
+| barrier，宣告的主要量 | −0.181 | [−0.333, −0.019] | 依規則判定「較低」 |
+| barrier，價格變動 ÷ SL（事後，分母不含點差） | +0.054 | [−0.069, 0.168] | |
+| barrier，宣告的 y 排除 2026Q1（事後） | −0.078 | [−0.282, 0.118] | 2026Q1 占 161/461 |
+| barrier，同小時內排名 | −0.116 | [−0.260, 0.026] | |
+| gemini，修正版毛 R | +0.463 | [0.334, 0.606] | 有耦合，不能解讀為價格行為訊號 |
+| gemini，淨 R | +0.071 | [−0.060, 0.217] | |
+
+- barrier 有 68 個週群集；gemini 只有 15 個。
+- 週群集 bootstrap 保留週內相依，但沒有涵蓋跨週相依與制度漂移。
+
+**結論（開發期診斷，取代先前措辭）**：
+- **沒有證據顯示流動性狀態能預測成本前的價格行為。**
+- barrier 宣告的主要量雖然達到門檻，但分母一去掉點差，相關就消失，排除 2026Q1 後也跨 0，因此判定為機械耦合加上期間集中。
+- gemini 的主要量不能解讀。
+- 不建立任何過濾規則。若要再檢驗，必須另立宣告：y 用與點差無關的出場幾何，以及與點差無關的分母。

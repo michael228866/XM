@@ -1,0 +1,138 @@
+{
+ "task": "T-038",
+ "note": "development data, diagnostic; x = spread points / (ATR/0.01); y = R before costs",
+ "barrier": {
+  "n": 461,
+  "primary_rho_gross": {
+   "rho": -0.181,
+   "ci95": [
+    -0.333,
+    -0.019
+   ]
+  },
+  "verdict": "liquidity_poor_lower_gross",
+  "rho_net": {
+   "rho": -0.433,
+   "ci95": [
+    -0.568,
+    -0.28
+   ]
+  },
+  "rho_gross_within_hour": {
+   "rho": -0.116,
+   "ci95": [
+    -0.26,
+    0.026
+   ]
+  },
+  "quintiles": [
+   {
+    "q": 0,
+    "n": 93,
+    "x_med": 0.0268,
+    "gross_R": 0.116,
+    "net_R": 0.0981
+   },
+   {
+    "q": 1,
+    "n": 92,
+    "x_med": 0.0458,
+    "gross_R": 0.2076,
+    "net_R": 0.1754
+   },
+   {
+    "q": 2,
+    "n": 92,
+    "x_med": 0.0673,
+    "gross_R": 0.0587,
+    "net_R": 0.0116
+   },
+   {
+    "q": 3,
+    "n": 92,
+    "x_med": 0.1209,
+    "gross_R": 0.0014,
+    "net_R": -0.0797
+   },
+   {
+    "q": 4,
+    "n": 92,
+    "x_med": 0.3323,
+    "gross_R": 0.2717,
+    "net_R": 0.0627
+   }
+  ],
+  "window": [
+   "2024-07-25 02:14:00",
+   "2026-05-08 19:57:00"
+  ]
+ },
+ "gemini": {
+  "n": 537,
+  "primary_rho_gross": {
+   "rho": 0.522,
+   "ci95": [
+    0.432,
+    0.628
+   ]
+  },
+  "verdict": "liquidity_poor_higher_gross",
+  "rho_net": {
+   "rho": 0.099,
+   "ci95": [
+    -0.016,
+    0.215
+   ]
+  },
+  "rho_gross_within_hour": {
+   "rho": 0.408,
+   "ci95": [
+    0.312,
+    0.504
+   ]
+  },
+  "quintiles": [
+   {
+    "q": 0,
+    "n": 108,
+    "x_med": 0.0431,
+    "gross_R": 0.0316,
+    "net_R": -0.0028
+   },
+   {
+    "q": 1,
+    "n": 107,
+    "x_med": 0.0623,
+    "gross_R": 0.22,
+    "net_R": 0.1682
+   },
+   {
+    "q": 2,
+    "n": 107,
+    "x_med": 0.0861,
+    "gross_R": 0.0699,
+    "net_R": -0.0005
+   },
+   {
+    "q": 3,
+    "n": 107,
+    "x_med": 0.1268,
+    "gross_R": 0.1814,
+    "net_R": 0.0785
+   },
+   {
+    "q": 4,
+    "n": 108,
+    "x_med": 0.1785,
+    "gross_R": 0.2453,
+    "net_R": 0.0909
+   }
+  ],
+  "window": [
+   "2026-05-18 01:33:00+00:00",
+   "2026-12-11 03:12:00+00:00"
+  ],
+  "sl_at_floor": 0
+ },
+ "cross_system": "not_consistent_or_inconclusive"
+}

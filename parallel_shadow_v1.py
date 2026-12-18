@@ -2,23 +2,25 @@
 with different sizing / risk rules on the same signals. SIMULATION ONLY: this module never calls order_send and never
 changes gemini.py, its model or any live setting.
 
-Registration (rules, costs, accounts, observation period, acceptance tests) is REGISTRATION below, frozen by the commit
-that introduces it; see PARALLEL_SHADOW_REGISTRATION_V1.md. Changing it after the forward start needs a new version.
+Rules, accounts, costs, observation period and acceptance tests: REGISTRATION below and
+PARALLEL_SHADOW_REGISTRATION_V1.md. A forward run needs two files, and refuses to compute anything without them:
+  PARALLEL_SHADOW_V1_FREEZE.json    sha256 of this module, the registration and every local module / model it loads
+                                    (written by `freeze`; any later change makes `run` refuse: a change needs v2)
+  PARALLEL_SHADOW_V1_APPROVAL.json  written by the USER: forward start (a Monday 00:00 server time, after the freeze)
+                                    and the ruling on the S4 holdout protocol (GOLD_FUTURE_LOCKED_HOLDOUT_PROTOCOL_V4)
 
-    python -B parallel_shadow_v1.py snapshot --out <dir> [--end "YYYY-MM-DD HH:MM"]   # read-only MT5 fetch
-    python -B parallel_shadow_v1.py run --snapshot <dir> --out <dir> [--start ..] [--end ..]
-    python -B parallel_shadow_v1.py evaluate --out <run dir>  # registered final test; refuses any other window
-    python -B parallel_shadow_v1.py validate --out <dir>      # pipeline checks on already-inspected history
-    python -B parallel_shadow_v1.py selftest
+    python -B parallel_shadow_v1.py snapshot --out <dir>                 # read-only MT5 fetch of closed bars
+    python -B parallel_shadow_v1.py run --snapshot <dir> --out <dir>     # interim, descriptive only
+    python -B parallel_shadow_v1.py evaluate --src <run dir> --out <dir> # registered final test, full period only
+    python -B parallel_shadow_v1.py freeze | validate --out <dir> | selftest
 
-Times are MT5 server time (the CSV / chart clock). A trade still open at the snapshot end is reported as open and is
-not counted in any metric.
+Times are MT5 server time (the CSV / chart clock). A trade not closed by the window end is reported as open and is not
+counted in any metric.
 """
 import argparse
 import hashlib
 import json
 import math
-import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,17 +29,20 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
+FREEZE_FILE = ROOT / "PARALLEL_SHADOW_V1_FREEZE.json"
+APPROVAL_FILE = ROOT / "PARALLEL_SHADOW_V1_APPROVAL.json"
 
 REGISTRATION = {
     "version": "parallel_shadow_v1",
-    "forward_start_server": "2026-12-21 00:00",
-    "evaluation_end_server": "2027-06-30 23:59",
+    "forward_start": "from PARALLEL_SHADOW_V1_APPROVAL.json: a Monday 00:00 server time, later than the freeze",
+    "observation_weeks": 26,
     "initial_balance": 10000.0,
-    "broker": {"min_lot": 0.01, "lot_step": 0.001, "contract_oz": 100,
-               "note": "GOLD# symbol_info at registration (2026-12-18): volume_min 0.01, volume_step 0.001"},
+    "broker": {"min_lot": 0.01, "lot_step": 0.001, "max_lot": 50.0, "contract_oz": 100,
+               "note": "GOLD# symbol_info on 2026-12-18: volume_min 0.01, volume_step 0.001, volume_max 50"},
     "barrier": {
-        "model": "gold_barrier_final_xgb.json", "params": "barrier_final_train.FINAL_PARAMS",
+        "model": "gold_barrier_final_xgb.json", "params": "barrier_final_train.FINAL_PARAMS (hash-frozen)",
         "cost": "entry-bar SPREAD x 1.204 + 5 points per round trip (T-028 K1)",
+        "risk_per_trade": 0.028,
         "accounts": {
             "original": {"sizing": "PCT", "guards": ["DD", "LS", "LP", "RG", "DL"]},
             "no_rg": {"sizing": "PCT", "guards": ["DD", "LS", "LP", "DL"]},
@@ -45,93 +50,151 @@ REGISTRATION = {
             "equal_risk": {"sizing": "USD", "guards": []},
             "pct_no_guards": {"sizing": "PCT", "guards": []},
         },
-        "fixed_lot_rule": "INIT x 0.028 / median stop cost (max(ATR x 2.0, 0.6) x 100 + SPREAD x 1.204) over all closed M1 bars in the barrier entry hours/weekdays of the CALIBRATION window; frozen for the whole observation period",
     },
     "gemini": {
-        "model": "gemini.MODEL_FILE (gold_long_recent_candidate_xgb.json, unchanged)",
+        "model": "gemini.MODEL_FILE (gold_long_recent_candidate_xgb.json, hash-frozen)",
         "entry_rules": "shadow_replay_v1.entry_signal + execute gates: one position, 15-min loss cooldown, spread limit",
         "cost": "entry at ask (bar open + bar SPREAD) + 0.085 per round trip (T-010 convention)",
         "risk_per_trade": 0.005,
-        "risk_note": "the value in gemini.py on disk at registration (user change 0.02 -> 0.005, uncommitted)",
+        "risk_note": "the value in gemini.py on disk at registration (user change 0.02 -> 0.005)",
+        "daily_loss_rule": "as gemini.py runs on its host (UTC+8): window [host midnight, true UTC now] read as server "
+                           "clock, threshold -5% of the current balance (see live_daily_window)",
         "accounts": {
             "original": {"sizing": "PCT", "rg": True, "daily_loss": True},
             "no_rg": {"sizing": "PCT", "rg": False, "daily_loss": True},
-            "fixed_lot": {"sizing": "LOT", "rg": False, "daily_loss": False, "lot": None},
+            "fixed_lot": {"sizing": "LOT", "rg": False, "daily_loss": False},
             "equal_risk": {"sizing": "USD", "rg": False, "daily_loss": False},
         },
-        "fixed_lot_rule": "INIT x 0.005 / median stop cost (max(ATR x 1.6, 0.6) x 100 + SPREAD) over all closed M1 bars in gemini's entry hours/weekdays of the CALIBRATION window; frozen for the whole observation period",
     },
-    "calibration_window": "the 45 calendar days before forward_start_server, computed by the run itself (ATR = 14-bar mean M1 true range, the same in both systems); no one inspects it beforehand",
+    "fixed_lot_rule": "INIT x risk / median stop cost over all closed M1 bars in the system's entry hours/weekdays, "
+                      "45 calendar days before the forward start; computed by the first run, then locked "
+                      "(parallel_shadow_runs/fixed_lots_v1.json) and checked by every later run",
     "acceptance": {
-        "statistic": "annualised daily Sharpe difference (daily P&L / previous equity), ISO-week block bootstrap 2000, seed 20261221",
+        "statistic": "annualised daily Sharpe difference (daily realised P&L / previous realised balance, every weekday "
+                     "of the window), ISO-week paired block bootstrap 2000, seed 20261221",
         "tests": ["barrier no_rg - original", "barrier fixed_lot - equal_risk", "gemini no_rg - original",
                   "gemini fixed_lot - equal_risk"],
-        "multiplicity": "Holm over the four tests, alpha 0.05 two-sided",
+        "multiplicity": "Holm over all four tests, alpha 0.05 two-sided; an untestable test keeps p = 1 in the family",
         "min_closed_trades": 60,
-        "preferred_if": "Holm-significant Sharpe gain AND max drawdown % no worse than 1.25 x the comparison account AND net P&L > 0",
-        "otherwise": "no change recommended; evidence insufficient or no gain",
-        "interim": "monthly descriptive reports only; no test before evaluation_end_server",
+        "preferred_if": "Holm p < 0.05, Sharpe gain > 0, realised-balance max drawdown no worse than 1.25 x the "
+                        "comparison account, net P&L > 0",
+        "interim": "descriptive reports only; the test runs once, on the full observation period",
     },
 }
 
 TF_NAMES = ["M1", "M2", "M3", "M4", "M5", "M6", "M10", "M12", "M15", "M20", "M30", "H1", "H2", "H3", "H4", "H6",
             "H8", "H12", "Daily", "Weekly", "Monthly"]
-WARMUP_BARS = 600  # per timeframe before the scoring start (Monthly 20-bar trend needs ~21)
+WARMUP_BARS = 600
+HOST_UTC_OFFSET = pd.Timedelta(hours=8)  # gemini host (this PC): Asia/Taipei, no DST
+SERVER_TZ = "Europe/Athens"              # XM server clock: UTC+2 winter, UTC+3 summer (EU rules)
+GEMINI_TRADE_COLS = ["bar_time", "buy_prob", "entry_price", "sl_distance", "tp_distance", "spread_points", "lot",
+                     "raw_lot", "rg_mult", "stop_cost", "bal_before", "exit_time", "exit_reason", "exit_price", "r",
+                     "pnl", "bal_after", "status"]
+BARRIER_TRADE_COLS = ["entry_i", "scale", "stop_cost", "m_dd", "m_ls", "m_rg", "bal_before", "episode_start", "exit_i",
+                      "reason", "unit", "pnl", "bal_after", "entry_time", "exit_time", "status"]
 
 
 def sha256_file(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def tf_const(mt5, name):
-    return {"Daily": mt5.TIMEFRAME_D1, "Weekly": mt5.TIMEFRAME_W1, "Monthly": mt5.TIMEFRAME_MN1}.get(
-        name, getattr(mt5, f"TIMEFRAME_{name}", None))
-
-
 def bar_len(name):
-    if name in ("Daily", "Weekly", "Monthly"):
-        return {"Daily": pd.Timedelta(days=1), "Weekly": pd.Timedelta(days=7), "Monthly": pd.DateOffset(months=1)}[name]
-    return pd.Timedelta(minutes=int(name[1:]) * (60 if name[0] == "H" else 1))
+    return {"Daily": pd.Timedelta(days=1), "Weekly": pd.Timedelta(days=7), "Monthly": pd.DateOffset(months=1)}.get(
+        name) or pd.Timedelta(minutes=int(name[1:]) * (60 if name[0] == "H" else 1))
+
+
+def server_offset(t):
+    return pd.Timestamp(t).tz_localize(SERVER_TZ, ambiguous=True, nonexistent="shift_forward").utcoffset()
+
+
+# ---------------------------------------------------------------- freeze and approval gates
+
+def pipeline_modules():
+    """Import everything a run uses, then list the local source files and models that are loaded."""
+    import barrier_final_train, barrier_meta_overlay, drl_trading_v2, gemini, shadow_replay_v1, sizing_risk_ablation_v1  # noqa: F401
+    files = {Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, "__file__", None)}
+    names = sorted(str(f.relative_to(ROOT)) for f in files if f.parent == ROOT and f.suffix == ".py")
+    return names + ["PARALLEL_SHADOW_REGISTRATION_V1.md", "gold_barrier_final_xgb.json", gemini.MODEL_FILE]
+
+
+def freeze():
+    names = pipeline_modules()
+    data = {"version": REGISTRATION["version"], "frozen_utc": datetime.now(timezone.utc).isoformat(),
+            "files": {n: sha256_file(ROOT / n) for n in names}}
+    FREEZE_FILE.write_text(json.dumps(data, indent=1), encoding="utf-8")
+    return data
+
+
+def check_gates():
+    """Refuse to compute unless the frozen files are unchanged and the user's approval names a valid start."""
+    if not FREEZE_FILE.exists():
+        raise SystemExit("no PARALLEL_SHADOW_V1_FREEZE.json: the registration is not frozen yet")
+    fz = json.loads(FREEZE_FILE.read_text(encoding="utf-8"))
+    now = {n: sha256_file(ROOT / n) for n in pipeline_modules()}
+    bad = sorted(n for n in set(now) | set(fz["files"]) if now.get(n) != fz["files"].get(n))
+    if bad:
+        raise SystemExit(f"frozen files changed or added: {bad}; a change needs a new version (v2)")
+    if not APPROVAL_FILE.exists():
+        raise SystemExit("no PARALLEL_SHADOW_V1_APPROVAL.json: the user has not approved the forward start "
+                         "(including the S4 holdout protocol ruling)")
+    ap = json.loads(APPROVAL_FILE.read_text(encoding="utf-8"))
+    start = pd.Timestamp(ap["forward_start_server"])
+    frozen_server = pd.Timestamp(fz["frozen_utc"]).tz_convert(None) + pd.Timedelta(hours=3)
+    if start.dayofweek != 0 or start != start.normalize() or start <= frozen_server:
+        raise SystemExit(f"forward start {start} must be a Monday 00:00 server time after the freeze ({frozen_server})")
+    if not str(ap.get("s4_protocol_ruling", "")).strip() or not str(ap.get("approved_by", "")).strip():
+        raise SystemExit("approval needs approved_by and s4_protocol_ruling")
+    return start, start + pd.Timedelta(weeks=REGISTRATION["observation_weeks"]), fz, ap
 
 
 # ---------------------------------------------------------------- snapshot (single data source)
 
 def snapshot(out, start, end=None):
-    """Read-only MT5 fetch of every timeframe from `start` (minus warm-up) to `end` (server time); only CLOSED bars.
-    Written in the CSV export layout the barrier pipeline reads, plus a manifest with sha256."""
+    """Read-only MT5 fetch of every timeframe, written in the CSV export layout the barrier pipeline reads.
+    Upper bound = open time of the newest M1 bar, which is still forming and is excluded. A higher-timeframe bar that
+    is still forming is KEPT with empty prices: the barrier pipeline shifts each trend by one bar and merges on bar
+    open time, so that row only carries the previous bar's completed trend (gemini drops it by close time)."""
     import MetaTrader5 as mt5
     if not mt5.initialize():
         raise SystemExit(f"MT5 initialize failed: {mt5.last_error()}")
     try:
         last = mt5.copy_rates_from_pos("GOLD#", mt5.TIMEFRAME_M1, 0, 1)
-        server_now = pd.to_datetime(int(last[0]["time"]), unit="s") + pd.Timedelta(minutes=1)
-        end = min(pd.Timestamp(end), server_now) if end else server_now
-        out = Path(out); out.mkdir(parents=True, exist_ok=True)
+        if last is None or len(last) == 0:
+            raise SystemExit(f"M1 query failed: {mt5.last_error()}")
+        upper = pd.to_datetime(int(last[0]["time"]), unit="s")
+        end = min(pd.Timestamp(end), upper) if end else upper
+        out = Path(out); out.mkdir(parents=True, exist_ok=False)
         info = mt5.symbol_info("GOLD#")
         man = {"retrieved_utc": datetime.now(timezone.utc).isoformat(), "terminal": mt5.terminal_info().path,
                "server": mt5.account_info().server if mt5.account_info() else None, "end_server": str(end),
                "start_server": str(start), "symbol": {"volume_min": info.volume_min, "volume_step": info.volume_step,
-                                                      "contract": info.trade_contract_size, "point": info.point},
-               "files": {}}
+                                                      "volume_max": info.volume_max, "contract": info.trade_contract_size,
+                                                      "point": info.point}, "files": {}}
         for name in TF_NAMES:
-            step = bar_len(name)
-            approx = pd.Timedelta(days=31) if name == "Monthly" else step
+            tf = {"Daily": mt5.TIMEFRAME_D1, "Weekly": mt5.TIMEFRAME_W1, "Monthly": mt5.TIMEFRAME_MN1}.get(
+                name, getattr(mt5, f"TIMEFRAME_{name}", None))
+            approx = pd.Timedelta(days=31) if name == "Monthly" else bar_len(name)
             count = int((end - pd.Timestamp(start)) / approx) + WARMUP_BARS
-            # MT5 bar times are the server clock stored as epoch; a naive datetime would be read in the PC's local zone
-            rates = mt5.copy_rates_from("GOLD#", tf_const(mt5, name), end.tz_localize("UTC").to_pydatetime(), count)
+            # MT5 bar times are the server clock stored as epoch; a naive datetime would be read in the PC's zone
+            rates = mt5.copy_rates_from("GOLD#", tf, end.tz_localize("UTC").to_pydatetime(), count)  # bars opened <= end
             if rates is None or len(rates) == 0:
                 raise SystemExit(f"{name}: copy_rates_from failed {mt5.last_error()}")
             df = pd.DataFrame(rates)
             t = pd.to_datetime(df["time"], unit="s")
-            closed = (t + step) <= end  # drop the still-forming bar
-            df, t = df[closed.to_numpy()], t[closed]
+            keep = (t < end).to_numpy()
+            df, t = df[keep].reset_index(drop=True), t[keep].reset_index(drop=True)
+            forming = ((t + bar_len(name)) > end).to_numpy()
+            if name == "M1" and forming.any():
+                raise SystemExit("internal: forming M1 bar kept")
             f = pd.DataFrame({"<DATE>": t.dt.strftime("%Y.%m.%d"), "<TIME>": t.dt.strftime("%H:%M:%S"),
                               "<OPEN>": df["open"], "<HIGH>": df["high"], "<LOW>": df["low"], "<CLOSE>": df["close"],
-                              "<TICKVOL>": df["tick_volume"], "<VOL>": df["real_volume"], "<SPREAD>": df["spread"]})
+                              "<TICKVOL>": df["tick_volume"].astype(float), "<VOL>": df["real_volume"].astype(float),
+                              "<SPREAD>": df["spread"].astype(float)})
+            f.loc[forming, ["<OPEN>", "<HIGH>", "<LOW>", "<CLOSE>", "<TICKVOL>", "<VOL>", "<SPREAD>"]] = np.nan
             path = out / f"GOLD#_{name}_snapshot.csv"
             f.to_csv(path, sep="\t", index=False)
-            man["files"][path.name] = {"rows": int(len(f)), "first": str(t.iloc[0]), "last": str(t.iloc[-1]),
-                                       "sha256": sha256_file(path)}
+            man["files"][path.name] = {"rows": int(len(f)), "forming_rows_blanked": int(forming.sum()),
+                                       "first": str(t.iloc[0]), "last": str(t.iloc[-1]), "sha256": sha256_file(path)}
         (out / "snapshot_manifest.json").write_text(json.dumps(man, indent=1), encoding="utf-8")
         return man
     finally:
@@ -148,8 +211,7 @@ def read_tf(snap, name):
 # ---------------------------------------------------------------- barrier
 
 def barrier_frame(data_dir):
-    """The barrier feature pipeline (drl_trading_v2.load_and_prepare_data) pointed at `data_dir`, model probabilities.
-    Unlike prepare_barrier_data, the last HORIZON bars are kept (no label is needed)."""
+    """drl_trading_v2.load_and_prepare_data pointed at `data_dir`, then the final model's probabilities."""
     import drl_trading_v2
     from barrier_meta_overlay import load_final_model
     old = drl_trading_v2.DATA_DIR
@@ -159,11 +221,10 @@ def barrier_frame(data_dir):
     finally:
         drl_trading_v2.DATA_DIR = old
     df = df.dropna(subset=features + ["ATR"]).reset_index(drop=True)
-    probs = load_final_model().predict_proba(df[features]).astype("float32")
-    return df, features, probs
+    return df, features, load_final_model().predict_proba(df[features]).astype("float32")
 
 
-def barrier_accounts(df, probs, start, end, reg=REGISTRATION, lot=None):
+def barrier_accounts(df, probs, start, end, lot, reg=REGISTRATION):
     from barrier_final_train import FINAL_PARAMS
     from sizing_risk_ablation_v1 import arrays, sim
     P = dict(FINAL_PARAMS, extra_cost_points=5.0)
@@ -171,26 +232,24 @@ def barrier_accounts(df, probs, start, end, reg=REGISTRATION, lot=None):
     d, pr = df[m].reset_index(drop=True), probs[m]
     a = arrays(d, pr, P)
     init, br = reg["initial_balance"], reg["broker"]
-    out = {"bars": int(len(d)), "accounts": {}}
     cand = pd.DataFrame({"time": d["TIME_DT"], "p_buy": a["p1"], "p_sell": a["p2"], "spread_pts": d["SPREAD"],
                          "atr": a["atr"], "rsi": a["rsi"], "hour": a["hour"], "weekday": a["wd"],
                          "sl_distance": np.maximum(a["atr"] * P["sl_atr"], P["min_sl_price"]),
                          "tp_distance": np.maximum(a["atr"] * P["tp_atr"], P["min_tp_price"]),
                          "signal_bar": a["base"], "episode_start": a["base"] & ~a["base_prev"],
                          "prob_pass": (a["p1"] >= P["threshold"]) & (a["p1"] >= a["p2"])})
-    out["candidates"] = cand[cand["prob_pass"]].reset_index(drop=True)
+    out = {"bars": int(len(d)), "candidates": cand[cand["prob_pass"]].reset_index(drop=True), "accounts": {}}
+    times = d["TIME_DT"].to_numpy()
     for name, acc in reg["barrier"]["accounts"].items():
         res = sim(a, P, acc["sizing"], set(acc["guards"]), unit_lot=lot, init=init, stop_out=0.0,
                   lot_round=True, lot_step=br["lot_step"], min_lot=br["min_lot"])
-        tr = pd.DataFrame(res["trades"])
-        if len(tr):
-            tr["entry_time"], tr["exit_time"] = d["TIME_DT"].to_numpy()[tr["entry_i"]], d["TIME_DT"].to_numpy()[tr["exit_i"]]
-            tr["status"] = np.where(tr["reason"] == "data_end", "open", "closed")
+        tr = pd.DataFrame(res["trades"], columns=BARRIER_TRADE_COLS[:13])
+        tr["entry_time"] = times[tr["entry_i"].astype(int)] if len(tr) else pd.Series(dtype="datetime64[ns]")
+        tr["exit_time"] = times[tr["exit_i"].astype(int)] if len(tr) else pd.Series(dtype="datetime64[ns]")
+        tr["status"] = np.where(tr["reason"] == "data_end", "open", "closed") if len(tr) else pd.Series(dtype=str)
         ep = pd.DataFrame(res["episodes"], columns=["i", "status"])
-        ep["time"] = d["TIME_DT"].to_numpy()[ep["i"]] if len(ep) else []
+        ep["time"] = times[ep["i"].astype(int)] if len(ep) else pd.Series(dtype="datetime64[ns]")
         out["accounts"][name] = {"trades": tr, "episodes": ep}
-    out["times"] = pd.DatetimeIndex(d["TIME_DT"])
-    out["close"] = a["close"]
     return out
 
 
@@ -201,43 +260,131 @@ def gemini_frames(snap):
     import shadow_replay_v1 as sr
     frames = {}
     for name in sr.TIMEFRAMES:
-        f = read_tf(snap, name)
-        f = f.rename(columns={"TICKVOL": "TICK_VOLUME", "VOL": "REAL_VOLUME"})
+        f = read_tf(snap, name).rename(columns={"TICKVOL": "TICK_VOLUME", "VOL": "REAL_VOLUME"})
         f["TIME_DT"] = f["TIME_DT"].dt.tz_localize("UTC")
         frames[name] = f[["TIME_DT", "OPEN", "HIGH", "LOW", "CLOSE", "TICK_VOLUME", "SPREAD", "REAL_VOLUME"]]
     return frames
 
 
-def gemini_scores(snap, start, end, cache=None):
-    """Score every bar gemini would score, once; cached by bar_time so later runs only score new bars."""
+def gemini_scores(snap, start, end):
+    """Score every bar gemini would score in [start, end), once, with the frozen live model."""
     import xgboost as xgb
     import gemini
     import shadow_replay_v1 as sr
     frames = gemini_frames(snap)
-    s0, e0 = pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC")
-    old = pd.read_csv(cache, parse_dates=["bar_time"]) if cache and Path(cache).exists() else None
-    if old is not None:
-        old["bar_time"] = pd.to_datetime(old["bar_time"], utc=True)
-        s_new = max(s0, old["bar_time"].max() + pd.Timedelta(minutes=1))
-    else:
-        s_new = s0
     model = xgb.XGBClassifier()
     model.load_model(str(ROOT / gemini.MODEL_FILE))
-    new = sr.score_bars(frames, model, s_new, e0) if s_new < e0 else pd.DataFrame(columns=["i", "bar_time", "replay_buy_prob", "rsi", "atr"])
-    m1 = frames["M1"]
-    new = new.drop(columns="i")
-    scored = pd.concat([old, new], ignore_index=True) if old is not None else new
-    scored = scored[(scored["bar_time"] >= s0) & (scored["bar_time"] < e0)].drop_duplicates("bar_time").sort_values("bar_time")
-    if cache:
-        scored.to_csv(cache, index=False)
-    idx = pd.Index(m1["TIME_DT"]).get_indexer(scored["bar_time"])
-    scored = scored.assign(i=idx).reset_index(drop=True)
-    return m1, scored[scored["i"] >= 0].reset_index(drop=True)
+    saved = gemini.get_mt5_data
+    try:
+        scored = sr.score_bars(frames, model, pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC"))
+    finally:
+        gemini.get_mt5_data = saved
+    return frames["M1"], scored
 
+
+def normalize_lot(raw, br):
+    """gemini.normalize_lot with the broker values frozen in the registration (same floor and rounding)."""
+    import gemini
+    if raw < br["min_lot"]:
+        return br["min_lot"] if raw * gemini.MIN_LOT_MAX_RISK_MULT >= br["min_lot"] else None
+    step = br["lot_step"]
+    lot = math.floor(min(raw, br["max_lot"]) / step) * step
+    return round(lot, max(0, int(round(-math.log10(step)))) if step < 1 else 0)
+
+
+def live_daily_window(dt):
+    """Realised-P&L window of gemini.get_daily_realized_pnl as it runs on its UTC+8 host, in server-clock terms.
+    It passes naive local datetimes to MT5, which reads them as UTC, while deal times are server-clock epochs
+    (the same effect made T-037's first snapshot lose 8 hours). So the window starts at host midnight - 8 h on the
+    server clock and ends at the true UTC time read as server clock, which is 2-3 h behind the server clock."""
+    utc = dt - server_offset(dt)
+    return (utc + HOST_UTC_OFFSET).normalize() - HOST_UTC_OFFSET, utc
+
+
+def gemini_account(m1, scored, signal, acc, reg=REGISTRATION, exits=None, entry_cost=0.085, lot_fixed=None, end=None):
+    """shadow_replay_v1.execute per account, plus balance, sizing, rolling-PF guard (30 / 18 / 1.15 / x0.5 on $ P&L of
+    closed trades), the live daily-loss guard and the broker lot rules. A trade changes the balance only when it
+    closes. Every skipped signal bar gets a reason. Bars at or after `end` are never used."""
+    import gemini
+    import shadow_replay_v1 as sr
+    if end is not None:
+        m1 = m1[m1["TIME_DT"] < pd.Timestamp(end, tz="UTC")]
+    br, init, risk = reg["broker"], reg["initial_balance"], reg["gemini"]["risk_per_trade"]
+    exits = {} if exits is None else exits
+    bal, trades, rejects, closed, pnls = init, [], [], [], []
+    pending, last_loss_exit = None, None
+    for row in scored[signal].itertuples(index=False):
+        dt = row.bar_time + pd.Timedelta(minutes=1)
+        if pending is not None and pending["status"] == "closed" and (
+                dt > pending["exit_time"] or (dt == pending["exit_time"] and pending["exit_reason"] == "timeout")):
+            bal += pending["pnl"]
+            pending["bal_after"] = bal
+            closed.append((pending["exit_time"], pending["pnl"]))
+            pnls.append(pending["pnl"])
+            last_loss_exit = pending["exit_time"] if pending["r"] < 0 else None
+            pending = None
+        why, sp, raw, lot, mult, stop_cost = None, np.nan, np.nan, np.nan, 1.0, np.nan
+        sl = max(row.atr * gemini.SL_ATR_MULT, gemini.MIN_SL_PRICE)
+        tp = max(row.atr * gemini.TP_ATR_MULT, gemini.MIN_TP_PRICE)
+        if pending is not None:
+            why = "occupied"
+        elif last_loss_exit is not None and dt - last_loss_exit < pd.Timedelta(minutes=gemini.LOSS_COOLDOWN_MINUTES):
+            why = "loss_cooldown"
+        elif row.i + 1 >= len(m1):
+            why = "no_next_bar"
+        if why is None:
+            sp = float(m1["SPREAD"].iloc[row.i + 1])
+            if sp + entry_cost / gemini.PRICE_PER_POINT > gemini.get_spread_limit_points(tp):
+                why = "spread_limit"
+        if why is None and acc["daily_loss"]:
+            w0, w1 = live_daily_window(dt.tz_localize(None))
+            realised = sum(p for t, p in closed if w0 <= t.tz_localize(None) < w1)
+            if realised <= -bal * gemini.MAX_DAILY_LOSS_PCT:
+                why = "daily_loss_lock"
+        if why is None:
+            stop_cost = sl * 100.0 + sp * gemini.PRICE_PER_POINT * 100.0
+            if acc["rg"] and len(pnls) >= gemini.ROLLING_GUARD_MIN_TRADES:
+                r = np.asarray(pnls[-gemini.ROLLING_GUARD_WINDOW:])
+                gl = -r[r < 0].sum()
+                if (r[r > 0].sum() / gl if gl > 0 else np.inf) < gemini.ROLLING_GUARD_MIN_PROFIT_FACTOR:
+                    mult = gemini.ROLLING_GUARD_RISK_MULT
+            raw = {"PCT": bal * risk * mult / stop_cost, "USD": init * risk * mult / stop_cost,
+                   "LOT": (lot_fixed or 0.0) * mult}[acc["sizing"]]
+            lot = normalize_lot(raw, br)
+            if lot is None:
+                why = "lot_below_minimum"
+        if why is not None:
+            rejects.append({"bar_time": row.bar_time, "reason": why, "buy_prob": row.replay_buy_prob})
+            continue
+        entry = m1["OPEN"].iloc[row.i + 1] + sp * gemini.PRICE_PER_POINT + entry_cost
+        if row.i not in exits:
+            exits[row.i] = sr.simulate_exit(m1.iloc[row.i + 1:row.i + 401], entry, sl, tp)
+        x = exits[row.i]
+        is_open = x["exit_reason"] == "data_end" or not np.isfinite(x["exit_price"])
+        pending = {"bar_time": row.bar_time, "buy_prob": row.replay_buy_prob, "entry_price": entry, "sl_distance": sl,
+                   "tp_distance": tp, "spread_points": sp, "lot": lot, "raw_lot": raw, "rg_mult": mult,
+                   "stop_cost": stop_cost, "bal_before": bal, **x,
+                   "pnl": np.nan if is_open else (x["exit_price"] - entry) * 100.0 * lot, "bal_after": np.nan,
+                   "status": "open" if is_open else "closed"}
+        trades.append(pending)
+    return pd.DataFrame(trades, columns=GEMINI_TRADE_COLS), pd.DataFrame(rejects, columns=["bar_time", "reason", "buy_prob"])
+
+
+def gemini_accounts(m1, scored, lot_fixed, end, reg=REGISTRATION):
+    import shadow_replay_v1 as sr
+    signal = sr.entry_signal(scored) if len(scored) else np.zeros(0, bool)
+    exits, out = {}, {}
+    for name, acc in reg["gemini"]["accounts"].items():
+        tr, rj = gemini_account(m1, scored, signal, acc, reg, exits, lot_fixed=lot_fixed, end=end)
+        out[name] = {"trades": tr, "rejects": rj}
+    return out, scored.assign(entry_signal=signal)
+
+
+# ---------------------------------------------------------------- fixed lots, metrics
 
 def fixed_lots(df, forward_start, reg=REGISTRATION):
-    """Registered fixed-lot rule for both systems, from the barrier feature frame `df` (M1 ATR and SPREAD):
-    INIT x risk / median stop cost over the 45 days before the forward start, in each system's entry hours."""
+    """Registered fixed-lot rule for both systems from the barrier feature frame (M1 ATR = 14-bar mean true range in
+    both systems, and SPREAD), over the 45 days before the forward start, in each system's entry hours."""
     import gemini
     from barrier_final_train import FINAL_PARAMS as B
     t0 = pd.Timestamp(forward_start)
@@ -250,219 +397,152 @@ def fixed_lots(df, forward_start, reg=REGISTRATION):
     b_cost = float((np.maximum(atr[b] * B["sl_atr"], B["min_sl_price"]) * 100 + sp[b] * 1.204).median())
     g_cost = float((np.maximum(atr[g] * gemini.SL_ATR_MULT, gemini.MIN_SL_PRICE) * 100 + sp[g]).median())
     init = reg["initial_balance"]
-    return {"barrier": init * 0.028 / b_cost, "barrier_median_stop_cost": b_cost,
+    return {"barrier": init * reg["barrier"]["risk_per_trade"] / b_cost, "barrier_median_stop_cost": b_cost,
             "gemini": init * reg["gemini"]["risk_per_trade"] / g_cost, "gemini_median_stop_cost": g_cost,
             "window": [str(t0 - pd.Timedelta(days=45)), str(t0)], "bars": int(len(w))}
 
 
-def normalize_lot(raw, br, min_lot_risk_mult=1.5):
-    """gemini.normalize_lot without MT5: below the minimum, round up only if raw x 1.5 reaches it."""
-    if raw < br["min_lot"]:
-        return br["min_lot"] if raw * min_lot_risk_mult >= br["min_lot"] else None
-    return round(math.floor(raw / br["lot_step"] + 1e-9) * br["lot_step"], 6)
+def window_days(start, end):
+    """Every weekday in [start, end): fixed by the window, never by the trades."""
+    return pd.bdate_range(pd.Timestamp(start).normalize(), (pd.Timestamp(end) - pd.Timedelta(microseconds=1)).normalize())
 
-
-def gemini_account(m1, scored, signal, acc, reg=REGISTRATION, exits=None, entry_cost=0.085, lot_fixed=None):
-    """shadow_replay_v1.execute per account: one position, 15-min loss cooldown, spread limit, plus the account's
-    sizing, rolling-PF guard (30 / 18 / 1.15 / x0.5 on $ P&L), daily loss lock (5% of the day's start balance) and the
-    broker lot floor. Every skipped signal bar gets a reason."""
-    import gemini
-    import shadow_replay_v1 as sr
-    br, init, risk = reg["broker"], reg["initial_balance"], reg["gemini"]["risk_per_trade"]
-    exits = {} if exits is None else exits
-    bal, trades, rejects, pnls = init, [], [], []
-    busy_until, busy_incl, last_loss_exit = None, False, None
-    day, day_start = None, init
-    data_end = m1["TIME_DT"].iloc[-1]
-    for row in scored[signal].itertuples(index=False):
-        dt = row.bar_time + pd.Timedelta(minutes=1)
-        # realise closed trades up to the decision time (balance and lock follow exits)
-        if dt.normalize() != day:
-            day, day_start = dt.normalize(), bal
-        why = None
-        if busy_until is not None and (dt <= busy_until if busy_incl else dt < busy_until):
-            why = "occupied"
-        elif last_loss_exit is not None and dt - last_loss_exit < pd.Timedelta(minutes=gemini.LOSS_COOLDOWN_MINUTES):
-            why = "loss_cooldown"
-        elif acc["daily_loss"] and bal - day_start <= -day_start * gemini.MAX_DAILY_LOSS_PCT:
-            why = "daily_loss_lock"
-        sl = max(row.atr * gemini.SL_ATR_MULT, gemini.MIN_SL_PRICE)
-        tp = max(row.atr * gemini.TP_ATR_MULT, gemini.MIN_TP_PRICE)
-        bar = m1.iloc[row.i + 1] if row.i + 1 < len(m1) else None
-        if why is None and bar is None:
-            why = "no_next_bar"
-        if why is None:
-            sp = float(bar["SPREAD"])
-            if sp + entry_cost / gemini.PRICE_PER_POINT > gemini.get_spread_limit_points(tp):
-                why = "spread_limit"
-        if why is None:
-            stop_cost = sl * 100.0 + sp * gemini.PRICE_PER_POINT * 100.0
-            mult = 1.0
-            if acc["rg"] and len(pnls) >= 18:
-                r = np.asarray(pnls[-30:])
-                gl = -r[r < 0].sum()
-                if (r[r > 0].sum() / gl if gl > 0 else np.inf) < 1.15:
-                    mult = 0.5
-            raw = {"PCT": bal * risk * mult / stop_cost, "USD": init * risk * mult / stop_cost, "LOT": (lot_fixed or 0.0) * mult}[acc["sizing"]]
-            lot = normalize_lot(raw, br)
-            if lot is None:
-                why = "lot_below_minimum"
-        if why is not None:
-            rejects.append({"bar_time": row.bar_time, "reason": why, "buy_prob": row.replay_buy_prob})
-            continue
-        entry = bar["OPEN"] + sp * gemini.PRICE_PER_POINT + entry_cost
-        if row.i not in exits:
-            exits[row.i] = sr.simulate_exit(m1.iloc[row.i + 1:row.i + 401], entry, sl, tp)
-        x = exits[row.i]
-        open_ = x["exit_reason"] == "data_end" or not np.isfinite(x["exit_price"])
-        pnl = 0.0 if open_ else (x["exit_price"] - entry) * 100.0 * lot
-        trades.append({"bar_time": row.bar_time, "buy_prob": row.replay_buy_prob, "entry_price": entry, "sl_distance": sl,
-                       "tp_distance": tp, "spread_points": sp, "lot": lot, "raw_lot": raw, "rg_mult": mult,
-                       "stop_cost": stop_cost, "bal_before": bal, **x, "pnl": pnl,
-                       "status": "open" if open_ else "closed"})
-        if open_:
-            busy_until, busy_incl = data_end + pd.Timedelta(days=3650), True  # nothing after an open position
-            continue
-        bal += pnl
-        pnls.append(pnl)
-        trades[-1]["bal_after"] = bal
-        busy_until, busy_incl = x["exit_time"], x["exit_reason"] != "timeout"
-        last_loss_exit = x["exit_time"] if x["r"] < 0 else None
-    return pd.DataFrame(trades), pd.DataFrame(rejects)
-
-
-def gemini_accounts(m1, scored, reg=REGISTRATION, lot_fixed=None):
-    import shadow_replay_v1 as sr
-    signal = sr.entry_signal(scored) if len(scored) else np.zeros(0, bool)
-    exits, out = {}, {}
-    for name, acc in reg["gemini"]["accounts"].items():
-        tr, rj = gemini_account(m1, scored, signal, acc, reg, exits, lot_fixed=lot_fixed)
-        out[name] = {"trades": tr, "rejects": rj}
-    cand = scored.assign(entry_signal=signal)
-    return out, cand
-
-
-# ---------------------------------------------------------------- metrics and report
 
 def account_metrics(closed, start, end, init):
-    """closed: DataFrame with exit_time, pnl, bal_before (closed trades only). Daily returns on previous equity over
-    every weekday in [start, end)."""
+    """closed: closed trades (exit_time, pnl). Daily return = realised P&L / previous day's realised balance."""
     from sizing_risk_ablation_v1 import longest_dd_days, sharpe, sortino
-    days = pd.bdate_range(pd.Timestamp(start).normalize(), pd.Timestamp(end).normalize() - pd.Timedelta(days=1))
-    if closed.empty:
+    days = window_days(start, end)
+    if len(closed) == 0:
         return {"closed_trades": 0}, pd.Series(0.0, index=days)
-    c = closed.sort_values("exit_time")
-    pnl_d = c.groupby(pd.to_datetime(c["exit_time"]).dt.tz_localize(None).dt.normalize())["pnl"].sum()
-    days = days.union(pnl_d.index)
-    pnl_d = pnl_d.reindex(days, fill_value=0.0)
-    eq_end = init + pnl_d.cumsum()
-    r = pnl_d / eq_end.shift(1).fillna(init)
+    c = closed.assign(exit_time=pd.to_datetime(closed["exit_time"], utc=False)).sort_values("exit_time")
+    ex = c["exit_time"].dt.tz_localize(None) if c["exit_time"].dt.tz is not None else c["exit_time"]
+    pnl_d = c.groupby(ex.dt.normalize().to_numpy())["pnl"].sum()
+    pnl_d = pnl_d.groupby(pnl_d.index.map(lambda d: d if d.dayofweek < 5 else d - pd.Timedelta(days=d.dayofweek - 4))).sum()
+    pnl_d = pnl_d.reindex(days, fill_value=0.0)  # weekend exits are booked on the Friday before
+    r = pnl_d / (init + pnl_d.cumsum()).shift(1).fillna(init)
     eq = np.r_[init, init + c["pnl"].cumsum().to_numpy()]
     peak = np.maximum.accumulate(eq)
-    when = np.r_[np.datetime64(pd.Timestamp(start)), pd.to_datetime(c["exit_time"]).dt.tz_localize(None).to_numpy()]
+    when = np.r_[np.datetime64(pd.Timestamp(start)), ex.to_numpy()]
     g = c["pnl"]
     return {"closed_trades": int(len(c)), "net": round(float(g.sum()), 2),
             "pf": round(float(g[g > 0].sum() / -g[g < 0].sum()), 4) if (g < 0).any() else None,
-            "win_rate": round(float((g > 0).mean()), 4), "max_dd_pct": round(float(((eq - peak) / peak).min()), 4),
+            "win_rate": round(float((g > 0).mean()), 4),
+            "max_realised_dd_pct": round(float(((eq - peak) / peak).min()), 4),
             "longest_dd_days": round(longest_dd_days(eq, when, np.datetime64(pd.Timestamp(end))), 1),
-            "sharpe_daily_ann": round(sharpe(r), 3) if len(r) > 2 else None,
-            "sortino_daily_ann": round(sortino(r), 3) if len(r) > 2 else None}, r
+            "sharpe_daily_ann": round(sharpe(r), 3), "sortino_daily_ann": round(sortino(r), 3)}, r
 
 
-def run(snap, out, start=None, end=None, reg=REGISTRATION, systems=("barrier", "gemini")):
+# ---------------------------------------------------------------- run, evaluate
+
+def run(snap, out, start=None, end=None, reg=REGISTRATION, gated=True, lots_lock=None):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     man = json.loads((Path(snap) / "snapshot_manifest.json").read_text(encoding="utf-8"))
-    start = pd.Timestamp(start or reg["forward_start_server"])
-    end = min(pd.Timestamp(end or man["end_server"]), pd.Timestamp(reg["evaluation_end_server"]))
-    if end <= start:
-        raise SystemExit(f"snapshot ends {man['end_server']}, not after the window start {start}: nothing to simulate yet")
     summary = {"registration": reg["version"], "snapshot": str(snap), "snapshot_end": man["end_server"],
-               "window": [str(start), str(end)], "run_utc": datetime.now(timezone.utc).isoformat(),
-               "note": "simulation only; open trades excluded from metrics", "systems": {},
-               "code_sha256": {f: sha256_file(ROOT / f) for f in ("parallel_shadow_v1.py", "gemini.py", "shadow_replay_v1.py",
-                                                                  "sizing_risk_ablation_v1.py", "drl_trading_v2.py",
-                                                                  "gold_long_recent_candidate_xgb.json", "gold_barrier_final_xgb.json")}}
+               "snapshot_sha256": {k: v["sha256"] for k, v in man["files"].items()},
+               "run_utc": datetime.now(timezone.utc).isoformat(), "systems": {},
+               "note": "simulation only; trades not closed by the window end are open and excluded"}
+    if gated:
+        start, eval_end, fz, ap = check_gates()
+        summary.update(freeze=fz["frozen_utc"], approval=ap)
+        lots_lock = lots_lock or Path(out).parent / "fixed_lots_v1.json"
+    else:
+        start, eval_end = pd.Timestamp(start), pd.Timestamp(end)
+    end = min(pd.Timestamp(end) if end else eval_end, pd.Timestamp(man["end_server"]), eval_end)
+    if end <= start:
+        raise SystemExit(f"snapshot ends {man['end_server']}: nothing to simulate after {start} yet")
+    summary["window"] = [str(start), str(end)]
+    summary["complete_period"] = bool(end == eval_end)
     init = reg["initial_balance"]
     df, features, probs = barrier_frame(snap)
-    lots = fixed_lots(df, reg["forward_start_server"] if start >= pd.Timestamp(reg["forward_start_server"]) else start, reg)
+    lots = fixed_lots(df, start, reg)
+    if lots_lock is not None:
+        lots_lock = Path(lots_lock)
+        if lots_lock.exists():
+            locked = json.loads(lots_lock.read_text(encoding="utf-8"))
+            if any(abs(locked[k] - lots[k]) > 1e-9 for k in ("barrier", "gemini")):
+                raise SystemExit(f"fixed lots differ from the locked first calculation {locked}: data revised; stop")
+        else:
+            lots_lock.write_text(json.dumps(lots, indent=1), encoding="utf-8")
     summary["fixed_lots"] = lots
-    if "barrier" in systems:
-        b = barrier_accounts(df, probs, start, end, reg, lot=lots["barrier"])
-        d = out / "barrier"; d.mkdir(exist_ok=True)
-        b["candidates"].to_csv(d / "candidates.csv", index=False)
-        summary["systems"]["barrier"] = {"bars": b["bars"], "prob_pass_bars": int(len(b["candidates"])), "accounts": {}}
-        for name, x in b["accounts"].items():
-            x["trades"].to_csv(d / f"{name}_trades.csv", index=False)
-            x["episodes"].to_csv(d / f"{name}_episodes.csv", index=False)
-            tr = x["trades"]
-            closed = tr[tr["status"] == "closed"] if len(tr) else tr
-            m, _ = account_metrics(closed, start, end, init)
-            m["open_trades"] = int((tr["status"] == "open").sum()) if len(tr) else 0
-            m["episode_status"] = x["episodes"]["status"].value_counts().to_dict() if len(x["episodes"]) else {}
-            summary["systems"]["barrier"]["accounts"][name] = m
-    if "gemini" in systems:
-        m1, scored = gemini_scores(snap, start, end, cache=out / "gemini_scores_cache.csv")
-        g, cand = gemini_accounts(m1, scored, reg, lot_fixed=lots["gemini"])
-        d = out / "gemini"; d.mkdir(exist_ok=True)
-        cand.to_csv(d / "candidates.csv", index=False)
-        summary["systems"]["gemini"] = {"scored_bars": int(len(scored)), "entry_signals": int(cand["entry_signal"].sum()) if len(cand) else 0,
-                                        "accounts": {}}
-        for name, x in g.items():
-            if len(x["trades"]):  # same rule as barrier: a trade not closed by the window end is open
-                late = pd.to_datetime(x["trades"]["exit_time"], utc=True) >= pd.Timestamp(end, tz="UTC")
-                x["trades"].loc[late, "status"] = "open"
-            x["trades"].to_csv(d / f"{name}_trades.csv", index=False)
-            x["rejects"].to_csv(d / f"{name}_rejects.csv", index=False)
-            tr = x["trades"]
-            closed = tr[tr["status"] == "closed"] if len(tr) else tr
-            m, _ = account_metrics(closed, start, end, init)
-            m["open_trades"] = int((tr["status"] == "open").sum()) if len(tr) else 0
-            m["rejects"] = x["rejects"]["reason"].value_counts().to_dict() if len(x["rejects"]) else {}
-            summary["systems"]["gemini"]["accounts"][name] = m
+    b = barrier_accounts(df, probs, start, end, lots["barrier"], reg)
+    d = out / "barrier"; d.mkdir(exist_ok=True)
+    b["candidates"].to_csv(d / "candidates.csv", index=False)
+    summary["systems"]["barrier"] = {"bars": b["bars"], "prob_pass_bars": int(len(b["candidates"])), "accounts": {}}
+    for name, x in b["accounts"].items():
+        x["trades"].to_csv(d / f"{name}_trades.csv", index=False)
+        x["episodes"].to_csv(d / f"{name}_episodes.csv", index=False)
+        tr = x["trades"]
+        m, _ = account_metrics(tr[tr["status"] == "closed"], start, end, init)
+        m.update(open_trades=int((tr["status"] == "open").sum()),
+                 episode_status=x["episodes"]["status"].value_counts().to_dict())
+        summary["systems"]["barrier"]["accounts"][name] = m
+    m1, scored = gemini_scores(snap, start, end)
+    g, cand = gemini_accounts(m1, scored, lots["gemini"], end, reg)
+    d = out / "gemini"; d.mkdir(exist_ok=True)
+    cand.to_csv(d / "candidates.csv", index=False)
+    summary["systems"]["gemini"] = {"scored_bars": int(len(scored)), "entry_signals": int(cand["entry_signal"].sum()),
+                                    "accounts": {}}
+    for name, x in g.items():
+        x["trades"].to_csv(d / f"{name}_trades.csv", index=False)
+        x["rejects"].to_csv(d / f"{name}_rejects.csv", index=False)
+        tr = x["trades"]
+        m, _ = account_metrics(tr[tr["status"] == "closed"], start, end, init)
+        m.update(open_trades=int((tr["status"] == "open").sum()), rejects=x["rejects"]["reason"].value_counts().to_dict())
+        summary["systems"]["gemini"]["accounts"][name] = m
     (out / "summary.json").write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8")
     return summary
 
 
-def evaluate(out, reg=REGISTRATION):
-    """The registered final test, only on a run whose window is exactly [forward_start, evaluation_end]."""
+def evaluate(src, out, reg=REGISTRATION, gated=True):
+    """The registered final test, once, on a run that covers the whole observation period."""
     from sizing_risk_ablation_v1 import holm, week_boot_sharpe_diff
-    out = Path(out)
-    summ = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    src, out = Path(src), Path(out)
+    summ = json.loads((src / "summary.json").read_text(encoding="utf-8"))
     start, end = (pd.Timestamp(x) for x in summ["window"])
-    if start != pd.Timestamp(reg["forward_start_server"]) or end != pd.Timestamp(reg["evaluation_end_server"]):
-        raise SystemExit(f"window {summ['window']} is not the registered observation period: interim reports are descriptive only")
+    if gated:
+        g_start, g_end, _, _ = check_gates()
+        if not summ.get("complete_period") or (start, end) != (g_start, g_end):
+            raise SystemExit(f"window {summ['window']} is not the full registered period: interim reports are descriptive")
     acc = reg["acceptance"]
     init, rng = reg["initial_balance"], np.random.default_rng(20261221)
-
-    def series(system, name):
-        t = pd.read_csv(out / system / f"{name}_trades.csv")
-        t = t[t["status"] == "closed"]
-        return account_metrics(t, start, end, init)
-
     rows = []
     for test in acc["tests"]:
         system, pair = test.split(" ", 1)
         cand, base = (x.strip() for x in pair.split(" - "))
-        (mc, rc), (mb, rb) = series(system, cand), series(system, base)
-        idx = rc.index.union(rb.index)
-        rc, rb = rc.reindex(idx, fill_value=0.0), rb.reindex(idx, fill_value=0.0)
-        rows.append({"test": test, "candidate": mc, "comparison": mb,
-                     "enough_trades": min(mc.get("closed_trades", 0), mb.get("closed_trades", 0)) >= acc["min_closed_trades"],
-                     **week_boot_sharpe_diff(rc, rb, rng)})
-    adj = holm(np.array([r["p_two_sided"] for r in rows]))
-    for r, p in zip(rows, adj):
+        ser = {}
+        for k in (cand, base):
+            t = pd.read_csv(src / system / f"{k}_trades.csv")
+            ser[k] = account_metrics(t[t["status"] == "closed"], start, end, init)
+        (mc, rc), (mb, rb) = ser[cand], ser[base]
+        row = {"test": test, "candidate": mc, "comparison": mb,
+               "enough_trades": min(mc["closed_trades"], mb["closed_trades"]) >= acc["min_closed_trades"]}
+        bt = week_boot_sharpe_diff(rc, rb, rng) if row["enough_trades"] else None
+        row["testable"] = bool(bt and np.isfinite(bt["diff"]) and all(np.isfinite(bt["ci95"])))
+        row.update(bt or {})
+        row["p_for_holm"] = bt["p_two_sided"] if row["testable"] else 1.0
+        rows.append(row)
+    for r, p in zip(rows, holm(np.array([r["p_for_holm"] for r in rows]))):
         r["p_holm"] = round(float(p), 4)
         c, b = r["candidate"], r["comparison"]
         if not r["enough_trades"]:
             r["verdict"] = "insufficient_trades"
-        elif p < 0.05 and r["diff"] > 0 and c["max_dd_pct"] >= 1.25 * b["max_dd_pct"] and c["net"] > 0:
+        elif not r["testable"]:
+            r["verdict"] = "untestable"
+        elif p < 0.05 and r["diff"] > 0 and c["max_realised_dd_pct"] >= 1.25 * b["max_realised_dd_pct"] and c["net"] > 0:
             r["verdict"] = "candidate_preferred"
         elif p < 0.05 and r["diff"] < 0:
             r["verdict"] = "comparison_better"
         else:
             r["verdict"] = "no_change_recommended"
-    res = {"registration": reg["version"], "window": summ["window"], "tests": rows}
+    res = {"registration": reg["version"], "source_run": str(src), "window": summ["window"],
+           "snapshot_sha256": summ.get("snapshot_sha256"), "tests": rows}
+    out.mkdir(parents=True, exist_ok=True)
     (out / "evaluation.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
+    (out / "metrics.json").write_text(json.dumps({r["test"]: {k: r.get(k) for k in ("diff", "ci95", "p_holm", "verdict")}
+                                                  for r in rows}, indent=1, default=str), encoding="utf-8")
+    (out / "report.md").write_text("# parallel_shadow_v1 final evaluation\n\n" + "\n".join(
+        f"- {r['test']}: diff {r.get('diff')} CI {r.get('ci95')} Holm p {r['p_holm']} -> **{r['verdict']}**" for r in rows)
+        + "\n\nSimulation only; not evidence of live trading ability; no change is authorised by this result.\n",
+        encoding="utf-8")
     print(json.dumps(res, indent=1, default=str))
     return res
 
@@ -470,96 +550,114 @@ def evaluate(out, reg=REGISTRATION):
 # ---------------------------------------------------------------- validation on already-inspected history
 
 def validate(out, start="2026-04-01 00:00", end="2026-05-08 00:00"):
-    """(1) barrier probabilities from an MT5 snapshot equal those from the CSV exports on the overlap; (2) the barrier
-    'original' account equals sizing_risk_ablation_v1.sim on CSV arrays; (3) the gemini 'original' account trade
-    set equals shadow_replay_v1.execute when no account-specific rule binds. History before 2026-05-08 only."""
+    """Pipeline checks on history before 2026-05-08 (development data): snapshot bars, features and barrier
+    probabilities equal the CSV export path; barrier accounts give the same entries on both inputs; the gemini
+    account with no account rule binding equals shadow_replay_v1.execute trade by trade (entries, exits, R).
+    This does NOT check the gemini balance, guards or lot path against an independent implementation."""
+    import drl_trading_v2
     import shadow_replay_v1 as sr
+    from barrier_meta_overlay import load_final_model
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     snap = out / "snapshot"
     man = snapshot(snap, pd.Timestamp(start) - pd.Timedelta(days=60), end)
     df_s, feats, pr_s = barrier_frame(snap)
-    from barrier_meta_overlay import load_final_model
-    import drl_trading_v2
     df_c, feats_c = drl_trading_v2.load_and_prepare_data()
     df_c = df_c.dropna(subset=feats_c + ["ATR"]).reset_index(drop=True)
+    pr_c = load_final_model().predict_proba(df_c[feats_c]).astype("float32")
     w = lambda d: ((d["TIME_DT"] >= start) & (d["TIME_DT"] < end)).to_numpy()
-    a_s, a_c = df_s[w(df_s)], df_c[w(df_c)]
-    pr_c = load_final_model().predict_proba(a_c[feats_c]).astype("float32")
-    j = a_s[["TIME_DT"]].reset_index(drop=True).assign(p_s=pr_s[w(df_s)][:, 1]).merge(
-        a_c[["TIME_DT"]].reset_index(drop=True).assign(p_c=pr_c[:, 1]), on="TIME_DT", how="outer", indicator=True)
-    both = j[j["_merge"] == "both"]
-    feat_diff = a_s.set_index("TIME_DT")[feats].sub(a_c.set_index("TIME_DT")[feats_c]).abs()
-    res = {"snapshot": man["end_server"], "window": [start, end],
-           "barrier_bars_snapshot": int(w(df_s).sum()), "barrier_bars_csv": int(w(df_c).sum()),
-           "barrier_bars_matched": int(len(both)),
-           "barrier_prob_max_abs_diff": float((both["p_s"] - both["p_c"]).abs().max()),
-           "barrier_prob_share_equal_1e6": float(((both["p_s"] - both["p_c"]).abs() < 1e-6).mean()),
-           "barrier_features_max_abs_diff": {k: float(v) for k, v in feat_diff.max().sort_values(ascending=False).head(5).items()},
-           "barrier_feature_diff_times": [str(t) for t in feat_diff.index[(feat_diff > 1e-6).any(axis=1)][:20]],
-           "barrier_prob_diff_times": [str(t) for t in both.loc[(both["p_s"] - both["p_c"]).abs() >= 1e-6, "TIME_DT"]]}
+    a_s, a_c = df_s[w(df_s)].set_index("TIME_DT"), df_c[w(df_c)].set_index("TIME_DT")
+    diff = a_s[feats].sub(a_c[feats_c]).abs()
+    p_diff = np.abs(pr_s[w(df_s)][:, 1] - pd.Series(pr_c[w(df_c)][:, 1], index=a_c.index).reindex(a_s.index).to_numpy())
+    res = {"snapshot": man["end_server"], "window": [start, end], "bars_snapshot": int(len(a_s)), "bars_csv": int(len(a_c)),
+           "bars_only_in_one": int(len(a_s.index.symmetric_difference(a_c.index))),
+           "feature_cells_differing_1e6": int((diff > 1e-6).to_numpy().sum()),
+           "feature_diff_times": [str(t) for t in diff.index[(diff > 1e-6).any(axis=1)][:20]],
+           "prob_max_abs_diff": float(np.nanmax(p_diff))}
     lot = fixed_lots(df_c, start)["barrier"]
-    b_s = barrier_accounts(df_s, pr_s, pd.Timestamp(start), pd.Timestamp(end), lot=lot)
-    b_c = barrier_accounts(df_c, load_final_model().predict_proba(df_c[feats_c]).astype("float32"), pd.Timestamp(start), pd.Timestamp(end), lot=lot)
-    for name in ("original", "fixed_lot"):
+    b_s = barrier_accounts(df_s, pr_s, pd.Timestamp(start), pd.Timestamp(end), lot)
+    b_c = barrier_accounts(df_c, pr_c, pd.Timestamp(start), pd.Timestamp(end), lot)
+    for name in b_s["accounts"]:
         ts, tc = b_s["accounts"][name]["trades"], b_c["accounts"][name]["trades"]
-        res[f"barrier_{name}_trades_snapshot_vs_csv"] = [int(len(ts)), int(len(tc))]
-        res[f"barrier_{name}_same_entries"] = bool(len(ts) == len(tc) and (ts["entry_time"].to_numpy() == tc["entry_time"].to_numpy()).all())
+        res[f"barrier_{name}_same_trades"] = bool(len(ts) == len(tc) and (ts["entry_time"].to_numpy() == tc["entry_time"].to_numpy()).all()
+                                                  and np.allclose(ts["pnl"], tc["pnl"]))
     m1, scored = gemini_scores(snap, start, end)
     sig = sr.entry_signal(scored)
-    ref = sr.execute(m1, scored, sig, entry_cost=0.085, exit_occupies_bar=True)
-    tr, rj = gemini_account(m1, scored, sig, {"sizing": "USD", "rg": False, "daily_loss": False})
+    ref = sr.execute(m1[m1["TIME_DT"] < pd.Timestamp(end, tz="UTC")], scored, sig, entry_cost=0.085, exit_occupies_bar=True)
+    tr, rj = gemini_account(m1, scored, sig, {"sizing": "USD", "rg": False, "daily_loss": False}, end=end)
     res["gemini_trades_execute_vs_account"] = [int(len(ref)), int(len(tr))]
-    res["gemini_same_entries"] = bool(len(ref) == len(tr) and (ref["bar_time"].to_numpy() == tr["bar_time"].to_numpy()).all())
-    res["gemini_rejects"] = rj["reason"].value_counts().to_dict() if len(rj) else {}
-    res["ok"] = bool(res["barrier_prob_share_equal_1e6"] > 0.99 and res["barrier_original_same_entries"]
-                     and res["gemini_same_entries"])
+    res["gemini_same_trades"] = bool(len(ref) == len(tr) and (ref["bar_time"].to_numpy() == tr["bar_time"].to_numpy()).all()
+                                     and np.allclose(ref["r"].to_numpy(float), tr["r"].to_numpy(float), equal_nan=True))
+    res["gemini_rejects"] = rj["reason"].value_counts().to_dict()
+    res["ok"] = bool(res["bars_only_in_one"] == 0 and res["feature_cells_differing_1e6"] == 0 and res["prob_max_abs_diff"] < 1e-6
+                     and all(v for k, v in res.items() if k.startswith("barrier_") and k.endswith("_same_trades"))
+                     and res["gemini_same_trades"])
     (out / "validate.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
     print(json.dumps(res, indent=1, default=str))
     return res
 
 
 def selftest():
-    br = REGISTRATION["broker"]
-    assert normalize_lot(0.0123456, br) == 0.012 and normalize_lot(0.0071, br) == 0.01 and normalize_lot(0.006, br) is None
-    # account metrics: trades closed on two days, previous-equity returns
-    c = pd.DataFrame({"exit_time": pd.to_datetime(["2027-01-04 10:00", "2027-01-06 11:00"]), "pnl": [100.0, -50.0],
-                      "bal_before": [10000.0, 10100.0]})
-    m, r = account_metrics(c, "2027-01-04", "2027-01-08", 10000.0)
-    assert m["closed_trades"] == 2 and m["net"] == 50.0 and abs(r.loc["2027-01-06"] - (-50 / 10100)) < 1e-12
-    assert len(r) == 4 and m["max_dd_pct"] == round(-50 / 10100, 4)
-    # gemini account on synthetic bars: occupancy, cooldown and daily lock reasons; open trade at data end not counted
     import gemini
-    t = pd.date_range("2027-01-04 01:00", periods=600, freq="min", tz="UTC")
-    px = 2000 + np.r_[np.zeros(100), -np.linspace(0, 30, 100), np.zeros(400)]
-    m1 = pd.DataFrame({"TIME_DT": t, "OPEN": px, "HIGH": px + 0.2, "LOW": px - 0.2, "CLOSE": px, "SPREAD": 20.0})
-    scored = pd.DataFrame({"bar_time": t[[10, 11, 120, 590]], "replay_buy_prob": 0.7, "rsi": 50.0, "atr": 2.0, "i": [10, 11, 120, 590]})
+    br = REGISTRATION["broker"]
+    # lot rules: same floor as gemini.normalize_lot (0.043 / 0.001 floors to 42 steps there), min-lot round-up, max
+    assert normalize_lot(0.043, br) == 0.042  # 0.043 / 0.001 = 42.999..., floored to 42 steps, as in gemini.py
+    assert normalize_lot(0.0071, br) == 0.01 and normalize_lot(0.006, br) is None and normalize_lot(80.0, br) == 50.0
+    # live daily window: winter server UTC+2 -> starts at 16:00 server clock, ends 2 h behind the server clock
+    w0, w1 = live_daily_window(pd.Timestamp("2027-01-05 12:00"))
+    assert w0 == pd.Timestamp("2027-01-04 16:00") and w1 == pd.Timestamp("2027-01-05 10:00")
+    w0, w1 = live_daily_window(pd.Timestamp("2027-07-05 20:30"))  # summer UTC+3: true UTC 17:30, host 01:30 next day
+    assert w0 == pd.Timestamp("2027-07-05 16:00") and w1 == pd.Timestamp("2027-07-05 17:30")
+    # metrics: fixed weekday calendar incl. the last day, weekend exit booked on Friday
+    c = pd.DataFrame({"exit_time": pd.to_datetime(["2027-01-04 10:00", "2027-01-09 11:00"]), "pnl": [100.0, -50.0]})
+    m, r = account_metrics(c, "2027-01-04", "2027-01-11 23:59", 10000.0)
+    assert list(r.index) == list(pd.bdate_range("2027-01-04", "2027-01-11")) and abs(r.loc["2027-01-08"] + 50 / 10100) < 1e-12
+    assert m["closed_trades"] == 2 and m["max_realised_dd_pct"] == round(-50 / 10100, 4)
+    # gemini account on synthetic bars: a loss is booked at its exit, not at entry; the cross-midnight loss counts
+    t = pd.date_range("2027-01-04 21:00", periods=600, freq="min", tz="UTC")
+    px = np.r_[np.full(30, 2000.0), np.linspace(2000, 1990, 30), np.full(540, 1990.0)]
+    m1 = pd.DataFrame({"TIME_DT": t, "OPEN": px, "HIGH": px + 0.05, "LOW": px - 0.05, "CLOSE": px, "SPREAD": 20.0})
+    sc = pd.DataFrame({"bar_time": t[[10, 30, 100, 300]], "replay_buy_prob": 0.7, "rsi": 50.0, "atr": 2.0, "i": [10, 30, 100, 300]})
     sig = np.ones(4, bool)
-    tr, rj = gemini_account(m1, scored, sig, {"sizing": "USD", "rg": False, "daily_loss": False})
-    assert "occupied" in set(rj["reason"]) and tr["status"].iloc[-1] in ("open", "closed")
-    tl, _ = gemini_account(m1, scored, sig, {"sizing": "LOT", "rg": False, "daily_loss": False}, lot_fixed=0.0234)
-    assert (tl["lot"] == 0.023).all() and list(tl["bar_time"]) == list(tr["bar_time"])
+    acc = {"sizing": "PCT", "rg": False, "daily_loss": True}
+    tr, rj = gemini_account(m1, sc, sig, acc)
+    assert tr["exit_reason"].iloc[0] == "sl" and tr["bal_before"].iloc[0] == 10000.0
+    assert rj["reason"].iloc[0] == "occupied"  # signal at bar 30: first trade still open, balance untouched
+    assert tr["bal_before"].iloc[1] == 10000.0 + tr["pnl"].iloc[0]  # booked once the first trade had closed
+    big = {**REGISTRATION, "gemini": {**REGISTRATION["gemini"], "risk_per_trade": 0.3}}
+    tr2, rj2 = gemini_account(m1, sc, sig, acc, reg=big)
+    loss = -tr2["pnl"].iloc[0] / 10000.0
+    assert loss > gemini.MAX_DAILY_LOSS_PCT and "daily_loss_lock" in set(rj2["reason"]), (loss, rj2)
+    # bars at or after `end` are never used: the trade becomes open
+    tr3, _ = gemini_account(m1, sc.iloc[:1], np.ones(1, bool), acc, end=t[20].tz_localize(None))
+    assert tr3["status"].iloc[0] == "open" and np.isnan(tr3["pnl"].iloc[0])
+    # LOT sizing uses the fixed lot; empty outputs keep their columns
+    tl, _ = gemini_account(m1, sc, sig, {"sizing": "LOT", "rg": False, "daily_loss": False}, lot_fixed=0.0234)
+    assert (tl["lot"] == 0.023).all()
+    te, re_ = gemini_account(m1, sc, np.zeros(4, bool), acc)
+    assert list(te.columns) == GEMINI_TRADE_COLS and list(re_.columns) == ["bar_time", "reason", "buy_prob"]
     print("selftest OK")
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("snapshot"); s.add_argument("--out", required=True); s.add_argument("--start", default=None); s.add_argument("--end", default=None)
+    sub.add_parser("snapshot").add_argument("--out", required=True)
     r = sub.add_parser("run"); r.add_argument("--snapshot", required=True); r.add_argument("--out", required=True)
-    r.add_argument("--start", default=None); r.add_argument("--end", default=None)
-    v = sub.add_parser("validate"); v.add_argument("--out", required=True)
-    e = sub.add_parser("evaluate"); e.add_argument("--out", required=True)
-    sub.add_parser("selftest")
+    e = sub.add_parser("evaluate"); e.add_argument("--src", required=True); e.add_argument("--out", required=True)
+    sub.add_parser("validate").add_argument("--out", required=True)
+    sub.add_parser("freeze"); sub.add_parser("selftest")
     a = ap.parse_args(argv)
     if a.cmd == "snapshot":
-        st = pd.Timestamp(a.start or REGISTRATION["forward_start_server"]) - pd.Timedelta(days=60)
-        print(json.dumps(snapshot(a.out, st, a.end), indent=1))
+        start, _, _, _ = check_gates()
+        print(json.dumps(snapshot(a.out, start - pd.Timedelta(days=60)), indent=1))
     elif a.cmd == "run":
-        print(json.dumps(run(a.snapshot, a.out, a.start, a.end), indent=1, default=str))
+        print(json.dumps(run(a.snapshot, a.out), indent=1, default=str))
     elif a.cmd == "evaluate":
-        evaluate(a.out)
+        evaluate(a.src, a.out)
     elif a.cmd == "validate":
         validate(a.out)
+    elif a.cmd == "freeze":
+        print(json.dumps(freeze(), indent=1))
     else:
         selftest()
 

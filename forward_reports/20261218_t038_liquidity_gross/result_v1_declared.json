@@ -1,0 +1,139 @@
+{
+ "task": "T-038",
+ "note": "development data, diagnostic; x = spread points / (ATR/0.01); y = R before costs",
+ "barrier": {
+  "n": 461,
+  "primary_rho_gross": {
+   "rho": -0.181,
+   "ci95": [
+    -0.333,
+    -0.019
+   ]
+  },
+  "verdict": "liquidity_poor_lower_gross",
+  "rho_net": {
+   "rho": -0.433,
+   "ci95": [
+    -0.568,
+    -0.28
+   ]
+  },
+  "rho_gross_within_hour": {
+   "rho": -0.116,
+   "ci95": [
+    -0.26,
+    0.026
+   ]
+  },
+  "quintiles": [
+   {
+    "q": 0,
+    "n": 93,
+    "x_med": 0.0268,
+    "gross_R": 0.116,
+    "net_R": 0.0981
+   },
+   {
+    "q": 1,
+    "n": 92,
+    "x_med": 0.0458,
+    "gross_R": 0.2076,
+    "net_R": 0.1754
+   },
+   {
+    "q": 2,
+    "n": 92,
+    "x_med": 0.0673,
+    "gross_R": 0.0587,
+    "net_R": 0.0116
+   },
+   {
+    "q": 3,
+    "n": 92,
+    "x_med": 0.1209,
+    "gross_R": 0.0014,
+    "net_R": -0.0797
+   },
+   {
+    "q": 4,
+    "n": 92,
+    "x_med": 0.3323,
+    "gross_R": 0.2717,
+    "net_R": 0.0627
+   }
+  ],
+  "window": [
+   "2024-07-25 02:14:00",
+   "2026-05-08 19:57:00"
+  ]
+ },
+ "gemini": {
+  "n": 253,
+  "primary_rho_gross": {
+   "rho": 0.464,
+   "ci95": [
+    0.33,
+    0.602
+   ]
+  },
+  "verdict": "liquidity_poor_higher_gross",
+  "rho_net": {
+   "rho": 0.071,
+   "ci95": [
+    -0.065,
+    0.214
+   ]
+  },
+  "rho_gross_within_hour": {
+   "rho": 0.385,
+   "ci95": [
+    0.267,
+    0.527
+   ]
+  },
+  "quintiles": [
+   {
+    "q": 0,
+    "n": 51,
+    "x_med": 0.0401,
+    "gross_R": 0.1096,
+    "net_R": 0.0765
+   },
+   {
+    "q": 1,
+    "n": 50,
+    "x_med": 0.0591,
+    "gross_R": 0.1974,
+    "net_R": 0.149
+   },
+   {
+    "q": 2,
+    "n": 51,
+    "x_med": 0.0785,
+    "gross_R": 0.2577,
+    "net_R": 0.1931
+   },
+   {
+    "q": 3,
+    "n": 50,
+    "x_med": 0.1251,
+    "gross_R": 0.2157,
+    "net_R": 0.116
+   },
+   {
+    "q": 4,
+    "n": 51,
+    "x_med": 0.1678,
+    "gross_R": 0.1405,
+    "net_R": -0.0043
+   }
+  ],
+  "window": [
+   "2026-05-18 01:33:00+00:00",
+   "2026-08-31 01:04:00+00:00"
+  ],
+  "sl_at_floor": 0,
+  "caveat": "TP/SL are placed from the ASK entry and exits are on the bid, so a win needs a bid move of tp + cost: this 'gross R' rises with x by construction and is NOT a clean price-behaviour measure (design flaw found after computing; see AGENT_TASKS T-038)"
+ },
+ "cross_system": "not_consistent_or_inconclusive"
+}

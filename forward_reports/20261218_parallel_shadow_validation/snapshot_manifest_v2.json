@@ -1,0 +1,163 @@
+{
+ "retrieved_utc": "2026-12-18T04:14:00.265849+00:00",
+ "terminal": "D:\\XM2",
+ "server": "XMGlobal-MT5 6",
+ "end_server": "2026-05-08 00:00:00",
+ "start_server": "2026-01-31 00:00:00",
+ "symbol": {
+  "volume_min": 0.01,
+  "volume_step": 0.001,
+  "volume_max": 50.0,
+  "contract": 100.0,
+  "point": 0.01
+ },
+ "files": {
+  "GOLD#_M1_snapshot.csv": {
+   "rows": 140280,
+   "forming_rows_blanked": 0,
+   "first": "2025-12-11 02:47:00",
+   "last": "2026-05-07 23:58:00",
+   "sha256": "f0bf4375c268bc4a008fe2b07369c5a1c237c1229072c03987154a179428514b"
+  },
+  "GOLD#_M2_snapshot.csv": {
+   "rows": 70440,
+   "forming_rows_blanked": 0,
+   "first": "2025-12-10 17:10:00",
+   "last": "2026-05-07 23:58:00",
+   "sha256": "fa6cdd7b5608ee98798b9dfe5c9e27d3c8a3158607c76d931508c4bf6ec01606"
+  },
+  "GOLD#_M3_snapshot.csv": {
+   "rows": 47160,
+   "forming_rows_blanked": 0,
+   "first": "2025-12-10 07:51:00",
+   "last": "2026-05-07 23:57:00",
+   "sha256": "c9a6fc434e567287d19e193d4a38b06a49a6e89397a595d875a778c576c13882"
+  },
+  "GOLD#_M4_snapshot.csv": {
+   "rows": 35520,
+   "forming_rows_blanked": 0,
+   "first": "2025-12-09 20:56:00",
+   "last": "2026-05-07 23:56:00",
+   "sha256": "6be8f3894f85a6dade482310f12212d9bd5b25e7bf4087c698f9bcae228dced8"
+  },
+  "GOLD#_M5_snapshot.csv": {
+   "rows": 28536,
+   "forming_rows_blanked": 0,
+   "first": "2025-12-09 10:50:00",
+   "last": "2026-05-07 23:55:00",
+   "sha256": "bb8bcb675d1045e2e0909ffc45b4293a457fb4da010c07d05219fa77337ade90"
+  },
+  "GOLD#_M6_snapshot.csv": {
+   "rows": 23880,
+   "forming_rows_blanked": 0,
+   "first": "2025-12-09 01:00:00",
+   "last": "2026-05-07 23:54:00",
+   "sha256": "7e47b6c861b9e281d81d171d47061fdbd813470a81f424448f7f3999bf638110"
+  },
+  "GOLD#_M10_snapshot.csv": {
+   "rows": 14568,
+   "forming_rows_blanked": 0,
+   "first": "2025-12-05 07:00:00",
+   "last": "2026-05-07 23:50:00",
+   "sha256": "6c8b551fcdd65b12bba3426f866e054df8149cc5992b90f8975ca7f472eb7527"
+  },
+  "GOLD#_M12_snapshot.csv": {
+   "rows": 12240,
+   "forming_rows_blanked": 0,
+   "first": "2025-12-04 10:12:00",
+   "last": "2026-05-07 23:48:00",
+   "sha256": "e72f3d70d7437e7394d2a1c842fcff6b234788516f690aacbf6d4057d3f08d85"
+  },
+  "GOLD#_M15_snapshot.csv": {
+   "rows": 9912,
+   "forming_rows_blanked": 0,
+   "first": "2025-12-03 03:00:00",
+   "last": "2026-05-07 23:45:00",
+   "sha256": "bf951a5483dffa343c70cb3f7e22f078a701bdf3da23b086cc36227315480461"
+  },
+  "GOLD#_M20_snapshot.csv": {
+   "rows": 7584,
+   "forming_rows_blanked": 0,
+   "first": "2025-11-28 20:00:00",
+   "last": "2026-05-07 23:40:00",
+   "sha256": "2f8713ab7a72af60ac530bfbce0c2bd201009e8749121308abdf1e9817a6ad5f"
+  },
+  "GOLD#_M30_snapshot.csv": {
+   "rows": 5256,
+   "forming_rows_blanked": 0,
+   "first": "2025-11-24 09:30:00",
+   "last": "2026-05-07 23:30:00",
+   "sha256": "c182ca964461a10bacdb06c348fdefcae42c9f7eb0b13da6675896985d014c12"
+  },
+  "GOLD#_H1_snapshot.csv": {
+   "rows": 2928,
+   "forming_rows_blanked": 0,
+   "first": "2025-11-05 10:00:00",
+   "last": "2026-05-07 23:00:00",
+   "sha256": "113654fda9821799e8e236a56728af2b327b24fed3d96ee7be630b3c0cc593f0"
+  },
+  "GOLD#_H2_snapshot.csv": {
+   "rows": 1763,
+   "forming_rows_blanked": 0,
+   "first": "2025-10-08 18:00:00",
+   "last": "2026-05-07 22:00:00",
+   "sha256": "6e73c2527ac76301a24cb33eb05fcd374f45312f5f3c5684daf5edb9c7c32adb"
+  },
+  "GOLD#_H3_snapshot.csv": {
+   "rows": 1375,
+   "forming_rows_blanked": 0,
+   "first": "2025-09-04 09:00:00",
+   "last": "2026-05-07 21:00:00",
+   "sha256": "6ad2bcdea495e506f5a091691b3110cbf579e6a5e7a2b7815df41cd212cffe0a"
+  },
+  "GOLD#_H4_snapshot.csv": {
+   "rows": 1181,
+   "forming_rows_blanked": 0,
+   "first": "2025-07-31 04:00:00",
+   "last": "2026-05-07 20:00:00",
+   "sha256": "86a7ebd37ece0f2925602802d9e4047fd7f82ba940b6149182642ee6a47be0b4"
+  },
+  "GOLD#_H6_snapshot.csv": {
+   "rows": 987,
+   "forming_rows_blanked": 0,
+   "first": "2025-05-22 18:00:00",
+   "last": "2026-05-07 18:00:00",
+   "sha256": "b523c8212ebab341d9b1e49eaa339cf3e7dd3394f1b91478e59869f4cdaf0078"
+  },
+  "GOLD#_H8_snapshot.csv": {
+   "rows": 890,
+   "forming_rows_blanked": 0,
+   "first": "2025-03-12 16:00:00",
+   "last": "2026-05-07 16:00:00",
+   "sha256": "2551121891853a8ef1863398c48345b328035649a1c027fddbeae03a70c1a7d6"
+  },
+  "GOLD#_H12_snapshot.csv": {
+   "rows": 793,
+   "forming_rows_blanked": 0,
+   "first": "2024-10-22 12:00:00",
+   "last": "2026-05-07 12:00:00",
+   "sha256": "b6556c80f3068abf514c9ae5e63c350a907aa8156c7d86177646da87171887bb"
+  },
+  "GOLD#_Daily_snapshot.csv": {
+   "rows": 696,
+   "forming_rows_blanked": 0,
+   "first": "2023-08-25 00:00:00",
+   "last": "2026-05-07 00:00:00",
+   "sha256": "783f19b407d98bd20179236637fe4fb91bcc93f779e0d35eeb8f2f3b934fbec7"
+  },
+  "GOLD#_Weekly_snapshot.csv": {
+   "rows": 613,
+   "forming_rows_blanked": 1,
+   "first": "2014-08-10 00:00:00",
+   "last": "2026-05-03 00:00:00",
+   "sha256": "b714c70ecf809ec42e9e5062e40d90d6045a6184d18ebfb8cdb6315127340bdf"
+  },
+  "GOLD#_Monthly_snapshot.csv": {
+   "rows": 300,
+   "forming_rows_blanked": 1,
+   "first": "2001-06-01 00:00:00",
+   "last": "2026-05-01 00:00:00",
+   "sha256": "9d70dd951da6b2faa4317c84b3dafcbfff58f6be90adab38352dedcb1f044cba"
+  }
+ }
+}
