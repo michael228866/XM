@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 212；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 216；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -251,9 +251,10 @@
   - 審查 `codex` → **approve**：唯一修正（load_bars 保護下限硬停、read_until 之後列捨棄）正確且範圍單一；E-025 與 E-022 只差 code_files.exp_v2_selection_v1.py、claim_scope 附註與 spec.input_check；9 個 code_files 與 21 個原始檔雜湊相符；捨棄的只有 7 根 2026-12-16 00:00 高週期 bar，TREND 以 backward merge_asof 合併，不影響 2026-12-12 以前的評估；selftest OK；證據：research_evidence/agent_tasks/H-024_E025_codex_confirm.md
 - ~~E-026~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-027~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-029** → H-026（exploratory）：`exp_cross_asset_v1`；審查：未通過：no approving independent critic review  
-  判定規則：主要統計（trials_declared=1，單一模型、固定 alpha、無搜尋）：列 = GOLD# H1 bar t；特徵 = GOLD、EURUSD、USDJPY、US500、SILVER 各自以 bar t 收盤計的 1 小時與 4 小時 log 報酬（bp，各商品自己的前一根／前四根，跨週末與假日時取前一根存在的 bar）；其他商品在 t 沒有 bar 的列丟棄。進場：t+1 開盤，只在伺服器 05:00、09:00、13:00、17:00；出場 t+5 開盤，t+1..t+5 必須是同一天連續存在的 bar（進場前即可知；不跨換日，沒有 swap）。模型：Ridge(alpha=10)，特徵以訓練列的平均與標準差標準化；FULL（10 個特徵）與 OWN（黃金 2 個特徵）。逐月前推：評估月 2021-01..2026-10，每月以出場時間 <= 月初 − 5 小時、且 t >= 2019-01-01 的全部列訓練（擴張），每個月每個模型都保存。交易：每列一筆，方向 = sign(預測)。淨 bp = 方向 × log 報酬 − (點差成本 + 0.085) / 進場價 × 1e4；點差成本 = 多單用進場 bar、空單用出場 bar 的 H1 SPREAD × 0.01 × 1.30。FULL 平均淨 bp 的 95% CI 用 ISO 週區塊 bootstrap 5000 次（seed 20261220）；Δ = FULL − OWN 的每列淨 bp 差，同法取 CI。依序：1) FULL 交易數 < 1000 → inconclusive；2) FULL 平均淨 bp <= 0 → refuted；3) FULL CI 下界 > 0、Δ CI 下界 > 0、2021–2023 與 2024–2026-10 兩段平均淨 bp 都 > 0、點差 ×1.5 下平均淨 bp > 0 → supported；4) 其餘 inconclusive。OOS R²、命中率、OWN、一律做多、逐年、多空、各進場時段、點差 ×2 只報告，不決定結論。
-  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: 抓取從 2018-12-01 開始，只為 2019-01-02 起前幾列的 1 小時與 4 小時落後報酬；2018-12 的列不進訓練、評估或統計。；data reuse: evaluation windows overlap 38 earlier uses; evidence is development only
+- ~~E-029~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- **E-030** → H-026（exploratory）：`exp_cross_asset_v1`；審查：未通過：no approving independent critic review  
+  判定規則：主要統計（trials_declared=1，單一模型、固定 alpha、無搜尋）：列 = GOLD# H1 bar t；特徵 = GOLD、EURUSD、USDJPY、US500、SILVER 各自以 bar t 收盤計的 1 小時與 4 小時 log 報酬（bp，各商品自己的前一根／前四根，跨週末與假日時取前一根存在的 bar）；其他商品在 t 沒有 bar 的列丟棄。進場：bar t+1 開盤，只在伺服器 05:00、09:00、13:00、17:00，且 t+1 bar 必須存在（進場時即可知）；出場：進場 + 4 小時或之後的第一根黃金 bar 開盤（不論哪一天，不依持倉期間的資料排除任何交易）；提早收盤時因此持倉過夜，多單依跨越的伺服器換日數扣 swap（每晚 1.682 bp，週三到週四 ×3，週末也計，保守），空單不計收入；資料在出場前結束則整個實驗中止。模型：Ridge(alpha=10)，特徵以訓練列的平均與標準差標準化；FULL（10 個特徵）與 OWN（黃金 2 個特徵）。逐月前推：評估月 2021-01..2026-10，每月以出場時間 <= 月初 − 5 小時、且 t >= 2019-01-01 的全部列訓練（擴張），每個月每個模型都保存。交易：每列一筆，方向 = sign(預測)。淨 bp = 方向 × log 報酬 − (點差成本 + 0.085) / 進場價 × 1e4 − 多單過夜 swap；點差成本 = 多單用進場分鐘、空單用出場分鐘的 M1 SPREAD × 0.01 × 1.21（M1 取 [時點, 時點+5 分鐘] 內第一根；M1 缺該分鐘時改用 H1 SPREAD × 1.06，並報告次數）；淨 bp 另扣過夜多單的 swap。FULL 平均淨 bp 的 95% CI 用 ISO 週區塊 bootstrap 5000 次（seed 20261220）；Δ = FULL − OWN 的每列淨 bp 差，同法取 CI。依序：1) FULL 交易數 < 1000 → inconclusive；2) FULL 平均淨 bp <= 0 → refuted；3) FULL CI 下界 > 0、Δ CI 下界 > 0、2021–2023 與 2024–2026-10 兩段平均淨 bp 都 > 0、點差 ×1.5 下平均淨 bp > 0 → supported；4) 其餘 inconclusive。OOS R²、命中率、OWN、一律做多、逐年、逐月（folds.csv，FULL 與 OWN 的交易數、每平日交易數、勝率、PF、平均與總淨 bp、Max DD、×1.5 壓力）、多空、各進場時段、過夜交易、點差 ×2 只報告，不決定結論。Sharpe／Calmar 以每個評估平日的淨 bp 總和（無交易日記 0）計算；每平日交易數 = 交易數 ÷ 評估期全部平日。
+  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: 抓取從 2018-12-01 開始，只為 2019-01-02 起前幾列的 1 小時與 4 小時落後報酬；2018-12 的列不進訓練、評估或統計。；data reuse: evaluation windows overlap 39 earlier uses; evidence is development only
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -350,6 +351,7 @@
 - **D-037** 撤回 E-026：Codex 第 2 輪 revise（提早收盤日的出場由事後缺 bar 推導、進場後仍會排除無出場 bar 的日子、保存範圍不足以重算跳過日）。E-026 未執行、未看任何結果；修正後以 E-027 重新登記。：帳本 id 不可重用；出場與樣本納入規則改變，需要新的預先登記。
 - **D-038** 撤回 E-027：Codex 第 3 輪 revise（已進場交易可能因非有限值被靜默刪除、對照未配對主統計日、整天無 bar 的平日沒有紀錄、swap 敘述矛盾）。E-027 未執行、未看任何結果；修正後以 E-028 重新登記。同一任務的三輪審查已用完：E-028 只請 Codex 限定確認這四項修正，不擴大範圍，此超出 AGENTS.md 第 31 節三輪原則的情形記錄於此。：帳本 id 不可重用；四項都是不改變假設與判定的機械修正，限定確認比放棄已投入的事前設計更符合研究授權，並保留完整審查紀錄。
 - **D-039** 核准 H-026 以 E-029 正式執行（formal）：跨資產資訊研究，開發期證據。：使用者 2026-12-18「XM 下一階段執行授權」第 4、5 項：探索其他具經濟價值的交易訊號，允許重新設計模型與特徵；研究、訓練依既有授權自行完成。
+- **D-040** 撤回 E-029：Codex 第 1 輪 revise（持倉期 bar 存在性屬事後篩選、跨資產既有使用與多重比較揭露錯誤、年化與頻率口徑、缺逐月績效、抓取終點未防護、成本校準證據不足）。E-029 未執行、未看任何結果；修正後以 E-030 重新登記。H-026 的 novelty 敘述「第一次使用其他市場的價格資訊」有誤，更正為：跨資產資訊在本專案已有其他嘗試（cross_asset_combo_v1、ratio_lab_v1、Gen21 的 XAG），本次是這個固定設計的第一次測試。：帳本 id 不可重用；程式與判定的執行語意改變，需要新的預先登記；假設事件不可修改，所以在這裡更正。
 
 ## 8. 資料區間使用帳（越多次越不能當獨立驗證）
 
@@ -394,6 +396,7 @@
 | 2019-01-01 → 2026-12-12 | E-027 |
 | 2019-01-01 → 2026-12-12 | E-028 |
 | 2021-01-01 → 2026-10-31 | E-029 |
+| 2021-01-01 → 2026-10-31 | E-030 |
 
 ## 9. 研究空間覆蓋與自動產生的候選問題
 
