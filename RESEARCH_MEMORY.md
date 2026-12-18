@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 161；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 163；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -88,6 +88,10 @@
   證據：AGENT_TASKS.md T-034；forward_reports/20261218_t034_guard_premise/；Codex r1 FAIL 5 項（措辭）已修正，r2 PASS（research_evidence/agent_tasks/review_r6_T034_T035_T036.md）
 - **O-048** T-031／T-032（開發期描述，事後產生）：T-031 在 gemini 214 筆（2026-09..12）依停損距離排序三分組，遠組淨 R +0.128、近組 −0.183；所用毛 R 是把成本加回到已含成本出場路徑上的描述量，不能代表零成本優勢，H-VOL 僅為假設。T-032 在不重疊的 gemini v1 重播（2026-05-18..08-31，253 筆）以事前切點檢定，毛 R 遠減近 +0.006，CI [−0.312, 0.319]，單尾 p 0.473：依事前規則無法判定（不能稱為不重現）；計算是否發生在宣告之後無法證明；期間內混有 5/29 前後的 TP 設定差異。價格成本固定時成本 R 隨停損距離下降是機械性的，但不能據此認定 PF 差異主要由成本造成。  
   證據：AGENT_TASKS.md T-031、T-032；forward_reports/20261217_t032_hvol_gemini_v1/result.json；Codex r1 FAIL（數值可重現，措辭與解讀問題）已更正，r2 PASS（research_evidence/agent_tasks/T-031_T-032_codex_round1.md、_round2.md）
+- **O-049** H-012 (E-019) independently cross-validated by Codex: 590 events, 60-min base net reversion -0.6289 USD/oz (day-cluster bootstrap CI [-0.905,-0.403]), break-even spread multiplier 0.056; gross reversion +0.225 (CI crosses 0); negative also without swap (-0.526). Refuted under the registered ESTIMATED-cost scenario; development evidence only.  
+  證據：training_runs/20261218T084806Z_research_e019_exp_h012_v1; research_evidence/agent_tasks/H-012_E019_codex_crossvalidation.md
+- **O-050** Broker server-clock bug impact (Codex read-only assessment): replay/bar-based conclusions T-009/T-010/T-031..T-038, O-002, O-026 unaffected (consistent bar clock, ID-based matching). 10 items need recomputation before their time-based reading is reused: forward_edge_diagnosis_v3 UTC session buckets (36/89 trades change 8h bucket) and daily/monthly groupings (19 exits change day), data_quality_v4 'UTC accepted 89/126', E-014/E-015 fill diagnostics (end=now_utc misses tail fills), live daily-loss/cooldown/RG/timeout behaviour vs replay equivalence, O-037 S4 day-boundary reading.  
+  證據：research_evidence/gemini_server_clock_impact/codex_impact_assessment.md
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
