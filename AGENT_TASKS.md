@@ -34,7 +34,7 @@
 | T-028 | barrier 訊號在 2 倍、3 倍出場尺度上的選時價值（診斷） | Claude | Codex | 已審查 1 輪並修正：K2/K3 依規則不支持 | barrier_horizon_scale_v1.py | 2026-12-17 |
 | T-029 | barrier 訊號的 Alpha 階梯（候選池→選時→出場→成本→持倉風控）與 5 分鐘–24 小時生命週期（診斷） | Claude | Codex | 審查 r5 FAIL→已修正措辭：L1–L3 下界為正；L4 是否流失尚缺證據 | alpha_ladder_v1.py | 2026-12-17 |
 | T-030 | L3→L4 流失機制：部位大小、風控、持倉占用（診斷） | Claude | Codex | 審查 r5 FAIL→已修正：M1 行為揭露更正；反比歸因降為假設，交 T-033 | portfolio_layer_v1.py | 2026-12-17 |
-| T-033 | 部位規則 × 風控因子消融，風險調整後績效、分組、訊號強度、跨系統（診斷） | Claude | Codex | r1 FAIL（9 項）→ v1.1 已修正，待 r2：整套風控 B（開發期診斷）；部位權重 D；機率未建立部位證據；0.01 手下限使 68 個訊號段不可執行 | sizing_risk_ablation_v1.py, gemini_sizing_weight_v1.py | 2026-12-18 |
+| T-033 | 部位規則 × 風控因子消融，風險調整後績效、分組、訊號強度、跨系統（診斷） | Claude | Codex | 完成，Codex r2 PASS：整套風控 B（開發期診斷）；部位權重 D；機率未建立部位證據；0.01 手下限使 68 個訊號段不可執行 | sizing_risk_ablation_v1.py, gemini_sizing_weight_v1.py | 2026-12-18 |
 
 ## 待審查佇列（PENDING_REVIEW，Codex 額度恢復後優先處理）
 
@@ -54,6 +54,11 @@
 
 7. 是否把 v2 登記進正式的手動訓練入口（MANUAL_TRAINING_POLICY 的核准清單）。
 8. 在 Claude Code 執行 `/reload-plugins`，`/codex:*` 指令才會出現（外掛已裝在專案範圍）。
+9. **H-012（E-017）正式執行前的三件事**（第六階段；Codex 第 3 輪審查進行中，通過後才適用）：
+   - 在帳本記錄 formal 核准：開發期 2018-11 起、2018–2022 用估計成本（近期 tick 倍數 × 歷史 bar 點差）、swap 用今日費率的假設（O-016 顯示 demo 帳戶當時 swap 停用，S4 是不收 swap 的對照）。Agent 不會自行把核准層級設為 formal。
+   - push：`run_research_experiment.bat E-017` 會自動 commit 並 push，所以必須由你啟動。
+   - 原始資料耐久保存：`GOLD#_M1_201401020000_202605082357.csv` 目前只在本機（gitignored），manifest 已如實標成「未耐久保存」。要不要另存一份，由你決定。
+10. **T-033 的含意**（開發期診斷，不是上線依據）：整套風控（特別是 rolling PF 降倉）在 barrier test 段使日 Sharpe 下降 1.23，回撤只少 7.7%。gemini 正式版有一模一樣的 rolling PF 規則（30 筆、PF < 1.15、×0.5）。是否調整正式風控由你決定；Agent 只會繼續做離線檢驗（T-034）。
 
 ---
 

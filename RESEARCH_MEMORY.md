@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 147；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 148；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -82,6 +82,8 @@
   證據：T-026 v1.1（daily_trend_state_v1.py；forward_reports/20261217_t026_daily_trend_state/；Codex 2 輪審查 review_r2_T024_T026.md、review_r3_T025_T026_T027.md，第 2 輪 PASS）
 - **O-044** barrier 基準（FINAL_PARAMS，V2 語義，test 2024-07-25 至 2026-05-08，已看過的開發資料）的選時與成本拆解。模型機率整段循環位移 500 次：觀測 PF 1.087，虛無中位數 0.740，單尾 p = 9/501；但位移打亂了機率與時段過濾的對齊（虛無交易數中位數 181，觀測 296）。看過結果後新增的探索性檢定 T-025b：整週位移 93 次，保留星期與鐘面時刻，觀測 PF 高於全部位移（名目排名 1/94，虛無中位數 0.674）；但虛無交易數 210–292 全部低於 296，訊號留存率 0.90，也打亂了跨週狀態，所以不能單獨識別日內選時，也沒有控制模型選擇、多重比較和 test 重用。成本拆解（93 次整週位移）：成本約 0 時觀測 PF 1.439、虛無中位數 0.932；bar 點差時 1.130 對 0.719；bar 點差 + 5 點時 1.087 對 0.674。在目前的資金管理下，加入點差後平均每筆損益從 +4.71 降到 +0.92，約少 80%；這包含部位與風控路徑的變化，不是純直接成本。點差 × 1.204 + 5 點時 PF 1.050，每筆 +0.31。結論：模型相對隨機有優勢，但淨期望被成本壓到接近 0；出場結構的影響尚未分離。  
   證據：T-025、T-025b、T-027（barrier_timing_null_v1.py、barrier_week_shift_v1.py、barrier_cost_decomp_v1.py；forward_reports/20261217_t025*、t027*；Codex 審查 review_r3_T025_T026_T027.md、review_r4_T025_T027_T028.md，第 2 輪 PASS）
+- **O-045** T-033（開發期診斷，barrier test 2024-07..2026-05，已看過）：原設定的整套風控（回撤降倉、連虧降倉與暫停、rolling PF 降倉、每日虧損鎖）相對無風控，使日 Sharpe 下降 1.23（週群集 CI [−1.96, −0.51]，Holm p 0.003），最大回撤只相對下降 7.7%；依事前規則歸為 B（不必要地削弱優勢）。rolling PF 降倉是單項最大來源。排除 2026Q1 後仍為 −1.05（事後）。反比停損與固定手數的 Sharpe 差 +0.22（CI 跨 0，D）；gemini 兩段方向相反。p1 在門檻以上未檢出與 R 的單調關聯。1,000 美元帳戶加 0.01 手下限時，68/461 個訊號段無法下單，PF 1.05→0.998。限制：單一路徑與期間、固定路徑 bootstrap、風控參數可能曾在 val 上調整；不構成停用正式風控的依據。  
+  證據：AGENT_TASKS.md T-033；forward_reports/20261218_t033_sizing_risk_ablation/；sizing_risk_ablation_v1.py；Codex r1 FAIL 9 項已修正，r2 PASS（research_evidence/agent_tasks/T-033_codex_round2.md）
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
