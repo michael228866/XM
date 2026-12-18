@@ -40,8 +40,8 @@
 | T-036 | barrier 帳戶規模與 0.01 手下限（描述） | Claude | Codex | Codex r6 FAIL 1 項→已揭露手數基準差異：原設定 1k/2k/5k 跳過 68/23/1。**更正**：GOLD# 實際手數步進為 0.001（見下方第七階段） | account_size_floor_v1.py | 2026-12-18 |
 | T-031 | gemini 是否也有「優勢集中在高波動」（事後描述） | Claude | Codex | **PENDING_REVIEW**（從未送審；2026-12-18 補列） | — | 2026-12-17 |
 | T-032 | H-VOL 在不重疊期間的 gemini 重現檢驗 | Claude | Codex | **PENDING_REVIEW**（從未送審；2026-12-18 補列） | — | 2026-12-17 |
-| T-038 | 流動性狀態（點差／ATR）是否預測成本前的 R（barrier、gemini；診斷） | Claude | Codex | Codex r1 FAIL 3 項→已修正：無證據顯示流動性預測成本前價格行為（barrier 主要量為分母耦合＋2026Q1 集中）；r2 待確認 | liq_gross_edge_v1.py | 2026-12-18 |
-| T-037 | 平行前推模擬系統（Barrier／Gemini 多帳戶，單一資料來源）與登記 v1 | Claude | Codex | Codex r1 FAIL 10 項→已重寫（凍結＋核准檔把關、出場才入帳、正式版日損行為、截止一致、Holm 安全）；r2 待審；前推尚未開始 | parallel_shadow_v1.py, PARALLEL_SHADOW_REGISTRATION_V1.md, run_parallel_shadow.bat | 2026-12-18 |
+| T-038 | 流動性狀態（點差／ATR）是否預測成本前的 R（barrier、gemini；診斷） | Claude | Codex | r1 FAIL 3→r2 FAIL 2→已修正（措辭、執行版本追溯）：無證據顯示流動性預測成本前價格行為；r3 待確認 | liq_gross_edge_v1.py | 2026-12-18 |
+| T-037 | 平行前推模擬系統（Barrier／Gemini 多帳戶，單一資料來源）與登記 v1 | Claude | Codex | r1 FAIL 10→r2 FAIL 5→已修正（末筆結算、凍結清單、期間執行也建正式 run、核准狀態與時間、出場比對）；r3 待確認；前推尚未開始 | parallel_shadow_v1.py, PARALLEL_SHADOW_REGISTRATION_V1.md, run_parallel_shadow.bat | 2026-12-18 |
 
 ## 待審查佇列（PENDING_REVIEW，Codex 額度恢復後優先處理）
 
@@ -75,9 +75,27 @@
       該檔由 Claude 起草（內容是上面第 9 項的三個假設），已用 `check` 驗過格式但未寫入。Agent 保留 D-025 這個 id 不用。
     - 執行：`run_research_experiment.bat E-018`（會自動 commit 並 **push**，所以只能由你啟動；約數分鐘）。
     - 結果產生後告訴 Agent，Agent 會送另一個 Agent 獨立驗證，不會自行改結果。
-12. **平行前推模擬（T-037）啟動前**：
-    - 確認：前推期間（2026-12-21 起）與 S4 holdout 前推期間（2026-09-25 起 365 天）在市場時間上重疊。本模擬不讀 `future_holdout/gold_s4_v4`、不執行 S4，但使用同一段 MT5 市場資料跑其他 GOLD 策略。是否與 V4 協定意圖衝突，由你決定。
-    - 若同意：2026-12-21 之後手動執行 `run_parallel_shadow.bat`（每週一次即可，不要排入排程）；2027-07-01 後執行 `run_parallel_shadow.bat evaluate parallel_shadow_runs\<最後一次目錄>`。
+12. **平行前推模擬（T-037）啟動前**（第 1 輪審查後改由程式把關）：
+    - Codex 審查通過後，Agent 才會執行 `parallel_shadow_v1.py freeze` 並 commit 凍結檔。
+    - 由你建立 `PARALLEL_SHADOW_V1_APPROVAL.json`（範例見登記 §8），內容包含：
+      - 前推起點：伺服器時間星期一 00:00，晚於凍結時間；
+      - 你對 S4 holdout 協定的裁定：協定 JSON 有 `strategy_execution_prohibited=true`；本模擬不讀 `gold_s4_v4`、不執行 S4，但會在同一段市場期間執行其他 GOLD 策略，45 天校準窗口也在這段期間內。
+    - 沒有凍結檔或核准檔時，程式不會計算任何東西。
+    - 之後每週手動執行一次 `run_parallel_shadow.bat`，不要排入排程。
+    - 26 週後執行 `run_parallel_shadow.bat evaluate parallel_shadow_runs\<最後一次目錄>`，會建立正式 run 目錄，停在 finalize 之前，等獨立審查。
+13. **gemini 正式版的每日虧損防護會漏算最近 2 到 3 小時的虧損（2026-12-18 唯讀實測確認；不修改 gemini.py）**：
+    - `gemini.get_daily_realized_pnl` 把本機時間（UTC+8）的 naive datetime 傳給 MT5 的 `history_deals_get`。
+    - 實測：以最後一筆成交（伺服器時間 2026-12-04 03:27）為基準：
+      - 查詢窗口的結束點用 naive「03:30」時，查到 0 筆；
+      - 用 naive「11:30」（+8 小時）時，查到 2 筆；
+      - 用 UTC aware「03:30」時，查到 2 筆。
+      - 結論：MT5 把 naive datetime 當成本機時間，換算成 UTC 後，再和以伺服器時鐘記錄的成交時間比較。
+    - 影響（以伺服器時鐘來看）：
+      - 每日窗口從前一天 16:00 開始，結束在「真實 UTC 時間」，比伺服器時鐘落後 2 到 3 小時；
+      - 最近 2 到 3 小時內的已實現虧損不會被計入，所以 5% 日損鎖定可能晚觸發；
+      - `get_daily_entry_count` 有同樣的問題（`MAX_DAILY_TRADES` 目前是 None，沒有實際影響）。
+    - 修正方式：改傳 UTC aware 的伺服器日界。屬於正式程式修改，由你決定；修正內容可以先送審。
+    - 平行模擬的 original 帳戶照現行（有缺陷的）實際行為模擬。
 ---
 
 ## T-001 事前宣告 v2（2026-12-17，依 Codex 第 1 輪審查修正；仍在計算前）
@@ -2001,7 +2019,12 @@ MT5 `symbol_info("GOLD#")`：volume_min 0.01、**volume_step 0.001**、contract 
 - `result_v1_declared.json`：依宣告重跑。
 - `result_v2_corrected_posthoc.json`：修正版與事後敏感度。
 
-程式：`liq_gross_edge_v1.py`，sha256 2f7b917e…（v2 執行時）。
+執行版本（Codex r2 第 6 項）：
+- v2 已重跑，數字完全相同，並在結果中附上 `provenance`：腳本 sha256 dca4a4e8…、seed、輸入檔（T-009 trades.csv 與 21 個 GOLD# CSV）sha256、套件版本。
+- **v0、v1 當時的腳本快照沒有保留，無法追溯**，只能描述：
+  - v0：gemini 沒有日期篩選；
+  - v1：加上 2026-09-01 篩選，其餘與宣告相同；
+  - 兩版的輸入檔與 v2 相同。
 
 **偏差與錯誤（全部揭露，原始結果保留）**：
 1. 執行偏差：第一次執行時 gemini 沒套 2026-09-01 截止，用了 537 筆（到 12-11）。已依宣告改為 253 筆重跑。
@@ -2030,6 +2053,6 @@ MT5 `symbol_info("GOLD#")`：volume_min 0.01、**volume_step 0.001**、contract 
 
 **結論（開發期診斷，取代先前措辭）**：
 - **沒有證據顯示流動性狀態能預測成本前的價格行為。**
-- barrier 宣告的主要量雖然達到門檻，但分母一去掉點差，相關就消失，排除 2026Q1 後也跨 0，因此判定為機械耦合加上期間集中。
+- barrier 宣告的主要量雖然達到門檻，但它**對 y 的定義與期間很敏感**：分母去掉點差後跨 0，排除 2026Q1 後也跨 0。**無法辨識出獨立的價格行為訊號**；原本相關的成因無法確定，機械耦合與期間集中只是可能的解釋（Codex r2 修正措辭）。
 - gemini 的主要量不能解讀。
 - 不建立任何過濾規則。若要再檢驗，必須另立宣告：y 用與點差無關的出場幾何，以及與點差無關的分母。

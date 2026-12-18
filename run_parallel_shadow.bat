@@ -2,7 +2,7 @@
 rem Parallel shadow v1 (PARALLEL_SHADOW_REGISTRATION_V1.md). SIMULATION ONLY: read-only MT5 snapshot, both models
 rem scored once, several virtual accounts. Never sends orders, never commits or pushes. USER-started only.
 rem Refuses to compute until PARALLEL_SHADOW_V1_FREEZE.json matches and PARALLEL_SHADOW_V1_APPROVAL.json exists.
-rem Usage: run_parallel_shadow.bat                 interim report into parallel_shadow_runs\<UTC stamp> (descriptive)
+rem Usage: run_parallel_shadow.bat                 interim report in a new training_runs run directory (descriptive)
 rem        run_parallel_shadow.bat evaluate <dir>  final registered test of a full-period run, in a training_runs dir
 setlocal
 cd /d "%~dp0"
@@ -14,29 +14,31 @@ if not exist "%PY%" (
   goto end
 )
 if /i "%~1"=="evaluate" goto evaluate
+"%PY%" -B parallel_shadow_v1.py check
+if errorlevel 1 goto end
 
-set "STAMP="
-for /f "delims=" %%t in ('call "%PY%" -B -c "import time; print(time.strftime('%%Y%%m%%dT%%H%%M%%SZ', time.gmtime()))"') do set "STAMP=%%t"
-if not defined STAMP (
-  echo [FAIL] Could not create a timestamp; nothing was run.
+set "RUN="
+for /f "delims=" %%i in ('call "%PY%" -B training_run_history.py create --experiment parallel_shadow_v1_interim --training-script parallel_shadow_v1.py --command "python -B parallel_shadow_v1.py snapshot --out RUN_DIR\snapshot; python -B parallel_shadow_v1.py run --snapshot RUN_DIR\snapshot --out RUN_DIR" --seed none=deterministic') do set "RUN=%%i"
+if not defined RUN (
+  echo [FAIL] training_run_history create failed; nothing was run.
   goto end
 )
-set "OUT=parallel_shadow_runs\%STAMP%"
-if exist "%OUT%" (
-  echo [FAIL] %OUT% already exists; refusing to reuse it.
-  goto end
+"%PY%" -B parallel_shadow_v1.py snapshot --out "%RUN%\snapshot"
+if errorlevel 1 goto failed
+"%PY%" -B parallel_shadow_v1.py run --snapshot "%RUN%\snapshot" --out "%RUN%" > "%RUN%\stdout.log" 2>&1
+if errorlevel 1 (
+  type "%RUN%\stdout.log"
+  goto failed
 )
-"%PY%" -B parallel_shadow_v1.py snapshot --out "%OUT%\snapshot"
-if errorlevel 1 goto failed
-"%PY%" -B parallel_shadow_v1.py run --snapshot "%OUT%\snapshot" --out "%OUT%"
-if errorlevel 1 goto failed
-echo Interim report (descriptive only): %OUT%\summary.json
+echo Interim report (descriptive only): %RUN%\summary.json
+echo Raw snapshot stays local (not durable); its sha256 is in summary.json. Tell Claude/Codex the run directory,
+echo then finalize: "%PY%" -B training_run_history.py finalize "%RUN%" --status research_only --register
 set "RC=0"
 goto end
 
 :evaluate
 if "%~2"=="" (
-  echo Usage: run_parallel_shadow.bat evaluate parallel_shadow_runs\^<stamp^>
+  echo Usage: run_parallel_shadow.bat evaluate training_runs\^<last interim run^>
   goto end
 )
 if not exist "%~2\summary.json" (
@@ -63,6 +65,7 @@ goto end
 
 :failed
 echo [FAIL] parallel_shadow_v1.py stopped; see the message above.
+if defined RUN echo Finalize the run as aborted: "%PY%" -B training_run_history.py finalize "%RUN%" --status aborted --aborted-reason "parallel_shadow_v1 stopped" --register
 :end
 pause
 exit /b %RC%

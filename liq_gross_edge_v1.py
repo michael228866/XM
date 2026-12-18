@@ -5,6 +5,7 @@ strict replay trades. Development data only (before 2026-09-01).
     python -B liq_gross_edge_v1.py <out_dir>
     python -B liq_gross_edge_v1.py --selftest
 """
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -90,6 +91,13 @@ def main(out):
     rng = np.random.default_rng(SEED)
     res = {"task": "T-038", "note": "development data, diagnostic; x = spread points / (ATR/0.01); y = R before costs",
            "barrier": barrier(rng), "gemini": gemini(rng)}
+    import drl_trading_v2
+    res["provenance"] = {
+        "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), "seed": SEED, "boot": sra.BOOT,
+        "inputs_sha256": {str(f.name): hashlib.sha256(f.read_bytes()).hexdigest() for f in
+                          [ROOT / "forward_reports/20261217_130439_t009_replay_v1_strict/trades.csv",
+                           *sorted(Path(drl_trading_v2.DATA_DIR).glob("GOLD#_*.csv"))] if "snapshot" not in f.name},
+        "python": sys.version.split()[0], "numpy": np.__version__, "pandas": pd.__version__}
     v = {res[s]["verdict"] for s in ("barrier", "gemini")}
     res["cross_system"] = next(iter(v)) if len(v) == 1 and "inconclusive" not in v else "not_consistent_or_inconclusive"
     (out / "result.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")

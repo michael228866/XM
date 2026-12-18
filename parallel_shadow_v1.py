@@ -12,7 +12,7 @@ PARALLEL_SHADOW_REGISTRATION_V1.md. A forward run needs two files, and refuses t
     python -B parallel_shadow_v1.py snapshot --out <dir>                 # read-only MT5 fetch of closed bars
     python -B parallel_shadow_v1.py run --snapshot <dir> --out <dir>     # interim, descriptive only
     python -B parallel_shadow_v1.py evaluate --src <run dir> --out <dir> # registered final test, full period only
-    python -B parallel_shadow_v1.py freeze | validate --out <dir> | selftest
+    python -B parallel_shadow_v1.py check | freeze | validate --out <dir> | selftest
 
 Times are MT5 server time (the CSV / chart clock). A trade not closed by the window end is reported as open and is not
 counted in any metric.
@@ -112,7 +112,8 @@ def server_offset(t):
 def pipeline_modules():
     """Import everything a run uses, then list the local source files and models that are loaded."""
     import barrier_final_train, barrier_meta_overlay, drl_trading_v2, gemini, shadow_replay_v1, sizing_risk_ablation_v1  # noqa: F401
-    files = {Path(m.__file__).resolve() for m in list(sys.modules.values()) if getattr(m, "__file__", None)}
+    files = {Path(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None)}
+    files = {f.resolve() for f in files if f.is_absolute() and f.is_file()}  # torch registers virtual names
     names = sorted(str(f.relative_to(ROOT)) for f in files if f.parent == ROOT and f.suffix == ".py")
     return names + ["PARALLEL_SHADOW_REGISTRATION_V1.md", "gold_barrier_final_xgb.json", gemini.MODEL_FILE]
 
@@ -144,6 +145,11 @@ def check_gates():
         raise SystemExit(f"forward start {start} must be a Monday 00:00 server time after the freeze ({frozen_server})")
     if not str(ap.get("s4_protocol_ruling", "")).strip() or not str(ap.get("approved_by", "")).strip():
         raise SystemExit("approval needs approved_by and s4_protocol_ruling")
+    if ap.get("s4_execution_permitted") is not True or ap.get("covers_calibration_and_interim_runs") is not True:
+        raise SystemExit("approval must state s4_execution_permitted: true and covers_calibration_and_interim_runs: true")
+    approved_server = pd.Timestamp(ap["approved_utc"]).tz_convert(None) + pd.Timedelta(hours=3)
+    if start <= approved_server:
+        raise SystemExit(f"forward start {start} must be later than the approval ({approved_server} server, upper bound)")
     return start, start + pd.Timedelta(weeks=REGISTRATION["observation_weeks"]), fz, ap
 
 
@@ -294,7 +300,8 @@ def normalize_lot(raw, br):
 
 def live_daily_window(dt):
     """Realised-P&L window of gemini.get_daily_realized_pnl as it runs on its UTC+8 host, in server-clock terms.
-    It passes naive local datetimes to MT5, which reads them as UTC, while deal times are server-clock epochs
+    It passes naive host-local datetimes; MT5 converts them from the host zone (UTC+8) to UTC epochs and compares
+    those with deal times, which are server-clock readings stored as epochs
     (the same effect made T-037's first snapshot lose 8 hours). So the window starts at host midnight - 8 h on the
     server clock and ends at the true UTC time read as server clock, which is 2-3 h behind the server clock."""
     utc = dt - server_offset(dt)
@@ -367,6 +374,8 @@ def gemini_account(m1, scored, signal, acc, reg=REGISTRATION, exits=None, entry_
                    "pnl": np.nan if is_open else (x["exit_price"] - entry) * 100.0 * lot, "bal_after": np.nan,
                    "status": "open" if is_open else "closed"}
         trades.append(pending)
+    if pending is not None and pending["status"] == "closed":  # last trade closed inside the window, no later signal
+        pending["bal_after"] = bal + pending["pnl"]
     return pd.DataFrame(trades, columns=GEMINI_TRADE_COLS), pd.DataFrame(rejects, columns=["bar_time", "reason", "buy_prob"])
 
 
@@ -443,7 +452,8 @@ def run(snap, out, start=None, end=None, reg=REGISTRATION, gated=True, lots_lock
     if gated:
         start, eval_end, fz, ap = check_gates()
         summary.update(freeze=fz["frozen_utc"], approval=ap)
-        lots_lock = lots_lock or Path(out).parent / "fixed_lots_v1.json"
+        lots_lock = lots_lock or ROOT / "parallel_shadow_runs" / "fixed_lots_v1.json"
+        lots_lock.parent.mkdir(exist_ok=True)
     else:
         start, eval_end = pd.Timestamp(start), pd.Timestamp(end)
     end = min(pd.Timestamp(end) if end else eval_end, pd.Timestamp(man["end_server"]), eval_end)
@@ -536,6 +546,13 @@ def evaluate(src, out, reg=REGISTRATION, gated=True):
     res = {"registration": reg["version"], "source_run": str(src), "window": summ["window"],
            "snapshot_sha256": summ.get("snapshot_sha256"), "tests": rows}
     out.mkdir(parents=True, exist_ok=True)
+    import shutil  # archive the evaluated evidence inside the run directory (the raw snapshot stays outside git)
+    for f in [src / "summary.json", src / "snapshot" / "snapshot_manifest.json", *sorted(src.glob("*/*.csv"))]:
+        if f.exists():
+            dst = out / "source" / f.relative_to(src)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, dst)
+    res["source_files_sha256"] = {str(f.relative_to(out)): sha256_file(f) for f in sorted((out / "source").rglob("*")) if f.is_file()}
     (out / "evaluation.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
     (out / "metrics.json").write_text(json.dumps({r["test"]: {k: r.get(k) for k in ("diff", "ci95", "p_holm", "verdict")}
                                                   for r in rows}, indent=1, default=str), encoding="utf-8")
@@ -585,8 +602,11 @@ def validate(out, start="2026-04-01 00:00", end="2026-05-08 00:00"):
     ref = sr.execute(m1[m1["TIME_DT"] < pd.Timestamp(end, tz="UTC")], scored, sig, entry_cost=0.085, exit_occupies_bar=True)
     tr, rj = gemini_account(m1, scored, sig, {"sizing": "USD", "rg": False, "daily_loss": False}, end=end)
     res["gemini_trades_execute_vs_account"] = [int(len(ref)), int(len(tr))]
-    res["gemini_same_trades"] = bool(len(ref) == len(tr) and (ref["bar_time"].to_numpy() == tr["bar_time"].to_numpy()).all()
-                                     and np.allclose(ref["r"].to_numpy(float), tr["r"].to_numpy(float), equal_nan=True))
+    same_n = len(ref) == len(tr)
+    res["gemini_same_trades"] = bool(same_n and all((ref[c].to_numpy() == tr[c].to_numpy()).all()
+                                                     for c in ("bar_time", "exit_time", "exit_reason"))
+                                     and all(np.allclose(ref[c].to_numpy(float), tr[c].to_numpy(float), equal_nan=True)
+                                             for c in ("entry_price", "exit_price", "r", "sl_distance", "tp_distance")))
     res["gemini_rejects"] = rj["reason"].value_counts().to_dict()
     res["ok"] = bool(res["bars_only_in_one"] == 0 and res["feature_cells_differing_1e6"] == 0 and res["prob_max_abs_diff"] < 1e-6
                      and all(v for k, v in res.items() if k.startswith("barrier_") and k.endswith("_same_trades"))
@@ -623,6 +643,7 @@ def selftest():
     assert tr["exit_reason"].iloc[0] == "sl" and tr["bal_before"].iloc[0] == 10000.0
     assert rj["reason"].iloc[0] == "occupied"  # signal at bar 30: first trade still open, balance untouched
     assert tr["bal_before"].iloc[1] == 10000.0 + tr["pnl"].iloc[0]  # booked once the first trade had closed
+    assert tr["bal_after"].notna().all() and tr["bal_after"].iloc[-1] == tr["bal_before"].iloc[-1] + tr["pnl"].iloc[-1]
     big = {**REGISTRATION, "gemini": {**REGISTRATION["gemini"], "risk_per_trade": 0.3}}
     tr2, rj2 = gemini_account(m1, sc, sig, acc, reg=big)
     loss = -tr2["pnl"].iloc[0] / 10000.0
@@ -645,7 +666,7 @@ def main(argv=None):
     r = sub.add_parser("run"); r.add_argument("--snapshot", required=True); r.add_argument("--out", required=True)
     e = sub.add_parser("evaluate"); e.add_argument("--src", required=True); e.add_argument("--out", required=True)
     sub.add_parser("validate").add_argument("--out", required=True)
-    sub.add_parser("freeze"); sub.add_parser("selftest")
+    sub.add_parser("freeze"); sub.add_parser("selftest"); sub.add_parser("check")
     a = ap.parse_args(argv)
     if a.cmd == "snapshot":
         start, _, _, _ = check_gates()
@@ -656,6 +677,9 @@ def main(argv=None):
         evaluate(a.src, a.out)
     elif a.cmd == "validate":
         validate(a.out)
+    elif a.cmd == "check":
+        start, end, _, _ = check_gates()
+        print(f"gates OK: observation period {start} .. {end} (server time)")
     elif a.cmd == "freeze":
         print(json.dumps(freeze(), indent=1))
     else:

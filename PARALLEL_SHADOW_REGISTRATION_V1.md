@@ -64,13 +64,13 @@
 **Gemini 的餘額**：只在交易出場後才更新。RG 只使用已平倉的交易。
 
 **Gemini 的每日虧損規則照正式版的實際行為**（`gemini.get_daily_realized_pnl`）：
-- 正式版把主機本地時間（UTC+8）的 naive datetime 交給 MT5，MT5 會把它當成 UTC 解讀，而成交時間是以伺服器時鐘記錄的。
+- 正式版把主機本地時間（UTC+8）的 naive datetime 交給 MT5。MT5 先依主機時區把它換算成 UTC，再和成交時間比較，而成交時間是以伺服器時鐘記錄的。
 - 因此，以伺服器時鐘來看：
   - 統計窗口從前一天 **16:00** 開始；
   - 窗口結束在真實的 UTC 時間，比伺服器時鐘落後 2 到 3 小時。最近 2 到 3 小時內的已實現虧損不會被計入。
 - 門檻是 當下餘額 × 5%。
 - 進場決策時不會有持倉，所以正式版公式中的浮動損益為 0。
-- 這個推論的依據：T-037 第一版 snapshot 以 naive datetime 呼叫 MT5，結果正好少了 8 小時。這是推論，沒有在正式帳戶上直接驗證。若推論正確，正式版的每日虧損防護可能比設計的寬鬆，已列為待人工 13。
+- 依據：T-037 第一版 snapshot 以 naive datetime 呼叫 MT5，正好少了 8 小時；2026-12-18 又以 `history_deals_get` 做邊界唯讀實測確認：以最後一筆成交為基準，naive 窗口要多加 8 小時才查得到，UTC aware 窗口直接查得到（AGENT_TASKS 待人工 13）。
 
 **Gemini 的 RISK 0.5%**：這是登記時磁碟上 `gemini.py` 的值（使用者把 0.02 改成 0.005）。`gemini.py` 已列入凍結，之後若變更，模擬會停止。
 
@@ -149,6 +149,8 @@
   "approved_by": "<你的名字>",
   "approved_utc": "2026-12-xxTxx:xxZ",
   "forward_start_server": "2026-12-28 00:00",
+  "s4_execution_permitted": true,
+  "covers_calibration_and_interim_runs": true,
   "s4_protocol_ruling": "<你對 GOLD_FUTURE_LOCKED_HOLDOUT_PROTOCOL_V4 的裁定：本模擬在 S4 holdout 前推期間的市場資料上執行 Barrier/Gemini（含 45 天校準窗口與期間報告），是否允許、範圍為何>"
 }
 ```
@@ -201,3 +203,17 @@
 | 建議 13 | 回撤與成本的措辭 | 改稱「已實現餘額回撤」，成本改寫為「相同假設」 |
 
 **仍未解決**：原始 snapshot 只存在本機的 `parallel_shadow_runs\`，不進 git，**不是耐久保存**；正式 run 的 manifest 只記錄它的 sha256 與本機路徑。
+
+## 11. 第 2 輪審查（Codex A FAIL 5 項）的修正
+
+1. 最後一筆在窗口內出場、但之後沒有新訊號的交易，現在也會結算並寫入 `bal_after`（selftest 有檢查）。
+2. 凍結清單只收實際存在的檔案（排除 torch 註冊的虛擬檔名），共 15 個。
+3. 每週的期間執行也先用 `training_run_history.py create` 建立正式 run，snapshot 與報告都寫在 run 目錄內。
+   - BAT 會先執行 `check`，把關條件不通過時不會建立 run。
+   - 最終檢定會把來源的 summary、snapshot manifest 與所有交易 CSV 複製到 run 目錄的 `source/`，並記錄 sha256。
+   - 原始 snapshot 仍不進 git，不是耐久保存。
+   - 這條 `create` 路徑沒有實際執行測試，以免留下空的正式紀錄。
+4. 核准檔必須明寫 `s4_execution_permitted: true` 與 `covers_calibration_and_interim_runs: true`，並有可解析的 `approved_utc`；前推起點必須同時晚於凍結與核准時間。
+   - 用暫存檔測試：寫「不允許」、核准時間晚於起點、起點不是星期一、缺少範圍欄位，四種情況都會被拒絕。
+5. `validate` 現在逐筆比對 gemini 的進場時間、出場時間、出場原因、進場價、出場價、R、SL 與 TP（`validate_v3.json`）。
+6. 措辭更正：naive datetime 是由 MT5 依主機時區換算成 UTC，不是直接被當成 UTC。
