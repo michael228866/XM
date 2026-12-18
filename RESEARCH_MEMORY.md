@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 216；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 217；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -113,7 +113,7 @@
 | H-026 | EURUSD、USDJPY、US500、SILVER 最近 1 小時與 4 小時的報酬，加上黃金自己的，能預測 GOLD# 未來 4 小時報酬，且依預測方向交易扣成本後為正、並優於只用黃金自身報酬的模型 | open | 41.0 | — | 41.0 | 可執行 | 2021-01..2026-10 逐月前推，FULL 模型依預測方向交易，扣點差 ×1.30 + 0.085 USD/oz 後的平均淨 bp <= 0 |
 | H-025 | GOLD# 伺服器日內，前段（01:00→16:30，亞洲到美股開盤）報酬的方向，能預測後段（16:31→22:50，美股盤中）報酬的方向；照前段方向在後段持倉，扣點差後平均報酬為正 | open | 35.5 | — | 35.5 | 可執行 | 2019-01-01..2026-12-12 的有效交易日中，扣點差 ×1.21 + 0.085 USD/oz 後的平均淨 bp <= 0 |
 | H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | open | 35.0 | +0 證據品質：成本輸入未通過可靠性門檻（E-014 Q1 not_reliable；D-020 只允許保守水準；狀態變更不會消除）（E-014, O-020, D-020） | 35.0 | 阻擋 3 項 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
-| H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | open | 34.0 | — | 34.0 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
+| H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | open | 32.5 | — | 32.5 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
 | H-016 | 波動調整倉位只在特定市況（如 2024 年後的高波動趨勢）改善風險調整後報酬；前瞻資料上仍成立 | open | 32.0 | — | 32.0 | 可執行 | 2026-11-12 起至少 12 個月的前瞻資料上，MANAGED 對 CONST_EQUAL_EXPOSURE 的 Sharpe 差 <= 0 |
 | H-012 | 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正 | open | 31.5 | — | 31.5 | 阻擋 1 項 | 2018-2022 以實際點差計的平均淨回補 <= 0；事件數 < 200 則判定樣本不足 |
 | H-003 | US macro surprises (actual vs forecast) cause post-release gold drift | open | 31.0 | — | 31.0 | 可執行 | post-release returns in the surprise direction are not positive beyond spread at the pre-declared horizon in 2014-2022 |
@@ -234,6 +234,7 @@
 - 實驗 **E-019**：refuted（證據等級 `development`，登錄前已有 15 次使用重疊）：H-012 refuted: 590 events (low-liquidity 23/0/1, 2018-11..2022), 60-min mean net reversion with ESTIMATED cost base -0.6289 (CI [-0.9053, -0.4035]), conservative -1.1916, D-020 1.21 -0.4157, base x1.5 -0.9619; break-even multiplier scale {'status': 'root', 'm': 0.05554562092588089}; cost_dependent False
 - 實驗 **E-022**：aborted（證據等級 `development`，登錄前已有 17 次使用重疊）：experiment raised an exception
 - 實驗 **E-028**：inconclusive（證據等級 `development`，登錄前已有 37 次使用重疊）：H-025 inconclusive: 2044 days 2019..2026-12-12, early 01:00->16:30 sign, late 16:31->22:50; net 1.628 bp CI [-1.101, 4.351]; D 6.757 bp CI [1.183, 12.291]; 2019-22 -0.718, 2023+ 4.007; spread x1.5 1.010 bp
+- 實驗 **E-025**：inconclusive（證據等級 `development`，登錄前已有 20 次使用重疊）：E-022 inconclusive: walk-forward 21 months 2025-04..2026-12-12, 5 seeds; M1 (LCB, min n) monthly R 0.001 CI [-0.729, 0.685], 394 trades/seed; M1-M0 0.689 CI [-0.875, 2.088]; M0 -0.688, M2 -2.397, B2 -168.938, B3 -28.139 R/month; selection rank corr median 0.140
 
 ## 5. 已登錄、尚未有結果的實驗
 
@@ -245,10 +246,6 @@
 - ~~E-021~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-023~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-024~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-025** → H-024（exploratory）：`exp_v2_selection_v1`；審查：通過，可執行  
-  判定規則：主要統計（trials_declared=1，指 M1 對 M0 這一個方法比較；每月每種子從 288 組候選中選擇，多重比較由 M1 的 LCB 與棄權規則處理，未另作族系校正）：M1 的『月總 R』先對 5 個種子平均，得 21 個月值；CI 用循環移動區塊 bootstrap 5000 次（seed 20261218），區塊長 3 個月與 6 個月各算一次（相鄰月份共用 2/3 的選擇窗與大部分訓練列）；M1−M0 的月差同法。依序：1) M1 平均每種子總交易數 < 30 → inconclusive（underpowered）；2) M1 月均 R <= 0 → refuted；3) 在區塊 3 與區塊 6 下，M1 月均 R 的 95% CI 下界都 > 0、M1−M0 月差 CI 下界都 > 0，且 M1 在 +0.10 成本壓力下月均 R > 0 → supported；4) 其餘 inconclusive。M1 的定義：候選在選擇窗的 n >= max(N_req, 30) 且 LCB = 平均 R − 1.645 × ISO 週群集 SE > 0，N_req = ceil(((1.645+0.8416) × sd / 0.10)^2)；取 LCB 最大者，無合格者該月不交易（月總 R 記 0）。執行：每個方法（M0、M1、M2、B1、B2）× 種子 × 成本情境，以及每個 B3 抽樣，各是一條跨月連續的執行鏈：前月最後一筆交易留下的持倉與虧損冷卻會擋住次月早段訊號；棄權月不交易但保留狀態。candidates.csv 的 eval_* 欄是各候選逐月獨立執行，只作診斷。M0、M2、B1–B3、等級相關、穩定度、選擇 bootstrap、iid CI、2x 壓力與 swap 只報告，不決定結論。
-  - 審查 `mechanical` → **approve**：data reuse: evaluation windows overlap 20 earlier uses; evidence is development only；family 'model_selection' already has 1 result(s); the runner widens the Sidak count
-  - 審查 `codex` → **approve**：唯一修正（load_bars 保護下限硬停、read_until 之後列捨棄）正確且範圍單一；E-025 與 E-022 只差 code_files.exp_v2_selection_v1.py、claim_scope 附註與 spec.input_check；9 個 code_files 與 21 個原始檔雜湊相符；捨棄的只有 7 根 2026-12-16 00:00 高週期 bar，TREND 以 backward merge_asof 合併，不影響 2026-12-12 以前的評估；selftest OK；證據：research_evidence/agent_tasks/H-024_E025_codex_confirm.md
 - ~~E-026~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-027~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-029~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
@@ -309,6 +306,9 @@
 - **E-028**（H-025）`inconclusive` / `development`：H-025 inconclusive: 2044 days 2019..2026-12-12, early 01:00->16:30 sign, late 16:31->22:50; net 1.628 bp CI [-1.101, 4.351]; D 6.757 bp CI [1.183, 12.291]; 2019-22 -0.718, 2023+ 4.007; spread x1.5 1.010 bp  
   下一個問題：evidence insufficient either way; no rule change from this result  
   紀錄：`training_runs/20261218T164641Z_research_e028_exp_intraday_momentum_v1`
+- **E-025**（H-024）`inconclusive` / `development`：E-022 inconclusive: walk-forward 21 months 2025-04..2026-12-12, 5 seeds; M1 (LCB, min n) monthly R 0.001 CI [-0.729, 0.685], 394 trades/seed; M1-M0 0.689 CI [-0.875, 2.088]; M0 -0.688, M2 -2.397, B2 -168.938, B3 -28.139 R/month; selection rank corr median 0.140  
+  下一個問題：selection does not rescue the v2 signal; look for information the model lacks  
+  紀錄：`training_runs/20261218T163555Z_research_e025_exp_v2_selection_v1`
 
 ## 7. 決策紀錄
 
