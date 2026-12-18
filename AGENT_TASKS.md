@@ -50,59 +50,22 @@
 - ~~T-031、T-032~~：r2 PASS（2026-12-18，`research_evidence/agent_tasks/T-031_T-032_codex_round2.md`）。
 - ~~T-037~~：限定確認 PASS（2026-12-18）。
 
-## 待人工
+## 待人工（2026-12-18 起只列使用者保留的事項；舊清單已逐項處理或改由 Agent 自主執行）
 
-1. 決定 `RISK_PER_TRADE`。**更正**：「0.5% 約跳過 2/3 進場」在現有資料上無法重現。在簡化假設下（214 筆嚴格語義交易，最小手數與步進 0.01，風險倍率固定 1），0.5% 的跳過比例如下：餘額 1,781 時 1.87%（複利 2.80%）；餘額 1,000 時 40.2%（複利 45.3%）。（T-017，Codex 已審查）
-2. 套用 gemini 重連修改並重啟 gemini（修改內容見 RESEARCH_SESSION_2026_12_17.md）。
-3. 是否重啟 H1 C runner。
-4. H-013 的四項決定：看 `H013_DECISIONS_FOR_USER.md` 最後的「需要你回覆的四件事」。Claude 和 Codex 各自獨立給的建議一致。
-5. ~~push 本機 commit~~：使用者 12-18 要求後已 push（main 到 24865d3；`research/train-fix-v1` 到 a832a50）。之後的新 commit 仍待你要求。
-6. v2 研究訓練：**已標記可供人工審核與合併**（2026-12-17，Codex 限定確認 PASS）。
-   - 合併 `research/train-fix-v1` 到 main，以及執行 `RUN_TRAINING_GOLD_LONG_V2.bat`，都由你決定、你執行。
-   - 執行方式、修正前後差異、驗收條件見 worktree 的 `RETRAIN_PROPOSAL_GOLD_LONG_V2.md` §3、§5、§7。
-
-7. 是否把 v2 登記進正式的手動訓練入口（MANUAL_TRAINING_POLICY 的核准清單）。
-8. 在 Claude Code 執行 `/reload-plugins`，`/codex:*` 指令才會出現（外掛已裝在專案範圍）。
-9. **H-012（E-018）正式執行前的三件事**（第六階段；E-018 已取得機械審查與 Codex 獨立審查 approve）：
-   - 在帳本記錄 formal 核准：開發期 2018-11 起、2018–2022 用估計成本（近期 tick 倍數 × 歷史 bar 點差）、swap 用今日費率的假設（O-016 顯示 demo 帳戶當時 swap 停用，S4 是不收 swap 的對照）。Agent 不會自行把核准層級設為 formal。
-   - push：`run_research_experiment.bat E-018` 會自動 commit 並 push，所以必須由你啟動。
-   - 原始資料耐久保存：`GOLD#_M1_201401020000_202605082357.csv` 目前只在本機（gitignored），manifest 已如實標成「未耐久保存」。要不要另存一份，由你決定。
-10. **T-033 的含意**（開發期診斷，不是上線依據）：整套風控（特別是 rolling PF 降倉）在 barrier test 段使日 Sharpe 下降 1.23，回撤只少 7.7%。gemini 正式版有一模一樣的 rolling PF 規則（30 筆、PF < 1.15、×0.5）。是否調整正式風控由你決定；Agent 只會繼續做離線檢驗（T-034）。
-
-11. **H-012（E-018）可直接執行的指令**（第七階段整理；在 `D:\XM\數據` 的命令列）：
-    - 選擇性：記錄 formal 核准（建議；runner 在核准層級為 unrecorded 時不會擋下，但核准應留下紀錄）：
-      `.venv\Scripts\python.exe -B research_memory_v1.py append research_memory\pending_user\D-025_H012_formal_approval.json`
-      該檔由 Claude 起草（內容是上面第 9 項的三個假設），已用 `check` 驗過格式但未寫入。Agent 保留 D-025 這個 id 不用。
-    - 執行：`run_research_experiment.bat E-018`（會自動 commit 並 **push**，所以只能由你啟動；約數分鐘）。
-    - 結果產生後告訴 Agent，Agent 會送另一個 Agent 獨立驗證，不會自行改結果。
-12. **（第二輪更新）** 你已裁定：目前不授權違反 S4 協定的平行模擬。可行方案的評估見 `S4_PARALLEL_SHADOW_OPTIONS_V1.md`。需要你決定：①協定採窄義或廣義讀法；②S4 收錄自 2026-09-26 暫停，且 7200 秒時差需要修正案，要恢復、重訂或結束。核准檔不會由 Agent 建立。以下為原文：
-12. **平行前推模擬（T-037）啟動前**（第 1 輪審查後改由程式把關）：
-    - Codex 審查通過後，Agent 才會執行 `parallel_shadow_v1.py freeze` 並 commit 凍結檔。
-    - 由你建立 `PARALLEL_SHADOW_V1_APPROVAL.json`（範例見登記 §8），內容包含：
-      - 前推起點：伺服器時間星期一 00:00，晚於凍結時間；
-      - 你對 S4 holdout 協定的裁定：協定 JSON 有 `strategy_execution_prohibited=true`；本模擬不讀 `gold_s4_v4`、不執行 S4，但會在同一段市場期間執行其他 GOLD 策略，45 天校準窗口也在這段期間內。
-    - 沒有凍結檔或核准檔時，程式不會計算任何東西。
-    - 之後每週手動執行一次 `run_parallel_shadow.bat`，不要排入排程。
-    - 26 週後執行 `run_parallel_shadow.bat evaluate parallel_shadow_runs\<最後一次目錄>`，會建立正式 run 目錄，停在 finalize 之前，等獨立審查。
-13. **（第二輪更新，P0）** 修正已在隔離分支 `fix/gemini-server-clock-v1`（worktree `D:\XM\數據_dailyloss`）完成，影響範圍比下面原文更大：除了每日虧損，成交同步、虧損冷卻、Rolling PF 都延遲 2～3 小時，逾時平倉也會延後 2～3 小時。證據與部署步驟見該分支的 `research_evidence/gemini_server_clock_v1/DEPLOY.md`。Codex 審查經過：r1 FAIL 4 → r2 FAIL 2 → r3 FAIL 2，3 輪都已用完。r3 的 2 項已修正（branch commit 660ced9），**未經審查**。需要你決定是否授權一次限定確認；確認通過後才建議部署。部署與重啟由你執行。以下為原文：
-13. **gemini 正式版的每日虧損防護會漏算最近 2 到 3 小時的虧損（2026-12-18 唯讀實測確認；不修改 gemini.py）**：
-    - `gemini.get_daily_realized_pnl` 把本機時間（UTC+8）的 naive datetime 傳給 MT5 的 `history_deals_get`。
-    - 實測：以最後一筆成交（伺服器時間 2026-12-04 03:27）為基準：
-      - 查詢窗口的結束點用 naive「03:30」時，查到 0 筆；
-      - 用 naive「11:30」（+8 小時）時，查到 2 筆；
-      - 用 UTC aware「03:30」時，查到 2 筆。
-      - 結論：MT5 把 naive datetime 當成本機時間，換算成 UTC 後，再和以伺服器時鐘記錄的成交時間比較。
-    - 影響（以伺服器時鐘來看）：
-      - 每日窗口從前一天 16:00 開始，結束在「真實 UTC 時間」，比伺服器時鐘落後 2 到 3 小時；
-      - 最近 2 到 3 小時內的已實現虧損不會被計入，所以 5% 日損鎖定可能晚觸發；
-      - `get_daily_entry_count` 有同樣的問題（`MAX_DAILY_TRADES` 目前是 None，沒有實際影響）。
-    - 修正方式：改傳 UTC aware 的伺服器日界。屬於正式程式修改，由你決定；修正內容可以先送審。
-    - 平行模擬的 original 帳戶照現行（有缺陷的）實際行為模擬。
-14. **T-037／T-038 的審查已用完 3 輪**（原文 `research_evidence/agent_tasks/T-037_T-038_codex_round3.md`）。第 3 輪剩下的項目都已修正，但沒有經過審查：
-    - T-037：核准時間 NaT、保存流程（manifest／report／metrics、record-review；暫存目錄的生命週期模擬驗證 0 錯誤）；
-    - T-038：完整 provenance（依賴程式與模型 sha256、FINAL_PARAMS、成本參數；重跑數字不變）。
-    - 請你決定：是否授權一次限定確認（只驗證這幾項），之後 Agent 才執行 `freeze`。
-    - 不授權的話，T-037 維持未凍結（程式會拒絕執行）；T-038 的結論本來就是「沒有證據」，不影響任何決策。
+1. **P0 時鐘修正：部署與重啟 gemini**（正式服務異動）。
+   - 分支 `fix/gemini-server-clock-v1`，patch 與步驟見 `research_evidence/gemini_server_clock_v1/DEPLOY.md`。
+   - 限定確認時發現 1 項回歸，已修正（b8d239c），但**沒有再審**。
+   - 部署演練已在含 RISK 0.005 的副本上通過。
+2. **S4 v5 平行模擬：第 3 輪之後的 2 項修正，是否授權一次限定確認**（審查已用滿 3 輪；修正見登記 §13.2）。
+   - 確認通過後，Agent 才凍結、建立核准檔，並自動以下一個伺服器星期一作為起點啟動。
+   - 不授權的話，維持未凍結，程式會拒絕計算。
+3. **正式風控參數**（只有你能改）：
+   - T-041：RG 期間的有效風險 0.25%，造成約 17.5% 的訊號因手數不足被跳過；影響無法判定。
+   - T-033／T-041：在開發期描述中，RG 都降低了報酬調整後績效。
+   - v2 診斷：現行模型加現行規則，在修正後的執行器上，test 期間為負期望（381 筆，PF 0.81）。
+   - 以上都不是上線依據。
+4. 原始 M1 CSV（`GOLD#_M1_201401020000_202605082357.csv`）只存在本機，是否另外做耐久保存（不可逆或付費儲存）。
+5. 已無效的舊項目：RISK 決定、重連修改、H1 C 重啟、H-013 的四項決定（`H013_DECISIONS_FOR_USER.md`）。若你仍要處理，請直接告知。
 ---
 
 ## T-001 事前宣告 v2（2026-12-17，依 Codex 第 1 輪審查修正；仍在計算前）
