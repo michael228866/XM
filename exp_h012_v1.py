@@ -232,7 +232,8 @@ def run(run_dir, spec, trials):
     bars = load_csv(spec["csv"], spec["load_start"], spec["data_end"])
     ev = build_events(bars, spec)
     in_eval = (bars["TIME_DT"] >= spec["dev_start"]) & (bars["TIME_DT"] < spec["dev_end"])
-    days = pd.DatetimeIndex(sorted(bars.loc[in_eval, "TIME_DT"].dt.normalize().unique()))
+    # calendar through data_end so a late exit of the last events is still booked
+    days = pd.DatetimeIndex(sorted(bars.loc[bars["TIME_DT"] >= spec["dev_start"], "TIME_DT"].dt.normalize().unique()))
     res = evaluate(ev, spec, drift_control(bars, ev, spec), days)
     h0 = str(spec["primary_horizon"])
     if "net" not in res:  # empty effective sample
