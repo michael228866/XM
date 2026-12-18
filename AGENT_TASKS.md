@@ -50,7 +50,7 @@
 2. 套用 gemini 重連修改並重啟 gemini（修改內容見 RESEARCH_SESSION_2026_12_17.md）。
 3. 是否重啟 H1 C runner。
 4. H-013 的四項決定：看 `H013_DECISIONS_FOR_USER.md` 最後的「需要你回覆的四件事」。Claude 和 Codex 各自獨立給的建議一致。
-5. ~~push 本機 commit~~：使用者 12-17 晚間要求後已 push（main 到 8917112；`research/train-fix-v1` 到 1af4ec8）。之後的新 commit 仍待你要求。
+5. ~~push 本機 commit~~：使用者 12-18 要求後已 push（main 到 24865d3；`research/train-fix-v1` 到 a832a50）。之後的新 commit 仍待你要求。
 6. v2 研究訓練：**已標記可供人工審核與合併**（2026-12-17，Codex 限定確認 PASS）。
    - 合併 `research/train-fix-v1` 到 main，以及執行 `RUN_TRAINING_GOLD_LONG_V2.bat`，都由你決定、你執行。
    - 執行方式、修正前後差異、驗收條件見 worktree 的 `RETRAIN_PROPOSAL_GOLD_LONG_V2.md` §3、§5、§7。
