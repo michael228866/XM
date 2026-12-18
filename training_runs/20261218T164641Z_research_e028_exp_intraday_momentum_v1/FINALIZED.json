@@ -1,0 +1,15 @@
+{
+  "run_id": "20261218T164641Z_research_e028_exp_intraday_momentum_v1",
+  "finalized_at_utc": "2026-12-18T16:46:50.484197Z",
+  "file_sha256": {
+    "candidates.csv": "a8954a431a07121932d814d36fe2aa3beb0099acf3deacd8dfc34917e5830809",
+    "day_decisions.csv": "4093d137eb0c51b3a97d5c5257ba75aa6f00081872f730ff5f9bd2ec27d5f4f6",
+    "environment.txt": "b0c07d1b8cfeb828a31fc573483985367cbb9428e01e9712f0a2796018dfd686",
+    "manifest.json": "9ed1c0e9e19e8519cc09709206e6660771476b9f9414739b86183ad5616ac066",
+    "metrics.json": "d84aef4fcd90e8ab32a1d679340485eea5c2154870be2d4fe49229a81d32eab6",
+    "report.md": "b1ebf11df067a5b46673fac04c9220de31fe1481fbee0e6476250dfc4a70a2eb",
+    "stdout.log": "4d8e70c2cbb8bb24903cd4db6d210d3823666b7345fe43867c0b77929d0093d9",
+    "training_script.py": "667eac36d5dd419d31e0d097de0bb6c93a7fe84e821d6594964765323aa59688",
+    "used_bars.csv.gz": "6abe2265730cf77caaeb66687a824caf9c97cad2b8231f7ad6c017cace81a064"
+  }
+}

@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 207；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 208；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -110,7 +110,7 @@
 
 | ID | 項目 | 狀態 | 原始分 | 系統自動調整（證據） | 最終分 | 執行資格 | 推翻條件 |
 |---|---|---|---|---|---|---|---|
-| H-025 | GOLD# 伺服器日內，前段（01:00→16:30，亞洲到美股開盤）報酬的方向，能預測後段（16:31→22:50，美股盤中）報酬的方向；照前段方向在後段持倉，扣點差後平均報酬為正 | open | 37.0 | — | 37.0 | 可執行 | 2019-01-01..2026-12-12 的有效交易日中，扣點差 ×1.21 + 0.085 USD/oz 後的平均淨 bp <= 0 |
+| H-025 | GOLD# 伺服器日內，前段（01:00→16:30，亞洲到美股開盤）報酬的方向，能預測後段（16:31→22:50，美股盤中）報酬的方向；照前段方向在後段持倉，扣點差後平均報酬為正 | open | 35.5 | — | 35.5 | 可執行 | 2019-01-01..2026-12-12 的有效交易日中，扣點差 ×1.21 + 0.085 USD/oz 後的平均淨 bp <= 0 |
 | H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | open | 35.0 | +0 證據品質：成本輸入未通過可靠性門檻（E-014 Q1 not_reliable；D-020 只允許保守水準；狀態變更不會消除）（E-014, O-020, D-020） | 35.0 | 阻擋 3 項 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
 | H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | open | 34.0 | — | 34.0 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
 | H-016 | 波動調整倉位只在特定市況（如 2024 年後的高波動趨勢）改善風險調整後報酬；前瞻資料上仍成立 | open | 32.0 | — | 32.0 | 可執行 | 2026-11-12 起至少 12 個月的前瞻資料上，MANAGED 對 CONST_EQUAL_EXPOSURE 的 Sharpe 差 <= 0 |
@@ -232,6 +232,7 @@
 - 實驗 **E-018**：aborted（證據等級 `development`，登錄前已有 14 次使用重疊）：computation finished but the manifest failed provenance validation (raw_snapshot_retained was a string; source_files[0].retention_status missing); run finalized as aborted; no outcome inspected
 - 實驗 **E-019**：refuted（證據等級 `development`，登錄前已有 15 次使用重疊）：H-012 refuted: 590 events (low-liquidity 23/0/1, 2018-11..2022), 60-min mean net reversion with ESTIMATED cost base -0.6289 (CI [-0.9053, -0.4035]), conservative -1.1916, D-020 1.21 -0.4157, base x1.5 -0.9619; break-even multiplier scale {'status': 'root', 'm': 0.05554562092588089}; cost_dependent False
 - 實驗 **E-022**：aborted（證據等級 `development`，登錄前已有 17 次使用重疊）：experiment raised an exception
+- 實驗 **E-028**：inconclusive（證據等級 `development`，登錄前已有 37 次使用重疊）：H-025 inconclusive: 2044 days 2019..2026-12-12, early 01:00->16:30 sign, late 16:31->22:50; net 1.628 bp CI [-1.101, 4.351]; D 6.757 bp CI [1.183, 12.291]; 2019-22 -0.718, 2023+ 4.007; spread x1.5 1.010 bp
 
 ## 5. 已登錄、尚未有結果的實驗
 
@@ -249,10 +250,6 @@
   - 審查 `codex` → **approve**：唯一修正（load_bars 保護下限硬停、read_until 之後列捨棄）正確且範圍單一；E-025 與 E-022 只差 code_files.exp_v2_selection_v1.py、claim_scope 附註與 spec.input_check；9 個 code_files 與 21 個原始檔雜湊相符；捨棄的只有 7 根 2026-12-16 00:00 高週期 bar，TREND 以 backward merge_asof 合併，不影響 2026-12-12 以前的評估；selftest OK；證據：research_evidence/agent_tasks/H-024_E025_codex_confirm.md
 - ~~E-026~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-027~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-028** → H-025（exploratory）：`exp_intraday_momentum_v1`；審查：通過，可執行  
-  判定規則：主要統計（trials_declared=1，單一規則、無搜尋）：每個有效交易日一筆，方向 = sign(16:30 開盤 − 01:00 開盤)，16:31 開盤進場；各進場前時點（01:00、16:30、16:31）取 [時點, 時點+5 分鐘] 內第一根 bar，必須 01:00 bar < 訊號 bar < 進場 bar 嚴格先後，否則該日跳過（進場前即可知，只計數）；出場一律在伺服器 22:50 或之後的第一根 bar 開盤（不論落在哪一天）；提早收盤日因此持倉過夜，多單依跨越的伺服器換日數扣 swap（每晚 1.682 bp × 進場價，週三到週四 ×3，週末也計，保守），空單不計 swap 收入，另外報告 overnight_exit_days；進場後不排除任何一天；前段報酬為 0 的日子不交易。每筆淨 bp = (方向 × (出場 − 進場) − 點差成本 − 0.085 − 多單過夜 swap) / 進場價 × 1e4；點差成本 = 多單用進場分鐘、空單用出場分鐘的 bar SPREAD × 0.01 × 1.21，一個來回一次。平均淨 bp 的 95% CI 用 ISO 週區塊 bootstrap 5000 次（seed 20261219）；漂移控制 D = 前段為正日的後段 bp 平均 − 前段為負日的後段 bp 平均（未扣成本），同法取 CI；D 只抵消共同的加性漂移，不能排除前段方向與市場狀態共同變動的混淆。依序：1) 交易日 < 1000 → inconclusive；2) 平均淨 bp <= 0 → refuted；3) 平均淨 bp 的 CI 下界 > 0、D 的 CI 下界 > 0、2019–2022 與 2023–2026-12-12 兩段平均淨 bp 都 > 0、點差 ×1.5 下平均淨 bp > 0 → supported；4) 其餘 inconclusive。逐年、多空、前段五分位、等級相關、一律做多／做空、點差 ×2、15:20→16:30 的替代訊號只報告，不決定結論。
-  - 審查 `mechanical` → **approve**：data reuse: evaluation windows overlap 37 earlier uses; evidence is development only
-  - 審查 `codex` → **approve**：限定確認（三輪後，只核對第 3 輪四項必改）：已進場交易缺值即中止、對照配對主統計交易日、每個平日入表（no_bars_that_day）、swap 敘述一致，四項皆通過；E-028 與 E-027 只差四項相關欄位、code_files 與 claim_scope；code_files 雜湊相符；selftest OK；證據：research_evidence/agent_tasks/H-025_E028_codex_confirm.md
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -304,6 +301,9 @@
 - **E-022**（H-024）`aborted` / `development`：experiment raised an exception  
   下一個問題：fix and preregister again  
   紀錄：`20261218T163058Z_research_e022_exp_v2_selection_v1`
+- **E-028**（H-025）`inconclusive` / `development`：H-025 inconclusive: 2044 days 2019..2026-12-12, early 01:00->16:30 sign, late 16:31->22:50; net 1.628 bp CI [-1.101, 4.351]; D 6.757 bp CI [1.183, 12.291]; 2019-22 -0.718, 2023+ 4.007; spread x1.5 1.010 bp  
+  下一個問題：evidence insufficient either way; no rule change from this result  
+  紀錄：`training_runs/20261218T164641Z_research_e028_exp_intraday_momentum_v1`
 
 ## 7. 決策紀錄
 
