@@ -25,7 +25,7 @@
 - **評估截止**：前推開始後 **26 週**，由程式計算。
 - 截止時尚未平倉的交易視為未平倉，不計入任何指標。
 - 截止之後的資料完全不使用：gemini 的進場與出場都只用截止前的 bar。
-- 期間內只產生描述性報告，不做檢定。
+- ~~期間內只產生描述性報告，不做檢定。~~ 協定 v5 起：**期間內不產生任何策略結果**，只允許 `snapshot`（資料健康）。
 - 正式檢定只做一次，對象是涵蓋完整期間的那次執行：`run_parallel_shadow.bat evaluate <run 目錄>`。
   - 它會用 `training_run_history.py create` 建立正式 run 目錄，停在 finalize 之前，等獨立審查。
   - 其他時間窗口會被拒絕。
@@ -72,7 +72,7 @@
 - 進場決策時不會有持倉，所以正式版公式中的浮動損益為 0。
 - 依據：T-037 第一版 snapshot 以 naive datetime 呼叫 MT5，正好少了 8 小時；2026-12-18 又以 `history_deals_get` 做邊界唯讀實測確認：以最後一筆成交為基準，naive 窗口要多加 8 小時才查得到，UTC aware 窗口直接查得到（AGENT_TASKS 待人工 13）。
 
-**Gemini 的 RISK 0.5%**：這是登記時磁碟上 `gemini.py` 的值（使用者把 0.02 改成 0.005）。`gemini.py` 已列入凍結，之後若變更，模擬會停止。
+**Gemini 的 RISK 0.5%**：這是登記時磁碟上 `gemini.py` 的值（使用者把 0.02 改成 0.005），固定寫在登記中。協定 v5 起，模擬改用已移除下單功能的研究副本 `parallel_shadow_v1_gemini.py`（見 §13），正式 `gemini.py` 不在凍結清單中，部署修正不影響模擬。
 
 **虛擬帳戶的初始狀態**：RG 歷史與冷卻都從空白開始，和正式帳戶的歷史無關。
 
@@ -229,3 +229,21 @@
 3. **措辭**：每日窗口的 16:00 以主機日期為準。
 
 依 AGENTS.md，同一任務最多審查 3 輪，所以這些修正沒有送第 4 輪審查。**凍結（freeze）前，是否追加一次限定確認，由使用者決定**。
+
+## 13. 協定 v5 之後的變更（2026-12-18；`GOLD_S4_PROTOCOL_V5.md`）
+
+這些變更取代上文中與它們衝突的內容。
+
+- **截止前不計算任何策略結果**：
+  - 所有計算路徑都受 `guard_outcomes` 把關，包括 `run`（不論 gated 與否）、`validate`、`barrier_accounts`、`gemini_scores`。只要前推窗口尚未依真實時鐘結束，與窗口重疊的計算一律拒絕。
+  - 期間的 BAT 只能做 `snapshot`；`run_parallel_shadow.bat` 的期間報告路徑會被拒絕。
+- **唯一的正式執行**：
+  - 窗口結束後，`run` 只能執行一次，並建立 `PARALLEL_SHADOW_V1_FINAL_RUN.json`；檔案已存在時拒絕再執行。
+  - `evaluate` 只接受這次正式執行的輸出，並核對真實時鐘已過截止、snapshot 雜湊未變。
+  - 技術失效後要重試，必須先 commit 失效紀錄。
+- **起點唯一**：凍結與核准兩者中較晚的時間，換算成 Europe/Athens 伺服器時間之後的第一個星期一 00:00。程式要求起點與此完全相同，並已修正固定加 3 小時的冬令錯誤。
+- **研究副本**：`parallel_shadow_v1_gemini.py` 來自 git 3c064f9 的 gemini.py。
+  - 移除了 7 個下單、改單、平倉函式與 `__main__`，其餘逐行相同。
+  - 凍結清單會檢查它不含 `order_send`／`order_check`。
+  - 開發期驗證重跑結果（`validate_v4.json`）與 `validate_v3.json` 完全一致（20 項，0 差異）。
+- 凍結清單新增 `GOLD_S4_PROTOCOL_V5.md`。

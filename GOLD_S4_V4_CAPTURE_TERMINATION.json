@@ -1,0 +1,12 @@
+{
+  "protocol": "GOLD_FUTURE_LOCKED_HOLDOUT_PROTOCOL_V4",
+  "decision": "capture plan ended",
+  "decided_by": "user, 2026-12-18 'XM 自主研發決策與執行授權' item 1",
+  "recorded_by": "Claude, 2026-12-18",
+  "capture_state_at_end": "PAUSED since 2026-09-26; last successful snapshot sequence 0 (2026-09-25T19:24Z); 7200 s broker offset since 2026-10-25 never certified",
+  "preserved": "all protocol files, deployment/certification records and protected data (future_holdout/, gold_s4_v4) are kept unchanged",
+  "not_unsealed": true,
+  "access_rule": "v4 protected data stays unreadable; only the user may decide to unseal",
+  "evidence_status_of_v4_period": "market data from 2026-09-25 onward has been viewed through live gemini monitoring (T-009, T-031); it cannot be relabelled as independent out-of-sample evidence",
+  "successor": "GOLD_S4_PROTOCOL_V5.md (narrow scope, future forward window)"
+}
