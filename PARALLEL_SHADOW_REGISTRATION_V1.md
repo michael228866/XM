@@ -247,3 +247,16 @@
   - 凍結清單會檢查它不含 `order_send`／`order_check`。
   - 開發期驗證重跑結果（`validate_v4.json`）與 `validate_v3.json` 完全一致（20 項，0 差異）。
 - 凍結清單新增 `GOLD_S4_PROTOCOL_V5.md`。
+
+### 13.1 第 2 輪審查（FAIL 3 項）後的修正
+
+1. **保護下限固定**：`PROTECTION_FLOOR` 為 2026-12-21 00:00（伺服器時間），也就是最早可能的起點，在凍結前寫定。
+   - 任何計算只要涵蓋這個時點之後的資料，就要等到核准窗口依真實時鐘結束後才可進行。
+   - 核准檔不存在、無法解析、時間為 NaT、帶時區，或起點早於下限時，一律視為仍受保護。
+2. **所有計算入口都有把關**：`barrier_frame`（產生機率之前）、`barrier_accounts`、`gemini_scores`、`gemini_account`、`run`、`evaluate`（不論 gated 與否）、`validate`。selftest 的合成資料改用 2024 年的日期。
+3. **正式執行與評估綁定**：
+   - `run` 完成後，在 `PARALLEL_SHADOW_V1_FINAL_RUN.json` 寫入 `status=completed` 與所有輸出檔（summary 與各系統 CSV）的 sha256。
+   - `evaluate` 只接受 completed 狀態；輸出檔不可有任何增加、缺少或變更。
+   - `evaluate` 只能執行一次，以 `PARALLEL_SHADOW_V1_EVALUATED.json` 確保。
+   - 重試的條件：上一次未完成，而且 `PARALLEL_SHADOW_V1_FAILURES.md` 已在 git 中 commit、內容未改動，並寫明那一次的輸出目錄。每次嘗試都記在 `attempts`。
+- 開發期驗證重跑後，與 `validate_v3.json` 完全一致。
