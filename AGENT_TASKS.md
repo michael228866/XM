@@ -2153,13 +2153,23 @@ S4 v5 限定確認後自行凍結與啟動；P0 第二次限定確認、部署�
 - 安全檢查：凍結清單 12 個模組不含下單呼叫；研究副本的 `execute_trade` 只會呼叫已清空、直接報錯的 `send_demo_order`。
 - 健康監控：`parallel_shadow_monitor_v1.py` 加上每日排程 `XM_parallel_shadow_monitor`（台灣時間 18:30）。每天做 gate 檢查與 MT5 探測，每週做一次累積 snapshot，斷線後自動補做；不計算任何策略結果。首兩次執行都健康（時差 2h = Europe/Athens）。
 
-### T-042 P0 影響的 10 項重算（Claude，2026-12-19；PENDING_REVIEW）
-- 結果：`research_evidence/gemini_server_clock_impact/recompute/RESULTS.md`。Codex 審查中。
+### T-042 P0 影響的 10 項重算（Claude，2026-12-19；DONE）
+- 結果：`research_evidence/gemini_server_clock_impact/recompute/RESULTS.md`；帳本 O-054。
+- Codex 第 1 輪 FAIL（決策時間一律 bar_time+1 分、S4 門檻用平倉前餘額、第 10 項措辭、T-009 冷卻描述、74 分鐘中位數分母），已全部修正並重跑；第 2 輪 PASS（`codex_review_round1.md`、`codex_review_round2.md`）。
+- 修正後：冷卻 38 筆（淨 −205.79）、RG 22 筆（淨 −85.32）、日損鎖定不變；S4 系列只是固定舊路徑的日期差異診斷。
 
 ### T-043 v2 參數選擇方法（E-021；事前登記，計算前）
 - 設計與判定規則已寫入帳本 E-021（H-024，D-027 核准；E-020 因缺 cost_accounting 撤回，D-028）。
 - 21 個評估月（2025-04..2026-12-12，全部已看過，只是開發期證據），5 個種子；M1（最低樣本數＋週群集 LCB，無合格則不交易）對 M0（v2 原選法），基準 M2／B1／B2／B3。
-- 程式 `exp_v2_selection_v1.py`（分支 Agent 撰寫、Claude 檢查；selftest 通過），機械審查 approve；等待 Codex 獨立審查後執行。
+- 程式 `exp_v2_selection_v1.py`（分支 Agent 撰寫、Claude 檢查；selftest 通過），機械審查 approve；Codex 獨立審查 revise。
+- 依 Codex 修正（跨月連續執行鏈、保存 105 個模型、讀前雜湊、9 個依賴入 code_files、區塊 3／6 bootstrap、揭露多重比較）→ D-032 撤回 E-021、登記 E-022，Codex 第 2 輪 approve。
+- E-022 正式執行在載入資料時中止（新檢查比登記語意嚴，拒絕了 v2 高週期檔各 1 根 2026-12-16 00:00 的 bar；沒有結果，run `20261218T163555Z` 前一個 `20261218T163058Z` 保留為 aborted），D-035 記錄；修正後登記 E-025，Codex 第 3 輪 approve。
+- 執行位置：worktree `D:\XM\數據_e022`（branch `exp/e022`；主工作目錄的 gemini.py 有使用者修改，不能作乾淨執行）。E-025 執行中（run `20261218T163555Z_research_e025_exp_v2_selection_v1`）。
+
+### T-045 H-025 日內動能（Claude，2026-12-19；事前登記，計算前）
+- 假設：伺服器日 01:00→16:30 的報酬方向，預測 16:31→22:50 的方向；照前段方向在後段持倉，扣點差後平均淨 bp > 0。單一規則、無搜尋；D-033 核准（使用者第 4 項）。
+- E-023 機械審查 BLOCK → D-034 撤回；E-024 Codex revise（時序、CSV 讀前雜湊、提早收盤日的選樣、保存、措辭）→ D-036 撤回；E-026 已登記，Codex 第 2 輪審查中。
+- 程式 `exp_intraday_momentum_v1.py`；只做過不含報酬的可行性探測（2045 個有效日）。
 
 ### T-044 事前宣告（2026-12-19，計算前；描述）：各持有時間的最低有效優勢
 - 問題：在 XM GOLD# 的成本與 swap 下，持有 15 分、60 分、4 小時、1 天、5 天時，方向判斷至少要多準，才能打平成本？用來決定新訊號研究的時間尺度，不評估任何策略。
