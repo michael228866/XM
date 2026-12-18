@@ -267,3 +267,10 @@
 2. `evaluate(gated=False)`：只要窗口跨過保護下限，就強制執行正式產物、雜湊與單次評估的檢查。
 - selftest 通過；開發期驗證重跑後仍與 v3 完全一致。
 - 依 AGENTS.md 的 3 輪上限，這兩項修正**沒有送審**。因此**尚未凍結，也尚未啟動**。凍結與啟動，要等這兩項取得獨立確認之後。
+
+### 13.3 限定確認與凍結（2026-12-18）
+
+- 使用者 2026-12-18「XM 下一階段執行授權」第 1 項授權 Codex 對 §13.2 兩項修正做一次限定確認。結果 **PASS**（`research_evidence/s4_protocol_v5/codex_review_confirm.md`，審查 commit 9c2d35f）：跨保護下限的出場計算會被拒絕；`evaluate(gated=False)` 觸及受保護期間時，會執行正式產物、雜湊與單次評估的檢查；開發期合法計算沒有被誤擋。
+- 凍結前檢查：在可寫環境執行 selftest 通過；凍結清單 12 個 .py 模組都不含 `order_send`／`order_check`。研究副本唯一的下單請求 `execute_trade` 會呼叫已清空、直接報錯的 `send_demo_order`，所以模擬沒有下單能力。
+- 依同一授權，凍結後由 Agent 建立核准檔。起點由 `first_monday_after(max(凍結, 核准))` 唯一決定，程式核對。
+- 窗口期間只執行資料健康監控（`parallel_shadow_monitor_v1.py`：每日檢查 MT5 連線、最後一根 M1 的延遲與伺服器時差；每週做一次唯讀 snapshot）。監控不計算任何策略結果。斷線時，下一次執行會自動補做，因為 snapshot 從起點前 60 天一路累積到當下。
