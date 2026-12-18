@@ -1,6 +1,6 @@
 """E-0xx experiment module for H-025 (intraday momentum): on a GOLD# server day, does the sign of the early-session
 return (01:00 open -> 16:30 open) predict the sign of the late-session return (16:31 open -> 22:50 open, flat before
-the rollover, so no swap)? One fixed rule, no search. Times are the MT5 server clock.
+the rollover; on early-close days the position runs to the next session and longs pay swap)? One fixed rule, no search. Times are the MT5 server clock.
 
 Cost: bars are bid. Long buys at ask (entry bar open + SPREAD x 0.01 x k), sells at bid; short sells at bid, buys back
 at ask (exit bar SPREAD). One spread per round trip, plus 0.085 USD/oz. k = 1.21 (E-014 Q3 tick/bar).
@@ -80,8 +80,8 @@ def build_days(bars, spec):
     entry bar (each the first bar in [time, time + tol]). Exit: the first bar opening at or after t_exit, whatever day
     it falls on (no calendar, no hindsight); when that is a later day (early close) the position was held over the
     rollover, flagged overnight and charged swap in trade(). Returns (all days with reasons, counts)."""
-    days = pd.DatetimeIndex(sorted(bars["TIME_DT"].dt.normalize().unique()))
-    days = days[(days >= pd.Timestamp(spec["start"])) & (days < pd.Timestamp(spec["end"])) & (days.dayofweek < 5)]
+    # every weekday of the window, also days without a single bar (they are skipped with that reason, not lost)
+    days = pd.bdate_range(spec["start"], pd.Timestamp(spec["end"]) - pd.Timedelta(days=1))
     tol, T = spec["tolerance_min"], bars["TIME_DT"].to_numpy("datetime64[ns]")
     at = lambda hhmm: bar_at(bars, days + pd.Timedelta(hhmm + ":00"), tol)
     i0, i1, ie, iu = (at(spec[k]) for k in ("t_open", "t_signal", "t_entry", "t_us_hour"))
@@ -96,9 +96,11 @@ def build_days(bars, spec):
                       "p_us": px(iu, "OPEN"), "t_open": tm(i0), "t_us": tm(iu), "t_signal": tm(i1), "t_entry": tm(ie),
                       "t_exit": tm(ix), "kept": timed})
     d["overnight"] = d["kept"] & (pd.to_datetime(d["t_exit"]).dt.normalize() > d["day"])
-    d["skip_reason"] = np.where(timed, "", "missing_or_out_of_order_before_entry")
+    has_bar = days.isin(bars["TIME_DT"].dt.normalize().unique())
+    d["skip_reason"] = np.where(timed, "", np.where(has_bar, "missing_or_out_of_order_before_entry", "no_bars_that_day"))
     sign = np.sign(d["p_signal"] - d["p_open"])
-    why = {"total": int((~timed).sum()), "missing_or_out_of_order_before_entry": int((~timed).sum()),
+    why = {"total": int((~timed).sum()), "no_bars_that_day": int((~has_bar).sum()),
+           "missing_or_out_of_order_before_entry": int((~timed & has_bar).sum()),
            "overnight_exit_days": int(d["overnight"].sum()),
            "by_weekday": {int(k): int(v) for k, v in d.loc[~timed, "day"].dt.dayofweek.value_counts().items()},
            "early_sign_of_dropped": {str(int(k)): int(v) for k, v in sign[~timed].dropna().value_counts().items()},
@@ -137,11 +139,15 @@ def trade(d, spec, mult=1.0, early=None):
                       "late": late, "usd": usd,
                       "bp": usd / d["p_entry"] * 1e4, "late_bp": late / d["p_entry"] * 1e4})
     t["overnight"] = d["overnight"].to_numpy()
-    return t[d["kept"].to_numpy() & (side != 0) & np.isfinite(usd)].reset_index(drop=True)
+    entered = d["kept"].to_numpy() & np.isfinite(side) & (side != 0)  # side NaN only for the 15:20 diagnostic signal
+    if not np.isfinite(usd[entered]).all():
+        raise SystemExit("an entered trade lacks an exit price or spread: abort, do not drop it")
+    return t[entered].reset_index(drop=True)
 
 
-def always(d, spec, side):
-    d = d[d["kept"]]
+def always(d, spec, side, days):
+    """Same cost model on exactly the days the primary rule traded (days)."""
+    d = d[d["day"].isin(days)]
     spread = (d["spr_entry"] if side > 0 else d["spr_exit"]) * 0.01 * spec["k"]
     swap = nights(d["t_entry"], d["t_exit"]) * spec["swap_long_bp"] * 1e-4 * d["p_entry"] if side > 0 else 0.0
     return (side * (d["p_exit"] - d["p_entry"]) - spread - spec["extra_cost"] - swap) / d["p_entry"] * 1e4
@@ -238,7 +244,7 @@ def run(run_dir, spec, trials):
            "primary": {**describe(bp), "ci95": ci}, "conditional_diff_bp": {"D": d_point, "ci95": d_ci},
            "segments": {"2019-2022": describe(bp[split]), "2023-2026-12-12": describe(bp[~split])},
            "stress_spread": {f"x{m}": v for m, v in stress.items()},
-           "always_long": describe(always(d, spec, 1).dropna()), "always_short": describe(always(d, spec, -1).dropna()),
+           "always_long": describe(always(d, spec, 1, t["day"])), "always_short": describe(always(d, spec, -1, t["day"])),
            "rank_corr_early_late": float(pd.Series(e).corr(pd.Series(l), method="spearman")),
            "by_year": {str(y): describe(g["bp"]) for y, g in t.groupby(t["day"].dt.year)},
            "by_side": {("long" if s > 0 else "short"): describe(g["bp"]) for s, g in t.groupby("side")},
@@ -251,7 +257,7 @@ def run(run_dir, spec, trials):
                f"{[round(x, 3) for x in d_ci]}; 2019-22 {res['segments']['2019-2022']['net_mean']:.3f}, 2023+ "
                f"{res['segments']['2023-2026-12-12']['net_mean']:.3f}; spread x1.5 {stress[1.5]:.3f} bp")
     report = "\n".join(["# H-025 日內動能（前段方向 → 後段）", "", summary, "",
-                        "成本：一個來回一次點差（多單付進場分鐘、空單付出場分鐘）× 1.21，另加 0.085 USD/oz 的保守附加成本（滑價與未建模成本）；換日前平倉，沒有 swap。",
+                        "成本：一個來回一次點差（多單付進場分鐘、空單付出場分鐘）× 1.21，另加 0.085 USD/oz 的保守附加成本（滑價與未建模成本）；一般日 22:50 平倉不跨換日、沒有 swap，提早收盤日持倉過夜時多單扣 swap、空單不計收入。",
                         "D 只抵消共同的加性漂移，不能排除前段方向與市場狀態共同變動造成的混淆。出場一律取 22:50 或之後的第一根 bar；提早收盤日因此持倉過夜到下一個交易時段，多單計 swap、空單不計 swap 收入（overnight_exit_days）。",
                         "證據等級：development（2019–2026 的價格已被其他研究看過）。", "",
                         "```json", json.dumps(res, indent=1, default=str), "```"])
@@ -315,6 +321,19 @@ def selftest():
     sw = 3 * spec["swap_long_bp"] * 1e-4 * 200.0
     assert t["overnight"].tolist() == [False, False, False, True]
     assert np.isclose(t["usd"][3], (100.0 - 200.0) - (10 * 0.01 * 1.21 + 0.085) - sw)
+    # controls use exactly the traded days (03-07 zero-signal day excluded)
+    assert len(always(d, spec, 1, t["day"])) == len(t) == 4
+    # a weekday without any bar is recorded and skipped, not lost
+    d7, s7 = build_days(bars, dict(spec, end="2024-03-13"))
+    assert len(d7) == 7 and s7["no_bars_that_day"] == 1 and d7.loc[6, "skip_reason"] == "no_bars_that_day"
+    # an entered trade whose exit value is missing aborts instead of disappearing
+    bad = d.copy()
+    bad.loc[0, "p_exit"] = np.nan
+    try:
+        trade(bad, spec)
+        raise AssertionError("missing exit value was dropped silently")
+    except SystemExit:
+        pass
     # long pays the entry spread, short the exit spread, once
     assert np.isclose(t["usd"][0], 2 - (10 * 0.01 * 1.21 + 0.085))
     assert np.isclose(t["usd"][1], 2 - (20 * 0.01 * 1.21 + 0.085))
