@@ -1,0 +1,141 @@
+{
+ "retrieved_utc": "2026-12-18T03:43:05.074086+00:00",
+ "terminal": "D:\\XM2",
+ "server": "XMGlobal-MT5 6",
+ "end_server": "2026-05-08 00:00:00",
+ "start_server": "2026-01-31 00:00:00",
+ "symbol": {
+  "volume_min": 0.01,
+  "volume_step": 0.001,
+  "contract": 100.0,
+  "point": 0.01
+ },
+ "files": {
+  "GOLD#_M1_snapshot.csv": {
+   "rows": 140280,
+   "first": "2025-12-11 02:47:00",
+   "last": "2026-05-07 23:58:00",
+   "sha256": "d7089eb1da1ed3153fd7291c4b0adf290b0ce2a2d3166fc13731db72d914a2db"
+  },
+  "GOLD#_M2_snapshot.csv": {
+   "rows": 70440,
+   "first": "2025-12-10 17:10:00",
+   "last": "2026-05-07 23:58:00",
+   "sha256": "4fb0358247722393f7eb6c45c008a8054c1a29613fccaa20e7b9f15cb70ee68d"
+  },
+  "GOLD#_M3_snapshot.csv": {
+   "rows": 47160,
+   "first": "2025-12-10 07:51:00",
+   "last": "2026-05-07 23:57:00",
+   "sha256": "9d34b8f5ee114d2bce8d0fbf4b361f2ecf28b03271d2b352b37b0e497094da04"
+  },
+  "GOLD#_M4_snapshot.csv": {
+   "rows": 35520,
+   "first": "2025-12-09 20:56:00",
+   "last": "2026-05-07 23:56:00",
+   "sha256": "8dccefadcfefce964f22ed519297ae1d3acde443891dc5bebdd893b90444a19c"
+  },
+  "GOLD#_M5_snapshot.csv": {
+   "rows": 28536,
+   "first": "2025-12-09 10:50:00",
+   "last": "2026-05-07 23:55:00",
+   "sha256": "153f970c0444f6479554b9f0aaf23d92b92b54eb993b671cb12d0490d9bb9b5d"
+  },
+  "GOLD#_M6_snapshot.csv": {
+   "rows": 23880,
+   "first": "2025-12-09 01:00:00",
+   "last": "2026-05-07 23:54:00",
+   "sha256": "c7b01d2964b83cf356cd5d2fdfa6b7c694530db88fa3765310dd229bfad0d628"
+  },
+  "GOLD#_M10_snapshot.csv": {
+   "rows": 14568,
+   "first": "2025-12-05 07:00:00",
+   "last": "2026-05-07 23:50:00",
+   "sha256": "ef7be690dcaf16b55e1ca466285bf66ade0d2f97df3be945a059a9727a986f0d"
+  },
+  "GOLD#_M12_snapshot.csv": {
+   "rows": 12240,
+   "first": "2025-12-04 10:12:00",
+   "last": "2026-05-07 23:48:00",
+   "sha256": "f14ce31a5e6446b61ec71f0dc9e6b476367cfc934daf60056de1ce9082910fa9"
+  },
+  "GOLD#_M15_snapshot.csv": {
+   "rows": 9912,
+   "first": "2025-12-03 03:00:00",
+   "last": "2026-05-07 23:45:00",
+   "sha256": "7748e3bde0825bed6c889b9f1bde8967b0414139bfda42466cf73a03cb162cdd"
+  },
+  "GOLD#_M20_snapshot.csv": {
+   "rows": 7584,
+   "first": "2025-11-28 20:00:00",
+   "last": "2026-05-07 23:40:00",
+   "sha256": "853f08e7f2f09b0d4b5e0e96ea8b6b5139afe3ec9f4ed0b9dd7d33261094d4c1"
+  },
+  "GOLD#_M30_snapshot.csv": {
+   "rows": 5256,
+   "first": "2025-11-24 09:30:00",
+   "last": "2026-05-07 23:30:00",
+   "sha256": "6f696462031d2d2da84e4e160c5428d05101f1b9563ac04a88bdc68da856335c"
+  },
+  "GOLD#_H1_snapshot.csv": {
+   "rows": 2928,
+   "first": "2025-11-05 10:00:00",
+   "last": "2026-05-07 23:00:00",
+   "sha256": "bc54d6b4cd5039aa96efdc21efbc7d97bdb11dd63c337af0fa8dbf31a8f07f41"
+  },
+  "GOLD#_H2_snapshot.csv": {
+   "rows": 1763,
+   "first": "2025-10-08 18:00:00",
+   "last": "2026-05-07 22:00:00",
+   "sha256": "411e72605c2999cf239cff9d85bb506709300c92e148be3f4dc3fd9848fac031"
+  },
+  "GOLD#_H3_snapshot.csv": {
+   "rows": 1375,
+   "first": "2025-09-04 09:00:00",
+   "last": "2026-05-07 21:00:00",
+   "sha256": "4454ae253f316ce0500add80787d48751a34b6ee426c7e53f2b864b142b23af5"
+  },
+  "GOLD#_H4_snapshot.csv": {
+   "rows": 1181,
+   "first": "2025-07-31 04:00:00",
+   "last": "2026-05-07 20:00:00",
+   "sha256": "2256477bbdc0271b531a871026716622345480bc1248e6aa656bce70037634ac"
+  },
+  "GOLD#_H6_snapshot.csv": {
+   "rows": 987,
+   "first": "2025-05-22 18:00:00",
+   "last": "2026-05-07 18:00:00",
+   "sha256": "42e762fe7603e0eedd47e7ce29b8e6b456f724e804c7ea03a1b6d317683b59fa"
+  },
+  "GOLD#_H8_snapshot.csv": {
+   "rows": 890,
+   "first": "2025-03-12 16:00:00",
+   "last": "2026-05-07 16:00:00",
+   "sha256": "37b0e2f6607c6b1c5dd145d596f97f41c4b72353643538483c61934f43b2a17c"
+  },
+  "GOLD#_H12_snapshot.csv": {
+   "rows": 793,
+   "first": "2024-10-22 12:00:00",
+   "last": "2026-05-07 12:00:00",
+   "sha256": "a17a35707cd5d7c7ce800e8d8d92acd2b890bd931779214f474724fde7e0d55c"
+  },
+  "GOLD#_Daily_snapshot.csv": {
+   "rows": 696,
+   "first": "2023-08-25 00:00:00",
+   "last": "2026-05-07 00:00:00",
+   "sha256": "ae26c40ade525efaf836c37d1c5bf1a9a24973c7933e347f82650a3ed29c6856"
+  },
+  "GOLD#_Weekly_snapshot.csv": {
+   "rows": 612,
+   "first": "2014-08-10 00:00:00",
+   "last": "2026-04-26 00:00:00",
+   "sha256": "bac29010de305715fffa5eb74fa562c0f268294f7fe1f80c6c19d7d98bb8475d"
+  },
+  "GOLD#_Monthly_snapshot.csv": {
+   "rows": 299,
+   "first": "2001-06-01 00:00:00",
+   "last": "2026-04-01 00:00:00",
+   "sha256": "8dc786cd4129d605d2da3c7351351898e47dba28ad0fa4eaab1dc9764ced85fd"
+  }
+ }
+}

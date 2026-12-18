@@ -1,0 +1,42 @@
+{
+ "snapshot": "2026-05-08 00:00:00",
+ "window": [
+  "2026-04-01 00:00",
+  "2026-05-08 00:00"
+ ],
+ "barrier_bars_snapshot": 35847,
+ "barrier_bars_csv": 35847,
+ "barrier_bars_matched": 35847,
+ "barrier_prob_max_abs_diff": 0.0,
+ "barrier_prob_share_equal_1e6": 1.0,
+ "barrier_features_max_abs_diff": {
+  "BB_WIDTH": 1.8378113751421794e-09,
+  "BIAS_20": 2.0209528495129803e-16,
+  "M1_RSI": 0.0,
+  "MACD_HIST": 0.0,
+  "ATR": 0.0
+ },
+ "barrier_feature_diff_times": [],
+ "barrier_prob_diff_times": [],
+ "barrier_original_trades_snapshot_vs_csv": [
+  27,
+  27
+ ],
+ "barrier_original_same_entries": true,
+ "barrier_fixed_lot_trades_snapshot_vs_csv": [
+  33,
+  33
+ ],
+ "barrier_fixed_lot_same_entries": true,
+ "gemini_trades_execute_vs_account": [
+  106,
+  106
+ ],
+ "gemini_same_entries": true,
+ "gemini_rejects": {
+  "occupied": 294,
+  "loss_cooldown": 206,
+  "spread_limit": 9
+ },
+ "ok": true
+}

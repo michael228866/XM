@@ -68,3 +68,6 @@ untouched_forward/**/data/
 h1_runner_signal_log.csv
 local_demo_account.bat
 research_cache/
+
+# Parallel shadow snapshots and reports (raw MT5 market data, local only; summaries are copied into forward_reports by hand)
+/parallel_shadow_runs/

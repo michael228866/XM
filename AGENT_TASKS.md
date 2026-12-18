@@ -19,11 +19,11 @@
 | T-013 | 在隔離 worktree 修正訓練程式四項缺陷並準備手動訓練配置（第二階段 §四；不得啟動正式訓練） | Claude | Codex | 3 輪審查已用完；第 3 輪的問題已修（worktree 1af4ec8），這些修正尚未經獨立審查 | worktree research/train-fix-v1 | 2026-12-17 |
 | T-014 | H1 C：validation／test 交界未 purge（M7）是否改變選擇 | Claude | Codex | 已審查（Codex：purge 條件正確、結論需限縮；已限縮） | — | 2026-12-17 |
 | T-015 | H1 C：跳空穿 SL 仍按 SL 價成交（M9）的影響量化 | Claude | Codex | 已審查（公式正確；已補前置檢查控制、逐筆證據並重跑，結論不變） | — | 2026-12-17 |
-| T-016 | v2 訓練程式最終驗收：只驗第 3 輪修正 1af4ec8（第三階段 §2 額外授權一次，不受 3 輪上限） | Claude | Codex | **驗收 FAIL**（2 項）；Claude 已修正於 af4110f，修正 PENDING_REVIEW；**不標記可合併** | — | 2026-12-17 |
+| T-016 | v2 訓練程式最終驗收：只驗第 3 輪修正 1af4ec8（第三階段 §2 額外授權一次，不受 3 輪上限） | Claude | Codex | 驗收 FAIL（2 項）→ af4110f 修正，已由 T-023 確認（2026-12-18 更正過時狀態） | — | 2026-12-17 |
 | T-017 | RISK_PER_TRADE 離線敏感度（描述性，不選參數） | Claude | Codex | 已審查 1 輪並修正（v1.1） | — | 2026-12-17 |
 | T-019 | barrier 基準與 meta overlay 的診斷性重算：盤中高低價出場（M6）下，PF 1.61／1.70 還剩多少 | Claude | Codex | 已審查 1 輪並修正：V1 基準 PF 1.044，依事前規則屬 B（邊緣） | — | 2026-12-17 |
 | T-020 | 各持倉時間尺度的成本門檻（最低有效 Alpha）：成本占典型波動的比例 | Claude | Codex | 已審查 1 輪並修正（v1.1） | — | 2026-12-17 |
-| T-021 | H-012 預先登記草稿（design_only，未計算） | Claude | Codex | 草稿完成，待使用者決定 2 項後送審 | H012_PREREG_DRAFT_V1.md | 2026-12-17 |
+| T-021 | H-012 預先登記草稿（design_only，未計算） | Claude | Codex | 已登記為 E-018（草稿 v8），機械審查與 Codex 確認 approve；待人工 9 | — | 2026-12-17 |
 | T-022 | barrier 基準 V2：在 V1 上補跳空成交（M9）與逐根實際點差（M10） | Claude | Codex | 已審查 1 輪並修正：V2 基準 PF 1.087（成本 10 點 1.038），維持 B；沒有已認證的 untouched 區間 | — | 2026-12-17 |
 | T-018 | 歷史研究資產重新評估（A–E 分類）與復原優先順序（第三階段 §3、§4） | Claude | Codex | 已審查 2 輪並修正（暫定分類與工作順序） | — | 2026-12-17 |
 | T-023 | v2 最終驗收（第四、五階段授權） | Claude | Codex | **PASS：可供人工審核與合併**（T-023 修正確認 + f7f2b1b 限定確認；worktree a832a50）；不含合併與訓練 | — | 2026-12-17 |
@@ -37,12 +37,17 @@
 | T-033 | 部位規則 × 風控因子消融，風險調整後績效、分組、訊號強度、跨系統（診斷） | Claude | Codex | 完成，Codex r2 PASS：整套風控 B（開發期診斷）；部位權重 D；機率未建立部位證據；0.01 手下限使 68 個訊號段不可執行 | sizing_risk_ablation_v1.py, gemini_sizing_weight_v1.py | 2026-12-18 |
 | T-034 | RG（rolling PF 降倉）前提跨系統檢驗＋起始日敏感度（診斷） | Claude | Codex | 完成，Codex r2 PASS：前提無法判定；19 起始月風控差皆負（共同尾段未排除） | guard_premise_xsys_v1.py | 2026-12-18 |
 | T-035 | gemini meta 部位倍率是否有訊號資訊（診斷） | Claude | Codex | Codex r6 FAIL 2 項→已修正措辭：無法判定（+0.045R） | gemini_meta_sizing_v1.py | 2026-12-18 |
-| T-036 | barrier 帳戶規模與 0.01 手下限（描述） | Claude | Codex | Codex r6 FAIL 1 項→已揭露手數基準差異：原設定 1k/2k/5k 跳過 68/23/1 | account_size_floor_v1.py | 2026-12-18 |
+| T-036 | barrier 帳戶規模與 0.01 手下限（描述） | Claude | Codex | Codex r6 FAIL 1 項→已揭露手數基準差異：原設定 1k/2k/5k 跳過 68/23/1。**更正**：GOLD# 實際手數步進為 0.001（見下方第七階段） | account_size_floor_v1.py | 2026-12-18 |
+| T-031 | gemini 是否也有「優勢集中在高波動」（事後描述） | Claude | Codex | **PENDING_REVIEW**（從未送審；2026-12-18 補列） | — | 2026-12-17 |
+| T-032 | H-VOL 在不重疊期間的 gemini 重現檢驗 | Claude | Codex | **PENDING_REVIEW**（從未送審；2026-12-18 補列） | — | 2026-12-17 |
+| T-037 | 平行前推模擬系統（Barrier／Gemini 多帳戶，單一資料來源）與登記 v1 | Claude | Codex | 程式與離線驗證完成；登記 PENDING_REVIEW；前推尚未開始 | parallel_shadow_v1.py, PARALLEL_SHADOW_REGISTRATION_V1.md, run_parallel_shadow.bat | 2026-12-18 |
 
 ## 待審查佇列（PENDING_REVIEW，Codex 額度恢復後優先處理）
 
-- T-016 驗收後修正 af4110f（只需確認 2 項；要不要再審由使用者決定，見待人工 6）。
-- T-021 H-012 預先登記草稿（等使用者決定後送審；先確認急動事件的成本資料是否足夠）。
+- ~~T-016 驗收後修正 af4110f~~：已由 T-023 確認（2026-12-18 更正）。
+- ~~T-021 H-012 草稿~~：已登記為 E-018 並審查通過（2026-12-18 更正）。
+- T-031、T-032：結果從未送審，不得當作已驗證證據。
+- T-037：平行前推模擬的登記與程式（前推開始 2026-12-21 前須完成審查）。
 
 ## 待人工
 
@@ -63,6 +68,15 @@
    - 原始資料耐久保存：`GOLD#_M1_201401020000_202605082357.csv` 目前只在本機（gitignored），manifest 已如實標成「未耐久保存」。要不要另存一份，由你決定。
 10. **T-033 的含意**（開發期診斷，不是上線依據）：整套風控（特別是 rolling PF 降倉）在 barrier test 段使日 Sharpe 下降 1.23，回撤只少 7.7%。gemini 正式版有一模一樣的 rolling PF 規則（30 筆、PF < 1.15、×0.5）。是否調整正式風控由你決定；Agent 只會繼續做離線檢驗（T-034）。
 
+11. **H-012（E-018）可直接執行的指令**（第七階段整理；在 `D:\XM\數據` 的命令列）：
+    - 選擇性：記錄 formal 核准（建議；runner 在核准層級為 unrecorded 時不會擋下，但核准應留下紀錄）：
+      `.venv\Scripts\python.exe -B research_memory_v1.py append research_memory\pending_user\D-025_H012_formal_approval.json`
+      該檔由 Claude 起草（內容是上面第 9 項的三個假設），已用 `check` 驗過格式但未寫入。Agent 保留 D-025 這個 id 不用。
+    - 執行：`run_research_experiment.bat E-018`（會自動 commit 並 **push**，所以只能由你啟動；約數分鐘）。
+    - 結果產生後告訴 Agent，Agent 會送另一個 Agent 獨立驗證，不會自行改結果。
+12. **平行前推模擬（T-037）啟動前**：
+    - 確認：前推期間（2026-12-21 起）與 S4 holdout 前推期間（2026-09-25 起 365 天）在市場時間上重疊。本模擬不讀 `future_holdout/gold_s4_v4`、不執行 S4，但使用同一段 MT5 市場資料跑其他 GOLD 策略。是否與 V4 協定意圖衝突，由你決定。
+    - 若同意：2026-12-21 之後手動執行 `run_parallel_shadow.bat`（每週一次即可，不要排入排程）；2027-07-01 後執行 `run_parallel_shadow.bat evaluate parallel_shadow_runs\<最後一次目錄>`。
 ---
 
 ## T-001 事前宣告 v2（2026-12-17，依 Codex 第 1 輪審查修正；仍在計算前）
@@ -304,7 +318,7 @@ v1 寫的「不比隨機好，模型就沒有貢獻」這個推論刪除。
 - **重跑方式**：新增 `--reuse`，直接用該目錄已存的 `scored_bars.csv` 和 `m1_bars.csv`，不再連 MT5 重新評分。另有對先前重播 237 筆交易的回歸比對，可以抓出 CSV 來回轉換造成的誤差。
 - 判定規則不變。
 
-## T-005 結果（v2.2，2026-12-17；待 Codex 第 2 輪審查）
+## T-005 結果（v2.2，2026-12-17；已審查 2 輪，見任務表）
 
 - **輸出**：`forward_reports/20261217_125452_t005_gemini_shift_null_v22/summary.json`（sha256 前 16 碼 b7956ded457c8f29；forward_reports 不進 git）。commit fc51706。
 - **回歸比對**：237 筆和先前的重播完全相同（match=true）。
@@ -357,7 +371,7 @@ Codex 用存好的 CSV 獨立重現了所有數字（p＝45/2001）。以下修�
 - 若嚴格語義下 v1 after_v1 的平均 R ≤ 0：「不值得退回 v1」的結論維持，依據改成修正後的數字。
 - 若 > 0：只記為「修正後 v1 重播為正」，不據此建議退回。原因：9–12 月已經看過，n 小，而且是否退回由人工決定。
 
-## T-008 結果（2026-12-17；待 Codex 審查）
+## T-008 結果（2026-12-17；已審查 1 輪，見任務表）
 
 **基本資料**：輸出在 `forward_reports/20261217_125452_t008_feature_lag/`（summary.json sha256 前 16 碼 eba204e14a8fc7d6），commit 096b086。
 
@@ -415,7 +429,7 @@ Codex 的四點 Claude 全部接受。上面「解讀」一段改以下列為準
 
 只作描述，不據此挑選任何參數或出場設定。
 
-## T-010 結果（2026-12-17；待 Codex 審查）
+## T-010 結果（2026-12-17；已審查 1 輪，見任務表）
 
 **判定**：214 筆的平均毛 R 為 +0.014，95% 信賴區間 [−0.107, +0.135]，依事前規則判 **無法區分**。
 
@@ -473,7 +487,7 @@ Codex 獨立重算，數字全部吻合。下列修正 Claude 全部接受，取
 
 本項只是靜態稽核，不另開題目，也不寫入帳本（屬於 O-029 的範圍確認）。
 
-## T-009 結果（2026-12-17；待 Codex 審查）
+## T-009 結果（2026-12-17；已審查 1 輪，見任務表）
 
 輸出：`forward_reports/20261217_130439_t009_replay_v1_strict/`（summary.json sha256 前 16 碼 5ce4aae65912bb46，commit bcccf5d）。兩組都**沒有**額外成本。
 
@@ -704,7 +718,7 @@ M11、M12 由 Claude 讀碼覆核。各批的關鍵機制由 Claude 讀碼抽查
 
 ---
 
-## T-017 RISK_PER_TRADE 離線敏感度（2026-12-17；PENDING_REVIEW）
+## T-017 RISK_PER_TRADE 離線敏感度（2026-12-17；已審查 1 輪並修正，見任務表）
 
 **性質**：描述性。資料是 T-008 的 214 筆嚴格語義交易（2026-09～12，已檢視過的開發期），不據此挑選風險值。
 
@@ -784,7 +798,7 @@ M11、M12 由 Claude 讀碼覆核。各批的關鍵機制由 Claude 讀碼抽查
 
 **不處理**：M13（overlay 訓練區未 purge）需要重新訓練 meta 模型，另開任務；M10（固定點差）與跳空按 SL 價成交（M9 類）只揭露，不修正。結果只作分類依據，不據此調任何參數。
 
-## T-019 結果（2026-12-17；PENDING_REVIEW）
+## T-019 結果（2026-12-17；已審查 1 輪並修正）
 
 test 切片：2024-07-25 02:14 → 2026-05-08 19:57（開發期）。指令：`.venv/Scripts/python.exe barrier_recheck_v1.py forward_reports/20261217_t019_barrier_recheck`。
 
@@ -845,7 +859,7 @@ test 切片：2024-07-25 02:14 → 2026-05-08 19:57（開發期）。指令：`.
 
 **判讀**：只描述，不設通過門檻。用途是把 M1 和更長時間尺度放在同一個成本尺度上比較，供 T-018 的優先順序使用。不據此選任何策略參數。
 
-## T-020 結果（2026-12-17；PENDING_REVIEW）
+## T-020 結果（2026-12-17；已審查 1 輪並修正）
 
 資料：2019-01-01 → 2026-05-08，M1 約 260 萬根。成本中位數 0.275 價格單位（bar 點差 + 0.085）。
 
@@ -934,7 +948,7 @@ test 切片：2024-07-25 02:14 → 2026-05-08 19:57（開發期）。指令：`.
 - 其他：E。
 - 不據此調整任何參數。
 
-## T-022 結果（2026-12-17；PENDING_REVIEW）
+## T-022 結果（2026-12-17；已審查 1 輪並修正）
 
 **回歸檢查**：不傳新參數時，V0、V1 的 8 列和 T-019 完全相同。
 
@@ -1089,7 +1103,7 @@ test 期間 bar SPREAD 中位數 17 點，沒有 ≤ 0 的值；原設定固定 
 
 成本 10 點同樣報，只作描述。不因結果調整位移下限、抽樣次數或統計量。
 
-## T-024 結果（2026-12-17；PENDING_REVIEW）
+## T-024 結果（2026-12-17；已審查 2 輪，PASS）
 
 輸出：`forward_reports/20261217_t024_h012_cost/result.json`；程式 `h012_cost_calibration_v1.py`（selftest 通過）。
 
@@ -1181,7 +1195,7 @@ test 期間 bar SPREAD 中位數 17 點，沒有 ≤ 0 的值；原設定固定 
 
 **附帶（描述，不參與判定）**：空手狀態的下一日平均報酬，相對做多狀態。這是「哪些狀態不該做多」的直接描述。不因結果新增規則、改回看長度或改分段。
 
-## T-026 結果（2026-12-17；PENDING_REVIEW）
+## T-026 結果（2026-12-17；已審查 2 輪，PASS）
 
 輸出：`forward_reports/20261217_t026_daily_trend_state/result.json`；程式 `daily_trend_state_v1.py`（selftest 通過，含「改當日收盤不影響當日持倉」）。D1 共 3,269 根，2014-01-02 → 2026-08-31。
 
@@ -1252,7 +1266,7 @@ v1 結果保留為 `result_v1.json`。v1.1 改照原宣告實作；不在宣告�
 
 移轉比較（宣告版）：開發期 1.121、近期 1.068；同月版 1.052／1.014。
 
-## T-025 結果（2026-12-17；PENDING_REVIEW）
+## T-025 結果（2026-12-17；已審查 2 輪，PASS）
 
 輸出：`forward_reports/20261217_t025_barrier_timing_null/result.json`。觀測值重現 T-022：PF 1.0871，296 筆。
 
@@ -1283,7 +1297,7 @@ v1 結果保留為 `result_v1.json`。v1.1 改照原宣告實作；不在宣告�
 
 另報虛無的交易數分布，檢查位移後交易數是否接近 296 筆。不因結果改週數或統計量。
 
-## T-025b 結果（2026-12-17；PENDING_REVIEW）
+## T-025b 結果（2026-12-17；已審查，事後探索性檢定）
 
 輸出：`forward_reports/20261217_t025b_week_shift/result.json`；程式 `barrier_week_shift_v1.py`（selftest 通過）。test 期共 94 週，k = 1…93 全部窮舉。
 
@@ -1330,7 +1344,7 @@ v1 結果保留為 `result_v1.json`。v1.1 改照原宣告實作；不在宣告�
   - 結論已限縮；
   - 補存輸入快照與 provenance。
 
-## T-027 結果（2026-12-17；描述性，PENDING_REVIEW）
+## T-027 結果（2026-12-17；描述性，已審查 2 輪，PASS）
 
 輸出：`forward_reports/20261217_t027_barrier_cost_decomp/result.json`；程式 `barrier_cost_decomp_v1.py`。虛無分佈 = 93 次整週位移。
 
@@ -1403,7 +1417,7 @@ v1 結果保留為 `result_v1.json`。v1.1 改照原宣告實作；不在宣告�
 2. 距離統計是「通過門檻的訊號 bar」（2,867 根），沒有套用時段、星期、RSI、持倉和去重，不等於 296 筆實際進場。**宣告中的「每筆 TP 距離與成本比例」尚未完成。**
 3. 刪除「出場結構本身不是主因」：零成本時虛無 PF 中位數 0.932，不是中性的等效證據，而且這次沒有比較其他出場結構。點差 × 1.204 的事後情境原本沒有存檔，現在由 T-028 的 K1 重現並保存：PF 1.0502、每筆 +0.31，見 `forward_reports/20261217_t028_horizon_scale/result.json`。另一個情境（×1.204、無額外成本，PF 1.079）仍未存檔，不採用。
 
-## T-028 結果（2026-12-17；PENDING_REVIEW）
+## T-028 結果（2026-12-17；已審查 1 輪並修正）
 
 輸出：`forward_reports/20261217_t028_horizon_scale/result.json`。成本：點差 × 1.204 + 5 點。虛無 = 93 次整週位移。
 
@@ -1476,7 +1490,7 @@ v1 結果保留為 `result_v1.json`。v1.1 改照原宣告實作；不在宣告�
 
 **限制**：test 期已看過；barrier 是從多個候選中選出的；事件之間有重疊、會自相關，所以用交易日群集 bootstrap。結果只用來產生假設，之後要用獨立資料驗證。
 
-## T-029 結果（2026-12-17；PENDING_REVIEW）
+## T-029 結果（2026-12-17；Codex r5 審查並修正）
 
 輸出：`forward_reports/20261217_t029_alpha_ladder/result.json`；程式 `alpha_ladder_v1.py`（selftest：40 個隨機案例的出場價和模擬器逐筆相同）。事件數：P0 192,959 根，S 訊號段 461 個，X 賣方段 78 個。成本平均 0.421 美元／筆。
 
@@ -1537,7 +1551,7 @@ v1 結果保留為 `result_v1.json`。v1.1 改照原宣告實作；不在宣告�
 
 **不設門檻**。只描述各機制的方向和大小，並提醒各機制之間有交互作用。
 
-## T-030 結果（2026-12-17；PENDING_REVIEW）
+## T-030 結果（2026-12-17；Codex r5 審查並修正）
 
 輸出：`forward_reports/20261217_t030_portfolio_layer/result.json`；程式 `portfolio_layer_v1.py`。
 
@@ -1692,7 +1706,7 @@ v1 結果保留為 `result_v1.json`。v1.1 改照原宣告實作；不在宣告�
 
 **統計說明**：單一帳戶一次只有一個持倉，帳戶內沒有重疊；週群集處理跨日依賴。只有 Q1–Q3 做檢定，其他全部是描述。test 區段已在 T-025～T-030 看過多次，結果不是樣本外證據。
 
-## T-033 結果（2026-12-18；PENDING_REVIEW）
+## T-033 結果（2026-12-18；Codex r2 PASS）
 
 輸出：`forward_reports/20261218_t033_sizing_risk_ablation/`（result.json、verify.json、folds_posthoc.json、gemini_weighting.json、h1c_weighting.json、逐筆 CSV）。程式 `sizing_risk_ablation_v1.py`、`gemini_sizing_weight_v1.py`。期間 2024-07-25～2026-05-08（1.79 年，461 交易日，461 個訊號段）。
 
@@ -1816,7 +1830,7 @@ v1 結果保留為 `result_v1.json`。v1.1 改照原宣告實作；不在宣告�
 - 相反或無法判定，而且起始日敏感度中「全部風控 − 無風控」< 0 的比例 ≥ 70% → T-033 的 B 不是起始點造成的；
 - 一律是開發期診斷，只產生可在新資料上預先登記的假設。
 
-## T-034 結果（2026-12-18；PENDING_REVIEW）
+## T-034 結果（2026-12-18；Codex r2 PASS）
 
 輸出：`forward_reports/20261218_t034_guard_premise/result.json`；程式 `guard_premise_xsys_v1.py`（selftest 通過）。
 
@@ -1879,7 +1893,7 @@ v1 結果保留為 `result_v1.json`。v1.1 改照原宣告實作；不在宣告�
 
 **解讀**：meta 倍率有資訊而且不降低 Sharpe → 支持「依訊號品質配置部位」，可登記成新資料上的假設；無法判定或反向 → 支持目前關閉 overlay 的做法（開發期證據）。
 
-## T-035 結果（2026-12-18；PENDING_REVIEW）
+## T-035 結果（2026-12-18；Codex r6 審查並修正措辭）
 
 輸出：`forward_reports/20261218_t035_gemini_meta_sizing/result.json`；程式 `gemini_meta_sizing_v1.py`。
 
@@ -1926,3 +1940,29 @@ v1 結果保留為 `result_v1.json`。v1.1 改照原宣告實作；不在宣告�
 - 固定手數規則：1,000 美元時是 0.03 手，交易集合不變，PF 不變，淨收益按手數比例縮小。
 
 **含意（描述，限於本次資料與五個受測規模）**：在小帳戶上，「比例風險 + 多層縮倉」和 0.01 手下限不相容。這是帳戶規模的限制，不是訊號的問題。gemini 的同類分析見 T-017（RISK_PER_TRADE 0.5%、餘額 1,000 時約 40% 進場被跳過）。
+
+---
+
+## 第七階段授權（2026-12-18，使用者）
+
+新策略驗證與模型改善：平行前推驗證（只模擬，事前鎖定）；H-012 整理人工項目；Gold Long v2 重訓準備（合併與訓練由使用者執行）；繼續探索新優勢（成本意識訊號、低頻高價值、微結構、regime、傳統統計對照 RL、預測報酬幅度）。禁止自行啟動正式訓練、實盤交易、正式服務異動與遠端 push。
+
+### 更正：GOLD# 的手數步進是 0.001（2026-12-18）
+
+MT5 `symbol_info("GOLD#")`：volume_min 0.01、**volume_step 0.001**、contract 100、point 0.01。T-017 與 T-036 假設步進 0.01。
+- 影響範圍：只影響「高於最小手數時的取整」。跳過與否只取決於 0.01 的最小手數，所以 T-036 的跳過數（68/23/1/0）與 T-017 的跳過比例不變；固定手數與取整後的淨收益會有小幅差異，未重算。
+- 新程式（`sizing_risk_ablation_v1.sim` 的 `lot_step`、`parallel_shadow_v1`）使用 0.001；`sim` 預設值仍是 0.01，舊結果可重現。
+
+### T-037 平行前推模擬系統（2026-12-18；PENDING_REVIEW）
+
+- 程式：`parallel_shadow_v1.py`；登記：`PARALLEL_SHADOW_REGISTRATION_V1.md`（規則、帳戶、成本、觀察期間、驗收標準）；使用者入口：`run_parallel_shadow.bat`。
+- 單一資料來源：每次只做一次唯讀 MT5 snapshot（21 個時框，只取已收盤 bar，存 sha256），每個模型每根 bar 只打分一次，所有帳戶共用訊號與出場模擬。
+- 離線驗證（2026-04-01..05-08，已看過的開發期）：`forward_reports/20261218_parallel_shadow_validation/validate.json`
+  - snapshot 與 CSV：35,847 根 bar 全部對上，機率差 0，特徵無差異；
+  - barrier original／fixed_lot 的進場序列與 CSV 版本相同（27／33 筆）；
+  - gemini 帳戶與 `shadow_replay_v1.execute` 106 筆相同；拒絕原因：occupied 294、loss_cooldown 206、spread_limit 9。
+- 開發中發現並修正：
+  1. `copy_rates_from` 的 naive datetime 被當成本機時區（UTC+8），snapshot 少了最後 8 小時；改成 UTC 標記的伺服器時間後完全一致。
+  2. T-033 的固定手數（0.037174 手／1,000）對 2026 年波動太大，固定手數帳戶曝險約為等風險的兩倍；改成事前規則：前推開始前 45 天的停損成本中位數，由程式在執行時計算（看到開發期試跑後才改，已在登記揭露）。
+- 開發期試跑（同一窗口，只確認程式可用，**不是證據**）：`devwindow_summary.json`、`devwindow_evaluation_codecheck.json`（6 週，四項檢定 Holm 後都不顯著）。
+- 未完成：Codex 審查登記與程式；使用者確認待人工 12；前推資料從 2026-12-21 才開始。

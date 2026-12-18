@@ -50,7 +50,7 @@ def _rolling_bad(rewards, g):
     return bad or (wr is not None and float((r > 0).mean()) < wr)
 
 
-def sim(a, P, sizing, on, unit_lot=None, init=INIT, stop_out=0.0, lot_round=False):
+def sim(a, P, sizing, on, unit_lot=None, init=INIT, stop_out=0.0, lot_round=False, lot_step=0.01, min_lot=0.01):
     """a: dict of arrays (close, open, high, low, atr, p1, p2, spread, hour, wd, rsi, date).
     sizing: ONE (scale 1, guards' size multipliers skipped, as simulate_barrier with risk_per_trade=None),
     PCT (risk x balance / stop cost), USD (risk x INIT / stop cost), LOT (constant unit_lot)."""
@@ -93,12 +93,12 @@ def sim(a, P, sizing, on, unit_lot=None, init=INIT, stop_out=0.0, lot_round=Fals
                     sc = {"PCT": max(bal, 0.0) * RISK * mult / max(stop_cost, 1e-9),
                           "USD": init * RISK * mult / max(stop_cost, 1e-9),  # fixed share of the INITIAL balance
                           "LOT": (unit_lot or 0.0) * mult}[sizing]
-                if lot_round and math.floor(sc * 100 + 1e-9) / 100 < 0.01:
+                if lot_round and math.floor(sc / lot_step + 1e-9) * lot_step < min_lot - 1e-12:
                     if ep_start:
                         eps.append((i, "min_lot"))
                 else:
                     if lot_round:
-                        sc = math.floor(sc * 100 + 1e-9) / 100
+                        sc = round(math.floor(sc / lot_step + 1e-9) * lot_step, 6)
                     pos, scale, entry, e_tp, e_sl, e_sp, hold = 1, sc, c[i], tp, sl, sp, 0
                     trades.append({"entry_i": i, "scale": sc, "stop_cost": stop_cost, "m_dd": m_dd, "m_ls": m_ls,
                                    "m_rg": m_rg, "bal_before": bal, "episode_start": bool(ep_start)})

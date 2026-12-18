@@ -1,0 +1,141 @@
+{
+ "registration": "parallel_shadow_v1",
+ "window": [
+  "2026-04-01 00:00:00",
+  "2026-05-08 00:00:00"
+ ],
+ "tests": [
+  {
+   "test": "barrier no_rg - original",
+   "candidate": {
+    "closed_trades": 27,
+    "net": -593.89,
+    "pf": 0.7437,
+    "win_rate": 0.6667,
+    "max_dd_pct": -0.1468,
+    "longest_dd_days": 36.9,
+    "sharpe_daily_ann": -2.201,
+    "sortino_daily_ann": -2.597
+   },
+   "comparison": {
+    "closed_trades": 27,
+    "net": -714.06,
+    "pf": 0.6567,
+    "win_rate": 0.6667,
+    "max_dd_pct": -0.1359,
+    "longest_dd_days": 36.9,
+    "sharpe_daily_ann": -2.816,
+    "sortino_daily_ann": -3.183
+   },
+   "enough_trades": false,
+   "diff": 0.615,
+   "ci95": [
+    0.0,
+    1.51
+   ],
+   "p_two_sided": 0.6617,
+   "weeks": 6,
+   "p_holm": 1.0,
+   "verdict": "insufficient_trades"
+  },
+  {
+   "test": "barrier fixed_lot - equal_risk",
+   "candidate": {
+    "closed_trades": 33,
+    "net": -1152.39,
+    "pf": 0.7859,
+    "win_rate": 0.7273,
+    "max_dd_pct": -0.2255,
+    "longest_dd_days": 31.3,
+    "sharpe_daily_ann": -2.152,
+    "sortino_daily_ann": -2.503
+   },
+   "comparison": {
+    "closed_trades": 33,
+    "net": 381.97,
+    "pf": 1.151,
+    "win_rate": 0.7273,
+    "max_dd_pct": -0.0773,
+    "longest_dd_days": 31.3,
+    "sharpe_daily_ann": 2.211,
+    "sortino_daily_ann": 4.294
+   },
+   "enough_trades": false,
+   "diff": -4.363,
+   "ci95": [
+    -6.758,
+    -0.258
+   ],
+   "p_two_sided": 0.044,
+   "weeks": 6,
+   "p_holm": 0.132,
+   "verdict": "insufficient_trades"
+  },
+  {
+   "test": "gemini no_rg - original",
+   "candidate": {
+    "closed_trades": 106,
+    "net": 124.86,
+    "pf": 1.0563,
+    "win_rate": 0.566,
+    "max_dd_pct": -0.0319,
+    "longest_dd_days": 9.0,
+    "sharpe_daily_ann": 1.011,
+    "sortino_daily_ann": 1.617
+   },
+   "comparison": {
+    "closed_trades": 106,
+    "net": -59.27,
+    "pf": 0.9613,
+    "win_rate": 0.566,
+    "max_dd_pct": -0.0211,
+    "longest_dd_days": 29.9,
+    "sharpe_daily_ann": -0.696,
+    "sortino_daily_ann": -0.949
+   },
+   "enough_trades": true,
+   "diff": 1.708,
+   "ci95": [
+    0.163,
+    3.441
+   ],
+   "p_two_sided": 0.02,
+   "weeks": 6,
+   "p_holm": 0.08,
+   "verdict": "no_change_recommended"
+  },
+  {
+   "test": "gemini fixed_lot - equal_risk",
+   "candidate": {
+    "closed_trades": 106,
+    "net": 97.46,
+    "pf": 1.0234,
+    "win_rate": 0.566,
+    "max_dd_pct": -0.0505,
+    "longest_dd_days": 15.1,
+    "sharpe_daily_ann": 0.562,
+    "sortino_daily_ann": 0.942
+   },
+   "comparison": {
+    "closed_trades": 106,
+    "net": 133.89,
+    "pf": 1.0607,
+    "win_rate": 0.566,
+    "max_dd_pct": -0.0317,
+    "longest_dd_days": 9.0,
+    "sharpe_daily_ann": 1.08,
+    "sortino_daily_ann": 1.739
+   },
+   "enough_trades": true,
+   "diff": -0.519,
+   "ci95": [
+    -3.518,
+    1.238
+   ],
+   "p_two_sided": 0.5147,
+   "weeks": 6,
+   "p_holm": 1.0,
+   "verdict": "no_change_recommended"
+  }
+ ]
+}

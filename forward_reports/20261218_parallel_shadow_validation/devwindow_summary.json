@@ -1,0 +1,179 @@
+{
+ "registration": "parallel_shadow_v1",
+ "snapshot": "C:/Users/User/AppData/Local/Temp/claude/s/854952061447/scratchpad/ps_validate/snapshot",
+ "snapshot_end": "2026-05-08 00:00:00",
+ "window": [
+  "2026-04-01 00:00:00",
+  "2026-05-08 00:00:00"
+ ],
+ "run_utc": "2026-12-18T03:56:54.104575+00:00",
+ "note": "simulation only; open trades excluded from metrics",
+ "systems": {
+  "barrier": {
+   "bars": 35847,
+   "prob_pass_bars": 361,
+   "accounts": {
+    "original": {
+     "closed_trades": 27,
+     "net": -714.06,
+     "pf": 0.6567,
+     "win_rate": 0.6667,
+     "max_dd_pct": -0.1359,
+     "longest_dd_days": 36.9,
+     "sharpe_daily_ann": -2.816,
+     "sortino_daily_ann": -3.183,
+     "open_trades": 0,
+     "episode_status": {
+      "entered": 27,
+      "occupied": 22,
+      "locked": 5,
+      "paused": 1
+     }
+    },
+    "no_rg": {
+     "closed_trades": 27,
+     "net": -593.89,
+     "pf": 0.7437,
+     "win_rate": 0.6667,
+     "max_dd_pct": -0.1468,
+     "longest_dd_days": 36.9,
+     "sharpe_daily_ann": -2.201,
+     "sortino_daily_ann": -2.597,
+     "open_trades": 0,
+     "episode_status": {
+      "entered": 27,
+      "occupied": 22,
+      "locked": 5,
+      "paused": 1
+     }
+    },
+    "fixed_lot": {
+     "closed_trades": 33,
+     "net": -1152.39,
+     "pf": 0.7859,
+     "win_rate": 0.7273,
+     "max_dd_pct": -0.2255,
+     "longest_dd_days": 31.3,
+     "sharpe_daily_ann": -2.152,
+     "sortino_daily_ann": -2.503,
+     "open_trades": 0,
+     "episode_status": {
+      "entered": 33,
+      "occupied": 22
+     }
+    },
+    "equal_risk": {
+     "closed_trades": 33,
+     "net": 381.97,
+     "pf": 1.151,
+     "win_rate": 0.7273,
+     "max_dd_pct": -0.0773,
+     "longest_dd_days": 31.3,
+     "sharpe_daily_ann": 2.211,
+     "sortino_daily_ann": 4.294,
+     "open_trades": 0,
+     "episode_status": {
+      "entered": 33,
+      "occupied": 22
+     }
+    },
+    "pct_no_guards": {
+     "closed_trades": 33,
+     "net": 329.28,
+     "pf": 1.1286,
+     "win_rate": 0.7273,
+     "max_dd_pct": -0.0808,
+     "longest_dd_days": 31.3,
+     "sharpe_daily_ann": 1.9,
+     "sortino_daily_ann": 3.542,
+     "open_trades": 0,
+     "episode_status": {
+      "entered": 33,
+      "occupied": 22
+     }
+    }
+   }
+  },
+  "gemini": {
+   "scored_bars": 21806,
+   "entry_signals": 615,
+   "accounts": {
+    "original": {
+     "closed_trades": 106,
+     "net": -59.27,
+     "pf": 0.9613,
+     "win_rate": 0.566,
+     "max_dd_pct": -0.0211,
+     "longest_dd_days": 29.9,
+     "sharpe_daily_ann": -0.696,
+     "sortino_daily_ann": -0.949,
+     "open_trades": 0,
+     "rejects": {
+      "occupied": 294,
+      "loss_cooldown": 206,
+      "spread_limit": 9
+     }
+    },
+    "no_rg": {
+     "closed_trades": 106,
+     "net": 124.86,
+     "pf": 1.0563,
+     "win_rate": 0.566,
+     "max_dd_pct": -0.0319,
+     "longest_dd_days": 9.0,
+     "sharpe_daily_ann": 1.011,
+     "sortino_daily_ann": 1.617,
+     "open_trades": 0,
+     "rejects": {
+      "occupied": 294,
+      "loss_cooldown": 206,
+      "spread_limit": 9
+     }
+    },
+    "fixed_lot": {
+     "closed_trades": 106,
+     "net": 97.46,
+     "pf": 1.0234,
+     "win_rate": 0.566,
+     "max_dd_pct": -0.0505,
+     "longest_dd_days": 15.1,
+     "sharpe_daily_ann": 0.562,
+     "sortino_daily_ann": 0.942,
+     "open_trades": 0,
+     "rejects": {
+      "occupied": 294,
+      "loss_cooldown": 206,
+      "spread_limit": 9
+     }
+    },
+    "equal_risk": {
+     "closed_trades": 106,
+     "net": 133.89,
+     "pf": 1.0607,
+     "win_rate": 0.566,
+     "max_dd_pct": -0.0317,
+     "longest_dd_days": 9.0,
+     "sharpe_daily_ann": 1.08,
+     "sortino_daily_ann": 1.739,
+     "open_trades": 0,
+     "rejects": {
+      "occupied": 294,
+      "loss_cooldown": 206,
+      "spread_limit": 9
+     }
+    }
+   }
+  }
+ },
+ "fixed_lots": {
+  "barrier": 0.44816984356586337,
+  "barrier_median_stop_cost": 624.7631428571365,
+  "gemini": 0.09705776323451895,
+  "gemini_median_stop_cost": 515.1571428571447,
+  "window": [
+   "2026-02-15 00:00:00",
+   "2026-04-01 00:00:00"
+  ],
+  "bars": 43967
+ }
+}

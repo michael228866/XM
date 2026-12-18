@@ -1,0 +1,7 @@
+{
+  "id": "D-025",
+  "kind": "decision",
+  "statement": "使用者核准 H-012 以 E-018 正式執行（formal），接受登記中的假設：開發期 2018-11-01..2023-01-01；2018–2022 的點差用估計成本（近期 tick 急動倍數 × 歷史 bar 點差）；swap 用今日費率的假設（O-016 顯示 demo 帳戶當時 swap 停用，S4 情境為不收 swap 的對照）；原始 M1 CSV 未耐久保存，已在 manifest 如實揭露。",
+  "rationale": "E-018 已通過 research_critic 機械審查與 Codex 獨立確認（approve）；核准層級只能由使用者記錄。此檔由 Claude 起草，使用者執行 append 才生效。",
+  "set_approval": {"H-012": "formal"}
+}
