@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 206；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 207；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -249,9 +249,10 @@
   - 審查 `codex` → **approve**：唯一修正（load_bars 保護下限硬停、read_until 之後列捨棄）正確且範圍單一；E-025 與 E-022 只差 code_files.exp_v2_selection_v1.py、claim_scope 附註與 spec.input_check；9 個 code_files 與 21 個原始檔雜湊相符；捨棄的只有 7 根 2026-12-16 00:00 高週期 bar，TREND 以 backward merge_asof 合併，不影響 2026-12-12 以前的評估；selftest OK；證據：research_evidence/agent_tasks/H-024_E025_codex_confirm.md
 - ~~E-026~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-027~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-028** → H-025（exploratory）：`exp_intraday_momentum_v1`；審查：未通過：no approving independent critic review  
+- **E-028** → H-025（exploratory）：`exp_intraday_momentum_v1`；審查：通過，可執行  
   判定規則：主要統計（trials_declared=1，單一規則、無搜尋）：每個有效交易日一筆，方向 = sign(16:30 開盤 − 01:00 開盤)，16:31 開盤進場；各進場前時點（01:00、16:30、16:31）取 [時點, 時點+5 分鐘] 內第一根 bar，必須 01:00 bar < 訊號 bar < 進場 bar 嚴格先後，否則該日跳過（進場前即可知，只計數）；出場一律在伺服器 22:50 或之後的第一根 bar 開盤（不論落在哪一天）；提早收盤日因此持倉過夜，多單依跨越的伺服器換日數扣 swap（每晚 1.682 bp × 進場價，週三到週四 ×3，週末也計，保守），空單不計 swap 收入，另外報告 overnight_exit_days；進場後不排除任何一天；前段報酬為 0 的日子不交易。每筆淨 bp = (方向 × (出場 − 進場) − 點差成本 − 0.085 − 多單過夜 swap) / 進場價 × 1e4；點差成本 = 多單用進場分鐘、空單用出場分鐘的 bar SPREAD × 0.01 × 1.21，一個來回一次。平均淨 bp 的 95% CI 用 ISO 週區塊 bootstrap 5000 次（seed 20261219）；漂移控制 D = 前段為正日的後段 bp 平均 − 前段為負日的後段 bp 平均（未扣成本），同法取 CI；D 只抵消共同的加性漂移，不能排除前段方向與市場狀態共同變動的混淆。依序：1) 交易日 < 1000 → inconclusive；2) 平均淨 bp <= 0 → refuted；3) 平均淨 bp 的 CI 下界 > 0、D 的 CI 下界 > 0、2019–2022 與 2023–2026-12-12 兩段平均淨 bp 都 > 0、點差 ×1.5 下平均淨 bp > 0 → supported；4) 其餘 inconclusive。逐年、多空、前段五分位、等級相關、一律做多／做空、點差 ×2、15:20→16:30 的替代訊號只報告，不決定結論。
   - 審查 `mechanical` → **approve**：data reuse: evaluation windows overlap 37 earlier uses; evidence is development only
+  - 審查 `codex` → **approve**：限定確認（三輪後，只核對第 3 輪四項必改）：已進場交易缺值即中止、對照配對主統計交易日、每個平日入表（no_bars_that_day）、swap 敘述一致，四項皆通過；E-028 與 E-027 只差四項相關欄位、code_files 與 claim_scope；code_files 雜湊相符；selftest OK；證據：research_evidence/agent_tasks/H-025_E028_codex_confirm.md
 
 ## 6. 所有實驗結果與下一個問題
 
