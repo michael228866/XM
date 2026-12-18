@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 225；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 227；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -104,6 +104,8 @@
   證據：research_evidence/agent_tasks/E025_E028_codex_result_review.md
 - **O-056** Codex 結果審查（獨立，agree；判定正確，以 used_bars／day_decisions 重算 2,044 筆、PF 1.0743、Max DD −2,751 bp 一致）：E-028（H-025）結果補充（Codex 結果審查 agree）：每日交易頻率以全部登記平日為分母是 2,044/2,074 = 0.9855（報告 0.9995 用可用日 2,045）。2023 後為正、2019–2022 為負只能作為假設線索；任何以此為基礎的新假設都必須另行預先登記、揭露來源於本次結果，且只能在凍結後的新資料上取得獨立證據，不得以既有歷史重切。  
   證據：research_evidence/agent_tasks/E025_E028_codex_result_review.md
+- **O-057** Codex 結果審查（獨立，agree）E-031：由 rows.csv.gz 獨立重算 FULL 6,014 筆、平均淨 −1.6106 bp、PF 0.9054、Δ 0.2777，週區塊 CI 以登記 seed 重現；進出場價格與保存的 H1 原始檔一致，無方向反轉、重複扣成本或錯一根；swap 影響 0.0087 bp／筆，移除後仍 −1.60 bp；成本前平均 −0.27 bp。限縮：refuted 只代表這個固定 Ridge／H1／4 小時設計在估計成本下不成立；result 的 failure_cause=information 與 lessons 不得解讀為跨資產資訊不存在；Δ CI 跨零，FULL 不優於 OWN 未被確認也未被否定。  
+  證據：research_evidence/agent_tasks/H-026_E031_codex_result_review.md
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
@@ -114,10 +116,9 @@
 
 | ID | 項目 | 狀態 | 原始分 | 系統自動調整（證據） | 最終分 | 執行資格 | 推翻條件 |
 |---|---|---|---|---|---|---|---|
-| H-026 | EURUSD、USDJPY、US500、SILVER 最近 1 小時與 4 小時的報酬，加上黃金自己的，能預測 GOLD# 未來 4 小時報酬，且依預測方向交易扣成本後為正、並優於只用黃金自身報酬的模型 | open | 39.5 | — | 39.5 | 阻擋 1 項 | 2021-01..2026-10 逐月前推，FULL 模型依預測方向交易，扣點差 ×1.30 + 0.085 USD/oz 後的平均淨 bp <= 0 |
-| H-025 | GOLD# 伺服器日內，前段（01:00→16:30，亞洲到美股開盤）報酬的方向，能預測後段（16:31→22:50，美股盤中）報酬的方向；照前段方向在後段持倉，扣點差後平均報酬為正 | open | 35.5 | — | 35.5 | 可執行 | 2019-01-01..2026-12-12 的有效交易日中，扣點差 ×1.21 + 0.085 USD/oz 後的平均淨 bp <= 0 |
+| H-025 | GOLD# 伺服器日內，前段（01:00→16:30，亞洲到美股開盤）報酬的方向，能預測後段（16:31→22:50，美股盤中）報酬的方向；照前段方向在後段持倉，扣點差後平均報酬為正 | inconclusive | 35.5 | — | 35.5 | 可執行 | 2019-01-01..2026-12-12 的有效交易日中，扣點差 ×1.21 + 0.085 USD/oz 後的平均淨 bp <= 0 |
 | H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | open | 35.0 | +0 證據品質：成本輸入未通過可靠性門檻（E-014 Q1 not_reliable；D-020 只允許保守水準；狀態變更不會消除）（E-014, O-020, D-020） | 35.0 | 阻擋 3 項 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
-| H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | open | 32.5 | — | 32.5 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
+| H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | inconclusive | 32.5 | — | 32.5 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
 | H-016 | 波動調整倉位只在特定市況（如 2024 年後的高波動趨勢）改善風險調整後報酬；前瞻資料上仍成立 | open | 32.0 | — | 32.0 | 可執行 | 2026-11-12 起至少 12 個月的前瞻資料上，MANAGED 對 CONST_EQUAL_EXPOSURE 的 Sharpe 差 <= 0 |
 | H-012 | 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正 | open | 31.5 | — | 31.5 | 阻擋 1 項 | 2018-2022 以實際點差計的平均淨回補 <= 0；事件數 < 200 則判定樣本不足 |
 | H-003 | US macro surprises (actual vs forecast) cause post-release gold drift | open | 31.0 | — | 31.0 | 可執行 | post-release returns in the surprise direction are not positive beyond spread at the pre-declared horizon in 2014-2022 |
@@ -136,8 +137,6 @@
 
 ## 2e. 執行前置條件（硬性；research_run_v1 在任何阻擋存在時拒絕正式執行）
 
-- **H-026**（排名分 39.5，核准層級 formal）：
-  - 阻擋：已有判定結果 E-031（refuted），狀態待使用者核准 → 解除需要：使用者以決策 set_status 核准（系統建議 refuted）（E-031）
 - **H-013**（排名分 35.0，核准層級 design_only）：
   - 阻擋：使用者核准層級為 design_only（只可做設計與可行性檢查） → 解除需要：使用者以決策 set_approval 核准 formal（D-021）
   - 阻擋：前置條件 prereg_v2_reviewed：H-013 新版預先登記（問題 A 事後診斷與問題 B 決策時點預測分開；成本用 E-015 上界；持有時間與 gemini 實際持倉一致）通過機械與獨立 Critic 審查 → 解除需要：依 H013_PREREG_DRAFT_V2.md 寫成實驗程式並預先登記 → Critic → 修正 → 鎖定
@@ -159,7 +158,6 @@
 | 節點 | 核准狀態 | 系統建議 | 原因（依賴路徑） | 證據 |
 |---|---|---|---|---|
 | H-012 | open | refuted | 實驗 E-019 依預先登記判定 refuted | E-019 |
-| H-026 | open | refuted | 實驗 E-031 依預先登記判定 refuted | E-031 |
 | E-001 | — | annotate_only | E-001 → model:h1_c → data:gold_h1_2014_2017（defective：換日時段型態放大 H1 實現波動（VR_day 0.43，0/1 時占 58%） / 擬合 2014-2022；2023 門檻與 2024+ 測試不受影響，保留）；E-001 → model:h1_c → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起）；E-001 → model:h1_c → data:gold_spread_field_pre_2018_10（defective：SPREAD 欄位一半以上為 0 / 以 0.008% 成本下限代替） | D-017, E-013, O-018 |
 | E-005 | — | annotate_only | E-005 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 時段報酬以 H1 計算，開發期 2018-2022） | D-017, O-018 |
 | E-006 | — | annotate_only | E-006 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 盤中／持有比較以 H1 計算，開發期 2018-2022） | D-017, O-018 |
@@ -184,10 +182,11 @@
 事件 seq < 110 的歷史由引擎 v1 計算並凍結於 `research_memory/rerank_history_engine_v1.md`（不重算、不改寫）；v1→v2 對同一帳本的差異見 `research_memory/engine_v2_rank_diff.md`。以下為 v2 起的紀錄；⚠ 表示負面狀態變更卻加分（引擎缺陷）。
 
 - **D-030**：H-023 34.5 → 未列入（名次 2 → —）
+- **D-042**：H-026 39.5 → 未列入（名次 1 → —）
 
 ## 2b. 證據狀態分類（結論不得超出這個範圍）
 
-- **證據推翻**：H-004 Gold's drift concentrates in specific sessions; intraday-only longs capture it without swap；H-005 Scaling long exposure by inverse forecast volatility improves risk-adjusted drift harvesting；H-009 點差相對同時段常態異常擴大時，接下來的波動與滑價較大，是不值得進場的時刻；H-011 HAR 實現波動模型對次日波動的預測優於 EWMA，且高波動狀態下的報酬分布（偏態、尾部）顯著不同；H-014 黃金隱含波動率（CBOE GVZ）與實現波動的差（變異數風險溢酬）預測未來 5-20 日的實現波動與報酬
+- **證據推翻**：H-004 Gold's drift concentrates in specific sessions; intraday-only longs capture it without swap；H-005 Scaling long exposure by inverse forecast volatility improves risk-adjusted drift harvesting；H-009 點差相對同時段常態異常擴大時，接下來的波動與滑價較大，是不值得進場的時刻；H-011 HAR 實現波動模型對次日波動的預測優於 EWMA，且高波動狀態下的報酬分布（偏態、尾部）顯著不同；H-014 黃金隱含波動率（CBOE GVZ）與實現波動的差（變異數風險溢酬）預測未來 5-20 日的實現波動與報酬；H-026 EURUSD、USDJPY、US500、SILVER 最近 1 小時與 4 小時的報酬，加上黃金自己的，能預測 GOLD# 未來 4 小時報酬，且依預測方向交易扣成本後為正、並優於只用黃金自身報酬的模型
 - **未找到顯著優勢（不代表不存在）**：H-001 Candidate H1 edges are drift exposure, not timing skill
 - **樣本不足，無法判定**：H-002 Exogenous macro data work at their native weekly horizon
 - **已過度研究，需要新資料才能判定**：H-015 同一組價格／技術指標特徵的方向預測變體（Gen1-21、S4、經典規則、網路策略、LSTM、組合規則）含有可交易的進場時機優勢
@@ -201,6 +200,7 @@
 - **H-009** 點差相對同時段常態異常擴大時，接下來的波動與滑價較大，是不值得進場的時刻（refuted）
 - **H-011** HAR 實現波動模型對次日波動的預測優於 EWMA，且高波動狀態下的報酬分布（偏態、尾部）顯著不同（refuted）
 - **H-014** 黃金隱含波動率（CBOE GVZ）與實現波動的差（變異數風險溢酬）預測未來 5-20 日的實現波動與報酬（refuted）
+- **H-026** EURUSD、USDJPY、US500、SILVER 最近 1 小時與 4 小時的報酬，加上黃金自己的，能預測 GOLD# 未來 4 小時報酬，且依預測方向交易扣成本後為正、並優於只用黃金自身報酬的模型（refuted）
 - 實驗 **E-001**（H-001）：timing skill beyond monthly drift (2018-2023 CI > 0 and 2024+ > 0): ['H1_C_frozen']; controls OK  
   失敗原因：`none`；學到：timing skill exists beyond drift for H1_C_frozen
 - 實驗 **E-007**（H-005）：Sharpe MANAGED - CONST_EQUAL_EXPOSURE: 2018-2023 -0.061 (CI [-0.292, 0.162]), 2024+ 0.524; cost x3.0 2018-2023 -0.072; shuffled >= managed 0.65  
@@ -364,6 +364,7 @@
 - **D-039** 核准 H-026 以 E-029 正式執行（formal）：跨資產資訊研究，開發期證據。：使用者 2026-12-18「XM 下一階段執行授權」第 4、5 項：探索其他具經濟價值的交易訊號，允許重新設計模型與特徵；研究、訓練依既有授權自行完成。
 - **D-040** 撤回 E-029：Codex 第 1 輪 revise（持倉期 bar 存在性屬事後篩選、跨資產既有使用與多重比較揭露錯誤、年化與頻率口徑、缺逐月績效、抓取終點未防護、成本校準證據不足）。E-029 未執行、未看任何結果；修正後以 E-030 重新登記。H-026 的 novelty 敘述「第一次使用其他市場的價格資訊」有誤，更正為：跨資產資訊在本專案已有其他嘗試（cross_asset_combo_v1、ratio_lab_v1、Gen21 的 XAG），本次是這個固定設計的第一次測試。：帳本 id 不可重用；程式與判定的執行語意改變，需要新的預先登記；假設事件不可修改，所以在這裡更正。
 - **D-041** 撤回 E-030：Codex 第 2 輪 revise（M1 點差取未來 5 分鐘內第一根而非精確分鐘、未核對新抓 H1 與既有 M1 同源同時鐘、OWN 月度 ×1.5 壓力漏算且缺月不列、報告與模型 metadata 殘留 H1 ×1.30／無 swap／固定 t+5 的舊語意）。E-030 未執行、未看任何報酬。更正 E-030 的 time_note：其他四個商品的價格在本專案已有其他跨資產研究使用，不是「沒有用過」。以 E-031 重新登記；這是 H-026 的第 3 輪（最後一輪）審查。：帳本 id 不可重用；成本定義與中止條件改變，需要新的預先登記。登記前只做了不含報酬的同源核對探測：10,127 組配對，最大差 0，H1 分鐘無 M1 的 100 次。
+- **D-042** 依已審查的結果更新假設狀態：H-024（E-025，Codex agree，O-055）inconclusive；H-025（E-028，Codex agree，O-056）inconclusive；H-026（E-031，Codex agree，O-057）refuted（範圍限於該固定設計）。三者都是 development 證據。依使用者指示不為取得正面結果而反覆修改這些假設；H-024／H-025 若要取得獨立證據，只能凍結後在新資料上進行，須另行登記。：結果事件不會自動更新假設狀態；三個結果都已由另一個 Agent 獨立審查。
 
 ## 8. 資料區間使用帳（越多次越不能當獨立驗證）
 
