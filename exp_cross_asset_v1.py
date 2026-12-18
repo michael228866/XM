@@ -2,8 +2,9 @@
 US500 and SILVER, added to gold's own, predict GOLD#'s next 4-hour return well enough to trade it net of cost?
 
 Rows: GOLD# H1 bar t (server clock). Features use only bars closed by t's close (bar t itself included); target is
-gold's open(t+1) -> open(t+5) log return, entries only at server 05/09/13/17 with t+1..t+5 consecutive bars of
-the same day (flat before the daily break: no swap). Ridge (alpha 10, standardised on the training rows only), FULL
+gold's open(entry) -> open(exit) log return; entry = bar t+1 at server 05/09/13/17 (must exist: known at entry);
+exit = first gold bar opening at or after entry + 4 h, whatever day (no hindsight; an overnight hold pays long swap).
+Cost: the M1 spread of the entry / exit minute (E-028's stitched M1, x 1.21), H1 x 1.06 only where M1 lacks the minute. Ridge (alpha 10, standardised on the training rows only), FULL
 (10 features) vs OWN (gold's 2), monthly walk-forward 2021-01..2026-10, expanding from 2019-01-01, 5-hour purge.
 
 Run only through research_run_v1.py after preregistration and reviews. Self-test on synthetic data only:
@@ -18,7 +19,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from exp_intraday_momentum_v1 import block_boot, describe, week_ids
+from exp_intraday_momentum_v1 import bar_at, block_boot, describe, load_raw, nights, sha256, stitch, week_ids
+from exp_h012_v1 import load_csv
 
 ROOT = Path(__file__).resolve().parent
 SYMBOLS = {"GOLD": "GOLD#", "EURUSD": "EURUSD", "USDJPY": "USDJPY", "US500": "US500Cash#", "SILVER": "SILVER#"}
@@ -26,7 +28,12 @@ SPEC_DEFAULT = {
     "fetch_start": "2018-12-01 00:00", "fetch_end": "2026-11-10 23:00", "read_until": "2026-11-11",
     "protection_floor": "2026-12-21", "train_from": "2019-01-01", "first_eval": "2021-01-01", "last_eval": "2026-10-01",
     "split": "2024-01-01", "entry_hours": [5, 9, 13, 17], "hold_h": 4, "purge_h": 5, "alpha": 10.0,
-    "k": 1.30,  # 1.21 (E-014 tick/bar, M1) x 1.06: H1 SPREAD is the hour's minimum M1 spread (median M1/H1 at entry minutes 1.059, 2025-06..08)
+    "k": 1.21, "h1_fallback_ratio": 1.06,  # E-014 tick/bar on M1 spreads; H1 SPREAD = hour's min M1 spread (fallback only)
+    "swap_long_bp": 74.84 * 0.01 / 4449.02 * 1e4, "tolerance_min": 5,
+    "csv": "GOLD#_M1_201401020000_202605082357.csv", "csv_sha256": "6cd87c0c4518bc8e2ae090cef0a750fc90711e31b9d838cf9a27337cb58c49eb",
+    "csv_until": "2024-01-10", "raw_m1": "training_runs/20261218T085516Z_gold_long_train_v2/raw_bars/M1.csv.gz",
+    "raw_m1_sha256": "d6872c8987881f8833bc4b360479fa31e08d06f92de6fcc0668b2b5ab52b7e3e", "raw_from": "2024-01-10",
+    "stitch_max_open_diff": 0.01, "m1_start": "2019-01-01",
     "extra_cost": 0.085, "stress": [1.5, 2.0], "min_trades": 1000, "bootstrap_draws": 5000,
     "seed": 20261220, "trials_declared": 1,
 }
@@ -47,31 +54,71 @@ def build_rows(frames, spec):
         x[f"{name}_r1"] = (c - c.shift(1)) * 1e4
         x[f"{name}_r4"] = (c - c.shift(4)) * 1e4
     t = g.index
-    hold, h = spec["hold_h"], pd.Timedelta(hours=1)
-    entry, exit_ = t + h, t + hold * h + h
-    pos = {v: i for i, v in enumerate(t)}
-    consecutive = np.array([all((e + k * h) in pos for k in range(hold + 1)) for e in entry])
-    same_day = (entry.normalize() == exit_.normalize())
+    h = pd.Timedelta(hours=1)
+    entry = t + h
+    entry_ok = entry.isin(t)                               # the entry bar opens: known at entry
     in_hours = entry.hour.isin(spec["entry_hours"])
     feat_ok = x[FEATURES].notna().all(axis=1).to_numpy()
-    keep = in_hours & consecutive & same_day & feat_ok
+    keep = in_hours & entry_ok & feat_ok
+    xi = np.searchsorted(t.values, (entry + spec["hold_h"] * h).values)
+    if (keep & (xi >= len(t))).any():
+        raise SystemExit("data end before an exit bar: extend the fetch, do not drop entered trades")
     drops = {"gold_bars": int(len(t)), "not_entry_hour": int((~in_hours).sum()),
-             "entry_hour_but_gap_or_cross_day": int((in_hours & ~(consecutive & same_day)).sum()),
-             "entry_ok_but_missing_feature": int((in_hours & consecutive & same_day & ~feat_ok).sum()),
-             "kept": int(keep.sum())}
+             "entry_bar_missing": int((in_hours & ~entry_ok).sum()),
+             "entry_ok_but_missing_feature": int((in_hours & entry_ok & ~feat_ok).sum()), "kept": int(keep.sum())}
     r = x[keep].copy()
-    e, xx = entry[keep], exit_[keep]
+    e, xx = entry[keep], t[xi[keep]]
     r["entry_time"], r["exit_time"] = e, xx
-    r["p_entry"], r["spr_entry"] = g.loc[e, "OPEN"].to_numpy(), g.loc[e, "SPREAD"].to_numpy()
-    r["p_exit"], r["spr_exit"] = g.loc[xx, "OPEN"].to_numpy(), g.loc[xx, "SPREAD"].to_numpy()
+    r["overnight"] = (xx.normalize() > e.normalize())
+    r["p_entry"], r["spr_entry_h1"] = g.loc[e, "OPEN"].to_numpy(), g.loc[e, "SPREAD"].to_numpy()
+    r["p_exit"], r["spr_exit_h1"] = g.loc[xx, "OPEN"].to_numpy(), g.loc[xx, "SPREAD"].to_numpy()
     r["ret_bp"] = np.log(r["p_exit"] / r["p_entry"]) * 1e4
+    drops["overnight"] = int(r["overnight"].sum())
     return r.rename_axis("t").reset_index(), drops
 
 
+def attach_m1_spread(rows, m1, spec):
+    """spr_entry / spr_exit = SPREAD of the first M1 bar in [time, time + tol]; H1 SPREAD x h1_fallback_ratio where
+    M1 has no such bar (counted). Returns the rows and the fallback counts."""
+    out, n = rows.copy(), {}
+    for side in ("entry", "exit"):
+        i = bar_at(m1, rows[f"{side}_time"], spec["tolerance_min"])
+        m1s = np.where(i >= 0, m1["SPREAD"].to_numpy(float)[np.maximum(i, 0)], np.nan)
+        out[f"spr_{side}"] = np.where(i >= 0, m1s, rows[f"spr_{side}_h1"] * spec["h1_fallback_ratio"])
+        n[f"{side}_h1_fallback"] = int((i < 0).sum())
+    return out, n
+
+
 def net_bp(rows, side, spec, mult=1.0):
-    """Signed net bp: long pays the entry bar's spread, short the exit bar's, once; plus extra_cost (not stressed)."""
+    """Signed net bp: long pays the entry minute's spread, short the exit minute's, once; plus extra_cost (not
+    stressed); overnight longs pay swap per server rollover, shorts get no credit (conservative)."""
     spr = np.where(side > 0, rows["spr_entry"], rows["spr_exit"]) * 0.01 * spec["k"] * mult
-    return np.where(side != 0, side * rows["ret_bp"] - (spr + spec["extra_cost"]) / rows["p_entry"] * 1e4, 0.0)
+    swap = np.where(side > 0, nights(rows["entry_time"], rows["exit_time"]) * spec["swap_long_bp"], 0.0)
+    return np.where(side != 0, side * rows["ret_bp"] - (spr + spec["extra_cost"]) / rows["p_entry"] * 1e4 - swap, 0.0)
+
+
+def per_trade(bp):
+    """describe() without its annualised fields (they assume one trade per day)."""
+    return {k: v for k, v in describe(bp).items() if k not in ("sharpe", "calmar")}
+
+
+def daily_stats(bp, entry_time, all_days):
+    """Per-day sums over every evaluation weekday (zero on days without trades); Sharpe sqrt(252), Calmar."""
+    s = pd.Series(np.asarray(bp, float), index=pd.to_datetime(entry_time).dt.normalize()).groupby(level=0).sum()
+    s = s.reindex(all_days, fill_value=0.0)
+    eq = s.cumsum().to_numpy()
+    dd = float((eq - np.maximum.accumulate(np.concatenate([[0.0], eq]))[1:]).min())
+    sd = s.std(ddof=1)
+    return {"days": int(len(s)), "days_with_trades": int((s != 0).sum()), "mean_daily_bp": float(s.mean()),
+            "sharpe": float(s.mean() / sd * np.sqrt(252)) if sd > 0 else None, "max_dd": min(dd, 0.0),
+            "calmar": float(s.mean() * 252 / -dd) if dd < 0 else None}
+
+
+def check_window(spec):
+    """Fetch window must end before read_until, which must be before the S4 v5 protection floor."""
+    a, b, c, d = (pd.Timestamp(spec[k]) for k in ("fetch_start", "fetch_end", "read_until", "protection_floor"))
+    if not (a <= b < c < d):
+        raise SystemExit("fetch_start <= fetch_end < read_until < protection_floor does not hold")
 
 
 # ---------------------------------------------------------------- model
@@ -143,8 +190,7 @@ def decide(n, mean, ci, d_ci, mean_a, mean_b, mean_15, spec):
 
 def fetch(spec):
     import MetaTrader5 as mt5
-    if pd.Timestamp(spec["read_until"]) >= pd.Timestamp(spec["protection_floor"]):
-        raise SystemExit("read_until reaches the S4 v5 protection floor")
+    check_window(spec)
     # MT5 reads naive datetimes in the host zone (UTC+8 here); a UTC tag passes the server-clock values unchanged
     start, end = (datetime.fromisoformat(spec[k]).replace(tzinfo=timezone.utc) for k in ("fetch_start", "fetch_end"))
     if not mt5.initialize():
@@ -181,13 +227,26 @@ def run(run_dir, spec, trials):
                         "first": str(f["TIME_DT"].iloc[0]), "last": str(f["TIME_DT"].iloc[-1]),
                         "sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "retention_status": "stored_in_run_directory (git)"})
     rows, drops = build_rows(frames, spec)
+    # entry / exit minute spreads from the hash-checked M1 sources (same stitching as E-028)
+    if sha256(ROOT / spec["csv"]) != spec["csv_sha256"]:
+        raise SystemExit("CSV does not match its preregistered SHA-256")
+    a = load_csv(ROOT / spec["csv"], pd.Timestamp(spec["m1_start"]), pd.Timestamp(spec["csv_until"]) + pd.Timedelta(days=20))
+    b = load_raw(ROOT / spec["raw_m1"], spec["raw_from"], spec["read_until"], spec["raw_m1_sha256"])
+    m1, stitch_check = stitch(a, b, spec["raw_from"], spec["stitch_max_open_diff"])
+    rows, fallback = attach_m1_spread(rows, m1, spec)
+    sources += [{"path": spec["csv"], "sha256": spec["csv_sha256"], "use": "M1 SPREAD at entry/exit minutes 2019..2024-01-09",
+                 "retention_status": "local_only_not_durable (gitignored; identity by sha256); the minutes used are in rows.csv.gz"},
+                {"path": spec["raw_m1"], "sha256": spec["raw_m1_sha256"], "use": "M1 SPREAD 2024-01-10..",
+                 "retention_status": "git (v2 run directory; sha256 checked before parsing)"}]
     model_dir = run_dir / "models"
     model_dir.mkdir()
     ev, index = walk_forward(rows, spec, model_dir)
+    ev.drop(columns=[c for c in ev.columns if c.startswith("base_")]).to_csv(run_dir / "rows.csv.gz", index=False)
     side = {k: np.sign(ev[f"pred_{k}"]).to_numpy() for k in ("FULL", "OWN")}
     net = {k: net_bp(ev, side[k], spec) for k in side}
     net["LONG"] = net_bp(ev, np.ones(len(ev)), spec)
     traded = side["FULL"] != 0
+    all_days = pd.bdate_range(spec["first_eval"], pd.Timestamp(spec["last_eval"]) + pd.offsets.MonthEnd(0))
     full, w = net["FULL"][traded], week_ids(ev["entry_time"][traded])
     D, B = spec["bootstrap_draws"], spec["seed"]
     ci = block_boot(lambda i: full[i].mean(), w, D, B)
@@ -200,23 +259,43 @@ def run(run_dir, spec, trials):
     y = ev["ret_bp"].to_numpy()
     years = ev["entry_time"].dt.year.to_numpy()[traded]
     res = {"outcome": outcome, "row_drops": drops, "eval_rows": int(len(ev)), "full_trades": int(len(full)),
-           "primary_FULL": {**describe(full), "ci95": ci}, "delta_FULL_minus_OWN": {"mean": float(delta.mean()), "ci95": d_ci},
-           "OWN": describe(net["OWN"][side["OWN"] != 0]), "ALWAYS_LONG": describe(net["LONG"]),
+           "m1_spread_fallbacks": fallback, "stitch_check": stitch_check,
+           "primary_FULL": {**per_trade(full), "ci95": ci}, "delta_FULL_minus_OWN": {"mean": float(delta.mean()), "ci95": d_ci},
+           "daily_FULL": daily_stats(full, ev["entry_time"][traded], all_days),
+           "daily_OWN": daily_stats(net["OWN"], ev["entry_time"], all_days),
+           "daily_ALWAYS_LONG": daily_stats(net["LONG"], ev["entry_time"], all_days),
+           "trades_per_weekday": len(full) / len(all_days), "evaluation_weekdays": int(len(all_days)),
+           "OWN": per_trade(net["OWN"][side["OWN"] != 0]), "ALWAYS_LONG": per_trade(net["LONG"]),
+           "overnight_FULL": per_trade(full[ev["overnight"].to_numpy()[traded]]),
            "oos_r2": {k: oos_r2(y, ev[f"pred_{k}"].to_numpy(), ev[f"base_{k}"].to_numpy()) for k in ("FULL", "OWN")},
            "hit_rate": {k: float((np.sign(y) == side[k])[side[k] != 0].mean()) for k in ("FULL", "OWN")},
-           "segments": {"2021-2023": describe(full[seg]), "2024-2026-10": describe(full[~seg])},
+           "segments": {"2021-2023": per_trade(full[seg]), "2024-2026-10": per_trade(full[~seg])},
            "stress_spread": {f"x{m}": v for m, v in stress.items()},
-           "by_year": {str(yr): describe(full[years == yr]) for yr in np.unique(years)},
-           "by_side": {"long": describe(net["FULL"][side["FULL"] > 0]), "short": describe(net["FULL"][side["FULL"] < 0])},
-           "by_entry_hour": {str(hh): describe(full[ev["entry_time"].dt.hour.to_numpy()[traded] == hh])
+           "by_year": {str(yr): per_trade(full[years == yr]) for yr in np.unique(years)},
+           "by_side": {"long": per_trade(net["FULL"][side["FULL"] > 0]), "short": per_trade(net["FULL"][side["FULL"] < 0])},
+           "by_entry_hour": {str(hh): per_trade(full[ev["entry_time"].dt.hour.to_numpy()[traded] == hh])
                              for hh in spec["entry_hours"]}}
+    month = ev["entry_time"].dt.strftime("%Y-%m")
+    s15 = net_bp(ev, side["FULL"], spec, 1.5)
+    folds = []
+    for mth in sorted(month.unique()):
+        k = (month == mth).to_numpy()
+        mdays = int(((all_days >= pd.Timestamp(mth + "-01")) & (all_days < pd.Timestamp(mth + "-01") + pd.DateOffset(months=1))).sum())
+        for name in ("FULL", "OWN"):
+            kk = k & (side[name] != 0)
+            folds.append({"month": mth, "model": name, "eval_weekdays": mdays, "trades_per_weekday": kk.sum() / mdays,
+                          **per_trade(net[name][kk]), "stress15_mean": float(s15[kk].mean()) if name == "FULL" and kk.any() else None})
+    pd.DataFrame(folds).to_csv(run_dir / "folds.csv", index=False)
+    res["by_month"] = folds
     summary = (f"H-026 {outcome}: FULL {len(full)} trades 2021-01..2026-10, net {full.mean():.3f} bp CI "
                f"{[round(v, 3) for v in ci]}; FULL-OWN {delta.mean():.3f} bp CI {[round(v, 3) for v in d_ci]}; "
                f"OOS R2 FULL {res['oos_r2']['FULL']:.4f} OWN {res['oos_r2']['OWN']:.4f}; spread x1.5 {stress[1.5]:.3f} bp")
     report = "\n".join(["# H-026 跨資產資訊（EURUSD、USDJPY、US500、SILVER）→ GOLD# 未來 4 小時", "", summary, "",
                         "成本：多單付進場 bar、空單付出場 bar 的 H1 SPREAD × 0.01 × 1.30（1.21 × H1→進場分鐘的 1.06），另加 0.085 USD/oz 的保守附加成本；"
                         "4 小時內在換日休市前平倉，沒有 swap。",
-                        "證據等級：development（2019–2026 的價格已被其他研究看過；這組跨資產特徵沒有被看過）。", "",
+                        "點差用進場／出場那一分鐘的 M1 SPREAD × 1.21（M1 缺分鐘時用 H1 × 1.06，次數見 m1_spread_fallbacks）；提早收盤時持倉過夜，多單扣 swap。",
+                        "證據等級：development。黃金價格已被其他研究看過；跨資產資訊在專案中已有其他嘗試（cross_asset_combo_v1、ratio_lab_v1、Gen21 的 XAG），"
+                        "本次只是這個固定 H1／4 小時、Ridge、逐月前推設計的第一次測試。Sharpe／Calmar 用逐日彙總（daily_*）；逐筆統計不年化。逐月結果見 folds.csv。", "",
                         "```json", json.dumps(res, indent=1, default=str), "```"])
     first, last = rows["t"].min(), rows["t"].max()
     manifest.update({"source_files": sources, "raw_snapshot_retained": True,
@@ -234,9 +313,9 @@ def run(run_dir, spec, trials):
             "failure_cause": {"supported": "none", "refuted": "information", "inconclusive": "method"}[outcome],
             "lessons": f"cross-asset 1h/4h returns -> gold next 4h: {outcome}",
             "next_questions": {"supported": "freeze FULL and record a new forward start",
-                               "refuted": "these cross-asset returns carry no tradable 4-hour gold information net of cost",
+                               "refuted": "this fixed Ridge design on these cross-asset returns did not pay net of the estimated cost; other designs are not ruled out",
                                "inconclusive": "evidence insufficient either way; no rule change from this result"}[outcome],
-            "metrics": {**res, "mean_r": "n/a (bp per trade)", "trades_per_day": len(full) / max(ev.loc[traded, "entry_time"].dt.normalize().nunique(), 1),
+            "metrics": {**res, "mean_r": "n/a (bp per trade)", "trades_per_day": len(full) / len(all_days),
                         "realized_win_rate": res["primary_FULL"].get("win_rate"), "pf": res["primary_FULL"].get("pf"),
                         "pnl": f"{res['primary_FULL'].get('total', 0):.1f} bp", "max_dd": f"{res['primary_FULL'].get('max_dd', 0):.1f} bp"},
             "report": report, "manifest_data": manifest, "model_data": model_data(index, model_dir, run_dir, spec)}
@@ -261,8 +340,8 @@ def selftest():
     spec = dict(SPEC_DEFAULT)
     frames = synthetic(30, rng)
     rows, drops = build_rows(frames, spec)
-    # entry hours only, 4 consecutive same-day bars; 01:00 entries need a 00:00 bar t, absent here
-    assert set(rows["entry_time"].dt.hour) == {5, 9, 13, 17} and drops["kept"] == len(rows)
+    # entry hours only; regular rows exit exactly 4 h later
+    assert set(rows["entry_time"].dt.hour) == {5, 9, 13, 17} and drops["kept"] == len(rows) and drops["overnight"] == 0
     assert ((rows["exit_time"] - rows["entry_time"]) == pd.Timedelta(hours=4)).all()
     # features use only bars closed by t: changing every bar after t leaves row t's features unchanged
     t0 = rows["t"].iloc[20]
@@ -273,14 +352,47 @@ def selftest():
     g = frames["GOLD"].set_index("TIME_DT")["CLOSE"]
     leak = lambda gg: np.log(gg.shift(-1) / gg).loc[t0]
     assert not np.isclose(leak(g), leak(future["GOLD"].set_index("TIME_DT")["CLOSE"]))
-    # a gap inside the hold drops the row
-    gap = {k: f[f["TIME_DT"] != rows["entry_time"].iloc[0] + pd.Timedelta(hours=2)] for k, f in frames.items()}
-    assert build_rows(gap, spec)[1]["entry_hour_but_gap_or_cross_day"] == drops["entry_hour_but_gap_or_cross_day"] + 1
-    # cost: long pays the entry spread, short the exit spread
-    one = pd.DataFrame({"ret_bp": [10.0, 10.0], "spr_entry": [10.0, 10.0], "spr_exit": [30.0, 30.0], "p_entry": [2000.0, 2000.0]})
+    # a gap inside the hold keeps the trade (no post-entry exclusion); a missing exit bar moves the exit to the next bar
+    e0 = rows["entry_time"].iloc[0]
+    gap = {k: f[f["TIME_DT"] != e0 + pd.Timedelta(hours=2)] for k, f in frames.items()}
+    rg, _ = build_rows(gap, spec)
+    assert rg.loc[rg["entry_time"] == e0, "exit_time"].iloc[0] == e0 + pd.Timedelta(hours=4)
+    nox = {k: f[f["TIME_DT"] != e0 + pd.Timedelta(hours=4)] for k, f in frames.items()}
+    rx, _ = build_rows(nox, spec)
+    assert rx.loc[rx["entry_time"] == e0, "exit_time"].iloc[0] == e0 + pd.Timedelta(hours=5)
+    # early close after a 17:00 entry: exit at the next session's first bar, overnight
+    e17 = rows.loc[rows["entry_time"].dt.hour == 17, "entry_time"].iloc[0]
+    early = {k: f[~((f["TIME_DT"] > e17) & (f["TIME_DT"].dt.normalize() == e17.normalize()))] for k, f in frames.items()}
+    re_, de = build_rows(early, spec)
+    row17 = re_.loc[re_["entry_time"] == e17].iloc[0]
+    assert row17["overnight"] and row17["exit_time"] == e17.normalize() + pd.Timedelta(days=1, hours=1) and de["overnight"] == 1
+    # M1 spreads at the entry/exit minute; H1 x 1.06 fallback where the minute is missing
+    m1 = pd.DataFrame({"TIME_DT": [e0, e0 + pd.Timedelta(minutes=241)], "SPREAD": [33.0, 44.0]})
+    ra, fb = attach_m1_spread(rows.iloc[:1], m1, spec)
+    assert ra["spr_entry"].iloc[0] == 33.0 and ra["spr_exit"].iloc[0] == 44.0 and fb == {"entry_h1_fallback": 0, "exit_h1_fallback": 0}
+    rf, fb = attach_m1_spread(rows.iloc[:1], m1.assign(TIME_DT=m1["TIME_DT"] - pd.Timedelta(days=9)), spec)
+    assert np.isclose(rf["spr_entry"].iloc[0], 20 * 1.06) and fb == {"entry_h1_fallback": 1, "exit_h1_fallback": 1}
+    # cost: long pays the entry spread, short the exit spread; overnight longs pay swap, shorts no credit
+    one = pd.DataFrame({"ret_bp": [10.0, 10.0], "spr_entry": [10.0, 10.0], "spr_exit": [30.0, 30.0], "p_entry": [2000.0, 2000.0],
+                        "entry_time": pd.to_datetime(["2024-03-04 05:00"] * 2), "exit_time": pd.to_datetime(["2024-03-04 09:00"] * 2)})
     nb = net_bp(one, np.array([1, -1]), spec)
-    assert np.isclose(nb[0], 10 - (0.130 + 0.085) / 2000 * 1e4) and np.isclose(nb[1], -10 - (0.390 + 0.085) / 2000 * 1e4)
-    assert np.isclose(net_bp(one, np.array([1, 1]), spec, 2.0)[0], 10 - (0.260 + 0.085) / 2000 * 1e4)
+    assert np.isclose(nb[0], 10 - (0.121 + 0.085) / 2000 * 1e4) and np.isclose(nb[1], -10 - (0.363 + 0.085) / 2000 * 1e4)
+    assert np.isclose(net_bp(one, np.array([1, 1]), spec, 2.0)[0], 10 - (0.242 + 0.085) / 2000 * 1e4)
+    on = one.assign(exit_time=pd.to_datetime(["2024-03-05 01:00"] * 2))
+    no = net_bp(on, np.array([1, -1]), spec)
+    assert np.isclose(no[0], nb[0] - spec["swap_long_bp"]) and np.isclose(no[1], nb[1])
+    # daily stats: zero-filled weekdays, annualised from daily sums
+    ds = daily_stats([1.0, 1.0, -1.0], pd.Series(pd.to_datetime(["2024-03-04 05:00", "2024-03-04 09:00", "2024-03-06 05:00"])),
+                     pd.bdate_range("2024-03-04", "2024-03-08"))
+    assert ds["days"] == 5 and ds["days_with_trades"] == 2 and np.isclose(ds["mean_daily_bp"], 0.2) and ds["max_dd"] == -1.0
+    # fetch window guard
+    check_window(spec)
+    for bad in (dict(spec, fetch_end="2026-12-22 00:00"), dict(spec, read_until="2026-12-21")):
+        try:
+            check_window(bad)
+            raise AssertionError("window guard accepted a bad window")
+        except SystemExit:
+            pass
     # walk-forward: purge boundary, standardisation from training rows only, models saved with hashes
     frames = synthetic(800, np.random.default_rng(1))
     rows, _ = build_rows(frames, spec)
