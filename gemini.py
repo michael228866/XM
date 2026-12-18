@@ -6,6 +6,7 @@ import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import MetaTrader5 as mt5
 import numpy as np
@@ -295,6 +296,34 @@ def utc_now():
     return datetime.now(LOG_TIMEZONE)
 
 
+# MT5 deal.time, position.time, tick.time and bar times are broker server-clock seconds, not UTC epochs.
+# XM runs EET/EEST (UTC+2 winter, UTC+3 summer, EU switch dates; 3->2 seen in the signal log on 2026-10-25).
+SERVER_TIMEZONE = ZoneInfo("Europe/Athens")
+
+
+def server_clock_now():
+    """Now on the broker server clock, as a UTC-tagged datetime: the domain of deal.time and position.time."""
+    now = utc_now()
+    return now + now.astimezone(SERVER_TIMEZONE).utcoffset()
+
+
+SERVER_CLOCK_MARGIN = timedelta(minutes=5)  # a deal stamped slightly ahead of the local clock is still seen
+
+
+def server_day_window():
+    """Risk day = broker server-clock calendar day (same day as the D1 bar), from 00:00 to now."""
+    now = server_clock_now()
+    return now.replace(hour=0, minute=0, second=0, microsecond=0), now + SERVER_CLOCK_MARGIN
+
+
+def check_server_clock():
+    # shortcut: only catches a broker clock AHEAD of the assumed offset (stale ticks hide one that is behind);
+    # upgrade to a fresh-tick two-sided check if the broker ever changes its time zone rule.
+    tick = mt5.symbol_info_tick(SYMBOL)
+    if tick is not None and tick.time > server_clock_now().timestamp() + 300:
+        raise TradingSafetyError("broker clock is ahead of the assumed EET/EEST offset; risk windows would be wrong")
+
+
 def format_log_time(value):
     if value is None:
         return ""
@@ -429,14 +458,17 @@ def append_trade_history_rows(rows):
 
 
 def sync_trade_history():
-    end_time = utc_now()
+    check_server_clock()
+    # Query in deal.time's server-clock domain. deal_time below stays server clock tagged +00:00,
+    # as in all earlier rows of the log.
+    end_time = server_clock_now() + SERVER_CLOCK_MARGIN
     start_time = end_time - timedelta(days=TRADE_HISTORY_LOOKBACK_DAYS)
     deals = mt5.history_deals_get(start_time, end_time)
     if deals is None:
         raise TradingSafetyError(f"history_deals_get failed: {mt5.last_error()}")
 
     recorded_ids = get_recorded_deal_ids()
-    now_text = format_log_time(end_time)
+    now_text = format_log_time(utc_now())
     rows = []
     strategy_positions = {deal.position_id for deal in deals
                           if deal.symbol == SYMBOL and deal.magic == MAGIC_NUMBER}
@@ -869,9 +901,7 @@ def get_unrealized_pnl(positions=None):
 
 
 def get_daily_realized_pnl():
-    now = datetime.now()
-    day_start = datetime(now.year, now.month, now.day)
-    deals = mt5.history_deals_get(day_start, now)
+    deals = mt5.history_deals_get(*server_day_window())
     if deals is None:
         raise TradingSafetyError(f"daily history query failed: {mt5.last_error()}")
     return sum(
@@ -885,9 +915,7 @@ def get_daily_realized_pnl():
 
 
 def get_daily_entry_count():
-    now = datetime.now()
-    day_start = datetime(now.year, now.month, now.day)
-    deals = mt5.history_deals_get(day_start, now)
+    deals = mt5.history_deals_get(*server_day_window())
     if deals is None:
         raise TradingSafetyError(f"daily entry query failed: {mt5.last_error()}")
     return sum(
@@ -992,7 +1020,7 @@ def manage_open_positions():
     if DRY_RUN:
         return
     for position in get_strategy_positions():
-        held_seconds = time.time() - position.time
+        held_seconds = server_clock_now().timestamp() - position.time
         if held_seconds >= MAX_HOLD_MINUTES * 60:
             if close_position(position):
                 print(f"Timeout close: ticket={position.ticket}")
@@ -1177,7 +1205,8 @@ def live_trading_loop():
                 time.sleep(1)
                 continue
 
-            runtime_guard = get_runtime_risk_guard(now)
+            # Trade-history exit times are server clock, so the cooldown clock must be too.
+            runtime_guard = get_runtime_risk_guard(server_clock_now())
             effective_risk_mult = get_effective_risk_mult(
                 meta_risk_mult,
                 runtime_guard,

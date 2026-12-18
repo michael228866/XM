@@ -65,7 +65,7 @@ class FakeMT5(types.ModuleType):
         return (-1, "synthetic failure")
 
     def symbol_info_tick(self, symbol):
-        return types.SimpleNamespace(ask=2000.3, bid=2000.0)
+        return types.SimpleNamespace(ask=2000.3, bid=2000.0, time=0)  # stale tick: server-clock check passes
 
     def order_send(self, request):
         self.sent.append(request)
@@ -557,7 +557,7 @@ class SemanticsTests(unittest.TestCase):
             self.assertEqual(result["rsi_ok"], expected_rsi)
             self.assertEqual(result["rsi_floor_ok"], rsi >= 22)
 
-    def test_actual_tp_sl_formula_and_local_daily_boundary_preserved(self):
+    def test_actual_tp_sl_formula_and_server_daily_boundary(self):
         for atr in (.1, 2):
             result = self.runtime_assignments(["sl_distance", "tp_distance"], {"atr": atr})
             self.assertEqual(result["sl_distance"], max(atr*1.6, .6))
@@ -566,16 +566,18 @@ class SemanticsTests(unittest.TestCase):
         with patch.object(fake, "history_deals_get", return_value=()) as history:
             self.g.get_daily_realized_pnl()
         start, end = history.call_args.args
-        self.assertIsNone(start.tzinfo)
-        self.assertEqual((start.hour, start.minute, start.second), (0, 0, 0))
-        self.assertEqual(start.date(), end.date())
+        # Broker server-clock day (deal.time domain), aware so MT5 uses the epoch as is.
+        self.assertIsNotNone(start.tzinfo)
+        self.assertEqual(start, self.g.server_clock_now().replace(hour=0, minute=0, second=0, microsecond=0))
+        self.assertLessEqual(end - start, self.g.timedelta(days=1, minutes=5))
 
-    def test_timeout_boundary_uses_wallclock(self):
+    def test_timeout_boundary_uses_server_clock(self):
         self.g.DRY_RUN = False
-        position = types.SimpleNamespace(time=1000, ticket=7)
+        now = self.g.datetime(2026, 12, 4, 10, 0, tzinfo=self.g.timezone.utc)   # winter: server = UTC+2
+        position = types.SimpleNamespace(time=int(now.timestamp()) + 7200 - 6000, ticket=7)
         for held, count in ((5399.9, 0), (5400, 1)):
             with patch.object(self.g, "get_strategy_positions", return_value=[position]), \
-                    patch.object(self.g.time, "time", return_value=1000+held), \
+                    patch.object(self.g, "utc_now", return_value=now + self.g.timedelta(seconds=held - 6000)), \
                     patch.object(self.g, "close_position", return_value=True) as close:
                 self.g.manage_open_positions()
                 self.assertEqual(close.call_count, count)

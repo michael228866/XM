@@ -1,0 +1,32 @@
+[
+ {
+  "case": "3 min after the 12-04 exit (+13.68) (true 01:30Z)",
+  "true_utc": "2026-12-04T01:30:00+00:00",
+  "old_daily_pnl": 0,
+  "new_daily_pnl": 13.68,
+  "old_entries": 0,
+  "new_entries": 1,
+  "old_sync_last_deal": "2026-12-03 04:14:29+00:00",
+  "new_sync_last_deal": "2026-12-04 03:27:00+00:00"
+ },
+ {
+  "case": "server day start 12-04 + 30 min (true 22:30Z 12-03)",
+  "true_utc": "2026-12-03T22:30:00+00:00",
+  "old_daily_pnl": 0,
+  "new_daily_pnl": 0,
+  "old_entries": 0,
+  "new_entries": 0,
+  "old_sync_last_deal": "2026-12-03 04:14:29+00:00",
+  "new_sync_last_deal": "2026-12-03 04:14:29+00:00"
+ },
+ {
+  "case": "12-03 exit + 5 min (true 02:19Z 12-03)",
+  "true_utc": "2026-12-03T02:19:00+00:00",
+  "old_daily_pnl": 12.48,
+  "new_daily_pnl": 11.61,
+  "old_entries": 1,
+  "new_entries": 1,
+  "old_sync_last_deal": "2026-12-02 17:33:51+00:00",
+  "new_sync_last_deal": "2026-12-03 04:14:29+00:00"
+ }
+]
