@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 152；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 154；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -84,6 +84,8 @@
   證據：T-025、T-025b、T-027（barrier_timing_null_v1.py、barrier_week_shift_v1.py、barrier_cost_decomp_v1.py；forward_reports/20261217_t025*、t027*；Codex 審查 review_r3_T025_T026_T027.md、review_r4_T025_T027_T028.md，第 2 輪 PASS）
 - **O-045** T-033（開發期診斷，barrier test 2024-07..2026-05，已看過）：原設定的整套風控（回撤降倉、連虧降倉與暫停、rolling PF 降倉、每日虧損鎖）相對無風控，使日 Sharpe 下降 1.23（週群集 CI [−1.96, −0.51]，Holm p 0.003），最大回撤只相對下降 7.7%；依事前規則歸為 B（不必要地削弱優勢）。rolling PF 降倉是單項最大來源。排除 2026Q1 後仍為 −1.05（事後）。反比停損與固定手數的 Sharpe 差 +0.22（CI 跨 0，D）；gemini 兩段方向相反。p1 在門檻以上未檢出與 R 的單調關聯。1,000 美元帳戶加 0.01 手下限時，68/461 個訊號段無法下單，PF 1.05→0.998。限制：單一路徑與期間、固定路徑 bootstrap、風控參數可能曾在 val 上調整；不構成停用正式風控的依據。  
   證據：AGENT_TASKS.md T-033；forward_reports/20261218_t033_sizing_risk_ablation/；sizing_risk_ablation_v1.py；Codex r1 FAIL 9 項已修正，r2 PASS（research_evidence/agent_tasks/T-033_codex_round2.md）
+- **O-046** T-034（開發期診斷）：rolling PF 降倉（近 30 筆、≥18 筆、PF<1.15、×0.5，barrier 與 gemini.py 相同）的前提『近期 PF 低→下一筆較差』，在 barrier 無風控路徑與 gemini 兩段（共 780 筆）合併檢定為無法判定：觸發−未觸發 +0.008R，週群集 CI [−0.092, 0.119]（觸發狀態跨週延續，CI 涵蓋率未驗證）；三系統方向不一。barrier 從 19 個起始月重開 1,000 美元帳戶，『全部風控−無風控』日 Sharpe 差皆為負（中位 −1.47），但路徑共用 2026Q1 尾段，未排除其影響。前推等效性檢驗規劃需約 550–680 筆新 gemini 交易。  
+  證據：AGENT_TASKS.md T-034；forward_reports/20261218_t034_guard_premise/；Codex r1 FAIL 5 項（措辭）已修正，r2 PASS（research_evidence/agent_tasks/review_r6_T034_T035_T036.md）
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
