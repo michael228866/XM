@@ -55,6 +55,14 @@ class FeatureAlignmentTests(unittest.TestCase):
             self.assertTrue(result["pass"], (name, result))
             self.assertEqual(result["live_missing"], 0, name)
 
+    def test_mixed_datetime_units_merge(self):
+        # Real MT5 frames came back as datetime64[us] for M1 and [s] for higher timeframes (v2 run 20261218T085249Z).
+        m1 = self.m1.assign(TIME_DT=self.m1["TIME_DT"].dt.as_unit("us"))
+        higher = {k: v.assign(TIME_DT=v["TIME_DT"].dt.as_unit("s")) for k, v in self.higher.items()}
+        frame, _ = v2.build_feature_frame_v2(m1, higher)
+        cols = [c for c in frame.columns if c.endswith("_TREND")]
+        pd.testing.assert_frame_equal(frame[cols], self.frame[cols])
+
     def test_parity_needs_compared_rows(self):
         self.assertFalse(v2.live_parity(self.frame, self.features, self.m1, self.higher, [])["pass"])
         self.assertFalse(v2.live_parity(self.frame, self.features, self.m1, self.higher, [5])["pass"])  # live: no features yet

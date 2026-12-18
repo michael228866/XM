@@ -56,7 +56,8 @@ def m1_features(m1):
 def build_feature_frame_v2(m1, higher):
     """m1, higher[name]: bars with TIME_DT = open time (tz-aware UTC). Row t = what live sees at bar t's close."""
     frame = m1_features(m1.sort_values("TIME_DT").reset_index(drop=True))
-    frame["DECISION_DT"] = frame["TIME_DT"] + pd.Timedelta(minutes=1)
+    # MT5 frames can carry different datetime units per timeframe (s vs us); merge_asof needs one unit.
+    frame["DECISION_DT"] = (frame["TIME_DT"] + pd.Timedelta(minutes=1)).dt.as_unit("ns")
     features = list(BASE_FEATURES)
     for name in gemini.MTF_ORDER:
         h = higher[name].sort_values("TIME_DT").reset_index(drop=True)
@@ -64,7 +65,7 @@ def build_feature_frame_v2(m1, higher):
         trend = pd.Series(np.where(close > close.rolling(20).mean(), 1.0, -1.0))
         trend[np.arange(len(h)) < TREND_MIN_BARS - 1] = np.nan
         col = f"{name}_TREND"
-        avail = pd.DataFrame({"AVAILABLE_DT": h["TIME_DT"] + sr.bar_duration(name), col: trend})
+        avail = pd.DataFrame({"AVAILABLE_DT": (h["TIME_DT"] + sr.bar_duration(name)).dt.as_unit("ns"), col: trend})
         frame = pd.merge_asof(frame, avail.sort_values("AVAILABLE_DT"), left_on="DECISION_DT",
                               right_on="AVAILABLE_DT", direction="backward").drop(columns="AVAILABLE_DT")
         features.append(col)

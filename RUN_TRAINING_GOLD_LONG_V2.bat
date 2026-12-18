@@ -25,7 +25,7 @@ if errorlevel 1 (
 )
 
 echo [3/4] Create run directory
-for /f "delims=" %%i in ('"%PY%" -B training_run_history.py create --experiment gold_long_train_v2 --training-script gold_long_train_v2.py --command "python -B gold_long_train_v2.py --config gold_long_train_v2_config.json --run-dir <run_dir>" --argument "--config=gold_long_train_v2_config.json" --seed parity_sampling=20261217 --seed xgboost_random_state=42') do set "RUN=%%i"
+for /f "delims=" %%i in ('"%PY%" -B training_run_history.py create --experiment gold_long_train_v2 --training-script gold_long_train_v2.py --command "python -B gold_long_train_v2.py --config gold_long_train_v2_config.json --run-dir <run_dir>" "--argument=--config=gold_long_train_v2_config.json" --seed parity_sampling=20261217 --seed xgboost_random_state=42') do set "RUN=%%i"
 if not defined RUN (
   echo [FAIL] training_run_history create failed.
   goto done
