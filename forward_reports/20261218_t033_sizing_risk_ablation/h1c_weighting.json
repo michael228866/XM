@@ -1,0 +1,17 @@
+{
+ "trades": 43,
+ "note": "gross (no cost); entry-day aggregation; descriptive only",
+ "sharpe": {
+  "r": -2.145,
+  "L": -1.238
+ },
+ "lot_minus_R": {
+  "diff": 0.907,
+  "ci95": [
+   -0.758,
+   2.82
+  ],
+  "p_two_sided": 0.314,
+  "weeks": 7
+ }
+}

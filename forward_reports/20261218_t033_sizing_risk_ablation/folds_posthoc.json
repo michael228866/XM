@@ -1,0 +1,359 @@
+{
+ "LOT|none": {
+  "2024Q3": {
+   "trades": 10,
+   "net_usd": -24.11,
+   "pf": 0.655,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": -0.2969,
+   "sharpe": -2.52
+  },
+  "2024Q4": {
+   "trades": 32,
+   "net_usd": 27.74,
+   "pf": 1.269,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.2483,
+   "sharpe": 1.29
+  },
+  "2025Q1": {
+   "trades": 14,
+   "net_usd": 30.74,
+   "pf": 1.633,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0186,
+   "sharpe": 2.56
+  },
+  "2025Q2": {
+   "trades": 46,
+   "net_usd": 167.46,
+   "pf": 1.466,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0137,
+   "sharpe": 2.35
+  },
+  "2025Q3": {
+   "trades": 24,
+   "net_usd": 4.17,
+   "pf": 1.032,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0188,
+   "sharpe": 0.19
+  },
+  "2025Q4": {
+   "trades": 42,
+   "net_usd": 121.7,
+   "pf": 1.345,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0298,
+   "sharpe": 2.11
+  },
+  "2026Q1": {
+   "trades": 110,
+   "net_usd": 1431.41,
+   "pf": 2.142,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.1514,
+   "sharpe": 3.72
+  },
+  "2026Q2": {
+   "trades": 35,
+   "net_usd": -65.47,
+   "pf": 0.853,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0664,
+   "sharpe": -1.44
+  }
+ },
+ "USD|none": {
+  "2024Q3": {
+   "trades": 10,
+   "net_usd": -83.14,
+   "pf": 0.425,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": -0.2969,
+   "sharpe": -3.55
+  },
+  "2024Q4": {
+   "trades": 32,
+   "net_usd": 222.49,
+   "pf": 1.671,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.2483,
+   "sharpe": 2.33
+  },
+  "2025Q1": {
+   "trades": 14,
+   "net_usd": 7.27,
+   "pf": 1.063,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0186,
+   "sharpe": 0.32
+  },
+  "2025Q2": {
+   "trades": 46,
+   "net_usd": 17.59,
+   "pf": 1.041,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0137,
+   "sharpe": 0.37
+  },
+  "2025Q3": {
+   "trades": 24,
+   "net_usd": 12.6,
+   "pf": 1.055,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0188,
+   "sharpe": 0.38
+  },
+  "2025Q4": {
+   "trades": 42,
+   "net_usd": 35.04,
+   "pf": 1.095,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0298,
+   "sharpe": 0.75
+  },
+  "2026Q1": {
+   "trades": 110,
+   "net_usd": 466.42,
+   "pf": 1.663,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.1514,
+   "sharpe": 4.9
+  },
+  "2026Q2": {
+   "trades": 35,
+   "net_usd": 65.1,
+   "pf": 1.257,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0664,
+   "sharpe": 3.33
+  }
+ },
+ "PCT|none": {
+  "2024Q3": {
+   "trades": 10,
+   "net_usd": -82.09,
+   "pf": 0.417,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": -0.2969,
+   "sharpe": -3.56
+  },
+  "2024Q4": {
+   "trades": 32,
+   "net_usd": 210.05,
+   "pf": 1.701,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.2483,
+   "sharpe": 2.37
+  },
+  "2025Q1": {
+   "trades": 14,
+   "net_usd": 5.4,
+   "pf": 1.042,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0186,
+   "sharpe": 0.24
+  },
+  "2025Q2": {
+   "trades": 46,
+   "net_usd": 9.24,
+   "pf": 1.018,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0137,
+   "sharpe": 0.26
+  },
+  "2025Q3": {
+   "trades": 24,
+   "net_usd": 8.45,
+   "pf": 1.032,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0188,
+   "sharpe": 0.26
+  },
+  "2025Q4": {
+   "trades": 42,
+   "net_usd": 31.5,
+   "pf": 1.075,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0298,
+   "sharpe": 0.62
+  },
+  "2026Q1": {
+   "trades": 110,
+   "net_usd": 668.89,
+   "pf": 1.651,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.1514,
+   "sharpe": 4.98
+  },
+  "2026Q2": {
+   "trades": 35,
+   "net_usd": 113.38,
+   "pf": 1.239,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": 0.0664,
+   "sharpe": 3.1
+  }
+ },
+ "PCT|all": {
+  "2024Q3": {
+   "trades": 10,
+   "net_usd": -82.09,
+   "pf": 0.417,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": -0.2969,
+   "sharpe": -3.56
+  },
+  "2024Q4": {
+   "trades": 31,
+   "net_usd": 43.12,
+   "pf": 1.217,
+   "scaled_down_share": 0.968,
+   "mean_unit_R": 0.2441,
+   "sharpe": 0.96
+  },
+  "2025Q1": {
+   "trades": 14,
+   "net_usd": 2.1,
+   "pf": 1.022,
+   "scaled_down_share": 0.714,
+   "mean_unit_R": 0.0186,
+   "sharpe": 0.14
+  },
+  "2025Q2": {
+   "trades": 43,
+   "net_usd": 13.29,
+   "pf": 1.04,
+   "scaled_down_share": 0.419,
+   "mean_unit_R": 0.0159,
+   "sharpe": 0.34
+  },
+  "2025Q3": {
+   "trades": 22,
+   "net_usd": -1.7,
+   "pf": 0.981,
+   "scaled_down_share": 1.0,
+   "mean_unit_R": -0.0298,
+   "sharpe": -0.07
+  },
+  "2025Q4": {
+   "trades": 42,
+   "net_usd": 11.03,
+   "pf": 1.071,
+   "scaled_down_share": 1.0,
+   "mean_unit_R": 0.0298,
+   "sharpe": 0.54
+  },
+  "2026Q1": {
+   "trades": 105,
+   "net_usd": 202.62,
+   "pf": 1.349,
+   "scaled_down_share": 0.667,
+   "mean_unit_R": 0.1342,
+   "sharpe": 2.64
+  },
+  "2026Q2": {
+   "trades": 29,
+   "net_usd": -96.71,
+   "pf": 0.582,
+   "scaled_down_share": 0.793,
+   "mean_unit_R": -0.0245,
+   "sharpe": -3.23
+  }
+ },
+ "PCT|RG": {
+  "2024Q3": {
+   "trades": 10,
+   "net_usd": -82.09,
+   "pf": 0.417,
+   "scaled_down_share": 0.0,
+   "mean_unit_R": -0.2969,
+   "sharpe": -3.56
+  },
+  "2024Q4": {
+   "trades": 32,
+   "net_usd": 81.22,
+   "pf": 1.377,
+   "scaled_down_share": 0.688,
+   "mean_unit_R": 0.2483,
+   "sharpe": 1.51
+  },
+  "2025Q1": {
+   "trades": 14,
+   "net_usd": -1.85,
+   "pf": 0.984,
+   "scaled_down_share": 0.071,
+   "mean_unit_R": 0.0186,
+   "sharpe": -0.02
+  },
+  "2025Q2": {
+   "trades": 46,
+   "net_usd": 0.03,
+   "pf": 1.0,
+   "scaled_down_share": 0.348,
+   "mean_unit_R": 0.0137,
+   "sharpe": 0.13
+  },
+  "2025Q3": {
+   "trades": 24,
+   "net_usd": 5.0,
+   "pf": 1.044,
+   "scaled_down_share": 1.0,
+   "mean_unit_R": 0.0188,
+   "sharpe": 0.29
+  },
+  "2025Q4": {
+   "trades": 42,
+   "net_usd": 15.67,
+   "pf": 1.086,
+   "scaled_down_share": 1.0,
+   "mean_unit_R": 0.0298,
+   "sharpe": 0.65
+  },
+  "2026Q1": {
+   "trades": 110,
+   "net_usd": 468.27,
+   "pf": 1.628,
+   "scaled_down_share": 0.255,
+   "mean_unit_R": 0.1514,
+   "sharpe": 4.48
+  },
+  "2026Q2": {
+   "trades": 35,
+   "net_usd": 22.85,
+   "pf": 1.06,
+   "scaled_down_share": 0.2,
+   "mean_unit_R": 0.0664,
+   "sharpe": 0.99
+  }
+ },
+ "excl_2026Q1": {
+  "Q1_lot_minus_usd_none": {
+   "diff": 0.403,
+   "ci95": [
+    -0.586,
+    1.478
+   ],
+   "p_two_sided": 0.462,
+   "weeks": 82
+  },
+  "Q3_pct_all_minus_pct_none": {
+   "diff": -1.05,
+   "ci95": [
+    -1.783,
+    -0.287
+   ],
+   "p_two_sided": 0.007,
+   "weeks": 82
+  },
+  "sharpe": {
+   "LOT|none": 1.188,
+   "USD|none": 0.785,
+   "PCT|none": 0.746,
+   "PCT|all": -0.304,
+   "PCT|RG": 0.209
+  }
+ }
+}

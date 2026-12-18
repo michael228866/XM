@@ -1,0 +1,102 @@
+Loaded Daily
+Loaded H12
+Loaded H1
+Loaded H2
+Loaded H3
+Loaded H4
+Loaded H6
+Loaded H8
+Loaded M10
+Loaded M12
+Loaded M15
+Loaded M1
+Loaded M20
+Loaded M2
+Loaded M30
+Loaded M3
+Loaded M4
+Loaded M5
+Loaded M6
+Loaded Monthly
+Loaded Weekly
+[{"case": "M0_original", "ref_balance": 1091.6484471221984, "port_balance": 1091.6484471221984, "ref_trades": 296, "port_trades": 296, "ref_pf": 1.0501664689813603, "port_pf": 1.0501664689813603, "ref_maxdd": -191.50614936583963, "port_maxdd": -191.50614936583963, "ok": true}, {"case": "M1_unit_size", "ref_balance": 1000041242.7357128, "port_balance": 1000041242.7357128, "ref_trades": 303, "port_trades": 303, "ref_pf": 1.5587074441911317, "port_pf": 1.5587074441911317, "ref_maxdd": -5392.095142960548, "port_maxdd": -5392.095142960548, "ok": true}, {"case": "M2_no_guards", "ref_balance": 1964.8073354469393, "port_balance": 1964.8073354469393, "ref_trades": 313, "port_trades": 313, "ref_pf": 1.293947987029858, "port_pf": 1.293947987029858, "ref_maxdd": -264.0286586146142, "port_maxdd": -264.0286586146142, "ok": true}, {"case": "M3_unit_no_guards", "ref_balance": 1000045568.8345697, "port_balance": 1000045568.8345697, "ref_trades": 313, "port_trades": 313, "ref_pf": 1.6129295333791953, "port_pf": 1.6129295333791953, "ref_maxdd": -5392.095142960548, "port_maxdd": -5392.095142960548, "ok": true}]
+LOT|none {'trades': 313, 'net_usd': 1693.65, 'pf': 1.6129, 'max_dd_pct': -0.0822, 'sharpe_daily_ann': 1.678, 'calmar': np.float64(9.019)}
+LOT|DD {'trades': 313, 'net_usd': 1693.44, 'pf': 1.6129, 'max_dd_pct': -0.0822, 'sharpe_daily_ann': 1.678, 'calmar': np.float64(9.018)}
+LOT|LS {'trades': 313, 'net_usd': 1657.09, 'pf': 1.6016, 'max_dd_pct': -0.0836, 'sharpe_daily_ann': 1.652, 'calmar': np.float64(8.7)}
+LOT|LP {'trades': 303, 'net_usd': 1532.86, 'pf': 1.5587, 'max_dd_pct': -0.0922, 'sharpe_daily_ann': 1.556, 'calmar': np.float64(7.398)}
+LOT|RG {'trades': 313, 'net_usd': 1361.68, 'pf': 1.576, 'max_dd_pct': -0.0774, 'sharpe_daily_ann': 1.518, 'calmar': np.float64(7.979)}
+LOT|DL {'trades': 313, 'net_usd': 1685.43, 'pf': 1.61, 'max_dd_pct': -0.0822, 'sharpe_daily_ann': 1.666, 'calmar': np.float64(8.983)}
+LOT|all {'trades': 294, 'net_usd': 814.22, 'pf': 1.3587, 'max_dd_pct': -0.1549, 'sharpe_daily_ann': 1.102, 'calmar': np.float64(2.554)}
+LOT|all-DD {'trades': 294, 'net_usd': 819.94, 'pf': 1.3594, 'max_dd_pct': -0.157, 'sharpe_daily_ann': 1.107, 'calmar': np.float64(2.536)}
+LOT|all-LS {'trades': 294, 'net_usd': 842.07, 'pf': 1.3697, 'max_dd_pct': -0.1497, 'sharpe_daily_ann': 1.126, 'calmar': np.float64(2.722)}
+LOT|all-LP {'trades': 306, 'net_usd': 1077.19, 'pf': 1.465, 'max_dd_pct': -0.1311, 'sharpe_daily_ann': 1.287, 'calmar': np.float64(3.854)}
+LOT|all-RG {'trades': 303, 'net_usd': 1504.79, 'pf': 1.5505, 'max_dd_pct': -0.0892, 'sharpe_daily_ann': 1.534, 'calmar': np.float64(7.528)}
+LOT|all-DL {'trades': 303, 'net_usd': 1195.01, 'pf': 1.5198, 'max_dd_pct': -0.0882, 'sharpe_daily_ann': 1.353, 'calmar': np.float64(6.265)}
+USD|none {'trades': 313, 'net_usd': 743.38, 'pf': 1.2894, 'max_dd_pct': -0.2087, 'sharpe_daily_ann': 1.463, 'calmar': np.float64(1.748)}
+USD|DD {'trades': 313, 'net_usd': 703.32, 'pf': 1.2812, 'max_dd_pct': -0.2018, 'sharpe_daily_ann': 1.438, 'calmar': np.float64(1.72)}
+USD|LS {'trades': 313, 'net_usd': 726.24, 'pf': 1.2841, 'max_dd_pct': -0.2134, 'sharpe_daily_ann': 1.43, 'calmar': np.float64(1.674)}
+USD|LP {'trades': 303, 'net_usd': 645.18, 'pf': 1.254, 'max_dd_pct': -0.2192, 'sharpe_daily_ann': 1.278, 'calmar': np.float64(1.466)}
+USD|RG {'trades': 313, 'net_usd': 361.52, 'pf': 1.1785, 'max_dd_pct': -0.1918, 'sharpe_daily_ann': 0.995, 'calmar': np.float64(0.983)}
+USD|DL {'trades': 313, 'net_usd': 743.38, 'pf': 1.2894, 'max_dd_pct': -0.2087, 'sharpe_daily_ann': 1.463, 'calmar': np.float64(1.748)}
+USD|all {'trades': 302, 'net_usd': 249.18, 'pf': 1.1321, 'max_dd_pct': -0.1928, 'sharpe_daily_ann': 0.761, 'calmar': np.float64(0.688)}
+USD|all-DD {'trades': 302, 'net_usd': 235.48, 'pf': 1.1195, 'max_dd_pct': -0.1999, 'sharpe_daily_ann': 0.696, 'calmar': np.float64(0.628)}
+USD|all-LS {'trades': 302, 'net_usd': 281.71, 'pf': 1.1474, 'max_dd_pct': -0.1905, 'sharpe_daily_ann': 0.827, 'calmar': np.float64(0.782)}
+USD|all-LP {'trades': 309, 'net_usd': 269.88, 'pf': 1.1405, 'max_dd_pct': -0.1882, 'sharpe_daily_ann': 0.801, 'calmar': np.float64(0.76)}
+USD|all-RG {'trades': 302, 'net_usd': 586.77, 'pf': 1.2412, 'max_dd_pct': -0.2141, 'sharpe_daily_ann': 1.228, 'calmar': np.float64(1.377)}
+USD|all-DL {'trades': 303, 'net_usd': 295.08, 'pf': 1.1552, 'max_dd_pct': -0.1928, 'sharpe_daily_ann': 0.862, 'calmar': np.float64(0.807)}
+PCT|none {'trades': 313, 'net_usd': 964.81, 'pf': 1.2939, 'max_dd_pct': -0.1974, 'sharpe_daily_ann': 1.577, 'calmar': np.float64(2.327)}
+PCT|DD {'trades': 313, 'net_usd': 875.28, 'pf': 1.2856, 'max_dd_pct': -0.2015, 'sharpe_daily_ann': 1.532, 'calmar': np.float64(2.093)}
+PCT|LS {'trades': 313, 'net_usd': 932.56, 'pf': 1.2878, 'max_dd_pct': -0.2004, 'sharpe_daily_ann': 1.538, 'calmar': np.float64(2.225)}
+PCT|LP {'trades': 303, 'net_usd': 783.36, 'pf': 1.2529, 'max_dd_pct': -0.22, 'sharpe_daily_ann': 1.345, 'calmar': np.float64(1.738)}
+PCT|RG {'trades': 313, 'net_usd': 509.09, 'pf': 1.2236, 'max_dd_pct': -0.1815, 'sharpe_daily_ann': 1.207, 'calmar': np.float64(1.427)}
+PCT|DL {'trades': 302, 'net_usd': 687.05, 'pf': 1.2189, 'max_dd_pct': -0.229, 'sharpe_daily_ann': 1.207, 'calmar': np.float64(1.484)}
+PCT|all {'trades': 296, 'net_usd': 91.65, 'pf': 1.0502, 'max_dd_pct': -0.1823, 'sharpe_daily_ann': 0.349, 'calmar': np.float64(0.276)}
+PCT|all-DD {'trades': 296, 'net_usd': 167.22, 'pf': 1.0821, 'max_dd_pct': -0.1882, 'sharpe_daily_ann': 0.517, 'calmar': np.float64(0.48)}
+PCT|all-LS {'trades': 296, 'net_usd': 143.4, 'pf': 1.0756, 'max_dd_pct': -0.1803, 'sharpe_daily_ann': 0.466, 'calmar': np.float64(0.432)}
+PCT|all-LP {'trades': 304, 'net_usd': 180.01, 'pf': 1.0934, 'max_dd_pct': -0.1784, 'sharpe_daily_ann': 0.552, 'calmar': np.float64(0.544)}
+PCT|all-RG {'trades': 296, 'net_usd': 520.14, 'pf': 1.1858, 'max_dd_pct': -0.2091, 'sharpe_daily_ann': 1.04, 'calmar': np.float64(1.263)}
+PCT|all-DL {'trades': 303, 'net_usd': 228.02, 'pf': 1.1173, 'max_dd_pct': -0.1823, 'sharpe_daily_ann': 0.705, 'calmar': np.float64(0.668)}
+PCT|all|lot_round {'trades': 255, 'net_usd': -2.95, 'pf': 0.9977, 'max_dd_pct': -0.1773, 'sharpe_daily_ann': 0.065, 'calmar': np.float64(-0.009)}
+{
+ "primary_tests": {
+  "Q1_lot_minus_usd_none": {
+   "diff": 0.215,
+   "ci95": [
+    -0.572,
+    1.389
+   ],
+   "p_two_sided": 0.484,
+   "weeks": 94,
+   "p_holm": 0.74,
+   "significant": false
+  },
+  "Q2_pct_minus_usd_none": {
+   "diff": 0.114,
+   "ci95": [
+    -0.135,
+    0.368
+   ],
+   "p_two_sided": 0.37,
+   "weeks": 94,
+   "p_holm": 0.74,
+   "significant": false
+  },
+  "Q3_pct_all_minus_pct_none": {
+   "diff": -1.227,
+   "ci95": [
+    -1.959,
+    -0.508
+   ],
+   "p_two_sided": 0.0,
+   "weeks": 94,
+   "p_holm": 0.0,
+   "significant": true
+  }
+ },
+ "verdicts": {
+  "sizing_inverse_stop_vs_fixed_lot": "D",
+  "guard_package": "B",
+  "guard_maxdd_rel_reduction": 0.0765
+ },
+ "same_trade_set_LOT_USD_none": true
+}

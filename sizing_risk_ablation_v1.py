@@ -567,5 +567,39 @@ def selftest():
         raise SystemExit(1)
 
 
+
+def folds(out_dir):
+    """Post-hoc descriptive (added after the main run, AGENTS.md s14 fold reporting): per-quarter net, PF, Sharpe and
+    guard activity for the key variants. No test, no verdict."""
+    P, df, probs, a = load()
+    times = pd.DatetimeIndex(df["TIME_DT"]).tz_localize(None) if df["TIME_DT"].dt.tz is not None else pd.DatetimeIndex(df["TIME_DT"])
+    days_all = pd.DatetimeIndex(np.unique(times.normalize()))
+    S_idx = np.flatnonzero(a["base"] & ~a["base_prev"])
+    unit_lot = INIT * RISK / float(np.median(standalone(a, P, S_idx)["stop_cost"]))
+    out, daily = {}, {}
+    for k, (sz, on) in {"LOT|none": ("LOT", set()), "USD|none": ("USD", set()), "PCT|none": ("PCT", set()),
+                        "PCT|all": ("PCT", set(GUARDS)), "PCT|RG": ("PCT", {"RG"})}.items():
+        res = sim(a, P, sz, on, unit_lot=unit_lot)
+        r, _ = daily_series(res, times, days_all, INIT)
+        daily[k] = r
+        t = pd.DataFrame(res["trades"])
+        t["q"] = times[t["exit_i"].to_numpy()].to_period("Q").astype(str)
+        t["down"] = (t["m_dd"] * t["m_ls"] * t["m_rg"]) < 1
+        rq = r.groupby(r.index.to_period("Q").astype(str))
+        out[k] = {q: {"trades": int(len(g)), "net_usd": round(float(g["pnl"].sum()), 2), "pf": round(pf_of(g["pnl"]), 3),
+                      "scaled_down_share": round(float(g["down"].mean()), 3), "mean_unit_R": round(float((g["unit"] / g["stop_cost"]).mean()), 4),
+                      "sharpe": round(sharpe(rq.get_group(q)), 2)} for q, g in t.groupby("q")}
+    keep = daily["LOT|none"].index.to_period("Q").astype(str) != "2026Q1"
+    rng = np.random.default_rng(SEED)
+    out["excl_2026Q1"] = {"Q1_lot_minus_usd_none": week_boot_sharpe_diff(daily["LOT|none"][keep], daily["USD|none"][keep], rng),
+                          "Q3_pct_all_minus_pct_none": week_boot_sharpe_diff(daily["PCT|all"][keep], daily["PCT|none"][keep], rng),
+                          "sharpe": {k: round(sharpe(v[keep]), 3) for k, v in daily.items()}}
+    Path(out_dir, "folds_posthoc.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    for k, v in out.items():
+        print(k)
+        for q, x in v.items():
+            print("  ", q, x)
+
+
 if __name__ == "__main__":
-    selftest() if sys.argv[1] == "selftest" else main(sys.argv[1])
+    {"selftest": lambda: selftest(), "folds": lambda: folds(sys.argv[2])}.get(sys.argv[1], lambda: main(sys.argv[1]))()
