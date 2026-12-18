@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 189；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 190；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -211,6 +211,8 @@
   失敗原因：`method`；學到：manifest field types must match training_run_history validator
 - 實驗 **E-019**（H-012）：H-012 refuted: 590 events (low-liquidity 23/0/1, 2018-11..2022), 60-min mean net reversion with ESTIMATED cost base -0.6289 (CI [-0.9053, -0.4035]), conservative -1.1916, D-020 1.21 -0.4157, base x1.5 -0.9619; break-even multiplier scale {'status': 'root', 'm': 0.05554562092588089}; cost_dependent False  
   失敗原因：`information`；學到：low-liquidity spike reversion net of estimated cost: refuted
+- 實驗 **E-022**（H-024）：experiment raised an exception  
+  失敗原因：`method`；學到：see stdout.log
 
 ## 4. 受資料重複使用影響的結論
 
@@ -229,6 +231,7 @@
 - 實驗 **E-015**：supported（證據等級 `development`，登錄前已有 14 次使用重疊）：supported: recommended entry bound C95, exit bound E95x (spikes covered {'entry': False, 'exit': False}). Forward 2025-01-01+ (242 sampled days). ENTRY: A_fixed cov 0.6829 (CI [0.5388, 0.7936], years {'2025': 0.7322, '2026': 0.6266}, rollover 0.4337, HH:00 0.6605, uncovered 0.0758, bound/cost 0.99, high-cost miss 1.0) fail: coverage,coverage_ci_lower,every_year,rollover,other_hours,hour_start,uncovered_cost_share; A_cal cov 0.7001 (CI [0.5343, 0.8155], years {'2025': 0.7395, '2026': 0.6552}, rollover 0.4503, HH:00 0.6777, uncovered 0.0738, bound/cost 0.996, high-cost miss 1.0) fail: coverage,coverage_ci_lower,every_year,rollover,other_hours,hour_start,uncovered_cost_share; A_x1.5 cov 0.9728 (CI [0.961, 0.9832], years {'2025': 0.9654, '2026': 0.9812}, rollover 0.7978, HH:00 0.9462, uncovered 0.0371, bound/cost 1.484, high-cost miss 1.0) fail: rollover,uncovered_cost_share; A_x2 cov 0.9838 (CI [0.9729, 0.9919], years {'2025': 0.9753, '2026': 0.9936}, rollover 0.8737, HH:00 0.9709, uncovered 0.0268, bound/cost 1.979, high-cost miss 0.9945) fail: not_too_loose; B95 cov 0.9547 (CI [0.9331, 0.9696], years {'2025': 0.9567, '2026': 0.9524}, rollover 0.7363, HH:00 0.9201, uncovered 0.0447, bound/cost 1.186, high-cost miss 1.0) fail: rollover,uncovered_cost_share; C95 cov 0.9573 (CI [0.9226, 0.9794], years {'2025': 0.9663, '2026': 0.947}, rollover 0.9562, HH:00 0.9317, uncovered 0.0275, bound/cost 1.272, high-cost miss 1.0) PASS; D95 cov 0.9591 (CI [0.9307, 0.9797], years {'2025': 0.9566, '2026': 0.962}, rollover 0.9513, HH:00 0.9332, uncovered 0.0261, bound/cost 1.326, high-cost miss 1.0) PASS. EXIT (+60 min): B95 cov 0.9418 (CI [0.9207, 0.956], years {'2025': 0.9496, '2026': 0.933}, rollover 0.5389, HH:00 0.9256, uncovered 0.0676, bound/cost 1.157, high-cost miss 1.0) fail: rollover,uncovered_cost_share; C95x cov 0.9527 (CI [0.917, 0.9744], years {'2025': 0.9561, '2026': 0.9488}, rollover 0.8947, HH:00 0.9345, uncovered 0.0388, bound/cost 1.223, high-cost miss 1.0) fail: uncovered_cost_share; D95x cov 0.954 (CI [0.9252, 0.9776], years {'2025': 0.9454, '2026': 0.9639}, rollover 0.8838, HH:00 0.9364, uncovered 0.0384, bound/cost 1.275, high-cost miss 1.0) fail: uncovered_cost_share; E95x cov 0.9545 (CI [0.9462, 0.9628], years {'2025': 0.9548, '2026': 0.9542}, rollover 0.9509, HH:00 0.9434, uncovered 0.0152, bound/cost 1.427, high-cost miss 0.6574) PASS. Stress coverage {'A_fixed_x1': 0.6829, 'A_fixed_x1.5': 0.9728, 'A_fixed_x2': 0.9838}. Factor tick-mean/bar: calibration 1.2237, forward by year {'2025': 1.2107, '2026': 1.1778}, stable True; rollover flag 23/0/1 holds True (0.9895 of months); demo round trips 581 profit = fill-price difference 1.0
 - 實驗 **E-018**：aborted（證據等級 `development`，登錄前已有 14 次使用重疊）：computation finished but the manifest failed provenance validation (raw_snapshot_retained was a string; source_files[0].retention_status missing); run finalized as aborted; no outcome inspected
 - 實驗 **E-019**：refuted（證據等級 `development`，登錄前已有 15 次使用重疊）：H-012 refuted: 590 events (low-liquidity 23/0/1, 2018-11..2022), 60-min mean net reversion with ESTIMATED cost base -0.6289 (CI [-0.9053, -0.4035]), conservative -1.1916, D-020 1.21 -0.4157, base x1.5 -0.9619; break-even multiplier scale {'status': 'root', 'm': 0.05554562092588089}; cost_dependent False
+- 實驗 **E-022**：aborted（證據等級 `development`，登錄前已有 17 次使用重疊）：experiment raised an exception
 
 ## 5. 已登錄、尚未有結果的實驗
 
@@ -238,10 +241,6 @@
 - ~~E-017~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-020~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-021~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-022** → H-024（exploratory）：`exp_v2_selection_v1`；審查：通過，可執行  
-  判定規則：主要統計（trials_declared=1，指 M1 對 M0 這一個方法比較；每月每種子從 288 組候選中選擇，多重比較由 M1 的 LCB 與棄權規則處理，未另作族系校正）：M1 的『月總 R』先對 5 個種子平均，得 21 個月值；CI 用循環移動區塊 bootstrap 5000 次（seed 20261218），區塊長 3 個月與 6 個月各算一次（相鄰月份共用 2/3 的選擇窗與大部分訓練列）；M1−M0 的月差同法。依序：1) M1 平均每種子總交易數 < 30 → inconclusive（underpowered）；2) M1 月均 R <= 0 → refuted；3) 在區塊 3 與區塊 6 下，M1 月均 R 的 95% CI 下界都 > 0、M1−M0 月差 CI 下界都 > 0，且 M1 在 +0.10 成本壓力下月均 R > 0 → supported；4) 其餘 inconclusive。M1 的定義：候選在選擇窗的 n >= max(N_req, 30) 且 LCB = 平均 R − 1.645 × ISO 週群集 SE > 0，N_req = ceil(((1.645+0.8416) × sd / 0.10)^2)；取 LCB 最大者，無合格者該月不交易（月總 R 記 0）。執行：每個方法（M0、M1、M2、B1、B2）× 種子 × 成本情境，以及每個 B3 抽樣，各是一條跨月連續的執行鏈：前月最後一筆交易留下的持倉與虧損冷卻會擋住次月早段訊號；棄權月不交易但保留狀態。candidates.csv 的 eval_* 欄是各候選逐月獨立執行，只作診斷。M0、M2、B1–B3、等級相關、穩定度、選擇 bootstrap、iid CI、2x 壓力與 swap 只報告，不決定結論。
-  - 審查 `mechanical` → **approve**：data reuse: evaluation windows overlap 17 earlier uses; evidence is development only
-  - 審查 `codex` → **approve**：E-021 五項必改均已修正：跨月連續執行（carry_mask/state_after 與 sr.execute 跳過被擋訊號不改狀態一致；棄權月保留狀態；base/s10/s2x 與各 B3 抽樣各自成鏈）、105 個模型保存與 §21 欄位、讀前核對 SHA-256 並確認最大時間 < read_until、九個 code_files 雜湊相符、區塊 3 與 6 的 bootstrap 判定；保留限制：LCB＋棄權不構成族系多重比較校正；2x 事後扣點差未重算交易內與跨月的虧損冷卻，只能作診斷；supported 只能解讀為開發研究結果；selftest OK；未執行真實資料 run()。證據：research_evidence/agent_tasks/H-024_E022_codex_critic.md
 - ~~E-023~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - **E-024** → H-025（exploratory）：`exp_intraday_momentum_v1`；審查：未通過：no approving independent critic review  
   判定規則：主要統計（trials_declared=1，單一規則、無搜尋）：每個有效交易日一筆，方向 = sign(16:30 開盤 − 01:00 開盤)，16:31 開盤進場、22:50 開盤出場；前段報酬為 0 的日子不交易；任一時點在容許 5 分鐘內沒有 bar 的日子跳過（只計數）。每筆淨 bp = (方向 × (出場 − 進場) − 點差成本 − 0.085) / 進場價 × 1e4；點差成本 = 多單用進場分鐘、空單用出場分鐘的 bar SPREAD × 0.01 × 1.21，一個來回一次。平均淨 bp 的 95% CI 用 ISO 週區塊 bootstrap 5000 次（seed 20261219）；漂移控制 D = 前段為正日的後段 bp 平均 − 前段為負日的後段 bp 平均（未扣成本），同法取 CI。依序：1) 交易日 < 1000 → inconclusive；2) 平均淨 bp <= 0 → refuted；3) 平均淨 bp 的 CI 下界 > 0、D 的 CI 下界 > 0、2019–2022 與 2023–2026-12-12 兩段平均淨 bp 都 > 0、點差 ×1.5 下平均淨 bp > 0 → supported；4) 其餘 inconclusive。逐年、多空、前段五分位、等級相關、一律做多／做空、點差 ×2、15:20→16:30 的替代訊號只報告，不決定結論。
@@ -294,6 +293,9 @@
 - **E-019**（H-012）`refuted` / `development`：H-012 refuted: 590 events (low-liquidity 23/0/1, 2018-11..2022), 60-min mean net reversion with ESTIMATED cost base -0.6289 (CI [-0.9053, -0.4035]), conservative -1.1916, D-020 1.21 -0.4157, base x1.5 -0.9619; break-even multiplier scale {'status': 'root', 'm': 0.05554562092588089}; cost_dependent False  
   下一個問題：spike reversion at low liquidity does not cover estimated cost  
   紀錄：`training_runs/20261218T084806Z_research_e019_exp_h012_v1`
+- **E-022**（H-024）`aborted` / `development`：experiment raised an exception  
+  下一個問題：fix and preregister again  
+  紀錄：`20261218T163058Z_research_e022_exp_v2_selection_v1`
 
 ## 7. 決策紀錄
 
