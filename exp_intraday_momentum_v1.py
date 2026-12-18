@@ -26,6 +26,7 @@ SPEC_DEFAULT = {
     "start": "2019-01-01", "end": "2026-12-12", "read_until": "2026-12-16", "protection_floor": "2026-12-21",
     "split": "2023-01-01", "t_open": "01:00", "t_signal": "16:30", "t_entry": "16:31", "t_exit": "22:50",
     "t_us_hour": "15:20", "tolerance_min": 5, "k": 1.21, "extra_cost": 0.085, "stress": [1.5, 2.0],
+    "swap_long_bp": 74.84 * 0.01 / 4449.02 * 1e4,  # T-026/T-044: long pays ~1.682 bp of price per server night
     "csv_sha256": "6cd87c0c4518bc8e2ae090cef0a750fc90711e31b9d838cf9a27337cb58c49eb", "stitch_max_open_diff": 0.01,
     "min_days": 1000, "bootstrap_draws": 5000, "seed": 20261219, "trials_declared": 1,
 }
@@ -75,38 +76,52 @@ def last_bar_before(bars, when):
 
 
 def build_days(bars, spec):
-    """One row per weekday with open < signal < entry bars (all known before entry). Exit: the first bar in
-    [t_exit, t_exit + tol]; on early closes (no such bar) the last bar before t_exit that opened after entry
-    (holiday hours are published in advance), flagged early_exit. Days without any bar after entry are skipped."""
+    """All weekdays, each with a skip reason that is known before entry: a trade needs 01:00 bar < signal bar <
+    entry bar (each the first bar in [time, time + tol]). Exit: the first bar opening at or after t_exit, whatever day
+    it falls on (no calendar, no hindsight); when that is a later day (early close) the position was held over the
+    rollover, flagged overnight and charged swap in trade(). Returns (all days with reasons, counts)."""
     days = pd.DatetimeIndex(sorted(bars["TIME_DT"].dt.normalize().unique()))
     days = days[(days >= pd.Timestamp(spec["start"])) & (days < pd.Timestamp(spec["end"])) & (days.dayofweek < 5)]
     tol, T = spec["tolerance_min"], bars["TIME_DT"].to_numpy("datetime64[ns]")
     at = lambda hhmm: bar_at(bars, days + pd.Timedelta(hhmm + ":00"), tol)
-    i0, i1, ie, ix, iu = (at(spec[k]) for k in ("t_open", "t_signal", "t_entry", "t_exit", "t_us_hour"))
-    early_exit = (ix < 0) & (ie >= 0)
-    ib = last_bar_before(bars, days + pd.Timedelta(spec["t_exit"] + ":00"))
-    ix = np.where(early_exit & (ib > ie), ib, ix)
-    tm = lambda i: np.where(i >= 0, T[np.maximum(i, 0)], np.datetime64("NaT"))
+    i0, i1, ie, iu = (at(spec[k]) for k in ("t_open", "t_signal", "t_entry", "t_us_hour"))
+    ix = np.searchsorted(T, np.asarray(days + pd.Timedelta(spec["t_exit"] + ":00"), "datetime64[ns]"))
+    tm = lambda i: np.where((i >= 0) & (i < len(T)), T[np.clip(i, 0, len(T) - 1)], np.datetime64("NaT"))
     timed = (i0 >= 0) & (i1 >= 0) & (ie >= 0) & (tm(i0) < tm(i1)) & (tm(i1) < tm(ie))
-    ok = timed & (ix > ie)
-    px = lambda i, col: np.where(i >= 0, bars[col].to_numpy(float)[np.maximum(i, 0)], np.nan)
+    if (timed & (ix >= len(T))).any():
+        raise SystemExit("data end before an exit bar: extend the read range, do not drop entered days")
+    px = lambda i, col: np.where((i >= 0) & (i < len(T)), bars[col].to_numpy(float)[np.clip(i, 0, len(T) - 1)], np.nan)
     d = pd.DataFrame({"day": days, "p_open": px(i0, "OPEN"), "p_signal": px(i1, "OPEN"), "p_entry": px(ie, "OPEN"),
                       "spr_entry": px(ie, "SPREAD"), "p_exit": px(ix, "OPEN"), "spr_exit": px(ix, "SPREAD"),
-                      "p_us": px(iu, "OPEN"), "t_open": tm(i0), "t_us": tm(iu), "t_signal": tm(i1), "t_entry": tm(ie), "t_exit": tm(ix),
-                      "early_exit": early_exit})
-    # count-only (no returns): why days were dropped, and the early direction of dropped days where it is known
+                      "p_us": px(iu, "OPEN"), "t_open": tm(i0), "t_us": tm(iu), "t_signal": tm(i1), "t_entry": tm(ie),
+                      "t_exit": tm(ix), "kept": timed})
+    d["overnight"] = d["kept"] & (pd.to_datetime(d["t_exit"]).dt.normalize() > d["day"])
+    d["skip_reason"] = np.where(timed, "", "missing_or_out_of_order_before_entry")
     sign = np.sign(d["p_signal"] - d["p_open"])
-    why = {"total": int((~ok).sum()), "missing_or_out_of_order_before_entry": int((~timed).sum()),
-           "no_bar_after_entry": int((timed & ~(ix > ie)).sum()), "early_exit_days_kept": int((ok & early_exit).sum()),
-           "by_weekday": {int(k): int(v) for k, v in d.loc[~ok, "day"].dt.dayofweek.value_counts().items()},
-           "early_sign_of_dropped": {str(int(k)): int(v) for k, v in sign[~ok].dropna().value_counts().items()},
-           "early_sign_of_kept": {str(int(k)): int(v) for k, v in sign[ok].value_counts().items()}}
-    return d[ok].reset_index(drop=True), why
+    why = {"total": int((~timed).sum()), "missing_or_out_of_order_before_entry": int((~timed).sum()),
+           "overnight_exit_days": int(d["overnight"].sum()),
+           "by_weekday": {int(k): int(v) for k, v in d.loc[~timed, "day"].dt.dayofweek.value_counts().items()},
+           "early_sign_of_dropped": {str(int(k)): int(v) for k, v in sign[~timed].dropna().value_counts().items()},
+           "early_sign_of_kept": {str(int(k)): int(v) for k, v in sign[timed].value_counts().items()}}
+    return d, why
 
 
-def used_bar_index(bars, d):
-    """Rows of bars that the rule reads (for the retained snapshot)."""
-    return bars["TIME_DT"].isin(pd.concat([d[c] for c in ("t_open", "t_signal", "t_entry", "t_exit", "t_us")]).dropna())
+def used_bar_index(bars, d, spec):
+    """Every bar inside any rule window [time, time + tol] on any weekday (kept or skipped), plus the exit bars."""
+    t = bars["TIME_DT"]
+    mins = (t - t.dt.normalize()).dt.total_seconds() / 60
+    hit = pd.Series(False, index=bars.index)
+    for k in ("t_open", "t_signal", "t_entry", "t_exit", "t_us_hour"):
+        h, m = map(int, spec[k].split(":"))
+        hit |= mins.between(h * 60 + m, h * 60 + m + spec["tolerance_min"])
+    return hit | t.isin(d["t_exit"].dropna())
+
+
+def nights(entry_time, exit_time):
+    """Server rollovers crossed; Wednesday->Thursday counts 3 (conservative: weekends are counted as nights too)."""
+    day = lambda x: (pd.to_datetime(x).dt.normalize() - pd.Timestamp("1970-01-01")).dt.days.to_numpy()  # day 0 = Thursday
+    a, b = day(entry_time), day(exit_time)
+    return b - a + 2 * (b // 7 - a // 7)
 
 
 def trade(d, spec, mult=1.0, early=None):
@@ -115,16 +130,21 @@ def trade(d, spec, mult=1.0, early=None):
     side = np.sign(early)
     late = d["p_exit"] - d["p_entry"]                      # raw bid-to-bid late-session move
     spread = np.where(side > 0, d["spr_entry"], d["spr_exit"]) * 0.01 * spec["k"] * mult
-    usd = side * late - (spread + spec["extra_cost"])
+    # early-close days held over the rollover: longs pay swap, shorts get no credit (conservative)
+    swap = np.where(side > 0, nights(d["t_entry"], d["t_exit"]) * spec["swap_long_bp"] * 1e-4 * d["p_entry"], 0.0)
+    usd = side * late - (spread + spec["extra_cost"]) - swap
     t = pd.DataFrame({"day": d["day"], "side": side, "early": early, "early_bp": early / d["p_open"] * 1e4,
                       "late": late, "usd": usd,
                       "bp": usd / d["p_entry"] * 1e4, "late_bp": late / d["p_entry"] * 1e4})
-    return t[(side != 0) & np.isfinite(usd)].reset_index(drop=True)
+    t["overnight"] = d["overnight"].to_numpy()
+    return t[d["kept"].to_numpy() & (side != 0) & np.isfinite(usd)].reset_index(drop=True)
 
 
 def always(d, spec, side):
+    d = d[d["kept"]]
     spread = (d["spr_entry"] if side > 0 else d["spr_exit"]) * 0.01 * spec["k"]
-    return (side * (d["p_exit"] - d["p_entry"]) - spread - spec["extra_cost"]) / d["p_entry"] * 1e4
+    swap = nights(d["t_entry"], d["t_exit"]) * spec["swap_long_bp"] * 1e-4 * d["p_entry"] if side > 0 else 0.0
+    return (side * (d["p_exit"] - d["p_entry"]) - spread - spec["extra_cost"] - swap) / d["p_entry"] * 1e4
 
 
 # ---------------------------------------------------------------- statistics
@@ -198,8 +218,10 @@ def run(run_dir, spec, trials):
     print(f"stitch check: {check}")
     d, skipped = build_days(bars, spec)
     # durable snapshot: every bar the rule reads (both sources), so the statistics can be recomputed from git
-    snap = bars[used_bar_index(bars, d)]
+    snap = bars[used_bar_index(bars, d, spec)]
     snap.to_csv(run_dir / "used_bars.csv.gz", index=False)
+    d.drop(columns=[c for c in d.columns if c.startswith("p_") or c.startswith("spr_")]).to_csv(
+        run_dir / "day_decisions.csv", index=False)  # every weekday: bar times used, kept / skip reason, overnight
     t = trade(d, spec)
     w = week_ids(t["day"])
     bp, D, B = t["bp"].to_numpy(), spec["bootstrap_draws"], spec["seed"]
@@ -212,7 +234,7 @@ def run(run_dir, spec, trials):
     outcome = decide(len(t), float(bp.mean()), ci, d_ci, float(bp[split].mean()), float(bp[~split].mean()), stress[1.5], spec)
     us = trade(d, spec, early=d["p_signal"] - d["p_us"])
     res = {"outcome": outcome, "days_traded": int(len(t)), "days_skipped_missing_bar": skipped["total"], "skipped_breakdown": skipped,
-           "days_zero_early": int((np.sign(d["p_signal"] - d["p_open"]) == 0).sum()), "stitch_check": check,
+           "days_zero_early": int((d["kept"] & (np.sign(d["p_signal"] - d["p_open"]) == 0)).sum()), "stitch_check": check,
            "primary": {**describe(bp), "ci95": ci}, "conditional_diff_bp": {"D": d_point, "ci95": d_ci},
            "segments": {"2019-2022": describe(bp[split]), "2023-2026-12-12": describe(bp[~split])},
            "stress_spread": {f"x{m}": v for m, v in stress.items()},
@@ -223,14 +245,14 @@ def run(run_dir, spec, trials):
            "by_early_quintile": {str(q): describe(g["bp"]) for q, g in t.groupby(pd.qcut(t["early_bp"], 5, labels=False))},
            "us_hour_signal_15_20_to_16_30": describe(us["bp"]),
            "usd_per_oz_mean": float(t["usd"].mean()),
-           "early_exit_days": describe(t.loc[t["day"].isin(d.loc[d["early_exit"], "day"]), "bp"])}
+           "overnight_exit_days": describe(t.loc[t["overnight"], "bp"])}
     summary = (f"H-025 {outcome}: {len(t)} days 2019..2026-12-12, early 01:00->16:30 sign, late 16:31->22:50; net "
                f"{res['primary']['net_mean']:.3f} bp CI {[round(x, 3) for x in ci]}; D {d_point:.3f} bp CI "
                f"{[round(x, 3) for x in d_ci]}; 2019-22 {res['segments']['2019-2022']['net_mean']:.3f}, 2023+ "
                f"{res['segments']['2023-2026-12-12']['net_mean']:.3f}; spread x1.5 {stress[1.5]:.3f} bp")
     report = "\n".join(["# H-025 日內動能（前段方向 → 後段）", "", summary, "",
                         "成本：一個來回一次點差（多單付進場分鐘、空單付出場分鐘）× 1.21，另加 0.085 USD/oz 的保守附加成本（滑價與未建模成本）；換日前平倉，沒有 swap。",
-                        "D 只抵消共同的加性漂移，不能排除前段方向與市場狀態共同變動造成的混淆。提早收盤日在最後一根 bar 出場（early_exit_days）。",
+                        "D 只抵消共同的加性漂移，不能排除前段方向與市場狀態共同變動造成的混淆。出場一律取 22:50 或之後的第一根 bar；提早收盤日因此持倉過夜到下一個交易時段，多單計 swap、空單不計 swap 收入（overnight_exit_days）。",
                         "證據等級：development（2019–2026 的價格已被其他研究看過）。", "",
                         "```json", json.dumps(res, indent=1, default=str), "```"])
     sources = [{"path": spec["csv"], "sha256": sha256(ROOT / spec["csv"]),
@@ -246,8 +268,8 @@ def run(run_dir, spec, trials):
                 "test_start_utc": spec["start"] + " (server clock)", "test_end_utc": spec["end"] + " (server clock)",
                 "test_rows": int(len(t)), "purge_details": "not_applicable_no_training", "embargo_details": "not_applicable_no_training",
                 "raw_snapshot_retained": True,
-                "raw_snapshot_note": f"used_bars.csv.gz in the run directory: all {len(snap)} bars the rule reads (open, signal, entry, exit, 15:20), from both sources; the full CSV (2019..2024-01-29 parsed) stays local, identified by sha256",
-                "reproducibility_claim": "statistics recomputable from used_bars.csv.gz (git); the stitch check needs the local CSV with this sha256",
+                "raw_snapshot_note": f"used_bars.csv.gz: all {len(snap)} bars inside the five rule windows ([time, time+5 min] for 01:00, 15:20, 16:30, 16:31, 22:50) on every weekday, kept or skipped, plus the overnight exit bars, from both sources; day_decisions.csv: every weekday with the bar times used, kept/skip reason and overnight flag. The full CSV (2019..2024-01-29 parsed) stays local, identified by sha256",
+                "reproducibility_claim": "day selection, skip reasons and all statistics recomputable from used_bars.csv.gz + day_decisions.csv (git); only the stitch overlap check needs the local CSV with this sha256",
                 "stitch_check": check, "mt5_fetch": {"used": False, "not_applicable_reason": "CSV input"}}
     return {"outcome": outcome, "evidence_class": "development", "summary": summary,
             "failure_cause": {"supported": "none", "refuted": "information", "inconclusive": "method"}[outcome],
@@ -255,7 +277,7 @@ def run(run_dir, spec, trials):
             "next_questions": {"supported": "freeze the rule and record a new forward start",
                                "refuted": "early-session direction does not carry into the late session net of cost",
                                "inconclusive": "evidence insufficient either way; no rule change from this result"}[outcome],
-            "metrics": {**res, "mean_r": "n/a (bp per trade)", "trades_per_day": len(t) / max(len(d), 1),
+            "metrics": {**res, "mean_r": "n/a (bp per trade)", "trades_per_day": len(t) / max(int(d["kept"].sum()), 1),
                         "realized_win_rate": res["primary"].get("win_rate"), "pf": res["primary"].get("pf"),
                         "pnl": f"{res['primary'].get('total', 0):.1f} bp", "max_dd": f"{res['primary'].get('max_dd', 0):.1f} bp"},
             "report": report, "manifest_data": manifest, "model_note": "no model; fixed time-of-day rule"}
@@ -276,17 +298,28 @@ def selftest():
             rows.append({"TIME_DT": t, "OPEN": px, "HIGH": px, "LOW": px, "CLOSE": px, "SPREAD": 10.0 if hhmm == "16:31" else 20.0})
     bars = pd.DataFrame(rows).sort_values("TIME_DT").reset_index(drop=True)
     d, skipped = build_days(bars, spec)
-    assert skipped["total"] == 1 and skipped["missing_or_out_of_order_before_entry"] == 1 and len(d) == 5
-    assert skipped["early_exit_days_kept"] == 1 and d.loc[d["early_exit"], "t_exit"].iloc[0] == pd.Timestamp("2024-03-08 20:00")
-    assert (d["t_signal"] < d["t_entry"]).all() and (d["t_entry"] < d["t_exit"]).all()
-    assert used_bar_index(bars, d).sum() == 5 * 4 + 0  # open, signal, entry, exit per kept day (no 15:20 bars here)
+    assert skipped["total"] == 1 and skipped["missing_or_out_of_order_before_entry"] == 1 and len(d) == 6
+    assert list(d["kept"]) == [True, True, True, True, True, False] and skipped["overnight_exit_days"] == 1
+    k = d[d["kept"]]
+    assert (k["t_signal"] < k["t_entry"]).all() and (k["t_entry"] < k["t_exit"]).all()
+    # 03-08 has no 22:50 bar: no hindsight early exit; the position runs to the next bar at/after 22:50 (03-11 01:00)
+    assert d.loc[4, "t_exit"] == pd.Timestamp("2024-03-11 01:00") and d.loc[4, "overnight"]
+    used = used_bar_index(bars, d, spec)
+    assert bars.loc[used, "TIME_DT"].dt.strftime("%H:%M").isin(["01:00", "16:30", "16:31", "16:34", "22:50"]).all()
+    assert used.sum() == len(bars) - 6  # every window bar on every weekday (incl. skipped 03-11), not the 20:00 bars
+    assert nights(pd.Series(pd.to_datetime(["2024-03-08 16:31", "2024-03-06 16:31"])),
+                  pd.Series(pd.to_datetime(["2024-03-11 01:00", "2024-03-07 01:00"]))).tolist() == [3, 3]
     t = trade(d, spec)
-    assert len(t) == 4 and list(t["side"]) == [1, -1, 1, 1]  # 03-07 early return 0 -> no trade
+    assert len(t) == 4 and list(t["side"]) == [1, -1, 1, 1]  # 03-07 early return 0 -> no trade; 03-11 skipped
+    # 03-08 long held over 3 nights: exit at 03-11 01:00 open (100.0) and pays 3 nights of long swap
+    sw = 3 * spec["swap_long_bp"] * 1e-4 * 200.0
+    assert t["overnight"].tolist() == [False, False, False, True]
+    assert np.isclose(t["usd"][3], (100.0 - 200.0) - (10 * 0.01 * 1.21 + 0.085) - sw)
     # long pays the entry spread, short the exit spread, once
     assert np.isclose(t["usd"][0], 2 - (10 * 0.01 * 1.21 + 0.085))
     assert np.isclose(t["usd"][1], 2 - (20 * 0.01 * 1.21 + 0.085))
     assert np.isclose(trade(d, spec, 2.0)["usd"][0], 2 - (10 * 0.01 * 1.21 * 2 + 0.085))
-    assert np.isclose(cond_diff(t["early"].to_numpy(), t["late"].to_numpy()), 2 - (-2))
+    assert np.isclose(cond_diff(t["early"].to_numpy(), t["late"].to_numpy()), np.mean([2, 2, -100]) - (-2))
     # stitch: each minute from one source; overlap must agree; duplicates abort
     a = pd.DataFrame({"TIME_DT": pd.date_range("2024-01-08", periods=4, freq="D"), "OPEN": [1.0, 2, 3, 4], "SPREAD": 1.0})
     b = pd.DataFrame({"TIME_DT": pd.date_range("2024-01-10", periods=3, freq="D"), "OPEN": [3.0, 4.5, 5], "SPREAD": 1.0})
