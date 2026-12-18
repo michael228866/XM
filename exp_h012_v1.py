@@ -24,6 +24,9 @@ SPEC_DEFAULT = {
     "mult_base": {"entry": 1.54, "15": 1.63, "30": 1.98, "60": 2.06},
     "mult_conservative": {"entry": 2.06, "15": 2.11, "30": 3.22, "60": 3.88},
     "mult_d020": 1.21, "stress_s2": 1.5, "bootstrap_draws": 2000, "seed": 20261217,
+    # swap (T-026 rates: symbol_info swap_long -74.84 / swap_short +17.79 points per night over close 4449.02), as a
+    # constant share of the entry price; charged when the hold crosses server 00:00, x3 into Thursday (Wed night)
+    "swap_long_bp": -74.84 * 0.01 / 4449.02 * 1e4, "swap_short_bp": 17.79 * 0.01 / 4449.02 * 1e4,
 }
 
 
@@ -60,16 +63,26 @@ def build_events(bars, spec):
         ok &= (t[jj] - target) <= np.timedelta64(spec["max_exit_delay_min"], "m")
         ev[f"EXIT{h}_PX"] = np.where(ok, b["OPEN"].to_numpy()[jj], np.nan)
         ev[f"EXIT{h}_SPREAD"] = np.where(ok, b["SPREAD"].to_numpy(float)[jj], np.nan)
+        exit_t = pd.Series(t[jj], index=ev.index)
+        nights = (exit_t.dt.normalize() - ev["ENTRY_T"].dt.normalize()).dt.days.clip(lower=0)
+        triple = (exit_t.dt.dayofweek == 3) & (nights >= 1)  # the Wed->Thu rollover charges three nights
+        ev[f"EXIT{h}_NIGHTS"] = np.where(ok, nights + 2 * triple, np.nan)
     ev["DAY"] = ev["TIME_DT"].dt.normalize()  # bootstrap cluster = event (spike bar) day, as the draft says
     return ev.reset_index(drop=True)
 
 
-def net(ev, h, m_entry, m_exit, extra):
+def net(ev, h, m_entry, m_exit, extra, swap=None, swap_mult=1.0):
+    """Net reversion in USD/oz. swap = (long_bp, short_bp): signed carry per night as a share of the entry price
+    (negative = paid), times nights crossed (x3 into Thursday) and swap_mult."""
     gross = ev["DIR"] * (ev[f"EXIT{h}_PX"] - ev["ENTRY_PX"])
     spread = np.where(ev["DIR"] > 0, ev["ENTRY_SPREAD"] * m_entry, ev[f"EXIT{h}_SPREAD"] * m_exit)
     paid_spread = np.where(ev["DIR"] > 0, ev["ENTRY_SPREAD"], ev[f"EXIT{h}_SPREAD"])
     cost = np.where(paid_spread > 0, spread * 0.01 + extra, np.nan)  # missing spread -> excluded, counted
-    return gross - cost, gross
+    carry = 0.0
+    if swap is not None:
+        bp = np.where(ev["DIR"] > 0, swap[0], swap[1]) * 1e-4
+        carry = bp * ev["ENTRY_PX"] * ev[f"EXIT{h}_NIGHTS"].fillna(0) * swap_mult
+    return gross - cost + carry, gross
 
 
 def boot_ci(x, day, draws, seed):
@@ -87,7 +100,8 @@ def boot_ci(x, day, draws, seed):
 
 def break_even_m(ev, h, spec):
     mb = spec["mult_base"]
-    f = lambda m: np.nanmean(net(ev, h, mb["entry"] * m, mb[str(h)] * m, spec["extra_cost"])[0])
+    sw = (spec["swap_long_bp"], spec["swap_short_bp"])  # spread multipliers scale with m, swap stays at base
+    f = lambda m: np.nanmean(net(ev, h, mb["entry"] * m, mb[str(h)] * m, spec["extra_cost"], sw)[0])
     if f(0.0) <= 0:
         return {"status": "non_positive_at_zero_cost", "m": None}
     if f(10.0) > 0:
@@ -99,7 +113,28 @@ def break_even_m(ev, h, spec):
     return {"status": "root", "m": (lo + hi) / 2}
 
 
-def evaluate(ev, spec):
+def base_net(e, h, spec):
+    mb = spec["mult_base"]
+    return net(e, h, mb["entry"], mb[str(h)], spec["extra_cost"], (spec["swap_long_bp"], spec["swap_short_bp"]))[0]
+
+
+def path_metrics(x, times):
+    """One unit (1 oz) per event in time order, base cost: cumulative USD/oz path, max drawdown, Calmar, and an
+    annualised Sharpe of daily sums over business days (events are >= 60 min apart, so holds do not overlap)."""
+    s = pd.Series(np.asarray(x, float), index=pd.DatetimeIndex(times)).dropna().sort_index()
+    if s.empty:
+        return {"sharpe_daily_ann": None, "max_dd": None, "calmar": None}
+    eq = s.cumsum()
+    dd = float((eq - np.maximum.accumulate(np.r_[0.0, eq.to_numpy()])[1:]).min())
+    days = pd.bdate_range(s.index.min().normalize(), s.index.max().normalize())
+    d = s.groupby(s.index.normalize()).sum().reindex(days, fill_value=0.0)
+    years = max((days[-1] - days[0]).days / 365.25, 1e-9)
+    sd = d.std(ddof=1)
+    return {"sharpe_daily_ann": float(d.mean() / sd * np.sqrt(252)) if sd > 0 else None, "max_dd": dd,
+            "calmar": float(s.sum() / years / -dd) if dd < 0 else None, "total": float(s.sum())}
+
+
+def evaluate(ev, spec, drift60=None):
     h0, mb, mc = spec["primary_horizon"], spec["mult_base"], spec["mult_conservative"]
     has_exit = ev[f"EXIT{h0}_PX"].notna()
     paid = np.where(ev["DIR"] > 0, ev["ENTRY_SPREAD"], ev[f"EXIT{h0}_SPREAD"])
@@ -109,27 +144,36 @@ def evaluate(ev, spec):
     e = ev[has_exit & has_cost].reset_index(drop=True)
     res = {"events_low_liquidity": int(len(ev)), "events_with_exit": int(has_exit.sum()),
            "events_exit_without_cost": int((has_exit & ~has_cost).sum()), "effective_events": int(len(e))}
-    scen = {"base": (mb["entry"], mb), "conservative": (mc["entry"], mc),
-            "S1_d020": (spec["mult_d020"], {str(h): spec["mult_d020"] for h in spec["horizons"]}),
-            "S2_base_x1.5": (mb["entry"] * spec["stress_s2"], {str(h): mb[str(h)] * spec["stress_s2"] for h in spec["horizons"]})}
+    sw = (spec["swap_long_bp"], spec["swap_short_bp"])
+    # (entry mult, exit mults, swap pair, swap multiplier); conservative: swap paid x2 on longs, no short credit
+    scen = {"base": (mb["entry"], mb, sw, 1.0), "conservative": (mc["entry"], mc, (sw[0], 0.0), 2.0),
+            "S1_d020": (spec["mult_d020"], {str(h): spec["mult_d020"] for h in spec["horizons"]}, sw, 1.0),
+            "S2_base_x1.5": (mb["entry"] * spec["stress_s2"], {str(h): mb[str(h)] * spec["stress_s2"] for h in spec["horizons"]}, sw, 1.0),
+            "S4_base_no_swap": (mb["entry"], mb, None, 1.0)}
     table = {}
-    for name, (me, mx) in scen.items():
+    for name, (me, mx, swp, sm) in scen.items():
         table[name] = {}
         for h in spec["horizons"]:
-            n_, g_ = net(e, h, me, mx[str(h)], spec["extra_cost"])
+            n_, g_ = net(e, h, me, mx[str(h)], spec["extra_cost"], swp, sm)
             table[name][str(h)] = boot_ci(n_, e["DAY"], spec["bootstrap_draws"], spec["seed"])
             table[name][str(h)]["missing_cost"] = int(np.isnan(n_).sum() - np.isnan(g_).sum())
     gross = {str(h): boot_ci(e["DIR"] * (e[f"EXIT{h}_PX"] - e["ENTRY_PX"]), e["DAY"], spec["bootstrap_draws"], spec["seed"])
              for h in spec["horizons"]}
-    atr = {str(h): boot_ci(net(e, h, mb["entry"], mb[str(h)], spec["extra_cost"])[0] / e["ATR"], e["DAY"],
+    atr = {str(h): boot_ci(base_net(e, h, spec) / e["ATR"], e["DAY"],
                            spec["bootstrap_draws"], spec["seed"]) for h in spec["horizons"]}
     res.update({"net": table, "gross": gross, "net_base_in_atr": atr, "break_even_m": break_even_m(e, h0, spec),
-                "by_direction_base": {d: boot_ci(net(e[e["DIR"] == s], h0, mb["entry"], mb[str(h0)], spec["extra_cost"])[0],
+                "by_direction_base": {d: boot_ci(base_net(e[e["DIR"] == s], h0, spec),
                                                  e.loc[e["DIR"] == s, "DAY"], spec["bootstrap_draws"], spec["seed"])
                                       for d, s in (("long_after_down", 1), ("short_after_up", -1))},
-                "by_year_base": {int(y): boot_ci(net(g, h0, mb["entry"], mb[str(h0)], spec["extra_cost"])[0], g["DAY"],
+                "by_year_base": {int(y): boot_ci(base_net(g, h0, spec), g["DAY"],
                                                  spec["bootstrap_draws"], spec["seed"])
                                  for y, g in e.groupby(e["ENTRY_T"].dt.year)}})
+    res["path_base"] = path_metrics(base_net(e, h0, spec), e["ENTRY_T"])
+    res["swap_nights_share"] = float((e[f"EXIT{h0}_NIGHTS"] > 0).mean()) if len(e) else None
+    if drift60 is not None:  # control: unconditional 60-min drift of low-liquidity minutes, signed by DIR
+        g0 = e["DIR"] * (e[f"EXIT{h0}_PX"] - e["ENTRY_PX"] - drift60)
+        res["directional_benchmark"] = {"drift60_usd": float(drift60),
+                                        "gross_drift_adjusted": boot_ci(g0, e["DAY"], spec["bootstrap_draws"], spec["seed"])}
     b, c = table["base"][str(h0)], table["conservative"][str(h0)]
     res["underpowered"] = res["effective_events"] < spec["min_events"]
     if res["underpowered"]:
@@ -147,11 +191,30 @@ def evaluate(ev, spec):
     return res
 
 
+def drift_control(bars, ev, spec):
+    """Mean open-to-open return from t+1 to the first bar at/after t+1+h0 (<= max delay) over all non-gap,
+    non-event minutes whose entry minute is in the low-liquidity hours of the dev window."""
+    b = add_events(bars)
+    t = b["TIME_DT"].to_numpy("datetime64[ns]")
+    o = b["OPEN"].to_numpy(float)
+    entry_t = b["TIME_DT"] + pd.Timedelta(minutes=1)
+    k = pd.Index(b["TIME_DT"]).get_indexer(entry_t)
+    m = ((k >= 0) & ~b["EVENT"].to_numpy() & ~b["GAP"].to_numpy() & entry_t.dt.hour.isin(spec["hours"]).to_numpy()
+         & (entry_t >= spec["dev_start"]).to_numpy() & (entry_t < spec["dev_end"]).to_numpy())
+    kk = k[m]
+    target = (entry_t[m] + pd.Timedelta(minutes=spec["primary_horizon"])).to_numpy("datetime64[ns]")
+    j = np.searchsorted(t, target)
+    ok = j < len(t)
+    jj = np.where(ok, j, 0)
+    ok &= (t[jj] - target) <= np.timedelta64(spec["max_exit_delay_min"], "m")
+    return float(np.mean(o[jj[ok]] - o[kk[ok]]))
+
+
 def run(run_dir, spec, trials):
     spec = {**SPEC_DEFAULT, **spec}
     bars = load_csv(spec["csv"], spec["data_end"])
     ev = build_events(bars, spec)
-    res = evaluate(ev, spec)
+    res = evaluate(ev, spec, drift_control(bars, ev, spec))
     h0 = str(spec["primary_horizon"])
     b = res["net"]["base"][h0]
     r4 = lambda x: None if x is None else round(x, 4)
@@ -213,14 +276,27 @@ def selftest():
     assert abs(n60s[0] - (-1.0 - (20 * 2.06 * 0.01 + 0.085))) < 1e-9  # short pays exit spread
     r = evaluate(ev, spec)
     assert r["outcome"] in ("supported", "inconclusive") and r["effective_events"] == 1
+    # swap: a long crossing server midnight pays one night; into Thursday three nights; shorts are credited
+    sw = (-2.0, 1.0)
+    one = ev.copy(); one["EXIT60_NIGHTS"] = 1.0
+    nl, _ = net(one, 60, 1.54, 2.06, 0.085, sw)
+    assert abs(nl[0] - (n60[0] - 2.0e-4 * 1297.0)) < 1e-9
+    one["DIR"] = -1
+    ns, _ = net(one, 60, 1.54, 2.06, 0.085, sw)
+    assert abs(ns[0] - (n60s[0] + 1.0e-4 * 1297.0)) < 1e-9
+    assert ev.loc[0, "EXIT60_NIGHTS"] == 1  # 23:11 entry, exit 00:11 next day (Wednesday)
+    wed = bars.copy(); wed["TIME_DT"] = wed["TIME_DT"] + pd.Timedelta(days=1)  # Wed 23:11 -> Thu 00:11
+    assert build_events(wed, spec).loc[0, "EXIT60_NIGHTS"] == 3
+    assert build_events(wed, spec).loc[0, "EXIT15_NIGHTS"] == 0  # 23:26 exit, same day
     # decisions use full precision: a tiny positive mean is not "refuted"
     tiny = pd.DataFrame({"DIR": [1.0] * 4, "ENTRY_PX": [100.0] * 4, "EXIT60_PX": [100.0 + 0.085 + 20 * 0.01 + 4e-5] * 4,
                          "ENTRY_SPREAD": [20.0] * 4, "EXIT60_SPREAD": [20.0] * 4, "ATR": [1.0] * 4,
                          "TIME_DT": pd.to_datetime(["2019-01-01", "2019-01-02", "2019-01-03", "2019-01-04"]),
                          "ENTRY_T": pd.to_datetime(["2019-01-01", "2019-01-02", "2019-01-03", "2019-01-04"])})
     tiny["DAY"] = tiny["TIME_DT"]
+    tiny["EXIT60_NIGHTS"] = 0.0
     for h in (15, 30):
-        tiny[f"EXIT{h}_PX"], tiny[f"EXIT{h}_SPREAD"] = tiny["EXIT60_PX"], tiny["EXIT60_SPREAD"]
+        tiny[f"EXIT{h}_PX"], tiny[f"EXIT{h}_SPREAD"], tiny[f"EXIT{h}_NIGHTS"] = tiny["EXIT60_PX"], tiny["EXIT60_SPREAD"], 0.0
     sp1 = {**spec, "mult_base": {"entry": 1.0, "15": 1.0, "30": 1.0, "60": 1.0}}
     rt = evaluate(tiny, sp1)
     assert 0 < rt["net"]["base"]["60"]["mean"] < 1e-4 and rt["outcome"] != "refuted", rt["net"]["base"]["60"]
