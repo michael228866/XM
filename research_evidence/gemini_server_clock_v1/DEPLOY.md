@@ -131,3 +131,66 @@ Codex 第 3 輪結果為 FAIL 2 項（`codex_review_r3.md`）。依 AGENTS.md，
     - 新測試 11 項 OK；
     - 鎖定常數的測試照預期報錯：原因是你的 RISK 修改，加上暫存目錄沒有 git 歷史，與本修正無關。
 - patch 現在包含 7 個檔案。部署步驟不變，備份清單多了 `codex.py` 與 `compare_runners_v1.py`。
+
+## 第二次限定確認（使用者 2026-12-18「下一階段執行授權」第 2 項）
+
+- Codex 確認 b8d239c：**PASS**（`codex_review_confirm2.md`）。
+  - 舊紀錄的手動平倉（magic 0）會與同部位的 gemini 進場一起換算；24 種新舊重複排列都通過；其他部位、帳戶或沒有 capture 的 magic 0 不會被換算；offset 不會重複扣除。
+  - `codex.py` 的每日窗口與 `compare_runners_v1.py` 的查詢窗都正確，包含冬夏跨日與 4 個夏令切換案例。
+  - Codex 沙箱無法建立暫存目錄，所以完整測試由 Claude 在可寫環境執行。
+
+## 部署前檢查（2026-12-18 16:00Z，main 6dd7633）
+
+| 檢查 | 結果 |
+|---|---|
+| `git apply --check` 對正式工作目錄目前的 7 個檔案 | OK |
+| 演練：main HEAD 加上正式 gemini.py（含 RISK 0.005），套用 patch | 套用成功；RISK 仍是 0.005 |
+| Python 3.10（正式 gemini 的直譯器）：`test_gemini_server_clock_v1` | OK |
+| .venv：`test_gemini_server_clock_v1`、`test_forward_test_report_v2`、`test_gemini_random_baseline_v1` | OK |
+| 與 S4 v5 凍結的關係 | patch 的 7 個檔案都不在 `PARALLEL_SHADOW_V1_FREEZE.json` 的清單中（模擬使用研究副本 `parallel_shadow_v1_gemini.py`），所以部署不會讓凍結失效 |
+
+部署前 6 個既有檔案的 sha256（正式工作目錄，2026-12-18 16:00Z）。回復後要和這裡一致：
+
+```
+263e8f6b5661d724635478603a6ad30e409547eb2585f4d2c6b393f6e6a0d3d3  gemini.py
+aa7d29a6d2c597ca754b57bdb7231e7c85155cc45d6e35ee8df1e66f9781acb8  forward_trading_ledger_v1.py
+c54282f5a76f39eef6ee5b6189c40879b60823d1dc70eee877a694df19830fb4  forward_test_report_v2.py
+e4f642d29c2f74745c1a27632d70c1f825e0d02e0b7e617b126838cf11b1501b  test_demo_trading_foundation_v1.py
+1971c7692e90b2514ef44ca75fcfe6a249e3dca6f9face66f19f87926cc3f017  codex.py
+ff4b06e5645c3b3c9ee2c3800810e71686f66c9bfabebe3ce40a17bec02db4a2  compare_runners_v1.py
+```
+
+如果部署當時的 sha256 和上表不同（例如你又改了 gemini.py），先停下來，重新執行 `git apply --check`。
+
+## 部署步驟（需要你授權並執行；最好在週末休市、沒有持倉時）
+
+```bat
+cd /d D:\XM\數據
+mkdir backup_p0_20261218
+for %f in (gemini.py forward_trading_ledger_v1.py forward_test_report_v2.py test_demo_trading_foundation_v1.py codex.py compare_runners_v1.py) do copy %f backup_p0_20261218\ && certutil -hashfile %f SHA256
+git apply --check D:\XM\數據_dailyloss\research_evidence\gemini_server_clock_v1\gemini_server_clock_v1.patch
+git apply D:\XM\數據_dailyloss\research_evidence\gemini_server_clock_v1\gemini_server_clock_v1.patch
+C:\Users\User\AppData\Local\Programs\Python\Python310\python.exe -B -m unittest test_gemini_server_clock_v1
+```
+
+1. 測試應顯示 OK。
+2. 停止目前的 gemini.py（PID 22344），確認沒有持倉後，照平常的方式重新啟動。啟動訊息應出現新的 `Demo research run`，而且不應出現 `server clock` 例外。
+3. 重啟後 10 分鐘內：
+   - 查看 gemini 的日誌，確認每日損益查詢沒有報錯；
+   - 執行 `.venv\Scripts\python.exe -B parallel_shadow_v1.py check`，應顯示 `gates OK`（確認凍結不受影響）。
+4. `codex.py --paper`（PID 6448）在重啟前仍然執行舊程式碼。它的修正只影響 live 模式，不需要為此重啟。
+
+## 回復方案
+
+如果重啟後出現時鐘例外、無法進場，或日誌異常：
+
+```bat
+cd /d D:\XM\數據
+rem 1. 停止 gemini.py
+for %f in (gemini.py forward_trading_ledger_v1.py forward_test_report_v2.py test_demo_trading_foundation_v1.py codex.py compare_runners_v1.py) do copy /y backup_p0_20261218\%f . && certutil -hashfile %f SHA256
+del test_gemini_server_clock_v1.py
+rem 2. 核對 sha256 與上表一致後，照平常方式重新啟動 gemini.py
+```
+
+- 回復只會還原檔案。修正期間新寫入的 runtime 紀錄帶有 `server_utc_offset_seconds` 欄位，回復後仍會被正確讀取，不需要刪除。
+- 部署成功後，Agent 會把 `fix/gemini-server-clock-v1` 合併進 main，讓 git 的內容與正式工作目錄一致。gemini.py 中你的 RISK 0.005 不會被 commit。
