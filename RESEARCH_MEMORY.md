@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 224；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 225；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -114,7 +114,7 @@
 
 | ID | 項目 | 狀態 | 原始分 | 系統自動調整（證據） | 最終分 | 執行資格 | 推翻條件 |
 |---|---|---|---|---|---|---|---|
-| H-026 | EURUSD、USDJPY、US500、SILVER 最近 1 小時與 4 小時的報酬，加上黃金自己的，能預測 GOLD# 未來 4 小時報酬，且依預測方向交易扣成本後為正、並優於只用黃金自身報酬的模型 | open | 41.0 | — | 41.0 | 可執行 | 2021-01..2026-10 逐月前推，FULL 模型依預測方向交易，扣點差 ×1.30 + 0.085 USD/oz 後的平均淨 bp <= 0 |
+| H-026 | EURUSD、USDJPY、US500、SILVER 最近 1 小時與 4 小時的報酬，加上黃金自己的，能預測 GOLD# 未來 4 小時報酬，且依預測方向交易扣成本後為正、並優於只用黃金自身報酬的模型 | open | 39.5 | — | 39.5 | 阻擋 1 項 | 2021-01..2026-10 逐月前推，FULL 模型依預測方向交易，扣點差 ×1.30 + 0.085 USD/oz 後的平均淨 bp <= 0 |
 | H-025 | GOLD# 伺服器日內，前段（01:00→16:30，亞洲到美股開盤）報酬的方向，能預測後段（16:31→22:50，美股盤中）報酬的方向；照前段方向在後段持倉，扣點差後平均報酬為正 | open | 35.5 | — | 35.5 | 可執行 | 2019-01-01..2026-12-12 的有效交易日中，扣點差 ×1.21 + 0.085 USD/oz 後的平均淨 bp <= 0 |
 | H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | open | 35.0 | +0 證據品質：成本輸入未通過可靠性門檻（E-014 Q1 not_reliable；D-020 只允許保守水準；狀態變更不會消除）（E-014, O-020, D-020） | 35.0 | 阻擋 3 項 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
 | H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | open | 32.5 | — | 32.5 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
@@ -136,6 +136,8 @@
 
 ## 2e. 執行前置條件（硬性；research_run_v1 在任何阻擋存在時拒絕正式執行）
 
+- **H-026**（排名分 39.5，核准層級 formal）：
+  - 阻擋：已有判定結果 E-031（refuted），狀態待使用者核准 → 解除需要：使用者以決策 set_status 核准（系統建議 refuted）（E-031）
 - **H-013**（排名分 35.0，核准層級 design_only）：
   - 阻擋：使用者核准層級為 design_only（只可做設計與可行性檢查） → 解除需要：使用者以決策 set_approval 核准 formal（D-021）
   - 阻擋：前置條件 prereg_v2_reviewed：H-013 新版預先登記（問題 A 事後診斷與問題 B 決策時點預測分開；成本用 E-015 上界；持有時間與 gemini 實際持倉一致）通過機械與獨立 Critic 審查 → 解除需要：依 H013_PREREG_DRAFT_V2.md 寫成實驗程式並預先登記 → Critic → 修正 → 鎖定
@@ -157,6 +159,7 @@
 | 節點 | 核准狀態 | 系統建議 | 原因（依賴路徑） | 證據 |
 |---|---|---|---|---|
 | H-012 | open | refuted | 實驗 E-019 依預先登記判定 refuted | E-019 |
+| H-026 | open | refuted | 實驗 E-031 依預先登記判定 refuted | E-031 |
 | E-001 | — | annotate_only | E-001 → model:h1_c → data:gold_h1_2014_2017（defective：換日時段型態放大 H1 實現波動（VR_day 0.43，0/1 時占 58%） / 擬合 2014-2022；2023 門檻與 2024+ 測試不受影響，保留）；E-001 → model:h1_c → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起）；E-001 → model:h1_c → data:gold_spread_field_pre_2018_10（defective：SPREAD 欄位一半以上為 0 / 以 0.008% 成本下限代替） | D-017, E-013, O-018 |
 | E-005 | — | annotate_only | E-005 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 時段報酬以 H1 計算，開發期 2018-2022） | D-017, O-018 |
 | E-006 | — | annotate_only | E-006 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 盤中／持有比較以 H1 計算，開發期 2018-2022） | D-017, O-018 |
@@ -218,6 +221,8 @@
   失敗原因：`information`；學到：low-liquidity spike reversion net of estimated cost: refuted
 - 實驗 **E-022**（H-024）：experiment raised an exception  
   失敗原因：`method`；學到：see stdout.log
+- 實驗 **E-031**（H-026）：H-026 refuted: FULL 6014 trades 2021-01..2026-10, net -1.611 bp CI [-2.796, -0.332]; FULL-OWN 0.278 bp CI [-1.153, 1.715]; OOS R2 FULL -0.0047 OWN -0.0008; spread x1.5 -2.093 bp  
+  失敗原因：`information`；學到：cross-asset 1h/4h returns -> gold next 4h: refuted
 
 ## 4. 受資料重複使用影響的結論
 
@@ -239,6 +244,7 @@
 - 實驗 **E-022**：aborted（證據等級 `development`，登錄前已有 17 次使用重疊）：experiment raised an exception
 - 實驗 **E-028**：inconclusive（證據等級 `development`，登錄前已有 37 次使用重疊）：H-025 inconclusive: 2044 days 2019..2026-12-12, early 01:00->16:30 sign, late 16:31->22:50; net 1.628 bp CI [-1.101, 4.351]; D 6.757 bp CI [1.183, 12.291]; 2019-22 -0.718, 2023+ 4.007; spread x1.5 1.010 bp
 - 實驗 **E-025**：inconclusive（證據等級 `development`，登錄前已有 20 次使用重疊）：E-022 inconclusive: walk-forward 21 months 2025-04..2026-12-12, 5 seeds; M1 (LCB, min n) monthly R 0.001 CI [-0.729, 0.685], 394 trades/seed; M1-M0 0.689 CI [-0.875, 2.088]; M0 -0.688, M2 -2.397, B2 -168.938, B3 -28.139 R/month; selection rank corr median 0.140
+- 實驗 **E-031**：refuted（證據等級 `development`，登錄前已有 40 次使用重疊）：H-026 refuted: FULL 6014 trades 2021-01..2026-10, net -1.611 bp CI [-2.796, -0.332]; FULL-OWN 0.278 bp CI [-1.153, 1.715]; OOS R2 FULL -0.0047 OWN -0.0008; spread x1.5 -2.093 bp
 
 ## 5. 已登錄、尚未有結果的實驗
 
@@ -254,10 +260,6 @@
 - ~~E-027~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-029~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-030~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-031** → H-026（exploratory）：`exp_cross_asset_v1`；審查：通過，可執行  
-  判定規則：主要統計（trials_declared=1，單一模型、固定 alpha、無搜尋）：列 = GOLD# H1 bar t；特徵 = GOLD、EURUSD、USDJPY、US500、SILVER 各自以 bar t 收盤計的 1 小時與 4 小時 log 報酬（bp，各商品自己的前一根／前四根，跨週末與假日時取前一根存在的 bar）；其他商品在 t 沒有 bar 的列丟棄。進場：bar t+1 開盤，只在伺服器 05:00、09:00、13:00、17:00，且 t+1 bar 必須存在（進場時即可知）；出場：進場 + 4 小時或之後的第一根黃金 bar 開盤（不論哪一天，不依持倉期間的資料排除任何交易）；提早收盤時因此持倉過夜，多單依跨越的伺服器換日數扣 swap（每晚 1.682 bp，週三到週四 ×3，週末也計，保守），空單不計收入；資料在出場前結束則整個實驗中止。模型：Ridge(alpha=10)，特徵以訓練列的平均與標準差標準化；FULL（10 個特徵）與 OWN（黃金 2 個特徵）。逐月前推：評估月 2021-01..2026-10，每月以出場時間 <= 月初 − 5 小時、且 t >= 2019-01-01 的全部列訓練（擴張），每個月每個模型都保存。交易：每列一筆，方向 = sign(預測)。淨 bp = 方向 × log 報酬 − (點差成本 + 0.085) / 進場價 × 1e4 − 多單過夜 swap；點差成本 = 多單用進場分鐘、空單用出場分鐘的 M1 SPREAD × 0.01 × 1.21（只取精確同一分鐘的 M1；M1 缺該分鐘時改用 H1 SPREAD × 1.06，並報告次數）。計算報酬前先核對：每筆進場與出場分鐘的黃金 H1 OPEN 與同分鐘 M1 OPEN 的差，超過 0.05 USD 的比例 > 1%（或沒有任何配對）即整個實驗中止，配對數與差異摘要寫入報告。FULL 平均淨 bp 的 95% CI 用 ISO 週區塊 bootstrap 5000 次（seed 20261220）；Δ = FULL − OWN 的每列淨 bp 差，同法取 CI。依序：1) FULL 交易數 < 1000 → inconclusive；2) FULL 平均淨 bp <= 0 → refuted；3) FULL CI 下界 > 0、Δ CI 下界 > 0、2021–2023 與 2024–2026-10 兩段平均淨 bp 都 > 0、點差 ×1.5 下平均淨 bp > 0 → supported；4) 其餘 inconclusive。OOS R²、命中率、OWN、一律做多、逐年、逐月（folds.csv，列出全部預定評估月，FULL 與 OWN 各自的交易數、每平日交易數、勝率、PF、平均與總淨 bp、Max DD、×1.5 壓力）、多空、各進場時段、過夜交易、點差 ×2 只報告，不決定結論。Sharpe／Calmar 以每個評估平日的淨 bp 總和（無交易日記 0）計算；每平日交易數 = 交易數 ÷ 評估期全部平日。
-  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: 抓取從 2018-12-01 開始，只為 2019-01-02 起前幾列的 1 小時與 4 小時落後報酬；2018-12 的列不進訓練、評估或統計。；data reuse: evaluation windows overlap 40 earlier uses; evidence is development only
-  - 審查 `codex` → **approve**：第 3 輪（最後一輪）：E-030 四項必改均已修正（M1 精確分鐘、H1/M1 OPEN 同分鐘核對與中止、OWN 逐月 ×1.5 與全部月份、舊語意清除與 time_note 更正）；code_files SHA-256 與工作副本一致；decision_rule 與程式一致；未見新的前視或事後篩選；證據：research_evidence/agent_tasks/H-026_E031_codex_confirm.md
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -315,6 +317,9 @@
 - **E-025**（H-024）`inconclusive` / `development`：E-022 inconclusive: walk-forward 21 months 2025-04..2026-12-12, 5 seeds; M1 (LCB, min n) monthly R 0.001 CI [-0.729, 0.685], 394 trades/seed; M1-M0 0.689 CI [-0.875, 2.088]; M0 -0.688, M2 -2.397, B2 -168.938, B3 -28.139 R/month; selection rank corr median 0.140  
   下一個問題：selection does not rescue the v2 signal; look for information the model lacks  
   紀錄：`training_runs/20261218T163555Z_research_e025_exp_v2_selection_v1`
+- **E-031**（H-026）`refuted` / `development`：H-026 refuted: FULL 6014 trades 2021-01..2026-10, net -1.611 bp CI [-2.796, -0.332]; FULL-OWN 0.278 bp CI [-1.153, 1.715]; OOS R2 FULL -0.0047 OWN -0.0008; spread x1.5 -2.093 bp  
+  下一個問題：this fixed Ridge design on these cross-asset returns did not pay net of the estimated cost; other designs are not ruled out  
+  紀錄：`training_runs/20261218T171534Z_research_e031_exp_cross_asset_v1`
 
 ## 7. 決策紀錄
 
