@@ -2,7 +2,13 @@
 
 ## Manual execution ownership (effective healthy-idle/manual-launcher v1)
 
-Model training, retraining, strategy evaluation and promotion research must be
+**2026-12-18 使用者決策（取代下段的「由使用者啟動」）：** 研究、模擬、訓練、實驗、測試、
+Git 管理（commit／merge／push，禁止 force push 與覆蓋既有工作）與交叉審查，Agent 可自主執行，
+前提是完成獨立審查、測試與安全檢查，並照第 26 節保存紀錄。仍須使用者核准的只有：真實資金交易、
+正式交易服務部署或重啟、正式交易風險參數修改、受保護資料解封、額外付費資源、不可逆操作。
+Task Scheduler／開機自動啟動仍不得用來啟動訓練。新訓練的模型仍是 research_only，不得替換正式模型。
+
+(Superseded for agents by the decision above:) Model training, retraining, strategy evaluation and promotion research must be
 started by the USER through RUN_TRAINING.bat (or an explicitly approved EXE).
 Codex, Task Scheduler, startup and CI must not automatically start those jobs.
 Static checks, non-training self-tests, dry runs and infrastructure certification
@@ -909,5 +915,5 @@ Do not assume this conclusion remains permanently true; update it when sufficien
 - **交接**：每完成一個階段，或額度、context 快用完時，在 `AGENT_TASKS.md` 的任務紀錄寫上已完成、未完成、下一步、證據路徑，並釋放鎖定。另一個 Agent 從那裡接手。不要用高頻重試去探測額度是否恢復。
 - **單方額度用完（2026-12-17 起）**：另一方繼續做不需要立即交叉審查的工作（程式與 Git 探索、假設設計、證據蒐集、離線測試準備、修正草案、既有資料分析）。需要審查的成果在 `AGENT_TASKS.md` 狀態欄標 `PENDING_REVIEW`，並列進「待審查佇列」。`PENDING_REVIEW` 的成果不得結案，也不得當作已驗證證據寫進帳本。額度恢復後先清待審查佇列。Codex 接手時同樣依本節與任務紀錄工作。
 - **結果紀錄**：經審查的發現寫進研究帳本（`research_memory_v1.py append`）。失敗與被推翻的結論同樣保留。
-- **人工授權**：訓練、下單、修改 `gemini.py` 或其他正式交易環境、push，一律列入 `AGENT_TASKS.md` 的「待人工」區，不自行執行。
+- **人工授權（2026-12-18 起）**：只有真實資金交易、正式交易服務部署或重啟、正式風險參數修改、受保護資料解封、付費資源、不可逆操作列入「待人工」。正式運作中的 `gemini.py`（主工作目錄）仍不得直接修改；修正在研究分支完成並備妥部署步驟。其餘事項自主完成，不列為人工待辦。
 - 文件、紀錄與回覆一律使用繁體中文。

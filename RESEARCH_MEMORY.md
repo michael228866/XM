@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 155；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 156；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -289,6 +289,7 @@
 - **D-022** E-015 依預先登記判定 supported（推薦進場上界 C95、出場上界 E95x）。H-023 的狀態變更屬於研究結論，留待使用者核准（系統建議 supported），本決策不設定。H-013 的 cost_upper_bound 前置條件依 D-021 的 met_by 規則機械性成立；H-013 仍因核准層級 design_only、新版預先登記未審查、交易樣本不足而不可正式執行，cost_input_unreliable 條件維持開放，待使用者核准 E-015 結論後再以附證據的決策關閉。H-013 成本規則（綁定，依 E-015 規則）：進場成本 = C95；因 spikes_covered=false，回測與實盤都必須跳過即時報價高於 C95 的進場；出場成本 = E95x × 2（出場尖峰未覆蓋，2 為未驗證的壓力值）；不持倉過週末；一筆來回只計一次點差。限制：C95 在 2026-03 單月覆蓋只有 0.76，gemini 成交分鐘的覆蓋 0.91，代表成本上界在部分月份與實際交易時刻偏低，H-013 必須另報 ×1.5、×2 壓力結果；1.21 係數逐年下降（2026 1.178），不得當作固定常數延用到未來，A 規則不得作為上界：研究結果自動進入排序與前置條件；研究結論與正式核准分開
 - **D-023** E-016 is withdrawn (Codex review r2: revise 5 items) and replaced by E-017 with the same hypothesis and decision order; code and draft v7 fix the five items before any H-012 result was computed.：registered code changed (hash), so the runner requires a new preregistration; E-016 stays in the ledger as history
 - **D-024** E-017 is withdrawn (Codex review r3: revise 1 item, descriptive path calendar) and replaced by E-018; decision rule, sample and costs unchanged.：registered code and draft changed (hash); no H-012 result has been computed
+- **D-025** 使用者核准 H-012 以 E-018 正式執行（formal），接受登記中的假設：開發期 2018-11-01..2023-01-01；2018–2022 的點差用估計成本（近期 tick 急動倍數 × 歷史 bar 點差）；swap 用今日費率的假設（O-016 顯示 demo 帳戶當時 swap 停用，S4 情境為不收 swap 的對照）；原始 M1 CSV 未耐久保存，已在 manifest 如實揭露。：使用者 2026-12-18「XM 自主研發決策與執行授權」第 4 項：正式授權 Agent 自行完成 E-018 的核准登記、實驗執行、結果分析、獨立交叉驗證及 Git Push。E-018 已通過 research_critic 機械審查與 Codex 獨立確認（approve）。
 
 ## 8. 資料區間使用帳（越多次越不能當獨立驗證）
 
