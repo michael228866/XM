@@ -91,7 +91,7 @@ def sim(a, P, sizing, on, unit_lot=None, init=INIT, stop_out=0.0, lot_round=Fals
                         m_rg = max(0.0, min(g["rolling_guard_risk_mult"], 1.0))
                     mult = m_dd * m_ls * m_rg
                     sc = {"PCT": max(bal, 0.0) * RISK * mult / max(stop_cost, 1e-9),
-                          "USD": INIT * RISK * mult / max(stop_cost, 1e-9),
+                          "USD": init * RISK * mult / max(stop_cost, 1e-9),  # fixed share of the INITIAL balance
                           "LOT": (unit_lot or 0.0) * mult}[sizing]
                 if lot_round and math.floor(sc * 100 + 1e-9) / 100 < 0.01:
                     if ep_start:
