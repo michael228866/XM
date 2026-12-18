@@ -29,11 +29,11 @@ SPEC_DEFAULT = {
     "protection_floor": "2026-12-21", "train_from": "2019-01-01", "first_eval": "2021-01-01", "last_eval": "2026-10-01",
     "split": "2024-01-01", "entry_hours": [5, 9, 13, 17], "hold_h": 4, "purge_h": 5, "alpha": 10.0,
     "k": 1.21, "h1_fallback_ratio": 1.06,  # E-014 tick/bar on M1 spreads; H1 SPREAD = hour's min M1 spread (fallback only)
-    "swap_long_bp": 74.84 * 0.01 / 4449.02 * 1e4, "tolerance_min": 5,
+    "swap_long_bp": 74.84 * 0.01 / 4449.02 * 1e4,
     "csv": "GOLD#_M1_201401020000_202605082357.csv", "csv_sha256": "6cd87c0c4518bc8e2ae090cef0a750fc90711e31b9d838cf9a27337cb58c49eb",
     "csv_until": "2024-01-10", "raw_m1": "training_runs/20261218T085516Z_gold_long_train_v2/raw_bars/M1.csv.gz",
     "raw_m1_sha256": "d6872c8987881f8833bc4b360479fa31e08d06f92de6fcc0668b2b5ab52b7e3e", "raw_from": "2024-01-10",
-    "stitch_max_open_diff": 0.01, "m1_start": "2019-01-01",
+    "stitch_max_open_diff": 0.01, "m1_start": "2019-01-01", "h1_m1_open_tol": 0.05, "h1_m1_max_mismatch_share": 0.01,
     "extra_cost": 0.085, "stress": [1.5, 2.0], "min_trades": 1000, "bootstrap_draws": 5000,
     "seed": 20261220, "trials_declared": 1,
 }
@@ -78,11 +78,11 @@ def build_rows(frames, spec):
 
 
 def attach_m1_spread(rows, m1, spec):
-    """spr_entry / spr_exit = SPREAD of the first M1 bar in [time, time + tol]; H1 SPREAD x h1_fallback_ratio where
+    """spr_entry / spr_exit = SPREAD of the M1 bar opening at exactly that minute; H1 SPREAD x h1_fallback_ratio where
     M1 has no such bar (counted). Returns the rows and the fallback counts."""
     out, n = rows.copy(), {}
     for side in ("entry", "exit"):
-        i = bar_at(m1, rows[f"{side}_time"], spec["tolerance_min"])
+        i = bar_at(m1, rows[f"{side}_time"], 0)
         m1s = np.where(i >= 0, m1["SPREAD"].to_numpy(float)[np.maximum(i, 0)], np.nan)
         out[f"spr_{side}"] = np.where(i >= 0, m1s, rows[f"spr_{side}_h1"] * spec["h1_fallback_ratio"])
         n[f"{side}_h1_fallback"] = int((i < 0).sum())
@@ -95,6 +95,23 @@ def net_bp(rows, side, spec, mult=1.0):
     spr = np.where(side > 0, rows["spr_entry"], rows["spr_exit"]) * 0.01 * spec["k"] * mult
     swap = np.where(side > 0, nights(rows["entry_time"], rows["exit_time"]) * spec["swap_long_bp"], 0.0)
     return np.where(side != 0, side * rows["ret_bp"] - (spr + spec["extra_cost"]) / rows["p_entry"] * 1e4 - swap, 0.0)
+
+
+def source_check(rows, m1, spec):
+    """H1 (fetched now) and M1 (CSV + v2 snapshot) must be one quote source and clock: the H1 OPEN at each entry and
+    exit minute must equal the M1 OPEN of that exact minute within h1_m1_open_tol; abort when more than
+    h1_m1_max_mismatch_share of the pairs differ. Returns the summary that goes into the report."""
+    m = m1.set_index("TIME_DT")["OPEN"]
+    h1 = pd.concat([pd.Series(rows["p_entry"].to_numpy(), index=rows["entry_time"]),
+                    pd.Series(rows["p_exit"].to_numpy(), index=rows["exit_time"])])
+    h1 = h1[~h1.index.duplicated()]
+    both = pd.concat([h1.rename("h1"), m.reindex(h1.index).rename("m1")], axis=1).dropna()
+    diff = (both["h1"] - both["m1"]).abs()
+    out = {"pairs": int(len(both)), "h1_minutes_without_m1": int(len(h1) - len(both)), "max_abs_diff": float(diff.max()),
+           "median_abs_diff": float(diff.median()), "share_over_tol": float((diff > spec["h1_m1_open_tol"]).mean())}
+    if not len(both) or out["share_over_tol"] > spec["h1_m1_max_mismatch_share"]:
+        raise SystemExit(f"H1 and M1 do not look like one source and clock: {out}")
+    return out
 
 
 def per_trade(bp):
@@ -163,9 +180,9 @@ def model_data(index, model_dir, run_dir, spec):
     return {"trained": True, "model_type": f"sklearn Ridge, FULL and OWN, one per evaluation month ({len(index)} fits)",
             "parameters": {"alpha": spec["alpha"], "fit_intercept": True, "standardisation": "training-row mean and population sd"},
             "boosted_rounds_or_estimators": "not_applicable (linear model)", "features": FEATURES, "feature_count": len(FEATURES),
-            "label_definition": "GOLD# log return open(t+1) -> open(t+5) in bp (regression target)",
-            "horizon": "4 H1 bars", "label_tp_sl_semantics": "none: fixed 4-hour hold, no TP/SL",
-            "execution_tp_sl_semantics": "sign of prediction, enter at open(t+1), exit at open(t+5); no TP/SL",
+            "label_definition": "GOLD# log return from the entry bar open (t+1) to the open of the first gold bar at or after entry + 4 h, in bp (regression target)",
+            "horizon": "4 hours (exit = first bar at or after entry + 4 h; later on early-close days)", "label_tp_sl_semantics": "none: time exit, no TP/SL",
+            "execution_tp_sl_semantics": "sign of prediction, enter at the entry bar open, exit at the first bar at or after entry + 4 h (overnight on early closes, long swap); no TP/SL",
             "calibration_method": "none", "artifact_path": "models/index.json", "artifact_sha256": digest,
             "retention_status": "stored_in_run_directory (models/*.json, committed with the run)", "not_applicable_reason": None}
 
@@ -234,6 +251,7 @@ def run(run_dir, spec, trials):
     b = load_raw(ROOT / spec["raw_m1"], spec["raw_from"], spec["read_until"], spec["raw_m1_sha256"])
     m1, stitch_check = stitch(a, b, spec["raw_from"], spec["stitch_max_open_diff"])
     rows, fallback = attach_m1_spread(rows, m1, spec)
+    h1_m1 = source_check(rows, m1, spec)
     sources += [{"path": spec["csv"], "sha256": spec["csv_sha256"], "use": "M1 SPREAD at entry/exit minutes 2019..2024-01-09",
                  "retention_status": "local_only_not_durable (gitignored; identity by sha256); the minutes used are in rows.csv.gz"},
                 {"path": spec["raw_m1"], "sha256": spec["raw_m1_sha256"], "use": "M1 SPREAD 2024-01-10..",
@@ -259,7 +277,7 @@ def run(run_dir, spec, trials):
     y = ev["ret_bp"].to_numpy()
     years = ev["entry_time"].dt.year.to_numpy()[traded]
     res = {"outcome": outcome, "row_drops": drops, "eval_rows": int(len(ev)), "full_trades": int(len(full)),
-           "m1_spread_fallbacks": fallback, "stitch_check": stitch_check,
+           "m1_spread_fallbacks": fallback, "stitch_check": stitch_check, "h1_m1_source_check": h1_m1,
            "primary_FULL": {**per_trade(full), "ci95": ci}, "delta_FULL_minus_OWN": {"mean": float(delta.mean()), "ci95": d_ci},
            "daily_FULL": daily_stats(full, ev["entry_time"][traded], all_days),
            "daily_OWN": daily_stats(net["OWN"], ev["entry_time"], all_days),
@@ -276,26 +294,26 @@ def run(run_dir, spec, trials):
            "by_entry_hour": {str(hh): per_trade(full[ev["entry_time"].dt.hour.to_numpy()[traded] == hh])
                              for hh in spec["entry_hours"]}}
     month = ev["entry_time"].dt.strftime("%Y-%m")
-    s15 = net_bp(ev, side["FULL"], spec, 1.5)
+    s15 = {name: net_bp(ev, side[name], spec, 1.5) for name in ("FULL", "OWN")}
     folds = []
-    for mth in sorted(month.unique()):
+    for mth in pd.date_range(spec["first_eval"], spec["last_eval"], freq="MS").strftime("%Y-%m"):  # every planned month
         k = (month == mth).to_numpy()
         mdays = int(((all_days >= pd.Timestamp(mth + "-01")) & (all_days < pd.Timestamp(mth + "-01") + pd.DateOffset(months=1))).sum())
         for name in ("FULL", "OWN"):
             kk = k & (side[name] != 0)
             folds.append({"month": mth, "model": name, "eval_weekdays": mdays, "trades_per_weekday": kk.sum() / mdays,
-                          **per_trade(net[name][kk]), "stress15_mean": float(s15[kk].mean()) if name == "FULL" and kk.any() else None})
+                          **per_trade(net[name][kk]), "stress15_mean": float(s15[name][kk].mean()) if kk.any() else None,
+                          "note": "" if kk.any() else "no evaluation rows this month"})
     pd.DataFrame(folds).to_csv(run_dir / "folds.csv", index=False)
     res["by_month"] = folds
     summary = (f"H-026 {outcome}: FULL {len(full)} trades 2021-01..2026-10, net {full.mean():.3f} bp CI "
                f"{[round(v, 3) for v in ci]}; FULL-OWN {delta.mean():.3f} bp CI {[round(v, 3) for v in d_ci]}; "
                f"OOS R2 FULL {res['oos_r2']['FULL']:.4f} OWN {res['oos_r2']['OWN']:.4f}; spread x1.5 {stress[1.5]:.3f} bp")
     report = "\n".join(["# H-026 跨資產資訊（EURUSD、USDJPY、US500、SILVER）→ GOLD# 未來 4 小時", "", summary, "",
-                        "成本：多單付進場 bar、空單付出場 bar 的 H1 SPREAD × 0.01 × 1.30（1.21 × H1→進場分鐘的 1.06），另加 0.085 USD/oz 的保守附加成本；"
-                        "4 小時內在換日休市前平倉，沒有 swap。",
-                        "點差用進場／出場那一分鐘的 M1 SPREAD × 1.21（M1 缺分鐘時用 H1 × 1.06，次數見 m1_spread_fallbacks）；提早收盤時持倉過夜，多單扣 swap。",
+                        "成本：多單付進場分鐘、空單付出場分鐘的 M1 SPREAD × 0.01 × 1.21（精確同一分鐘；M1 缺該分鐘時用 H1 SPREAD × 1.06，次數見 m1_spread_fallbacks），"
+                        "另加 0.085 USD/oz 的保守附加成本。一般 4 小時持倉不跨換日、沒有 swap；提早收盤時持倉過夜，多單扣 swap、空單不計收入。H1 與 M1 同源核對見 h1_m1_source_check。",
                         "證據等級：development。黃金價格已被其他研究看過；跨資產資訊在專案中已有其他嘗試（cross_asset_combo_v1、ratio_lab_v1、Gen21 的 XAG），"
-                        "本次只是這個固定 H1／4 小時、Ridge、逐月前推設計的第一次測試。Sharpe／Calmar 用逐日彙總（daily_*）；逐筆統計不年化。逐月結果見 folds.csv。", "",
+                        "本次只是這個固定 H1／4 小時、Ridge、逐月前推設計的第一次測試；評估區間與 40 次既有使用重疊（research_critic 對 E-031 的計數）。Sharpe／Calmar 用逐日彙總（daily_*）；逐筆統計不年化。逐月結果見 folds.csv。", "",
                         "```json", json.dumps(res, indent=1, default=str), "```"])
     first, last = rows["t"].min(), rows["t"].max()
     manifest.update({"source_files": sources, "raw_snapshot_retained": True,
@@ -367,11 +385,21 @@ def selftest():
     row17 = re_.loc[re_["entry_time"] == e17].iloc[0]
     assert row17["overnight"] and row17["exit_time"] == e17.normalize() + pd.Timedelta(days=1, hours=1) and de["overnight"] == 1
     # M1 spreads at the entry/exit minute; H1 x 1.06 fallback where the minute is missing
-    m1 = pd.DataFrame({"TIME_DT": [e0, e0 + pd.Timedelta(minutes=241)], "SPREAD": [33.0, 44.0]})
+    m1 = pd.DataFrame({"TIME_DT": [e0, e0 + pd.Timedelta(minutes=240), e0 + pd.Timedelta(minutes=241)], "SPREAD": [33.0, 44.0, 55.0]})
     ra, fb = attach_m1_spread(rows.iloc[:1], m1, spec)
     assert ra["spr_entry"].iloc[0] == 33.0 and ra["spr_exit"].iloc[0] == 44.0 and fb == {"entry_h1_fallback": 0, "exit_h1_fallback": 0}
-    rf, fb = attach_m1_spread(rows.iloc[:1], m1.assign(TIME_DT=m1["TIME_DT"] - pd.Timedelta(days=9)), spec)
+    rf, fb = attach_m1_spread(rows.iloc[:1], m1.assign(TIME_DT=m1["TIME_DT"] + pd.Timedelta(minutes=1)), spec)  # a minute late: no match
     assert np.isclose(rf["spr_entry"].iloc[0], 20 * 1.06) and fb == {"entry_h1_fallback": 1, "exit_h1_fallback": 1}
+    # H1/M1 source check: equal opens pass, a shifted clock aborts
+    r0 = rows.iloc[:50]
+    m1o = pd.DataFrame({"TIME_DT": pd.concat([r0["entry_time"], r0["exit_time"]]), "OPEN": np.r_[r0["p_entry"], r0["p_exit"]]})
+    m1o = m1o.drop_duplicates("TIME_DT").sort_values("TIME_DT")
+    assert source_check(r0, m1o, spec)["share_over_tol"] == 0
+    try:
+        source_check(r0, m1o.assign(OPEN=m1o["OPEN"].shift(1)), spec)
+        raise AssertionError("source check accepted a shifted series")
+    except SystemExit:
+        pass
     # cost: long pays the entry spread, short the exit spread; overnight longs pay swap, shorts no credit
     one = pd.DataFrame({"ret_bp": [10.0, 10.0], "spr_entry": [10.0, 10.0], "spr_exit": [30.0, 30.0], "p_entry": [2000.0, 2000.0],
                         "entry_time": pd.to_datetime(["2024-03-04 05:00"] * 2), "exit_time": pd.to_datetime(["2024-03-04 09:00"] * 2)})
