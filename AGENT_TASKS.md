@@ -2143,3 +2143,20 @@ MT5 `symbol_info("GOLD#")`：volume_min 0.01、**volume_step 0.001**、contract 
   - 它對期望值的影響無法判定。
   - 資金增加會明顯減少它，但不會完全消失：2500 時仍跳過 23 筆（4.3%）。
   - 在 RG 期間不把風險減半也能減少它，但這屬於正式風控修改，要由使用者決定。
+
+## 下一階段執行授權（2026-12-18 晚，使用者）
+
+S4 v5 限定確認後自行凍結與啟動；P0 第二次限定確認、部署前檢查與 10 項重算；v2 改善參數選擇方法；探索新的交易訊號；持續自主研發。
+
+### S4 v5 啟動（Claude，2026-12-18）
+- Codex 限定確認 PASS（`research_evidence/s4_protocol_v5/codex_review_confirm.md`）。凍結 15:56:35Z，核准後起點由程式算出：**伺服器時間 2026-12-21 00:00 至 2027-06-21 00:00**（D-026）。
+- 安全檢查：凍結清單 12 個模組不含下單呼叫；研究副本的 `execute_trade` 只會呼叫已清空、直接報錯的 `send_demo_order`。
+- 健康監控：`parallel_shadow_monitor_v1.py` 加上每日排程 `XM_parallel_shadow_monitor`（台灣時間 18:30）。每天做 gate 檢查與 MT5 探測，每週做一次累積 snapshot，斷線後自動補做；不計算任何策略結果。首兩次執行都健康（時差 2h = Europe/Athens）。
+
+### T-042 P0 影響的 10 項重算（Claude，2026-12-19；PENDING_REVIEW）
+- 結果：`research_evidence/gemini_server_clock_impact/recompute/RESULTS.md`。Codex 審查中。
+
+### T-043 v2 參數選擇方法（E-021；事前登記，計算前）
+- 設計與判定規則已寫入帳本 E-021（H-024，D-027 核准；E-020 因缺 cost_accounting 撤回，D-028）。
+- 21 個評估月（2025-04..2026-12-12，全部已看過，只是開發期證據），5 個種子；M1（最低樣本數＋週群集 LCB，無合格則不交易）對 M0（v2 原選法），基準 M2／B1／B2／B3。
+- 程式 `exp_v2_selection_v1.py`（分支 Agent 撰寫、Claude 檢查；selftest 通過），機械審查 approve；等待 Codex 獨立審查後執行。

@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 166；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 172；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -108,6 +108,7 @@
 |---|---|---|---|---|---|---|---|
 | H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | open | 35.0 | +0 證據品質：成本輸入未通過可靠性門檻（E-014 Q1 not_reliable；D-020 只允許保守水準；狀態變更不會消除）（E-014, O-020, D-020） | 35.0 | 阻擋 3 項 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
 | H-023 | 以交易時點之前的歷史點差，可以建立在前向資料上維持覆蓋率、又不至於過度保守的單筆報價成本上界 | testing | 34.5 | — | 34.5 | 阻擋 1 項 | 預先登記的所有進場候選上界在 2025+ 前向期都未同時達到：覆蓋率 >= 93%（Sidak CI 下界 >= 90%）、每年 >= 90%、換日 >= 85%、其他時段 >= 90%、整點決策時刻 >= 90%、未覆蓋成本占比 <= 3%、上界／實際 <= 1.75（出場上界也要通過才算成立；高成本尖峰的漏判率是強制標籤，不是門檻） |
+| H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | open | 34.0 | — | 34.0 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
 | H-016 | 波動調整倉位只在特定市況（如 2024 年後的高波動趨勢）改善風險調整後報酬；前瞻資料上仍成立 | open | 32.0 | — | 32.0 | 可執行 | 2026-11-12 起至少 12 個月的前瞻資料上，MANAGED 對 CONST_EQUAL_EXPOSURE 的 Sharpe 差 <= 0 |
 | H-012 | 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正 | open | 31.5 | — | 31.5 | 阻擋 1 項 | 2018-2022 以實際點差計的平均淨回補 <= 0；事件數 < 200 則判定樣本不足 |
 | H-003 | US macro surprises (actual vs forecast) cause post-release gold drift | open | 31.0 | — | 31.0 | 可執行 | post-release returns in the surprise direction are not positive beyond spread at the pre-declared horizon in 2014-2022 |
@@ -233,6 +234,10 @@
 - ~~E-004~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-016~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-017~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-020~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- **E-021** → H-024（exploratory）：`exp_v2_selection_v1`；審查：未通過：no approving independent critic review  
+  判定規則：主要統計（trials_declared=1）：M1 的『月總 R』先對 5 個種子平均，得 21 個月值；月份 bootstrap 5000 次（seed 20261218）取 95% CI；M1−M0 的月差用同法。依序：1) M1 平均每種子總交易數 < 30 → inconclusive（underpowered）；2) M1 月均 R <= 0 → refuted；3) M1 月均 R 的 95% CI 下界 > 0、M1−M0 月差 CI 下界 > 0、且 M1 在 +0.10 成本壓力下月均 R > 0 → supported；4) 其餘 inconclusive。M1 的定義：候選在選擇窗的 n >= max(N_req, 30) 且 LCB = 平均 R − 1.645 × ISO 週群集 SE > 0，N_req = ceil(((1.645+0.8416) × sd / 0.10)^2)；取 LCB 最大者，無合格者該月不交易（月總 R 記 0）。M0、M2、B1–B3、等級相關、穩定度、選擇 bootstrap、2x 壓力與 swap 只報告，不決定結論。
+  - 審查 `mechanical` → **approve**：data reuse: evaluation windows overlap 16 earlier uses; evidence is development only
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -310,6 +315,8 @@
 - **D-024** E-017 is withdrawn (Codex review r3: revise 1 item, descriptive path calendar) and replaced by E-018; decision rule, sample and costs unchanged.：registered code and draft changed (hash); no H-012 result has been computed
 - **D-025** 使用者核准 H-012 以 E-018 正式執行（formal），接受登記中的假設：開發期 2018-11-01..2023-01-01；2018–2022 的點差用估計成本（近期 tick 急動倍數 × 歷史 bar 點差）；swap 用今日費率的假設（O-016 顯示 demo 帳戶當時 swap 停用，S4 情境為不收 swap 的對照）；原始 M1 CSV 未耐久保存，已在 manifest 如實揭露。：使用者 2026-12-18「XM 自主研發決策與執行授權」第 4 項：正式授權 Agent 自行完成 E-018 的核准登記、實驗執行、結果分析、獨立交叉驗證及 Git Push。E-018 已通過 research_critic 機械審查與 Codex 獨立確認（approve）。
 - **D-026** S4 協定 v5 的平行前推模擬（parallel_shadow_v1，9 個虛擬帳戶）已凍結並核准：凍結 2026-12-18T15:56:35Z，前推窗口為伺服器時間 2026-12-21 00:00 至 2027-06-21 00:00（26 週，由 first_monday_after 唯一決定）。窗口結束前不計算任何策略結果；期間只做資料健康監控。結果只在截止後以一次 run 加一次 evaluate 產生，屆時證據等級只有在候選完全未變更時才可標為 clean_forward，且仍是模擬證據。：使用者 2026-12-18「XM 下一階段執行授權」第 1 項：授權 Codex 對最後兩項修正做限定確認，通過後由 Agent 凍結、建立核准檔、確認無真實下單能力、依協定計算起點、啟動模擬並建立健康檢查。限定確認 PASS（research_evidence/s4_protocol_v5/codex_review_confirm.md，commit 9c2d35f）。凍結清單 12 個模組不含 order_send/order_check；selftest 通過；guard 實測：2026-12-20 23:59 以前的開發窗口放行，跨過 2026-12-21 的窗口拒絕。
+- **D-027** 核准 H-024 以 E-020 正式執行（formal）：v2 參數選擇方法的逐月前推比較，開發期證據。：使用者 2026-12-18「XM 下一階段執行授權」第 3 項：不要直接放棄 v2，優先改善參數選擇方法（最低有效樣本數、時間區段穩健性、多種子、選擇不確定性、與簡單基準公平比較），並在事前登記後自主執行必要的研究訓練；已看過的資料只能用於開發診斷，不得使用新 S4 資料。
+- **D-028** 撤回 E-020：機械審查指出缺少 spec.cost_accounting（BLOCK）。E-020 未執行、未看任何結果；以 E-021 重新登記，只補上成本計算說明。：帳本 id 不可重用；修正前置欄位需要新的預先登記（同 E-018→E-019 的做法）。
 
 ## 8. 資料區間使用帳（越多次越不能當獨立驗證）
 
@@ -344,6 +351,8 @@
 | 2018-11-01 → 2023-01-01 | E-017 |
 | 2018-11-01 → 2023-01-01 | E-018 |
 | 2018-11-01 → 2023-01-01 | E-019 |
+| 2025-04-01 → 2026-12-12 | E-020 |
+| 2025-04-01 → 2026-12-12 | E-021 |
 
 ## 9. 研究空間覆蓋與自動產生的候選問題
 
@@ -351,7 +360,7 @@
 
 | 資訊來源 | 取得狀態 | 漲跌方向 | 未來波動 | 報酬分布／尾部 | 值不值得交易 | 成本與執行 | 市況轉換 |
 |---|---|---|---|---|---|---|---|
-| 價格 K 線 | in_hand | 29 | 7 | 1 | 2 | 3 | 3 |
+| 價格 K 線 | in_hand | 30 | 7 | 1 | 2 | 3 | 3 |
 | Tick／點差動態 | in_hand (MT5 ticks, months of history) | 2 | 1 | 0 | 1 | 3 | 0 |
 | 經濟事件實際值／預期值 | export_needed (ExportUsdCalendarValues) | 3 | 1 | 0 | 1 | 0 | 0 |
 | 利率／總經 | in_hand (to 2024-12) | 3 | 0 | 0 | 0 | 0 | 0 |
