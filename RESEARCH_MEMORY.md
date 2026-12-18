@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 176；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 180；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -234,9 +234,10 @@
 - ~~E-016~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-017~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-020~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-021** → H-024（exploratory）：`exp_v2_selection_v1`；審查：未通過：no approving independent critic review  
-  判定規則：主要統計（trials_declared=1）：M1 的『月總 R』先對 5 個種子平均，得 21 個月值；月份 bootstrap 5000 次（seed 20261218）取 95% CI；M1−M0 的月差用同法。依序：1) M1 平均每種子總交易數 < 30 → inconclusive（underpowered）；2) M1 月均 R <= 0 → refuted；3) M1 月均 R 的 95% CI 下界 > 0、M1−M0 月差 CI 下界 > 0、且 M1 在 +0.10 成本壓力下月均 R > 0 → supported；4) 其餘 inconclusive。M1 的定義：候選在選擇窗的 n >= max(N_req, 30) 且 LCB = 平均 R − 1.645 × ISO 週群集 SE > 0，N_req = ceil(((1.645+0.8416) × sd / 0.10)^2)；取 LCB 最大者，無合格者該月不交易（月總 R 記 0）。M0、M2、B1–B3、等級相關、穩定度、選擇 bootstrap、2x 壓力與 swap 只報告，不決定結論。
-  - 審查 `mechanical` → **approve**：data reuse: evaluation windows overlap 16 earlier uses; evidence is development only
+- ~~E-021~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- **E-022** → H-024（exploratory）：`exp_v2_selection_v1`；審查：未通過：no approving independent critic review  
+  判定規則：主要統計（trials_declared=1，指 M1 對 M0 這一個方法比較；每月每種子從 288 組候選中選擇，多重比較由 M1 的 LCB 與棄權規則處理，未另作族系校正）：M1 的『月總 R』先對 5 個種子平均，得 21 個月值；CI 用循環移動區塊 bootstrap 5000 次（seed 20261218），區塊長 3 個月與 6 個月各算一次（相鄰月份共用 2/3 的選擇窗與大部分訓練列）；M1−M0 的月差同法。依序：1) M1 平均每種子總交易數 < 30 → inconclusive（underpowered）；2) M1 月均 R <= 0 → refuted；3) 在區塊 3 與區塊 6 下，M1 月均 R 的 95% CI 下界都 > 0、M1−M0 月差 CI 下界都 > 0，且 M1 在 +0.10 成本壓力下月均 R > 0 → supported；4) 其餘 inconclusive。M1 的定義：候選在選擇窗的 n >= max(N_req, 30) 且 LCB = 平均 R − 1.645 × ISO 週群集 SE > 0，N_req = ceil(((1.645+0.8416) × sd / 0.10)^2)；取 LCB 最大者，無合格者該月不交易（月總 R 記 0）。執行：每個方法（M0、M1、M2、B1、B2）× 種子 × 成本情境，以及每個 B3 抽樣，各是一條跨月連續的執行鏈：前月最後一筆交易留下的持倉與虧損冷卻會擋住次月早段訊號；棄權月不交易但保留狀態。candidates.csv 的 eval_* 欄是各候選逐月獨立執行，只作診斷。M0、M2、B1–B3、等級相關、穩定度、選擇 bootstrap、iid CI、2x 壓力與 swap 只報告，不決定結論。
+  - 審查 `mechanical` → **approve**：data reuse: evaluation windows overlap 17 earlier uses; evidence is development only
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -319,6 +320,7 @@
 - **D-029** 核准 D-022 的點差記帳與標籤公式（只限點差部分）：gemini 多單回放的點差成本 = 進場 C95；不分方向的標籤成本 = max(C95, E95x×2)；上界缺失時為『不可評估』，不補 0 或常數。滑價、佣金另計；E95x×2 是未驗證的壓力值，取最大值是標籤的設計選擇，不是已證明的完整上界。一旦用此公式產生結果，改公式需重新登記，舊結果保留。：H013_DECISIONS_FOR_USER.md 決策 1：Claude 與 Codex（T-012）各自獨立建議核准（Codex 加上只限點差的限定）。一筆來回只付一次點差已由手算與測試 test_cost_contract_is_one_spread_and_matches_by_hand 驗證；E-015 581 個來回的損益 100% 等於成交價差。依使用者 2026-12-18 的兩次授權，研究決策由 Agent 自主完成，不再列為人工待辦。
 - **D-030** H-023 設為 supported（限定範圍）：E-015 推薦的進場上界 C95、出場上界 E95x。限制：證據等級 development（登錄前 14 次使用重疊）；尖峰未覆蓋（spikes_covered 進出場皆 false）；2026-03 單月覆蓋 0.76、gemini 成交分鐘 0.91；tick／bar 係數逐年下降（2026 年 1.178），不得當固定常數沿用。cost_input_unreliable 只在『E-015 原定義下已有合格的替代上界』範圍內解除；每日抽樣、排定出場、實際成交三項資格仍是各自的阻擋條件。後續研究須報告 ×1.5 與 ×2 壓力。：H013_DECISIONS_FOR_USER.md 決策 4：Claude 與 Codex 各自建議限定範圍核准；E-015 依預先登記所有門檻通過（C95 覆蓋 0.957，CI 0.923–0.979；E95x 0.955）。依使用者 2026-12-18 授權由 Agent 自主決定。
 - **D-031** H-013 擱置（維持 open／design_only，不是推翻）：方案 1 能判定的 AUC 子題資訊量低，經濟條款兩個方案都檢定力不足（約需 10,684 筆，可歸屬約 68 筆）。重新啟動條件：有執行語義一致的證據支持『留下來的交易』成本後為正期望，並事前界定濾網的經濟效果與損失的交易頻率。O-028『不能再調時機』的措辭不延伸到排除所有條件式濾網。：H013_DECISIONS_FOR_USER.md 決策 3：Claude 建議暫緩、Codex 獨立建議擱置並註明不是推翻；E-021 等 v2 研究與新訊號探索的資訊價值較高。依使用者 2026-12-18 授權由 Agent 自主決定。
+- **D-032** 撤回 E-021：Codex 獨立審查判 revise（跨月執行不連續、模型未保存、讀取邊界與依賴鎖定不足、月份 bootstrap 相依性）。E-021 未執行、未看任何結果；程式修正後以 E-022 重新登記。：帳本 id 不可重用；修正會改變判定輸入與程式，需要新的預先登記（同 E-018→E-019、E-020→E-021）。
 
 ## 8. 資料區間使用帳（越多次越不能當獨立驗證）
 
@@ -355,6 +357,7 @@
 | 2018-11-01 → 2023-01-01 | E-019 |
 | 2025-04-01 → 2026-12-12 | E-020 |
 | 2025-04-01 → 2026-12-12 | E-021 |
+| 2025-04-01 → 2026-12-12 | E-022 |
 
 ## 9. 研究空間覆蓋與自動產生的候選問題
 
