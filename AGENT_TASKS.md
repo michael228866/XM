@@ -38,8 +38,8 @@
 | T-034 | RG（rolling PF 降倉）前提跨系統檢驗＋起始日敏感度（診斷） | Claude | Codex | 完成，Codex r2 PASS：前提無法判定；19 起始月風控差皆負（共同尾段未排除） | guard_premise_xsys_v1.py | 2026-12-18 |
 | T-035 | gemini meta 部位倍率是否有訊號資訊（診斷） | Claude | Codex | Codex r6 FAIL 2 項→已修正措辭：無法判定（+0.045R） | gemini_meta_sizing_v1.py | 2026-12-18 |
 | T-036 | barrier 帳戶規模與 0.01 手下限（描述） | Claude | Codex | Codex r6 FAIL 1 項→已揭露手數基準差異：原設定 1k/2k/5k 跳過 68/23/1。**更正**：GOLD# 實際手數步進為 0.001（見下方第七階段） | account_size_floor_v1.py | 2026-12-18 |
-| T-031 | gemini 是否也有「優勢集中在高波動」（事後描述） | Claude | Codex | r1 FAIL 1（數值可重現；毛 R 解讀過度）→ 已更正措辭，r2 待確認 | — | 2026-12-18 |
-| T-032 | H-VOL 在不重疊期間的 gemini 重現檢驗 | Claude | Codex | r1 FAIL 3（數值可重現；措辭、時序無法證明、毛 R 解讀）→ 已更正，r2 待確認；結論：**無法判定** | — | 2026-12-18 |
+| T-031 | gemini 是否也有「優勢集中在高波動」（事後描述） | Claude | Codex | r1 FAIL 1 → 更正 → **r2 PASS**：描述性結果可重現；毛 R 只是描述，H-VOL 仍為假設 | — | 2026-12-18 |
+| T-032 | H-VOL 在不重疊期間的 gemini 重現檢驗 | Claude | Codex | r1 FAIL 3 → 更正 → **r2 PASS**；結論：依事前規則**無法判定**；計算時序無法證明在宣告之後 | — | 2026-12-18 |
 | T-038 | 流動性狀態（點差／ATR）是否預測成本前的 R（barrier、gemini；診斷） | Claude | Codex | r1 FAIL 3→r2 FAIL 2→已修正（措辭、執行版本追溯）：無證據顯示流動性預測成本前價格行為；r3 待確認 | liq_gross_edge_v1.py | 2026-12-18 |
 | T-037 | 平行前推模擬系統（Barrier／Gemini 多帳戶，單一資料來源）與登記 v1 | Claude | Codex | r3 FAIL 2 → 修正 → 使用者授權的限定確認 **PASS**（2026-12-18）；**刻意延後凍結**（gemini.py 含使用者未 commit 修改、P0 修正將改動 gemini.py）；前推未開始（S4 未授權，見 S4_PARALLEL_SHADOW_OPTIONS_V1.md） | parallel_shadow_v1.py, PARALLEL_SHADOW_REGISTRATION_V1.md, run_parallel_shadow.bat | 2026-12-18 |
 
@@ -47,7 +47,7 @@
 
 - ~~T-016 驗收後修正 af4110f~~：已由 T-023 確認（2026-12-18 更正）。
 - ~~T-021 H-012 草稿~~：已登記為 E-018 並審查通過（2026-12-18 更正）。
-- T-031、T-032：r1 已審（FAIL，已更正措辭），r2 待確認；在此之前不得當作已驗證證據。
+- ~~T-031、T-032~~：r2 PASS（2026-12-18，`research_evidence/agent_tasks/T-031_T-032_codex_round2.md`）。
 - ~~T-037~~：限定確認 PASS（2026-12-18）。
 
 ## 待人工
