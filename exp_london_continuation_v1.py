@@ -99,8 +99,11 @@ def asia_gaps(b, events, spec):
         i0, i1 = smc.first_at_or_after(b, d + a0), smc.first_at_or_after(b, d + a1)
         tt = b.T[i0:i1]
         miss.append(span - len(tt))
-        edges = np.r_[d + a0, tt, d + a1]
-        longest.append(int((np.diff(edges) // np.timedelta64(1, "m")).max()) - 1 if len(edges) > 1 else span)
+        if not len(tt):
+            longest.append(span); continue
+        one = np.timedelta64(1, "m")
+        gaps = np.r_[(tt[0] - (d + a0)) // one, np.diff(tt) // one - 1, (d + a1 - tt[-1]) // one - 1]
+        longest.append(int(gaps.max()))
     m, g = np.array(miss), np.array(longest)
     return {"days": int(len(m)), "missing_minutes_median": float(np.median(m)) if len(m) else None,
             "missing_minutes_p95": float(np.percentile(m, 95)) if len(m) else None,
@@ -158,15 +161,18 @@ def continuation(b, events, spec, k_mult=1.0):
 
 def stats(t, n_days, spec, split, start=None, end=None):
     t = t[t["status"] == "trade"] if len(t) else t
+    nd = {"early": len(pd.bdate_range(start, pd.Timestamp(split) - pd.Timedelta(days=1))) if start else None,
+          "late": len(pd.bdate_range(split, pd.Timestamp(end) - pd.Timedelta(days=1))) if end else None}
+    empty = lambda k: {"n": 0, "weekdays": nd[k], "trades_per_day": 0.0, "net_mean": None, "win_rate": None,
+                       "pf": None, "total": 0.0, "max_dd": None}
     if not len(t):
-        return {"n": 0}
+        return {"n": 0, "trades_per_day": 0.0, "net_bp_per_day": 0.0,
+                "halves_full": {"early": empty("early"), "late": empty("late")}}
     bp = t["bp"].to_numpy()
     w = week_ids(t["t_entry"])
     early = (t["t_entry"] < pd.Timestamp(split)).to_numpy()
-    nd = {"early": len(pd.bdate_range(start, pd.Timestamp(split) - pd.Timedelta(days=1))) if start else None,
-          "late": len(pd.bdate_range(split, pd.Timestamp(end) - pd.Timedelta(days=1))) if end else None}
     part = lambda x, k: ({**describe(bp[x]), "n": int(x.sum()), "weekdays": nd[k],
-                          "trades_per_day": int(x.sum()) / nd[k] if nd[k] else None} if x.any() else {"n": 0})
+                          "trades_per_day": int(x.sum()) / nd[k] if nd[k] else None} if x.any() else empty(k))
     return {"n": int(len(t)), "trades_per_day": len(t) / n_days, "net_bp_per_day": float(bp.sum() / n_days),
             "halves_full": {"early": part(early, "early"), "late": part(~early, "late")},
             "bp": describe(bp), "ci_bp": smc.boot(lambda i: bp[i].mean(), w, spec["bootstrap_draws"], spec["seed"], spec["ci_level"]),
@@ -314,6 +320,12 @@ def selftest():
     assert sweep_events_strict(smc.Bars(g), spec, np.datetime64("2016-03-08"), np.datetime64("2016-03-09"))[0]["skip"] == "ohlc_inconsistent"
     ev_s = sweep_events_strict(b, spec, np.datetime64("2016-03-08"), np.datetime64("2016-03-09"))
     assert day_counts(ev_s) == {"event": 1} and asia_gaps(b, ev_s, spec)["days"] == 1
+    for lo_m, hi_m in ((60, 76), (200, 216), (464, 480)):  # 16 missing minutes at the start, middle, end of Asia
+        g = f[~((tod >= lo_m) & (tod < hi_m))].reset_index(drop=True)
+        ag = asia_gaps(smc.Bars(g), [{"day": day}], spec)
+        assert ag["missing_minutes_median"] == 16 and ag["days_longest_gap_over_15"] == 1, (lo_m, ag)
+    z = stats(pd.DataFrame(), 10, spec, "2016-03-09", "2016-03-01", "2016-03-15")
+    assert z["halves_full"]["early"]["weekdays"] == 6 and z["halves_full"]["late"]["trades_per_day"] == 0.0
     assert ev_s[0]["side"] == -1 and ev_s[0]["i_sweep_end"] == ev[0]["i_sweep_end"]
     print("selftest OK")
 
