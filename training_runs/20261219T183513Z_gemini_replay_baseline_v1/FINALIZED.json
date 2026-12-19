@@ -1,0 +1,18 @@
+{
+  "run_id": "20261219T183513Z_gemini_replay_baseline_v1",
+  "finalized_at_utc": "2026-12-19T18:36:09.300683Z",
+  "file_sha256": {
+    "candidates.csv": "a8954a431a07121932d814d36fe2aa3beb0099acf3deacd8dfc34917e5830809",
+    "environment.txt": "b0c07d1b8cfeb828a31fc573483985367cbb9428e01e9712f0a2796018dfd686",
+    "manifest.json": "c25cf3cc1c7f26bbfc59876b7ebe40cc5d0df79518d0cde1fd93f49f486bbdd8",
+    "metrics.json": "27565bcf20b72c597fba4ebd9bb853bc5bf70a33133f467565f649d3f400e9ae",
+    "report.md": "25b53c435624e12a624de3f2abd805dc6aaab8f5642909d932c359958fdbfcfc",
+    "stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trades_POST.csv": "16e6344cf10a78b2444d1610e708ef9ef4582c242beec884fd4756c2371e3a1e",
+    "trades_POST_no_slippage.csv": "6d3d1ba26d14ddad5000691914e9e8af9d69bbd5ac473cfbcd7c511af6f8d2d6",
+    "trades_POST_spread_x1.5.csv": "7f6d08c7370d9590a6f27e1f4a9026a5f6b3c70c28c206112d6ed2fef54fe301",
+    "trades_PRE.csv": "c262da5ed9bcdc72e439a52ca6f96ef82979e5833345bc40f44c91ec82804ac9",
+    "trades_PRE_spread_x1.5.csv": "7926858d773a0e3b030e6aec5e11c0ace1fcda604522d44daaec25efb6bde1b9",
+    "training_script.py": "fbcbaddf384135d064da3e4d7fe20649d6c2a9ad63a01eaf75421fb0c0083b5c"
+  }
+}

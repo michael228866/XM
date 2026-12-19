@@ -4,7 +4,7 @@
   "experiment_name": "gemini_replay_baseline_v1",
   "status": "aborted",
   "started_at_utc": "2026-12-19T18:35:13.116766Z",
-  "finished_at_utc": "2026-12-19T18:35:53.145459Z",
+  "finished_at_utc": "2026-12-19T18:36:09.291175Z",
   "git_commit": "3d9d863d217e482514ada2b58441ea61386582fb",
   "git_dirty": true,
   "training_script": "D:\\XM\\數據_e022\\gemini_replay_baseline_v1.py",
@@ -12,8 +12,10 @@
   "training_script_sha256": "fbcbaddf384135d064da3e4d7fe20649d6c2a9ad63a01eaf75421fb0c0083b5c",
   "exact_command": "python -B gemini_replay_baseline_v1.py",
   "arguments": [],
-  "random_seeds": {},
-  "random_seed_note": "",
+  "random_seeds": {
+    "bootstrap": "20261220"
+  },
+  "random_seed_note": "bootstrap seed 20261220; replay deterministic",
   "data": {
     "symbols": [],
     "data_sources": [],
@@ -87,5 +89,5 @@
     "operational_artifact_changed": false
   },
   "artifacts": [],
-  "aborted_reason": "script did not yet fill the manifest; superseded by the next run with identical code paths for trades"
+  "aborted_reason": "script did not yet fill the manifest; superseded by 20261219T183601Z (same trades)"
 }
