@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "D:\XM\數據_e022\research_run_v1.py", line 163, in run
+    out = module.run(run_dir, p["spec"], trials)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\XM\數據_e022\exp_v2_selection_v1.py", line 252, in run
+    m1, higher = load_bars(spec)
+                 ^^^^^^^^^^^^^^^
+  File "D:\XM\數據_e022\exp_v2_selection_v1.py", line 193, in load_bars
+    raise SystemExit(f"{path.name} holds bars at or after read_until")
+SystemExit: Daily.csv.gz holds bars at or after read_until

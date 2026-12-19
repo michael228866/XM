@@ -1,0 +1,9 @@
+﻿cohort,top_k,n_losses_in_slice,n_all_losses,loss_amount,share_of_gross_loss,label,source
+recorded_clock_unknown_timezone,1,0,0,-0.0,,Confirmed,"V2 sealed ledger; observed losses retained, none removed"
+recorded_clock_unknown_timezone,3,0,0,-0.0,,Confirmed,"V2 sealed ledger; observed losses retained, none removed"
+recorded_clock_unknown_timezone,5,0,0,-0.0,,Confirmed,"V2 sealed ledger; observed losses retained, none removed"
+recorded_clock_unknown_timezone,10,0,0,-0.0,,Confirmed,"V2 sealed ledger; observed losses retained, none removed"
+UTC,1,1,40,36.4,0.043943838808204454,Confirmed,"V2 sealed ledger; observed losses retained, none removed"
+UTC,3,3,40,107.63,0.12993613656392983,Confirmed,"V2 sealed ledger; observed losses retained, none removed"
+UTC,5,5,40,175.43,0.21178757258580516,Confirmed,"V2 sealed ledger; observed losses retained, none removed"
+UTC,10,10,40,335.93,0.4055509277703331,Confirmed,"V2 sealed ledger; observed losses retained, none removed"

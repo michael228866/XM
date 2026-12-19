@@ -1,0 +1,22 @@
+{
+ "version": "parallel_shadow_v1",
+ "frozen_utc": "2026-12-18T15:56:35.094479+00:00",
+ "files": {
+  "barrier_classifier_strategy.py": "ec8ff16dc2db96bf35eaf3a232755d7d0eac9df4ce4185aca17fb6a52fa75558",
+  "barrier_final_train.py": "8f69159b099d89a2822028995484c380df3879f4348b5281460b014ad2d72369",
+  "barrier_meta_overlay.py": "bf881d9a9c31612d5966186687812b97bf59afa4fea73c461dc788c1c215635b",
+  "barrier_meta_regime_classifier.py": "d280e1f9c5ab1f3aeea8e52919b66e2a4f165299e3c0f145499e464321844014",
+  "demo_runtime_foundation_v1.py": "de7361455bbc6bc5fd7119f5f0ce96fa77b1c683a5cee7015ce622fa4a66676e",
+  "drl_trading_v2.py": "f91334731348ebefc11070d0275be588a39d81baff5527ca8ea453e2142b9158",
+  "drl_train_candidate.py": "50fb66b0092b2126a3876486708dee3d6a3f58dc3349cb79bcf557ff4177eb06",
+  "parallel_shadow_v1.py": "1ab2903e7417a3d76e0be979e4309eeda38ecd547d51bef99d692654ec333749",
+  "parallel_shadow_v1_gemini.py": "8b64efc38e7984259468cace081b44df3a6c2a9e6f50cf2d7baae3604821e777",
+  "shadow_replay_v1.py": "e596486a2f64aff6b12406d64d292dfb699536237eeefe4bdb49d67515020a1b",
+  "sizing_risk_ablation_v1.py": "360e4201e970ea4414177efa3d4c1e4101a4900f95c47d047ca9c2cedb4abda0",
+  "strategy_grid_search.py": "142904f22b31d3f54ddcd7424f51bfc77c6ee27a8bc6a3de0700cb0c6ae2acdf",
+  "PARALLEL_SHADOW_REGISTRATION_V1.md": "3706b2c673a0885ee902e292f90b7b8ff01da4865b27dce643101d4f7c173460",
+  "GOLD_S4_PROTOCOL_V5.md": "0bde82e81714f52fe9330e6313aa578e4670ff04263705a1e54330683db20095",
+  "gold_barrier_final_xgb.json": "46ca910da7e04902eb9224eebc2200539697f6290542b81598792215d8b9a82d",
+  "gold_long_recent_candidate_xgb.json": "2dc32e3b3c0ea6ca8fa2e30187bebf8ff3f7e7e03109b39b3f70f013e3a755f2"
+ }
+}

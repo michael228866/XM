@@ -256,7 +256,7 @@ def run(run_dir, spec, trials):
     # server time is UTC+2 in winter / UTC+3 in summer (EET/EEST); every boundary used here (Oct 31, Nov 1, Jan 1,
     # Jan 8) and the data start/end fall in winter, so *_utc = server - 2 h. Server-time values are kept alongside.
     to_utc = lambda s: (pd.Timestamp(s) - pd.Timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    manifest = {"symbols": ["GOLD#"], "data_sources": [spec["csv"]], "source_files": [{"path": spec["csv"], "sha256": sha}],
+    manifest = {"symbols": ["GOLD#"], "data_sources": [spec["csv"]], "source_files": [{"path": spec["csv"], "sha256": sha, "retention_status": "local_only_not_durable (gitignored; identity by sha256)"}],
                 "timezone": "bars in MT5 server time (UTC+2 winter / UTC+3 summer); *_utc fields converted with UTC+2 "
                             "(all boundaries are in winter); *_server fields keep server time",
                 "data_start_utc": to_utc(bars["TIME_DT"].iloc[0]), "data_end_utc": to_utc(bars["TIME_DT"].iloc[-1]),
@@ -276,7 +276,8 @@ def run(run_dir, spec, trials):
                 "test_start_utc": to_utc(spec["dev_start"]), "test_end_utc": to_utc(spec["dev_end"]), "test_rows": int(in_eval.sum()),
                 "test_start_server": spec["dev_start"], "test_end_server": spec["dev_end"],
                 "purge_details": "not_applicable_no_training", "embargo_details": "not_applicable_no_training",
-                "raw_snapshot_retained": "NOT durably retained: local file only (gitignored GOLD#_*.csv in the repo folder); identity by sha256; a durable copy needs the user (pending)",
+                "raw_snapshot_retained": False,
+                "raw_snapshot_note": "NOT durably retained: local file only (gitignored GOLD#_*.csv in the repo folder); identity by sha256; a durable copy needs the user (pending)",
                 "reproducibility_claim": "reproducible only while the CSV with this sha256 is kept",
                 "mt5_fetch": {"used": False, "not_applicable_reason": "CSV input"}}
     return {"outcome": res["outcome"], "evidence_class": "development", "summary": summary,

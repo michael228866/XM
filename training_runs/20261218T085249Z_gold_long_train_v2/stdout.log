@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "D:\XM\數據_v2run\gold_long_train_v2.py", line 502, in <module>
+    main()
+  File "D:\XM\數據_v2run\gold_long_train_v2.py", line 497, in main
+    print(json.dumps(run_training(args.run_dir, json.loads(args.config.read_text(encoding="utf-8"))), indent=2,
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\XM\數據_v2run\gold_long_train_v2.py", line 245, in run_training
+    frame, features = build_feature_frame_v2(m1, higher)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\XM\數據_v2run\gold_long_train_v2.py", line 68, in build_feature_frame_v2
+    frame = pd.merge_asof(frame, avail.sort_values("AVAILABLE_DT"), left_on="DECISION_DT",
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\XM\數據\.venv\Lib\site-packages\pandas\core\reshape\merge.py", line 917, in merge_asof
+    op = _AsOfMerge(
+         ^^^^^^^^^^^
+  File "D:\XM\數據\.venv\Lib\site-packages\pandas\core\reshape\merge.py", line 2353, in __init__
+    _OrderedMerge.__init__(
+  File "D:\XM\數據\.venv\Lib\site-packages\pandas\core\reshape\merge.py", line 2265, in __init__
+    _MergeOperation.__init__(
+  File "D:\XM\數據\.venv\Lib\site-packages\pandas\core\reshape\merge.py", line 1026, in __init__
+    self._maybe_require_matching_dtypes(self.left_join_keys, self.right_join_keys)
+  File "D:\XM\數據\.venv\Lib\site-packages\pandas\core\reshape\merge.py", line 2478, in _maybe_require_matching_dtypes
+    _check_dtype_match(lk, rk, i)
+  File "D:\XM\數據\.venv\Lib\site-packages\pandas\core\reshape\merge.py", line 2474, in _check_dtype_match
+    raise MergeError(msg)
+pandas.errors.MergeError: incompatible merge keys [0] datetime64[us, UTC] and datetime64[s, UTC], must be the same type

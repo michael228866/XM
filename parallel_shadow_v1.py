@@ -29,7 +29,30 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
+# GOLD_S4_PROTOCOL_V5: the simulation loads a committed copy of gemini.py (git 3c064f9), not the live file, so a later
+# deployment to the live service (e.g. the server-clock fix) neither changes the frozen rules nor breaks the freeze.
+# Its RISK_PER_TRADE is unused; the simulated risk is REGISTRATION["gemini"]["risk_per_trade"].
+FROZEN_GEMINI = ROOT / "parallel_shadow_v1_gemini.py"
+
+
+def use_frozen_gemini():
+    import importlib.util
+    loaded = sys.modules.get("gemini")
+    if loaded is not None:
+        if Path(loaded.__file__).resolve() != FROZEN_GEMINI:
+            raise SystemExit(f"gemini already imported from {loaded.__file__}; the shadow must use {FROZEN_GEMINI.name}")
+        return
+    spec = importlib.util.spec_from_file_location("gemini", FROZEN_GEMINI)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["gemini"] = module
+    spec.loader.exec_module(module)
+
+
+use_frozen_gemini()
 FREEZE_FILE = ROOT / "PARALLEL_SHADOW_V1_FREEZE.json"
+FINAL_RUN_FILE = ROOT / "PARALLEL_SHADOW_V1_FINAL_RUN.json"
+EVALUATED_FILE = ROOT / "PARALLEL_SHADOW_V1_EVALUATED.json"
+FAILURE_LOG = ROOT / "PARALLEL_SHADOW_V1_FAILURES.md"  # committed record of a failed final run, required for a retry
 APPROVAL_FILE = ROOT / "PARALLEL_SHADOW_V1_APPROVAL.json"
 
 REGISTRATION = {
@@ -115,7 +138,10 @@ def pipeline_modules():
     files = {Path(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None)}
     files = {f.resolve() for f in files if f.is_absolute() and f.is_file()}  # torch registers virtual names
     names = sorted(str(f.relative_to(ROOT)) for f in files if f.parent == ROOT and f.suffix == ".py")
-    return names + ["PARALLEL_SHADOW_REGISTRATION_V1.md", "gold_barrier_final_xgb.json", gemini.MODEL_FILE]
+    if any(k in FROZEN_GEMINI.read_text(encoding="utf-8") for k in ("order_send", "order_check")):
+        raise SystemExit(f"{FROZEN_GEMINI.name} must not contain order calls (GOLD_S4_PROTOCOL_V5 §8)")
+    return names + ["PARALLEL_SHADOW_REGISTRATION_V1.md", "GOLD_S4_PROTOCOL_V5.md", "gold_barrier_final_xgb.json",
+                    gemini.MODEL_FILE]
 
 
 def freeze():
@@ -140,9 +166,6 @@ def check_gates():
                          "(including the S4 holdout protocol ruling)")
     ap = json.loads(APPROVAL_FILE.read_text(encoding="utf-8"))
     start = pd.Timestamp(ap["forward_start_server"])
-    frozen_server = pd.Timestamp(fz["frozen_utc"]).tz_convert(None) + pd.Timedelta(hours=3)
-    if start.dayofweek != 0 or start != start.normalize() or start <= frozen_server:
-        raise SystemExit(f"forward start {start} must be a Monday 00:00 server time after the freeze ({frozen_server})")
     if not str(ap.get("s4_protocol_ruling", "")).strip() or not str(ap.get("approved_by", "")).strip():
         raise SystemExit("approval needs approved_by and s4_protocol_ruling")
     if ap.get("s4_execution_permitted") is not True or ap.get("covers_calibration_and_interim_runs") is not True:
@@ -153,10 +176,58 @@ def check_gates():
         approved = pd.NaT
     if pd.isna(approved) or approved.tzinfo is None:
         raise SystemExit("approval needs approved_utc as an ISO time with a UTC offset")
-    approved_server = approved.tz_convert(None) + pd.Timedelta(hours=3)
-    if start <= approved_server:
-        raise SystemExit(f"forward start {start} must be later than the approval ({approved_server} server, upper bound)")
+    expected = first_monday_after(max(pd.Timestamp(fz["frozen_utc"]), approved))
+    if start != expected:
+        raise SystemExit(f"forward start {start} must be {expected}: the first Monday 00:00 server time after "
+                         "both the freeze and the approval (GOLD_S4_PROTOCOL_V5 §3)")
     return start, start + pd.Timedelta(weeks=REGISTRATION["observation_weeks"]), fz, ap
+
+
+def to_server(t):
+    """Aware time -> naive broker server clock (Europe/Athens, DST-aware)."""
+    return pd.Timestamp(t).tz_convert(SERVER_TZ).tz_localize(None)
+
+
+def first_monday_after(t):
+    """The first Monday 00:00 server time strictly after aware time t: the only admissible forward start."""
+    day = to_server(t).normalize()
+    return day + pd.Timedelta(days=7 - day.dayofweek)
+
+
+# Earliest admissible forward start (server time), fixed before the freeze. Anything reaching past it is protected
+# until the approved window has ended by the real clock; with no valid approval it stays protected.
+PROTECTION_FLOOR = pd.Timestamp("2026-12-21 00:00")
+
+
+def protected_until():
+    """Server time at which the approved forward window ends; None when there is no valid approval."""
+    try:
+        start = pd.Timestamp(json.loads(APPROVAL_FILE.read_text(encoding="utf-8"))["forward_start_server"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if pd.isna(start) or start.tzinfo is not None or start < PROTECTION_FLOOR:
+        return None
+    return start + pd.Timedelta(weeks=REGISTRATION["observation_weeks"])
+
+
+def server_naive(t):
+    """Bar times in this module are server-clock wall times (some tagged UTC); compare them as naive values."""
+    t = pd.Timestamp(t)
+    return t.tz_localize(None) if t.tzinfo is not None else t
+
+
+def guard_outcomes(start, end):
+    """GOLD_S4_PROTOCOL_V5 §4 on every computing path: no strategy result for data past PROTECTION_FLOOR before the
+    approved window has ended by the real clock. Missing, invalid or NaT values keep the protection closed."""
+    s_, e_ = server_naive(start), server_naive(end)
+    if pd.isna(s_) or pd.isna(e_):
+        raise SystemExit("protocol v5: undefined computation window")
+    if e_ <= PROTECTION_FLOOR:
+        return  # development history
+    until = protected_until()
+    if until is None or to_server(pd.Timestamp.now(tz="UTC")) < until:
+        raise SystemExit(f"protocol v5: [{s_}, {e_}) reaches past {PROTECTION_FLOOR} (server) and the protected forward "
+                         f"window has not ended ({until}); no outcome may be computed")
 
 
 # ---------------------------------------------------------------- snapshot (single data source)
@@ -235,10 +306,13 @@ def barrier_frame(data_dir):
     finally:
         drl_trading_v2.DATA_DIR = old
     df = df.dropna(subset=features + ["ATR"]).reset_index(drop=True)
+    if len(df):
+        guard_outcomes(df["TIME_DT"].iloc[0], df["TIME_DT"].iloc[-1] + pd.Timedelta(minutes=1))
     return df, features, load_final_model().predict_proba(df[features]).astype("float32")
 
 
 def barrier_accounts(df, probs, start, end, lot, reg=REGISTRATION):
+    guard_outcomes(start, end)
     from barrier_final_train import FINAL_PARAMS
     from sizing_risk_ablation_v1 import arrays, sim
     P = dict(FINAL_PARAMS, extra_cost_points=5.0)
@@ -282,6 +356,7 @@ def gemini_frames(snap):
 
 def gemini_scores(snap, start, end):
     """Score every bar gemini would score in [start, end), once, with the frozen live model."""
+    guard_outcomes(start, end)
     import xgboost as xgb
     import gemini
     import shadow_replay_v1 as sr
@@ -322,6 +397,14 @@ def gemini_account(m1, scored, signal, acc, reg=REGISTRATION, exits=None, entry_
     closes. Every skipped signal bar gets a reason. Bars at or after `end` are never used."""
     import gemini
     import shadow_replay_v1 as sr
+    if len(scored):
+        # exits read later M1 bars (up to the hold limit): guard the whole price range the account can use (r3)
+        last = scored["bar_time"].iloc[-1] + pd.Timedelta(minutes=1)
+        if m1 is not None and len(m1):
+            last = max(server_naive(last), server_naive(m1["TIME_DT"].iloc[-1]) + pd.Timedelta(minutes=1))
+            if end is not None:
+                last = min(last, server_naive(end))
+        guard_outcomes(scored["bar_time"].iloc[0], last)
     if end is not None:
         m1 = m1[m1["TIME_DT"] < pd.Timestamp(end, tz="UTC")]
     br, init, risk = reg["broker"], reg["initial_balance"], reg["gemini"]["risk_per_trade"]
@@ -469,6 +552,13 @@ def run(snap, out, start=None, end=None, reg=REGISTRATION, gated=True, lots_lock
         raise SystemExit(f"snapshot ends {man['end_server']}: nothing to simulate after {start} yet")
     summary["window"] = [str(start), str(end)]
     summary["complete_period"] = bool(end == eval_end)
+    guard_outcomes(start, end)
+    if gated:
+        # GOLD_S4_PROTOCOL_V5 §4-5: one run, after the window has ended by the real clock, on a complete snapshot.
+        if not summary["complete_period"] or to_server(pd.Timestamp.now(tz="UTC")) < eval_end:
+            raise SystemExit(f"protocol v5: no outcome before the observation window ends ({eval_end} server); "
+                             "only `snapshot` (data, no strategy) may run meanwhile")
+        start_final_run(out, summary["run_utc"])
     init = reg["initial_balance"]
     df, features, probs = barrier_frame(snap)
     lots = fixed_lots(df, start, reg)
@@ -515,7 +605,40 @@ def run(snap, out, start=None, end=None, reg=REGISTRATION, gated=True, lots_lock
         f"{m.get('max_realised_dd_pct')}, open {m.get('open_trades')}" for s, v in summary["systems"].items()
         for a, m in v["accounts"].items()) + "\n\nSimulation only. No test is run before the full period.\n", encoding="utf-8")
     fill_manifest(out, "interim", summary=summary)
+    if gated:  # bind the evaluated artefacts to this completed run
+        final = json.loads(FINAL_RUN_FILE.read_text(encoding="utf-8"))
+        final.update(status="completed", completed_utc=datetime.now(timezone.utc).isoformat(),
+                     files={k: sha256_file(out / k) for k in output_files(out)})
+        FINAL_RUN_FILE.write_text(json.dumps(final, indent=1), encoding="utf-8")
     return summary
+
+
+def output_files(out):
+    """The final-run artefacts evaluate reads: summary.json and every per-system CSV."""
+    out = Path(out)
+    return sorted(str(f.relative_to(out)).replace("\\", "/") for f in [out / "summary.json", *out.glob("*/*.csv")]
+                  if f.is_file())
+
+
+def start_final_run(out, run_utc):
+    """Create the single final-run record. A retry is allowed only when the previous attempt never completed and
+    FAILURE_LOG, committed and unmodified in git, names that attempt's output directory (protocol v5 §5)."""
+    import subprocess
+    record = {"run_out": str(Path(out).resolve()), "started_utc": run_utc, "status": "started", "attempts": []}
+    if FINAL_RUN_FILE.exists():
+        prev = json.loads(FINAL_RUN_FILE.read_text(encoding="utf-8"))
+        if prev.get("status") == "completed":
+            raise SystemExit(f"{FINAL_RUN_FILE.name}: the single final run already completed")
+        tracked = subprocess.run(["git", "ls-files", "--error-unmatch", FAILURE_LOG.name], cwd=ROOT,
+                                 capture_output=True).returncode == 0
+        clean = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", FAILURE_LOG.name], cwd=ROOT).returncode == 0
+        if not (tracked and clean and prev.get("run_out", "\0") in FAILURE_LOG.read_text(encoding="utf-8")):
+            raise SystemExit(f"a retry needs {FAILURE_LOG.name} committed and naming the failed attempt {prev.get('run_out')}")
+        record["attempts"] = prev.get("attempts", []) + [{k: prev.get(k) for k in ("run_out", "started_utc")}]
+        FINAL_RUN_FILE.write_text(json.dumps(record, indent=1), encoding="utf-8")
+        return
+    with FINAL_RUN_FILE.open("x", encoding="utf-8") as handle:
+        json.dump(record, handle, indent=1)
 
 
 def evaluate(src, out, reg=REGISTRATION, gated=True):
@@ -524,10 +647,29 @@ def evaluate(src, out, reg=REGISTRATION, gated=True):
     src, out = Path(src), Path(out)
     summ = json.loads((src / "summary.json").read_text(encoding="utf-8"))
     start, end = (pd.Timestamp(x) for x in summ["window"])
-    if gated:
+    guard_outcomes(start, end)  # every path, gated or not
+    if gated or server_naive(end) > PROTECTION_FLOOR:  # protected data: only the completed final run, once (r3)
         g_start, g_end, _, _ = check_gates()
         if not summ.get("complete_period") or (start, end) != (g_start, g_end):
             raise SystemExit(f"window {summ['window']} is not the full registered period: interim reports are descriptive")
+        if to_server(pd.Timestamp.now(tz="UTC")) < g_end:
+            raise SystemExit("protocol v5: the observation window has not ended")
+        final = json.loads(FINAL_RUN_FILE.read_text(encoding="utf-8")) if FINAL_RUN_FILE.exists() else {}
+        if final.get("status") != "completed" or Path(final.get("run_out", "")) != src.resolve():
+            raise SystemExit(f"{src} is not the completed final run recorded in {FINAL_RUN_FILE.name}")
+        changed = [k for k, v in final["files"].items() if not (src / k).exists() or sha256_file(src / k) != v]
+        if changed or sorted(final["files"]) != sorted(output_files(src)):
+            raise SystemExit(f"final-run outputs changed, missing or added since completion: {changed[:3]}")
+        try:
+            with EVALUATED_FILE.open("x", encoding="utf-8") as handle:  # the registered test runs once
+                json.dump({"source_run": str(src.resolve()), "evaluate_out": str(out.resolve()),
+                           "started_utc": datetime.now(timezone.utc).isoformat()}, handle)
+        except FileExistsError:
+            raise SystemExit(f"{EVALUATED_FILE.name} exists: the registered final test was already run")
+        snap = Path(summ["snapshot"])
+        bad = [k for k, v in summ["snapshot_sha256"].items() if not (snap / k).exists() or sha256_file(snap / k) != v]
+        if bad:
+            raise SystemExit(f"snapshot files missing or changed since the final run: {bad[:3]}")
     acc = reg["acceptance"]
     init, rng = reg["initial_balance"], np.random.default_rng(20261221)
     rows = []
@@ -659,6 +801,7 @@ def validate(out, start="2026-04-01 00:00", end="2026-05-08 00:00"):
     import drl_trading_v2
     import shadow_replay_v1 as sr
     from barrier_meta_overlay import load_final_model
+    guard_outcomes(start, end)
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     snap = out / "snapshot"
     man = snapshot(snap, pd.Timestamp(start) - pd.Timedelta(days=60), end)
@@ -718,7 +861,7 @@ def selftest():
     assert list(r.index) == list(pd.bdate_range("2027-01-04", "2027-01-11")) and abs(r.loc["2027-01-08"] + 50 / 10100) < 1e-12
     assert m["closed_trades"] == 2 and m["max_realised_dd_pct"] == round(-50 / 10100, 4)
     # gemini account on synthetic bars: a loss is booked at its exit, not at entry; the cross-midnight loss counts
-    t = pd.date_range("2027-01-04 21:00", periods=600, freq="min", tz="UTC")
+    t = pd.date_range("2024-01-01 21:00", periods=600, freq="min", tz="UTC")  # synthetic, before PROTECTION_FLOOR
     px = np.r_[np.full(30, 2000.0), np.linspace(2000, 1990, 30), np.full(540, 1990.0)]
     m1 = pd.DataFrame({"TIME_DT": t, "OPEN": px, "HIGH": px + 0.05, "LOW": px - 0.05, "CLOSE": px, "SPREAD": 20.0})
     sc = pd.DataFrame({"bar_time": t[[10, 30, 100, 300]], "replay_buy_prob": 0.7, "rsi": 50.0, "atr": 2.0, "i": [10, 30, 100, 300]})
@@ -741,6 +884,72 @@ def selftest():
     assert (tl["lot"] == 0.023).all()
     te, re_ = gemini_account(m1, sc, np.zeros(4, bool), acc)
     assert list(te.columns) == GEMINI_TRADE_COLS and list(re_.columns) == ["bar_time", "reason", "buy_prob"]
+    # protocol v5: the only admissible start (winter UTC+2: 21:30Z Sunday is 23:30 server Sunday) ...
+    assert first_monday_after(pd.Timestamp("2026-12-20 21:30", tz="UTC")) == pd.Timestamp("2026-12-21")
+    assert first_monday_after(pd.Timestamp("2026-12-20 22:00", tz="UTC")) == pd.Timestamp("2026-12-28")
+    assert first_monday_after(pd.Timestamp("2026-12-18 09:00", tz="UTC")) == pd.Timestamp("2026-12-21")
+    # ... and no outcome for any part of an unfinished forward window, on any path
+    global APPROVAL_FILE
+    import tempfile
+    saved = APPROVAL_FILE
+    with tempfile.TemporaryDirectory() as tmp:
+        APPROVAL_FILE = Path(tmp) / "a.json"
+        APPROVAL_FILE.write_text(json.dumps({"forward_start_server": "2099-01-05 00:00"}), encoding="utf-8")
+        for s_, e_ in (("2099-02-01", "2099-03-01"), ("2098-12-01", "2099-01-06")):
+            try:
+                guard_outcomes(s_, e_)
+                raise AssertionError("guard let a protected window through")
+            except SystemExit:
+                pass
+        guard_outcomes("2026-04-01", "2026-05-08")  # history stays allowed
+        for text in ("{}", json.dumps({"forward_start_server": "NaT"}), json.dumps({"forward_start_server": "2099-01-05 00:00+02:00"})):
+            APPROVAL_FILE.write_text(text, encoding="utf-8")  # invalid approvals keep the window closed
+            try:
+                guard_outcomes("2026-12-20", "2026-12-22")
+                raise AssertionError("guard opened on an invalid approval")
+            except SystemExit:
+                pass
+        APPROVAL_FILE = Path(tmp) / "missing.json"
+        for s_, e_ in (("2026-12-20", "2026-12-22"), ("NaT", "2026-01-01")):
+            try:
+                guard_outcomes(s_, e_)
+                raise AssertionError("guard opened without an approval or on NaT")
+            except SystemExit:
+                pass
+        # a signal just before the floor whose exit bars run past it (r3 counterexample)
+        tx = pd.date_range("2026-12-20 23:50", periods=60, freq="min", tz="UTC")
+        m_x = pd.DataFrame({"TIME_DT": tx, "OPEN": 2000.0, "HIGH": 2000.05, "LOW": 1990.0, "CLOSE": 2000.0, "SPREAD": 20.0})
+        s_x = pd.DataFrame({"bar_time": tx[[9]], "replay_buy_prob": 0.7, "rsi": 50.0, "atr": 2.0, "i": [9]})
+        try:
+            gemini_account(m_x, s_x, np.ones(1, bool), {"sizing": "PCT", "rg": False, "daily_loss": False})
+            raise AssertionError("gemini_account read exit bars past the floor")
+        except SystemExit:
+            pass
+        m_future = pd.DataFrame({"bar_time": pd.to_datetime(["2099-02-02 10:00"], utc=True)})
+        try:
+            gemini_account(None, m_future, np.ones(1, bool), {})
+            raise AssertionError("gemini_account computed inside a protected window")
+        except SystemExit:
+            pass
+    APPROVAL_FILE = saved
+    # single final run: a completed run refuses another; an unfinished one needs a committed failure record
+    global FINAL_RUN_FILE
+    saved_final = FINAL_RUN_FILE
+    with tempfile.TemporaryDirectory() as tmp:
+        FINAL_RUN_FILE = Path(tmp) / "final.json"
+        start_final_run(Path(tmp) / "run1", "t0")
+        try:
+            start_final_run(Path(tmp) / "run2", "t1")  # FAILURE_LOG does not name run1
+            raise AssertionError("retry without a committed failure record")
+        except SystemExit:
+            pass
+        FINAL_RUN_FILE.write_text(json.dumps({"status": "completed", "run_out": "x"}), encoding="utf-8")
+        try:
+            start_final_run(Path(tmp) / "run3", "t2")
+            raise AssertionError("second final run after completion")
+        except SystemExit:
+            pass
+    FINAL_RUN_FILE = saved_final
     print("selftest OK")
 
 

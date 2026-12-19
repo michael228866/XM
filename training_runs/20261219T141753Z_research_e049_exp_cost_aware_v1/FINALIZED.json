@@ -1,0 +1,15 @@
+{
+  "run_id": "20261219T141753Z_research_e049_exp_cost_aware_v1",
+  "finalized_at_utc": "2026-12-19T14:18:15.776351Z",
+  "file_sha256": {
+    "base_trades.csv": "fc06fcdc603974d9785791a0845a023e8a38d87469ecb55dcebce85ff853ae64",
+    "candidates.csv": "a8954a431a07121932d814d36fe2aa3beb0099acf3deacd8dfc34917e5830809",
+    "environment.txt": "b0c07d1b8cfeb828a31fc573483985367cbb9428e01e9712f0a2796018dfd686",
+    "gated_trades.csv": "e7927f12843df974f41ce47bc01517e82efc72e215e481a64b1c35e21d786508",
+    "manifest.json": "03c6b6574732095f95b558b1a6b46868f7e21acf9001658c1e058dfbffa316fc",
+    "metrics.json": "00cbbe9ca42543897b79dbabe8b2c74ec08051571250f909bc47bbbbf3a00e98",
+    "report.md": "f67b686215bc5d40c12820491aae476d3b5d2d160ea746b231488f490fd9c45f",
+    "stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "training_script.py": "da807526d47b2915c4a373a83119b5c821d792e4de04a2f2477ba716747b5888"
+  }
+}

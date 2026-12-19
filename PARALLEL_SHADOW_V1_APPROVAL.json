@@ -1,0 +1,11 @@
+{
+ "forward_start_server": "2026-12-21 00:00:00",
+ "approved_utc": "2026-12-18T15:56:38.590205+00:00",
+ "approved_by": "使用者 2026-12-18「XM 下一階段執行授權」第 1 項（S4 v5 限定確認通過後由 Agent 自行凍結、建立核准檔並啟動）；本檔由 Claude 依該授權建立",
+ "s4_protocol_ruling": "GOLD_S4_PROTOCOL_V5.md：v4 收錄計畫結束（GOLD_S4_V4_CAPTURE_TERMINATION.json），受保護資料保留、不解封；本窗口只保護已凍結候選的前推結果，截止前不計算",
+ "s4_execution_permitted": true,
+ "covers_calibration_and_interim_runs": true,
+ "confirmation": "research_evidence/s4_protocol_v5/codex_review_confirm.md (PASS, commit 9c2d35f)",
+ "freeze_file_sha256": "700190cbd805788f01c2942038da0dc91c88e59e44edd7571edf39fe6d5e0a1a",
+ "no_real_orders": "模擬程式不含 order_send/order_check；研究副本的下單函式已清空為直接報錯"
+}

@@ -2,7 +2,8 @@
 rem Parallel shadow v1 (PARALLEL_SHADOW_REGISTRATION_V1.md). SIMULATION ONLY: read-only MT5 snapshot, both models
 rem scored once, several virtual accounts. Never sends orders, never commits or pushes. USER-started only.
 rem Refuses to compute until PARALLEL_SHADOW_V1_FREEZE.json matches and PARALLEL_SHADOW_V1_APPROVAL.json exists.
-rem Usage: run_parallel_shadow.bat                 interim report in a new training_runs run directory (descriptive)
+rem Usage: run_parallel_shadow.bat                 the single final run, only after the window has ended (GOLD_S4_PROTOCOL_V5;
+rem                                                 before that parallel_shadow_v1.py refuses; use `parallel_shadow_v1.py snapshot` for data health)
 rem        run_parallel_shadow.bat evaluate <dir>  final registered test of a full-period run, in a training_runs dir
 setlocal
 cd /d "%~dp0"

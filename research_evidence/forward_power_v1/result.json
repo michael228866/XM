@@ -1,0 +1,51 @@
+{
+ "n": 537,
+ "trades_per_week": 18.16,
+ "sd_r": 0.802,
+ "lag1_autocorr": 0.353,
+ "variance_inflation": 2.09,
+ "rows": [
+  {
+   "delta_mean_r": 0.05,
+   "one_arm_trades": 4223,
+   "one_arm_weeks": 232.5,
+   "two_independent_arms_trades_each": 8446,
+   "weeks": 465.1,
+   "paired_rho_0.8_trades": 1690,
+   "paired_rho_0.8_weeks": 93.0
+  },
+  {
+   "delta_mean_r": 0.1,
+   "one_arm_trades": 1056,
+   "one_arm_weeks": 58.1,
+   "two_independent_arms_trades_each": 2112,
+   "weeks": 116.3,
+   "paired_rho_0.8_trades": 423,
+   "paired_rho_0.8_weeks": 23.3
+  },
+  {
+   "delta_mean_r": 0.2,
+   "one_arm_trades": 264,
+   "one_arm_weeks": 14.5,
+   "two_independent_arms_trades_each": 528,
+   "weeks": 29.1,
+   "paired_rho_0.8_trades": 106,
+   "paired_rho_0.8_weeks": 5.8
+  },
+  {
+   "sizing_corr_r_vs_log_sl": 0.1,
+   "trades": 783,
+   "weeks": 43.1
+  },
+  {
+   "sizing_corr_r_vs_log_sl": 0.2,
+   "trades": 194,
+   "weeks": 10.7
+  },
+  {
+   "sizing_corr_r_vs_log_sl": 0.3,
+   "trades": 85,
+   "weeks": 4.7
+  }
+ ]
+}

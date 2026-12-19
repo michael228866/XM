@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 154；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 313；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -86,6 +86,36 @@
   證據：AGENT_TASKS.md T-033；forward_reports/20261218_t033_sizing_risk_ablation/；sizing_risk_ablation_v1.py；Codex r1 FAIL 9 項已修正，r2 PASS（research_evidence/agent_tasks/T-033_codex_round2.md）
 - **O-046** T-034（開發期診斷）：rolling PF 降倉（近 30 筆、≥18 筆、PF<1.15、×0.5，barrier 與 gemini.py 相同）的前提『近期 PF 低→下一筆較差』，在 barrier 無風控路徑與 gemini 兩段（共 780 筆）合併檢定為無法判定：觸發−未觸發 +0.008R，週群集 CI [−0.092, 0.119]（觸發狀態跨週延續，CI 涵蓋率未驗證）；三系統方向不一。barrier 從 19 個起始月重開 1,000 美元帳戶，『全部風控−無風控』日 Sharpe 差皆為負（中位 −1.47），但路徑共用 2026Q1 尾段，未排除其影響。前推等效性檢驗規劃需約 550–680 筆新 gemini 交易。  
   證據：AGENT_TASKS.md T-034；forward_reports/20261218_t034_guard_premise/；Codex r1 FAIL 5 項（措辭）已修正，r2 PASS（research_evidence/agent_tasks/review_r6_T034_T035_T036.md）
+- **O-048** T-031／T-032（開發期描述，事後產生）：T-031 在 gemini 214 筆（2026-09..12）依停損距離排序三分組，遠組淨 R +0.128、近組 −0.183；所用毛 R 是把成本加回到已含成本出場路徑上的描述量，不能代表零成本優勢，H-VOL 僅為假設。T-032 在不重疊的 gemini v1 重播（2026-05-18..08-31，253 筆）以事前切點檢定，毛 R 遠減近 +0.006，CI [−0.312, 0.319]，單尾 p 0.473：依事前規則無法判定（不能稱為不重現）；計算是否發生在宣告之後無法證明；期間內混有 5/29 前後的 TP 設定差異。價格成本固定時成本 R 隨停損距離下降是機械性的，但不能據此認定 PF 差異主要由成本造成。  
+  證據：AGENT_TASKS.md T-031、T-032；forward_reports/20261217_t032_hvol_gemini_v1/result.json；Codex r1 FAIL（數值可重現，措辭與解讀問題）已更正，r2 PASS（research_evidence/agent_tasks/T-031_T-032_codex_round1.md、_round2.md）
+- **O-049** H-012 (E-019) independently cross-validated by Codex: 590 events, 60-min base net reversion -0.6289 USD/oz (day-cluster bootstrap CI [-0.905,-0.403]), break-even spread multiplier 0.056; gross reversion +0.225 (CI crosses 0); negative also without swap (-0.526). Refuted under the registered ESTIMATED-cost scenario; development evidence only.  
+  證據：training_runs/20261218T084806Z_research_e019_exp_h012_v1; research_evidence/agent_tasks/H-012_E019_codex_crossvalidation.md
+- **O-050** Broker server-clock bug impact (Codex read-only assessment): replay/bar-based conclusions T-009/T-010/T-031..T-038, O-002, O-026 unaffected (consistent bar clock, ID-based matching). 10 items need recomputation before their time-based reading is reused: forward_edge_diagnosis_v3 UTC session buckets (36/89 trades change 8h bucket) and daily/monthly groupings (19 exits change day), data_quality_v4 'UTC accepted 89/126', E-014/E-015 fill diagnostics (end=now_utc misses tail fills), live daily-loss/cooldown/RG/timeout behaviour vs replay equivalence, O-037 S4 day-boundary reading.  
+  證據：research_evidence/gemini_server_clock_impact/codex_impact_assessment.md
+- **O-051** gold_long_train_v2 research retrain (run 20261218T085516Z, Codex review PASS): proposal and original gates FAIL. Test 2026-06-01..12-12 (development diagnostic, already inspected): v2 selected (thr 0.75/TP0.9/SL2.0/90m) 28 trades PF 0.95 mean R -0.016 (validation 16 trades PF 3.15: small-sample selection); incumbent model + current rules on the corrected executor 381 trades PF 0.806 mean R -0.097. Decomposition (a) execution-side and (c) reselection effects not computable; (b) +0.081R mixes all factors with -93% frequency. T-009's +0.067R belongs to a different strategy (barrier v1 config) and does not show the current rules have positive expectancy.  
+  證據：training_runs/20261218T085516Z_gold_long_train_v2; RETRAIN_PROPOSAL_GOLD_LONG_V2.md §14
+- **O-052** T-041 (Codex r3 PASS; development, old T-009 trade sequence with current gemini sizing, not a full production replay): with USE_META_OVERLAY False (meta 1), RISK 0.5% and RG x0.5, the effective 0.25% risk occurs only while RG is active (52% of decisions). At balance 1781, 94/537 (17.5%) candidates are skipped for the 0.01 minimum lot (32.3% when RG on, 1.6% when off); skipped mean R -0.023 vs taken +0.086, difference CI [-0.324, +0.044]: effect of this hidden low-volatility filter undetermined. Balance 2500 still skips 4.3%. Unconditional round-up raises realised risk to several times the limit and is not admissible. T-039's 31% was correct under its own fixed-0.25% assumption (33.3% with spread).  
+  證據：research_evidence/sizing_minlot_ablation_v1/; AGENT_TASKS.md T-041
+- **O-053** gemini 的模型與策略身分（H013_PREREG_DRAFT_V2.md §4）：存檔模型 gold_long_recent_candidate_xgb.json（sha256 2dc32e3b…a755f2）以 TIME_DT < 2026-06-01 擬合，2026-04..05 的門檻選擇期也在訓練資料內；模型檔與 2026-08-25 報告的對應是時間戳推定，不是雜湊綁定。門檻在 2026-10-26（→0.70，003c2ff）與 2026-11-11（→0.65，c78f0c1）調整，依據未記錄，視為設定選擇用資料。2026-05-15..08-24 的 92 筆 demo 進場下單模型為 Unknown，08-25 之後最多約 68 筆可歸屬現存模型（11-17 的舊盤點）。策略身分還需同時記錄門檻、特徵時間與執行語義（O-027／O-030：兩種特徵對齊下交易集合 Jaccard 0.076）。任何用 demo 交易做的檢驗都必須按模型與設定版本分層。  
+  證據：H013_PREREG_DRAFT_V2.md §4; research_evidence/agent_tasks/T-012_codex.md; git log gemini.py; training_runs/20260929T160233Z_gold_s4_source_binding_validator_repair_v1/source_binding_records_v1.json
+- **O-054** 伺服器時鐘錯誤的 10 項受影響分析已重算（T-042，Codex 第 2 輪 PASS）。不變：V3 三個 8 小時時段的 PF 都 < 1（筆數 48/5/36→33/20/36）；V2/V3 全窗口財務數字相同（89 筆，淨 −115.65，PF 0.860），13 天日分組改變；E-014 無漏單；E-015 漏 6 筆成交但統計不變；實盤最長持倉 76.7 分鐘，90 分鐘逾時從未發生。V4 的 UTC 驗收修正後才有實證（88/89 筆與訊號差 −1～0 秒）。改變：實盤日損鎖定 21 次中 11-12 那 1 次是誤鎖，另 19 筆進場應被擋（淨 +22.42）；首次觀察到 guard 記錄（2026-07-14）後 131 筆進場中 38 筆落在真正的 15 分鐘虧損冷卻內（淨 −205.79，17 勝 21 負），實際 8 次冷卻阻擋全部不符合正確規則；22 筆的 RG 倍率與正確規則不同（17 筆應為 0.5、5 筆相反，淨 −85.32）。實盤冷卻與 RG 未依設計運作，實盤不能與 shadow_replay_v1 的重播視為等價（T-009 的 replay_gemini_v1_config 本來就沒有冷卻）。S4 系列日界只做了固定舊路徑的日期差異診斷（91 個帳本中 78 個鎖定日不同，差異日交易占比中位 0.57%、最大 7.97%），未完整重算；若要重用 S4 系列排名，須先修正日界並重跑。損益數字是描述，不是因果效果。  
+  證據：research_evidence/gemini_server_clock_impact/recompute/RESULTS.md；codex_review_round1.md（FAIL）、codex_review_round2.md（PASS）；commit ba39b80、f02d273
+- **O-055** Codex 結果審查（獨立，agree）：E-025（H-024）結果更正與限縮（Codex 結果審查 agree）：本次只代表「未建立選擇方法改善 v2 的證據」，不代表選擇方法無法改善，也不足以診斷模型缺少資訊；帳本 result 中 next 的敘述以此為準。report.md 標題的 E-022 應讀作 E-025（run 20261218T163555Z_research_e025_exp_v2_selection_v1）；Max DD −8.05 R 是 5 個種子平均後月末累積曲線的回撤，不是逐筆或單一種子的最大回撤。獲利極薄且集中（93/105 個月×種子棄權）。  
+  證據：research_evidence/agent_tasks/E025_E028_codex_result_review.md
+- **O-056** Codex 結果審查（獨立，agree；判定正確，以 used_bars／day_decisions 重算 2,044 筆、PF 1.0743、Max DD −2,751 bp 一致）：E-028（H-025）結果補充（Codex 結果審查 agree）：每日交易頻率以全部登記平日為分母是 2,044/2,074 = 0.9855（報告 0.9995 用可用日 2,045）。2023 後為正、2019–2022 為負只能作為假設線索；任何以此為基礎的新假設都必須另行預先登記、揭露來源於本次結果，且只能在凍結後的新資料上取得獨立證據，不得以既有歷史重切。  
+  證據：research_evidence/agent_tasks/E025_E028_codex_result_review.md
+- **O-057** Codex 結果審查（獨立，agree）E-031：由 rows.csv.gz 獨立重算 FULL 6,014 筆、平均淨 −1.6106 bp、PF 0.9054、Δ 0.2777，週區塊 CI 以登記 seed 重現；進出場價格與保存的 H1 原始檔一致，無方向反轉、重複扣成本或錯一根；swap 影響 0.0087 bp／筆，移除後仍 −1.60 bp；成本前平均 −0.27 bp。限縮：refuted 只代表這個固定 Ridge／H1／4 小時設計在估計成本下不成立；result 的 failure_cause=information 與 lessons 不得解讀為跨資產資訊不存在；Δ CI 跨零，FULL 不優於 OWN 未被確認也未被否定。  
+  證據：research_evidence/agent_tasks/H-026_E031_codex_result_review.md
+- **O-058** E-037（H-013）已以 research_run_v1 正式執行（run 20261219T110447Z_research_e037_exp_gemini_cost_gate_v1），計算完成，Claude 已看到結果；但 training_run_history 驗證失敗、未 finalize，也沒有寫入 result 事件。失敗原因只在 manifest provenance：實驗程式 finish() 沒填 reproducibility_claim 與 mt5_fetch 的 terminal_path、terminal_info、broker_info、fetch_start_utc、fetch_end_utc、retrieved_at_utc、returned_rows，且 source_files[0] 的 sha256 寫成說明文字。已看到的結果（照實保留）：判定 inconclusive；波動模型 AUC 0.932（週區塊 CI 0.922–0.942，44468 列，基準率 0.88；只用 rv30 不擬合 0.829；基準率逐年 2023 0.24、2024 0.40、2025 0.82、2026 0.95）；gemini 371 筆中預測低可交易性 0 筆（n_low 0），略過門檻只擋掉 1 個訊號、0 筆基準交易，與基準完全相同（Δ 0）。基準 gemini 在 C95 成本下：371 筆、每日 2.65 筆、勝率 49.3%、PF 0.79、平均 −0.107R、每日淨 −0.283R、總 −39.7R、最大回撤 −44.0R；×1.5 每日 −0.388R、×2 每日 −0.431R；不交易基準每日 0R。解讀限制：開發期資料（已看過）；n_low 0 代表這個門檻在 2026 的價格水準下幾乎不會觸發，不是『可交易性預測對交易沒有幫助』的證據；AUC 高部分反映基準率隨金價上升的年度漂移。失敗 run 目錄原樣 commit 保存。  
+  證據：training_runs/20261219T110447Z_research_e037_exp_gemini_cost_gate_v1/report.md
+- **O-059** E-039（H-013）結果經 Codex 審查 agree，並限縮如下（finalized 產物保留不改）：(1) 判定 inconclusive 停在第三關：評估 44,468 列、AUC 0.932 > 0.55、基準 371 筆，但低組 0 筆。result 中的『few trades』應讀作『低組為零，無法估計組間差異』；低組差值與 CI 為 null，不等於 0。(2) 波動預測能力：逐月 AUC 0.796–0.980（2026-02 全為正類，無法定義）；同月配對 AUC 0.880、跨月 0.934；只用 rv30 不擬合 0.829。月內也有排序能力，所以更正 O-058：『AUC 高部分反映基準率年度漂移』只是機制假說，未分離金價、波動與成本。這只是波動排序能力，不是方向預測，也不是可獲利訊號。(3) 交易優勢：gemini 371 筆進場時的預測值最低 0.757（中位 0.989），全都高於門檻 0.5，所以門檻沒有擋掉任何基準交易（只擋 1 個候選訊號）。本期無法估計過濾效果，不能說『過濾沒有幫助』。全評估格點仍有 22.05% 預測低於 0.5。p_pred 四分位的平均 R：−0.181、−0.088、−0.035、−0.123，不單調而且全為負，不構成有效門檻。(4) 不交易基準：bar SPREAD 384 筆 PF 0.827、每日 −0.235R；C95 371 筆 PF 0.789、每日 −0.283R；×1.5 −0.388R；×2 −0.431R；不交易 0R。不同情境的交易集合不同。限制：已看過期間、demo 報價、未模擬日損上限、手數與資金路徑。這只描述 gemini 在 2026-06..12 回放中扣成本後為負，不能外推實盤，也不能據此要求停用正式策略。(5) E-039 是看過 E-037 結果後的 provenance 重跑（指標逐項相同），不是新增獨立證據。trades.csv 的 baseline 列 p_pred 空白；因為兩個策略的交易集合相同，可以從略過策略列核對。  
+  證據：research_evidence/agent_tasks/H-013_E039_codex_result_review.md
+- **O-060** E-040（H-007）結果經 Codex 審查 agree，並限縮如下（finalized 產物保留不改）：(1) 判定 inconclusive：基準 377 筆、P1 172 筆；Δ 平均 R 0.027，CI [−0.043, 0.117]。這個區間同時容許『沒有改善』和『超過 0.03R』，result 中的『few trades』應這樣讀。登記文字寫『136 個平日』，實際計算是 140 日，更正，不影響判定。(2) 不是成本優勢：兩邊共有的 170 筆交易，成本與 R 完全相同。分解中的成本降低 +0.0044R 只是交易集合不同造成的平均成本差；毛結果 +0.0229R（占集合效果 84%）是已看過期間的時段選擇效果，不是可持續的成本優勢，也不是獨立 alpha。(3) 每日結果只能說『相對基準少虧』：P1 每日 −0.092R、基準 −0.275R、不交易 0R；每日差 +0.183R，CI [0.022, 0.335]。P1 仍虧損（PF 0.847），沒有證明優於不交易；交易頻率下降 54.4%。被移除的 207 筆合計 −25.75R，其中包含 100 筆贏家、合計 +81.25R。(4) P2（只報告）：未進場的基準交易 134 筆，原總 R −20.18（避開虧損）；新增 73 筆，總 R −29.50；共有的 243 筆幾乎不變；合計每日 −0.067R，CI 跨零。no_fill 501 是 2,044 個候選訊號中沒找到合格報價的次數，不是漏掉的基準交易；75.5% 是找到報價的比例，不是成交率。(5) 與 E-039 的差異來自成本與准入規則不同（第一筆報價 + 0.085 vs C95 與超界略過），連帶改變出場、占用與之後的交易集合：兩者共有 335 筆，各自獨有 42 筆與 36 筆。M1 與評分輸入逐項相同。限制：已看過的開發期、demo 報價、未模擬日損上限與手數。  
+  證據：research_evidence/agent_tasks/H-007_E040_codex_result_review.md
+- **O-061** E-046（H-027）、E-047（H-028）結果經 Codex 審查 agree，並限縮如下。(1) refuted 只限這兩個固定定義、2019–2026 開發期與登記的成本，不代表 SMC／ICT 整體被推翻。result 的 failure_cause『information』歸因過強：還沒有區分資訊不足、成本與成交／出場機制各自的影響。(2) H-027：1,312 筆，平均淨 −2.22 bp，97.5% CI [−3.99, −0.32]；H-028：3,610 筆，−1.16 bp，CI [−2.30, −0.02]。成本敏感度（固定交易清單、非完整重跑）：取消 0.085、取消 swap、停損跳空改按停損價、點差倍率 1.00 全部加回後，H-027 −1.56 bp（CI [−3.31, +0.33]）、H-028 −0.41 bp（CI [−1.54, +0.73]）。H-028 再把成交／出場歧義全部往有利方向處理，約 −0.27 bp。所以登記判定成立，但不能說在各種合理成本下都『顯著為負』。(3) H-027 停損／目標版本勝率 17.5%（停損 82%）；只持有到 20:00 的版本平均 −6.22 bp、勝率 48.2%。這和『掃單後延續（倫敦突破）』相容，但只是事後觀察，只能另立新假設，不能用同一批資料當證據。(4) H-028 原策略減鏡像的逐筆差 +0.38 bp，97.5% CI [−1.60, +2.40]：沒有穩健的方向優勢，也沒有證明方向資訊為零。鏡像有 139 筆在進場分鐘停損（M1 無法確定盤中順序），屬保守偏誤。2024 年 +1.19 bp、2025 年 +0.62 bp，CI 都跨零，不得據此挑選年份或市場狀態。H-028 報告應補明：盤中成交當根只判停損、不判目標。  
+  證據：research_evidence/agent_tasks/H-027_H-028_E046_E047_codex_result_review.md
+- **O-062** E-049（H-029）結果經 Codex 審查 agree，並限縮如下。(1) inconclusive 依登記：Δ 平均淨 R +0.063，CI [0.011, 0.114]；每日差 +0.257；但門檻後每日淨 R −0.113，未勝過不交易。只能說『相對未過濾版本少虧』，不能說成本感知『改善了策略』。不確定的是完整假設是否成立，不是本期是否虧損。(2) 前提的反面證據：Spearman(成本比, 毛 R) +0.40，毛 bp 也是 +0.29（CI [0.26, 0.32]）。主要是機械性：毛 R 是已實現路徑加回成本，停損交易的毛 R 含有『點差／風險』項（3,410 筆停損交易中相關 +0.98）。四分位毛 R 不單調。這不是高成本交易具有價格優勢的證據。(3) 分解：Δ +0.063 = 成本 R 減少 0.103 + 毛 R 下降 0.040。門檻後毛 R −0.026（H-027 −0.213、H-028 +0.002）：留下的交易沒有足以覆蓋成本的毛優勢，但不能證明母體優勢不存在。(4) 反面證據保留：H-027 多單在門檻後每日損失反而惡化（−0.021 → −0.026R）；H-028 因占用釋放新增 264 筆，合計 −35.0R；點差 ×1.5／×2 下門檻後每日 −0.095／−0.064R，仍輸給不交易，而且交易集合改變。結論只適用固定 0.10 門檻、這兩條 SMC 規則與重複使用的開發期。  
+  證據：research_evidence/agent_tasks/H-029_E049_codex_result_review.md
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
@@ -96,13 +126,15 @@
 
 | ID | 項目 | 狀態 | 原始分 | 系統自動調整（證據） | 最終分 | 執行資格 | 推翻條件 |
 |---|---|---|---|---|---|---|---|
-| H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | open | 35.0 | +0 證據品質：成本輸入未通過可靠性門檻（E-014 Q1 not_reliable；D-020 只允許保守水準；狀態變更不會消除）（E-014, O-020, D-020） | 35.0 | 阻擋 3 項 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
-| H-023 | 以交易時點之前的歷史點差，可以建立在前向資料上維持覆蓋率、又不至於過度保守的單筆報價成本上界 | testing | 34.5 | — | 34.5 | 阻擋 1 項 | 預先登記的所有進場候選上界在 2025+ 前向期都未同時達到：覆蓋率 >= 93%（Sidak CI 下界 >= 90%）、每年 >= 90%、換日 >= 85%、其他時段 >= 90%、整點決策時刻 >= 90%、未覆蓋成本占比 <= 3%、上界／實際 <= 1.75（出場上界也要通過才算成立；高成本尖峰的漏判率是強制標籤，不是門檻） |
-| H-012 | 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正 | open | 33.0 | — | 33.0 | 可執行 | 2018-2022 以實際點差計的平均淨回補 <= 0；事件數 < 200 則判定樣本不足 |
+| H-025 | GOLD# 伺服器日內，前段（01:00→16:30，亞洲到美股開盤）報酬的方向，能預測後段（16:31→22:50，美股盤中）報酬的方向；照前段方向在後段持倉，扣點差後平均報酬為正 | inconclusive | 35.5 | — | 35.5 | 可執行 | 2019-01-01..2026-12-12 的有效交易日中，扣點差 ×1.21 + 0.085 USD/oz 後的平均淨 bp <= 0 |
+| H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | inconclusive | 33.5 | — | 33.5 | 可執行 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
+| H-029 | 成本感知的不交易決策：每筆來回成本占計畫風險（停損距離）的比例在進場前可知；略過成本比 > 0.10 的交易，可在不降低每日淨 R 的情況下提高每筆淨 R，並勝過不交易 | inconclusive | 33.5 | — | 33.5 | 可執行 | 在 H-027 與 H-028 的合併交易上，門檻後平均淨 R 減去門檻前平均淨 R 的週區塊 95% CI 上界 < 0 |
+| H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | inconclusive | 32.5 | — | 32.5 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
 | H-016 | 波動調整倉位只在特定市況（如 2024 年後的高波動趨勢）改善風險調整後報酬；前瞻資料上仍成立 | open | 32.0 | — | 32.0 | 可執行 | 2026-11-12 起至少 12 個月的前瞻資料上，MANAGED 對 CONST_EQUAL_EXPOSURE 的 Sharpe 差 <= 0 |
+| H-030 | 倫敦掃單後延續：倫敦時段第一個刺穿亞洲盤高點（低點）又收回區間的 5 分鐘 K 之後，順著刺穿方向持有到 20:00，扣估計成本後平均報酬為正（以從未計算過這條規則的 2014-01..2018-10 檢驗） | open | 32.0 | — | 32.0 | 可執行 | 2014-01-02..2018-10-31，以固定估計成本（21 點 × 1.21 + 0.085 USD/oz）計，每筆平均淨 bp <= 0 |
 | H-003 | US macro surprises (actual vs forecast) cause post-release gold drift | open | 31.0 | — | 31.0 | 可執行 | post-release returns in the surprise direction are not positive beyond spread at the pre-declared horizon in 2014-2022 |
 | H-010 | 重要美國數據公布前後的波動放大可由事件類型和預期差大小預測；公布前後停止進場能改善 M1 策略 | open | 31.0 | — | 31.0 | 可執行 | 公布後／公布前實現波動比與 &#124;預期差&#124; 的等級相關 <= 0，或 ±30 分鐘不交易使回放淨 R 改善 < 0.02R |
-| H-007 | For M1 trading, execution cost (hour-of-day spread, entry method) matters more than the model | open | 28.0 | — | 28.0 | 可執行 | restricting to the cheapest hours does not raise replay mean R by more than 0.03R |
+| H-007 | For M1 trading, execution cost (hour-of-day spread, entry method) matters more than the model | inconclusive | 26.5 | — | 26.5 | 可執行 | restricting to the cheapest hours does not raise replay mean R by more than 0.03R |
 | H-002 | Exogenous macro data work at their native weekly horizon | underpowered | 27.5 | -2 證據品質：樣本不足／檢定力不足（核准為樣本不足；狀態變更不會消除）（D-006） | 25.5 | 可執行 | discovery (2016-2022) IC in the wrong direction or &#124;t&#124; < 1 |
 | data:gold_h1_2014_2017 | 上游修復：處理 data:gold_h1_2014_2017 並重新驗證 H-018、H-019、H-020、H-022、model:h1_c | repair | — | +0 換日時段型態放大 H1 實現波動（VR_day 0.43，0/1 時占 58%）（D-017, O-018, E-013） | 25.5 | — | — |
 | data:gold_h1_2018 | 上游修復：處理 data:gold_h1_2018 並重新驗證 H-018、model:h1_c | repair | — | +0 過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起（D-017, O-018） | 21.0 | — | — |
@@ -116,12 +148,6 @@
 
 ## 2e. 執行前置條件（硬性；research_run_v1 在任何阻擋存在時拒絕正式執行）
 
-- **H-013**（排名分 35.0，核准層級 design_only）：
-  - 阻擋：使用者核准層級為 design_only（只可做設計與可行性檢查） → 解除需要：使用者以決策 set_approval 核准 formal（D-021）
-  - 阻擋：前置條件 prereg_v2_reviewed：H-013 新版預先登記（問題 A 事後診斷與問題 B 決策時點預測分開；成本用 E-015 上界；持有時間與 gemini 實際持倉一致）通過機械與獨立 Critic 審查 → 解除需要：依 H013_PREREG_DRAFT_V2.md 寫成實驗程式並預先登記 → Critic → 修正 → 鎖定
-  - 阻擋：前置條件 trade_sample：gemini 交易樣本足以檢驗第二條款（低可交易性組回放 R 至少低 0.05R） → 解除需要：目前 demo 只有 157 筆來回（2026-05 起，全部多單，中位持倉 4.9 分鐘），差 0.05R 的標準誤約 0.17-0.18R，要約 7,000 筆才到 2 個標準誤；需改用預先登記的歷史回放（並標示模型樣本內期間）或改寫第二條款（需新版預先登記與核准）
-- **H-023**（排名分 34.5，核准層級 formal）：
-  - 阻擋：已有判定結果 E-015（supported），狀態待使用者核准 → 解除需要：使用者以決策 set_status 核准（系統建議 supported）（E-015）
 - **H-006**（排名分 20.0，核准層級 unrecorded）：
   - 阻擋：生命週期狀態 parked 不可正式執行 → 解除需要：以決策變更狀態（需核准）
 - **H-015**（排名分 5.0，核准層級 unrecorded）：
@@ -136,7 +162,6 @@
 
 | 節點 | 核准狀態 | 系統建議 | 原因（依賴路徑） | 證據 |
 |---|---|---|---|---|
-| H-023 | testing | supported | 實驗 E-015 依預先登記判定 supported | E-015 |
 | E-001 | — | annotate_only | E-001 → model:h1_c → data:gold_h1_2014_2017（defective：換日時段型態放大 H1 實現波動（VR_day 0.43，0/1 時占 58%） / 擬合 2014-2022；2023 門檻與 2024+ 測試不受影響，保留）；E-001 → model:h1_c → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起）；E-001 → model:h1_c → data:gold_spread_field_pre_2018_10（defective：SPREAD 欄位一半以上為 0 / 以 0.008% 成本下限代替） | D-017, E-013, O-018 |
 | E-005 | — | annotate_only | E-005 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 時段報酬以 H1 計算，開發期 2018-2022） | D-017, O-018 |
 | E-006 | — | annotate_only | E-006 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 盤中／持有比較以 H1 計算，開發期 2018-2022） | D-017, O-018 |
@@ -160,10 +185,14 @@
 
 事件 seq < 110 的歷史由引擎 v1 計算並凍結於 `research_memory/rerank_history_engine_v1.md`（不重算、不改寫）；v1→v2 對同一帳本的差異見 `research_memory/engine_v2_rank_diff.md`。以下為 v2 起的紀錄；⚠ 表示負面狀態變更卻加分（引擎缺陷）。
 
+- **D-030**：H-023 34.5 → 未列入（名次 2 → —）
+- **D-042**：H-026 39.5 → 未列入（名次 1 → —）
+- **D-048**：H-012 31.5 → 未列入（名次 5 → —）
+- **D-054**：H-027 33.0 → 未列入（名次 4 → —）；H-028 33.0 → 未列入（名次 5 → —）
 
 ## 2b. 證據狀態分類（結論不得超出這個範圍）
 
-- **證據推翻**：H-004 Gold's drift concentrates in specific sessions; intraday-only longs capture it without swap；H-005 Scaling long exposure by inverse forecast volatility improves risk-adjusted drift harvesting；H-009 點差相對同時段常態異常擴大時，接下來的波動與滑價較大，是不值得進場的時刻；H-011 HAR 實現波動模型對次日波動的預測優於 EWMA，且高波動狀態下的報酬分布（偏態、尾部）顯著不同；H-014 黃金隱含波動率（CBOE GVZ）與實現波動的差（變異數風險溢酬）預測未來 5-20 日的實現波動與報酬
+- **證據推翻**：H-004 Gold's drift concentrates in specific sessions; intraday-only longs capture it without swap；H-005 Scaling long exposure by inverse forecast volatility improves risk-adjusted drift harvesting；H-009 點差相對同時段常態異常擴大時，接下來的波動與滑價較大，是不值得進場的時刻；H-011 HAR 實現波動模型對次日波動的預測優於 EWMA，且高波動狀態下的報酬分布（偏態、尾部）顯著不同；H-012 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正；H-014 黃金隱含波動率（CBOE GVZ）與實現波動的差（變異數風險溢酬）預測未來 5-20 日的實現波動與報酬；H-026 EURUSD、USDJPY、US500、SILVER 最近 1 小時與 4 小時的報酬，加上黃金自己的，能預測 GOLD# 未來 4 小時報酬，且依預測方向交易扣成本後為正、並優於只用黃金自身報酬的模型；H-027 SMC／ICT 掃流動性反轉：倫敦時段（伺服器 09:00–12:00）刺穿亞洲盤（01:00–08:00）高點或低點、5 分鐘 K 收回區間內後，反向交易到區間另一側，扣成本後平均報酬為正；H-028 SMC／ICT 公平價值缺口（FVG）延續：M15 位移 K（實體 > 1 ATR14）留下的三根 K 缺口，價格回到缺口中點時順位移方向進場（停損在第一根 K 外、目標 2R），扣成本後平均報酬為正
 - **未找到顯著優勢（不代表不存在）**：H-001 Candidate H1 edges are drift exposure, not timing skill
 - **樣本不足，無法判定**：H-002 Exogenous macro data work at their native weekly horizon
 - **已過度研究，需要新資料才能判定**：H-015 同一組價格／技術指標特徵的方向預測變體（Gen1-21、S4、經典規則、網路策略、LSTM、組合規則）含有可交易的進場時機優勢
@@ -176,7 +205,11 @@
 - **H-005** Scaling long exposure by inverse forecast volatility improves risk-adjusted drift harvesting（refuted）
 - **H-009** 點差相對同時段常態異常擴大時，接下來的波動與滑價較大，是不值得進場的時刻（refuted）
 - **H-011** HAR 實現波動模型對次日波動的預測優於 EWMA，且高波動狀態下的報酬分布（偏態、尾部）顯著不同（refuted）
+- **H-012** 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正（refuted）
 - **H-014** 黃金隱含波動率（CBOE GVZ）與實現波動的差（變異數風險溢酬）預測未來 5-20 日的實現波動與報酬（refuted）
+- **H-026** EURUSD、USDJPY、US500、SILVER 最近 1 小時與 4 小時的報酬，加上黃金自己的，能預測 GOLD# 未來 4 小時報酬，且依預測方向交易扣成本後為正、並優於只用黃金自身報酬的模型（refuted）
+- **H-027** SMC／ICT 掃流動性反轉：倫敦時段（伺服器 09:00–12:00）刺穿亞洲盤（01:00–08:00）高點或低點、5 分鐘 K 收回區間內後，反向交易到區間另一側，扣成本後平均報酬為正（refuted）
+- **H-028** SMC／ICT 公平價值缺口（FVG）延續：M15 位移 K（實體 > 1 ATR14）留下的三根 K 缺口，價格回到缺口中點時順位移方向進場（停損在第一根 K 外、目標 2R），扣成本後平均報酬為正（refuted）
 - 實驗 **E-001**（H-001）：timing skill beyond monthly drift (2018-2023 CI > 0 and 2024+ > 0): ['H1_C_frozen']; controls OK  
   失敗原因：`none`；學到：timing skill exists beyond drift for H1_C_frozen
 - 實驗 **E-007**（H-005）：Sharpe MANAGED - CONST_EQUAL_EXPOSURE: 2018-2023 -0.061 (CI [-0.292, 0.162]), 2024+ 0.524; cost x3.0 2018-2023 -0.072; shuffled >= managed 0.65  
@@ -191,6 +224,18 @@
   失敗原因：`method`；學到：verify broker cost settings against real deals before preregistering costs; the runner did not catch SystemExit from a module (fixed)
 - 實驗 **E-014**（H-009）：Q2 (H-009 volatility clause; replay clause untested) refuted: next-30m volatility ratio after top-decile spread z 0.9647 (CI [0.8841, 1.0471], threshold 1.2; excl. rollover 0.9655, by year {2023: 0.9479, 2024: 0.9074, 2025: 1.0753, 2026: 0.9407}, median-based 1.0159), increment beyond recent variance -0.0045 log RV (CI [-0.047, 0.0442]), anomaly share 0.163; Q1 cost model not_reliable: MAE ratio hour-of-week/global 0.9451 (CI [0.9288, 0.9635], excl. rollover 0.9288), adaptive vs same-window global 0.9549; Q3 bar SPREAD field = min of the minute's tick spreads (tick mean / bar mean 1.2126), demo fills 1162 with mean adverse -0.04 points; H-013 cost input ready: False  
   失敗原因：`information`；學到：Q1 not_reliable; Q3 field min; H-013 cost input ready False
+- 實驗 **E-018**（H-012）：computation finished but the manifest failed provenance validation (raw_snapshot_retained was a string; source_files[0].retention_status missing); run finalized as aborted; no outcome inspected  
+  失敗原因：`method`；學到：manifest field types must match training_run_history validator
+- 實驗 **E-019**（H-012）：H-012 refuted: 590 events (low-liquidity 23/0/1, 2018-11..2022), 60-min mean net reversion with ESTIMATED cost base -0.6289 (CI [-0.9053, -0.4035]), conservative -1.1916, D-020 1.21 -0.4157, base x1.5 -0.9619; break-even multiplier scale {'status': 'root', 'm': 0.05554562092588089}; cost_dependent False  
+  失敗原因：`information`；學到：low-liquidity spike reversion net of estimated cost: refuted
+- 實驗 **E-022**（H-024）：experiment raised an exception  
+  失敗原因：`method`；學到：see stdout.log
+- 實驗 **E-031**（H-026）：H-026 refuted: FULL 6014 trades 2021-01..2026-10, net -1.611 bp CI [-2.796, -0.332]; FULL-OWN 0.278 bp CI [-1.153, 1.715]; OOS R2 FULL -0.0047 OWN -0.0008; spread x1.5 -2.093 bp  
+  失敗原因：`information`；學到：cross-asset 1h/4h returns -> gold next 4h: refuted
+- 實驗 **E-046**（H-027）：SMC H-027_sweep_reversal: 1312 trades, mean -2.22 bp CI [-3.99, -0.32], -1.40 bp/day, R -0.279, PF 0.77 -> refuted; no-trade 0 bp/day  
+  失敗原因：`information`；學到：SMC H-027_sweep_reversal: refuted
+- 實驗 **E-047**（H-028）：SMC H-028_fvg_continuation: 3610 trades, mean -1.16 bp CI [-2.3, -0.02], -2.03 bp/day, R -0.111, PF 0.90 -> refuted; no-trade 0 bp/day  
+  失敗原因：`information`；學到：SMC H-028_fvg_continuation: refuted
 
 ## 4. 受資料重複使用影響的結論
 
@@ -207,6 +252,17 @@
 - 實驗 **E-013**：supported（證據等級 `development`，登錄前已有 22 次使用重疊）：supported: VR_day P0 0.4341 P1 0.932 (delta 0.4979, CI [0.405, 0.5979]), VR_week delta 0.4577 (CI [0.2796, 0.6539]); RV level P1/P0 0.4653, VR-adjusted 0.999; change months {'spread_zero_share': '2018-10', 'h1_bars_per_day': '2018-04', 'm1_zero_return_share': '2020-03'}; findings: M1 spread field: confirmed_defect; H1 spread field: confirmed_defect; D1 spread field: confirmed_defect; session length: confirmed_collection_change; RV level shift: intraday_reversal_excess_consistent_with_quote_noise; external cross-check: undetermined
 - 實驗 **E-014**：refuted（證據等級 `development`，登錄前已有 19 次使用重疊）：Q2 (H-009 volatility clause; replay clause untested) refuted: next-30m volatility ratio after top-decile spread z 0.9647 (CI [0.8841, 1.0471], threshold 1.2; excl. rollover 0.9655, by year {2023: 0.9479, 2024: 0.9074, 2025: 1.0753, 2026: 0.9407}, median-based 1.0159), increment beyond recent variance -0.0045 log RV (CI [-0.047, 0.0442]), anomaly share 0.163; Q1 cost model not_reliable: MAE ratio hour-of-week/global 0.9451 (CI [0.9288, 0.9635], excl. rollover 0.9288), adaptive vs same-window global 0.9549; Q3 bar SPREAD field = min of the minute's tick spreads (tick mean / bar mean 1.2126), demo fills 1162 with mean adverse -0.04 points; H-013 cost input ready: False
 - 實驗 **E-015**：supported（證據等級 `development`，登錄前已有 14 次使用重疊）：supported: recommended entry bound C95, exit bound E95x (spikes covered {'entry': False, 'exit': False}). Forward 2025-01-01+ (242 sampled days). ENTRY: A_fixed cov 0.6829 (CI [0.5388, 0.7936], years {'2025': 0.7322, '2026': 0.6266}, rollover 0.4337, HH:00 0.6605, uncovered 0.0758, bound/cost 0.99, high-cost miss 1.0) fail: coverage,coverage_ci_lower,every_year,rollover,other_hours,hour_start,uncovered_cost_share; A_cal cov 0.7001 (CI [0.5343, 0.8155], years {'2025': 0.7395, '2026': 0.6552}, rollover 0.4503, HH:00 0.6777, uncovered 0.0738, bound/cost 0.996, high-cost miss 1.0) fail: coverage,coverage_ci_lower,every_year,rollover,other_hours,hour_start,uncovered_cost_share; A_x1.5 cov 0.9728 (CI [0.961, 0.9832], years {'2025': 0.9654, '2026': 0.9812}, rollover 0.7978, HH:00 0.9462, uncovered 0.0371, bound/cost 1.484, high-cost miss 1.0) fail: rollover,uncovered_cost_share; A_x2 cov 0.9838 (CI [0.9729, 0.9919], years {'2025': 0.9753, '2026': 0.9936}, rollover 0.8737, HH:00 0.9709, uncovered 0.0268, bound/cost 1.979, high-cost miss 0.9945) fail: not_too_loose; B95 cov 0.9547 (CI [0.9331, 0.9696], years {'2025': 0.9567, '2026': 0.9524}, rollover 0.7363, HH:00 0.9201, uncovered 0.0447, bound/cost 1.186, high-cost miss 1.0) fail: rollover,uncovered_cost_share; C95 cov 0.9573 (CI [0.9226, 0.9794], years {'2025': 0.9663, '2026': 0.947}, rollover 0.9562, HH:00 0.9317, uncovered 0.0275, bound/cost 1.272, high-cost miss 1.0) PASS; D95 cov 0.9591 (CI [0.9307, 0.9797], years {'2025': 0.9566, '2026': 0.962}, rollover 0.9513, HH:00 0.9332, uncovered 0.0261, bound/cost 1.326, high-cost miss 1.0) PASS. EXIT (+60 min): B95 cov 0.9418 (CI [0.9207, 0.956], years {'2025': 0.9496, '2026': 0.933}, rollover 0.5389, HH:00 0.9256, uncovered 0.0676, bound/cost 1.157, high-cost miss 1.0) fail: rollover,uncovered_cost_share; C95x cov 0.9527 (CI [0.917, 0.9744], years {'2025': 0.9561, '2026': 0.9488}, rollover 0.8947, HH:00 0.9345, uncovered 0.0388, bound/cost 1.223, high-cost miss 1.0) fail: uncovered_cost_share; D95x cov 0.954 (CI [0.9252, 0.9776], years {'2025': 0.9454, '2026': 0.9639}, rollover 0.8838, HH:00 0.9364, uncovered 0.0384, bound/cost 1.275, high-cost miss 1.0) fail: uncovered_cost_share; E95x cov 0.9545 (CI [0.9462, 0.9628], years {'2025': 0.9548, '2026': 0.9542}, rollover 0.9509, HH:00 0.9434, uncovered 0.0152, bound/cost 1.427, high-cost miss 0.6574) PASS. Stress coverage {'A_fixed_x1': 0.6829, 'A_fixed_x1.5': 0.9728, 'A_fixed_x2': 0.9838}. Factor tick-mean/bar: calibration 1.2237, forward by year {'2025': 1.2107, '2026': 1.1778}, stable True; rollover flag 23/0/1 holds True (0.9895 of months); demo round trips 581 profit = fill-price difference 1.0
+- 實驗 **E-018**：aborted（證據等級 `development`，登錄前已有 14 次使用重疊）：computation finished but the manifest failed provenance validation (raw_snapshot_retained was a string; source_files[0].retention_status missing); run finalized as aborted; no outcome inspected
+- 實驗 **E-019**：refuted（證據等級 `development`，登錄前已有 15 次使用重疊）：H-012 refuted: 590 events (low-liquidity 23/0/1, 2018-11..2022), 60-min mean net reversion with ESTIMATED cost base -0.6289 (CI [-0.9053, -0.4035]), conservative -1.1916, D-020 1.21 -0.4157, base x1.5 -0.9619; break-even multiplier scale {'status': 'root', 'm': 0.05554562092588089}; cost_dependent False
+- 實驗 **E-022**：aborted（證據等級 `development`，登錄前已有 17 次使用重疊）：experiment raised an exception
+- 實驗 **E-028**：inconclusive（證據等級 `development`，登錄前已有 37 次使用重疊）：H-025 inconclusive: 2044 days 2019..2026-12-12, early 01:00->16:30 sign, late 16:31->22:50; net 1.628 bp CI [-1.101, 4.351]; D 6.757 bp CI [1.183, 12.291]; 2019-22 -0.718, 2023+ 4.007; spread x1.5 1.010 bp
+- 實驗 **E-025**：inconclusive（證據等級 `development`，登錄前已有 20 次使用重疊）：E-022 inconclusive: walk-forward 21 months 2025-04..2026-12-12, 5 seeds; M1 (LCB, min n) monthly R 0.001 CI [-0.729, 0.685], 394 trades/seed; M1-M0 0.689 CI [-0.875, 2.088]; M0 -0.688, M2 -2.397, B2 -168.938, B3 -28.139 R/month; selection rank corr median 0.140
+- 實驗 **E-031**：refuted（證據等級 `development`，登錄前已有 40 次使用重疊）：H-026 refuted: FULL 6014 trades 2021-01..2026-10, net -1.611 bp CI [-2.796, -0.332]; FULL-OWN 0.278 bp CI [-1.153, 1.715]; OOS R2 FULL -0.0047 OWN -0.0008; spread x1.5 -2.093 bp
+- 實驗 **E-039**：inconclusive（證據等級 `development`，登錄前已有 34 次使用重疊）：H-013 inconclusive: AUC 0.932 CI [0.922, 0.942] on 44468 rows (base rate 0.88); gemini low-minus-other None (n_low 0); skip gate 371 trades -0.283R/day vs baseline -0.283R/day
+- 實驗 **E-040**：inconclusive（證據等級 `development`，登錄前已有 35 次使用重疊）：H-007 inconclusive: gemini replay 2026-06-01..2026-12-12, baseline 377 trades mean -0.102R, -0.275R/day; cheapest hours 172 trades mean -0.075R; delta mean 0.027R CI [-0.043, 0.117], delta per day 0.183R
+- 實驗 **E-046**：refuted（證據等級 `development`，登錄前已有 55 次使用重疊）：SMC H-027_sweep_reversal: 1312 trades, mean -2.22 bp CI [-3.99, -0.32], -1.40 bp/day, R -0.279, PF 0.77 -> refuted; no-trade 0 bp/day
+- 實驗 **E-047**：refuted（證據等級 `development`，登錄前已有 56 次使用重疊）：SMC H-028_fvg_continuation: 3610 trades, mean -1.16 bp CI [-2.3, -0.02], -2.03 bp/day, R -0.111, PF 0.90 -> refuted; no-trade 0 bp/day
+- 實驗 **E-049**：inconclusive（證據等級 `development`，登錄前已有 58 次使用重疊）：H-029 inconclusive: cost/risk gate 0.1: base 4922 trades mean -0.156R -0.370R/day; gated 2538 mean -0.093R -0.113R/day; delta 0.063R CI [0.011, 0.114]; no-trade 0R/day
 
 ## 5. 已登錄、尚未有結果的實驗
 
@@ -214,10 +270,33 @@
 - ~~E-004~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-016~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-017~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-018** → H-012（exploratory）：`exp_h012_v1`；審查：通過，可執行  
-  判定規則：Single primary statistic (trials_declared=1, so no Sidak/Bonferroni widening is needed beyond the runner's family count): mean 60-minute net reversion in USD/oz at BASE estimated cost (spread x base multipliers + 0.085 + base swap) over the effective sample (events with entry, an exit within 180 minutes at EVERY horizon 15/30/60 and a positive paid spread at every horizon; empty sample -> no statistics), day-clustered bootstrap 2000 draws (event-day clusters, seed 20261217), full precision. In order: 1) effective events < 200 -> outcome inconclusive with underpowered flag; 2) base mean <= 0 -> refuted; 3) base 95% CI lower bound > 0 AND conservative-cost mean > 0 -> supported (development evidence only); 4) otherwise inconclusive. 15/30-minute horizons, S1 (1.21), S2 (x1.5), S4 (no swap), S5 (base x2), S3 break-even spread multiplier, direction/year splits, drift control and path metrics are reported, never decisive. cost_dependent = sign of the mean differs across base/conservative/S1/S2/S4/S5.
-  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: D-016 sets 2019-01-01 for M1 prices; 2018-11..12 is included because the user agreed in principle (phase 5, 2026-12-17) to start the dev period at 2018-11 by the objective SPREAD-missing rule (T-024, declared in 0ed7c5b: 2018-10 33.2% missing, 2018-11 onward 0%), not by performance. Pre-2018-11 bars are read only as ATR warm-up.；data reuse: evaluation windows overlap 14 earlier uses; evidence is development only
-  - 審查 `codex` → **approve**：Codex limited confirmation after rounds r1 (FAIL 6), r2 (revise 5), r3 (revise 1): path calendar fixed, text residues fixed, code_files hashes and SPEC_DEFAULT match, decision_rule unchanged, selftest/mechanical/verify pass; no H-012 result computed. Evidence: research_evidence/agent_tasks/H-012_prereg_review_r1.md, _r2.md, _r3.md, H-012_prereg_confirm_E018.md. Not a formal-run authorisation (approval level is the user's).
+- ~~E-020~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-021~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-023~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-024~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-026~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-027~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-029~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-030~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-032~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-033~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-034~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-035~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-036~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-037~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-038~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-041~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-042~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-043~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-044~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-045~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-048~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-050~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-051~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-052~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- **E-053** → H-030（exploratory）：`exp_london_continuation_v1`；審查：未通過：no approving independent critic review  
+  判定規則：主要統計：每筆平均淨 bp，未調整的 95% 雙尾探索性 CI（ISO 週區塊 bootstrap 5000 次，seed 20261222；不宣稱控制家族錯誤率，另以 runner 的家族試驗次數算 Sidak 區間只報告）。依序：1) 交易 < 200 筆 → inconclusive；2) CI 下界 > 0、2014–2016 與 2017–2018-10 兩段平均都 > 0、點差 ×1.5 重跑平均 > 0、多單與空單平均各自 > 0 → supported；3) 點估計 <= 0 → refuted；4) 其餘 inconclusive。必報：不交易基準、每日淨 bp、勝率、PF、最大回撤、逐年、多空、平均成本 bp、×1.5／×2。 兩段報告完整指標（筆數、各段有效平日分母與每日筆數、勝率、PF、總淨 bp、最大回撤）。refuted 的失敗原因記為 method：負的淨結果無法區分資訊、估計成本與資料品質。
+  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: D-016：2019 年前的 M1 只在預先登記中說明理由並當成獨立的資料品質條件使用。理由：這段資料從未用來計算這條規則，是檢驗事後假設唯一可用的歷史資料；倫敦時段遠離受影響的換日時段；點差缺失以固定估計取代並做壓力測試。；data reuse: evaluation windows overlap 15 earlier uses; evidence is development only；family 'market_structure_smc' already has 2 result(s); the runner widens the Sidak count
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -260,6 +339,39 @@
 - **E-015**（H-023）`supported` / `development`：supported: recommended entry bound C95, exit bound E95x (spikes covered {'entry': False, 'exit': False}). Forward 2025-01-01+ (242 sampled days). ENTRY: A_fixed cov 0.6829 (CI [0.5388, 0.7936], years {'2025': 0.7322, '2026': 0.6266}, rollover 0.4337, HH:00 0.6605, uncovered 0.0758, bound/cost 0.99, high-cost miss 1.0) fail: coverage,coverage_ci_lower,every_year,rollover,other_hours,hour_start,uncovered_cost_share; A_cal cov 0.7001 (CI [0.5343, 0.8155], years {'2025': 0.7395, '2026': 0.6552}, rollover 0.4503, HH:00 0.6777, uncovered 0.0738, bound/cost 0.996, high-cost miss 1.0) fail: coverage,coverage_ci_lower,every_year,rollover,other_hours,hour_start,uncovered_cost_share; A_x1.5 cov 0.9728 (CI [0.961, 0.9832], years {'2025': 0.9654, '2026': 0.9812}, rollover 0.7978, HH:00 0.9462, uncovered 0.0371, bound/cost 1.484, high-cost miss 1.0) fail: rollover,uncovered_cost_share; A_x2 cov 0.9838 (CI [0.9729, 0.9919], years {'2025': 0.9753, '2026': 0.9936}, rollover 0.8737, HH:00 0.9709, uncovered 0.0268, bound/cost 1.979, high-cost miss 0.9945) fail: not_too_loose; B95 cov 0.9547 (CI [0.9331, 0.9696], years {'2025': 0.9567, '2026': 0.9524}, rollover 0.7363, HH:00 0.9201, uncovered 0.0447, bound/cost 1.186, high-cost miss 1.0) fail: rollover,uncovered_cost_share; C95 cov 0.9573 (CI [0.9226, 0.9794], years {'2025': 0.9663, '2026': 0.947}, rollover 0.9562, HH:00 0.9317, uncovered 0.0275, bound/cost 1.272, high-cost miss 1.0) PASS; D95 cov 0.9591 (CI [0.9307, 0.9797], years {'2025': 0.9566, '2026': 0.962}, rollover 0.9513, HH:00 0.9332, uncovered 0.0261, bound/cost 1.326, high-cost miss 1.0) PASS. EXIT (+60 min): B95 cov 0.9418 (CI [0.9207, 0.956], years {'2025': 0.9496, '2026': 0.933}, rollover 0.5389, HH:00 0.9256, uncovered 0.0676, bound/cost 1.157, high-cost miss 1.0) fail: rollover,uncovered_cost_share; C95x cov 0.9527 (CI [0.917, 0.9744], years {'2025': 0.9561, '2026': 0.9488}, rollover 0.8947, HH:00 0.9345, uncovered 0.0388, bound/cost 1.223, high-cost miss 1.0) fail: uncovered_cost_share; D95x cov 0.954 (CI [0.9252, 0.9776], years {'2025': 0.9454, '2026': 0.9639}, rollover 0.8838, HH:00 0.9364, uncovered 0.0384, bound/cost 1.275, high-cost miss 1.0) fail: uncovered_cost_share; E95x cov 0.9545 (CI [0.9462, 0.9628], years {'2025': 0.9548, '2026': 0.9542}, rollover 0.9509, HH:00 0.9434, uncovered 0.0152, bound/cost 1.427, high-cost miss 0.6574) PASS. Stress coverage {'A_fixed_x1': 0.6829, 'A_fixed_x1.5': 0.9728, 'A_fixed_x2': 0.9838}. Factor tick-mean/bar: calibration 1.2237, forward by year {'2025': 1.2107, '2026': 1.1778}, stable True; rollover flag 23/0/1 holds True (0.9895 of months); demo round trips 581 profit = fill-price difference 1.0  
   下一個問題：H-013 preregistration v2 with the recommended bounds, or a richer cost source if none passed  
   紀錄：`training_runs/20261117T021737Z_research_e015_exp_cost_bound_v1`
+- **E-018**（H-012）`aborted` / `development`：computation finished but the manifest failed provenance validation (raw_snapshot_retained was a string; source_files[0].retention_status missing); run finalized as aborted; no outcome inspected  
+  下一個問題：rerun as E-019 with the format-only fix  
+  紀錄：`training_runs/20261218T084442Z_research_e018_exp_h012_v1`
+- **E-019**（H-012）`refuted` / `development`：H-012 refuted: 590 events (low-liquidity 23/0/1, 2018-11..2022), 60-min mean net reversion with ESTIMATED cost base -0.6289 (CI [-0.9053, -0.4035]), conservative -1.1916, D-020 1.21 -0.4157, base x1.5 -0.9619; break-even multiplier scale {'status': 'root', 'm': 0.05554562092588089}; cost_dependent False  
+  下一個問題：spike reversion at low liquidity does not cover estimated cost  
+  紀錄：`training_runs/20261218T084806Z_research_e019_exp_h012_v1`
+- **E-022**（H-024）`aborted` / `development`：experiment raised an exception  
+  下一個問題：fix and preregister again  
+  紀錄：`20261218T163058Z_research_e022_exp_v2_selection_v1`
+- **E-028**（H-025）`inconclusive` / `development`：H-025 inconclusive: 2044 days 2019..2026-12-12, early 01:00->16:30 sign, late 16:31->22:50; net 1.628 bp CI [-1.101, 4.351]; D 6.757 bp CI [1.183, 12.291]; 2019-22 -0.718, 2023+ 4.007; spread x1.5 1.010 bp  
+  下一個問題：evidence insufficient either way; no rule change from this result  
+  紀錄：`training_runs/20261218T164641Z_research_e028_exp_intraday_momentum_v1`
+- **E-025**（H-024）`inconclusive` / `development`：E-022 inconclusive: walk-forward 21 months 2025-04..2026-12-12, 5 seeds; M1 (LCB, min n) monthly R 0.001 CI [-0.729, 0.685], 394 trades/seed; M1-M0 0.689 CI [-0.875, 2.088]; M0 -0.688, M2 -2.397, B2 -168.938, B3 -28.139 R/month; selection rank corr median 0.140  
+  下一個問題：selection does not rescue the v2 signal; look for information the model lacks  
+  紀錄：`training_runs/20261218T163555Z_research_e025_exp_v2_selection_v1`
+- **E-031**（H-026）`refuted` / `development`：H-026 refuted: FULL 6014 trades 2021-01..2026-10, net -1.611 bp CI [-2.796, -0.332]; FULL-OWN 0.278 bp CI [-1.153, 1.715]; OOS R2 FULL -0.0047 OWN -0.0008; spread x1.5 -2.093 bp  
+  下一個問題：this fixed Ridge design on these cross-asset returns did not pay net of the estimated cost; other designs are not ruled out  
+  紀錄：`training_runs/20261218T171534Z_research_e031_exp_cross_asset_v1`
+- **E-039**（H-013）`inconclusive` / `development`：H-013 inconclusive: AUC 0.932 CI [0.922, 0.942] on 44468 rows (base rate 0.88); gemini low-minus-other None (n_low 0); skip gate 371 trades -0.283R/day vs baseline -0.283R/day  
+  下一個問題：evidence insufficient either way (few trades); no rule change from this result  
+  紀錄：`training_runs/20261219T113026Z_research_e039_exp_gemini_cost_gate_v1`
+- **E-040**（H-007）`inconclusive` / `development`：H-007 inconclusive: gemini replay 2026-06-01..2026-12-12, baseline 377 trades mean -0.102R, -0.275R/day; cheapest hours 172 trades mean -0.075R; delta mean 0.027R CI [-0.043, 0.117], delta per day 0.183R  
+  下一個問題：evidence insufficient either way (few trades); no rule change from this result  
+  紀錄：`training_runs/20261219T115240Z_research_e040_exp_gemini_cost_gate_v1`
+- **E-046**（H-027）`refuted` / `development`：SMC H-027_sweep_reversal: 1312 trades, mean -2.22 bp CI [-3.99, -0.32], -1.40 bp/day, R -0.279, PF 0.77 -> refuted; no-trade 0 bp/day  
+  下一個問題：these fixed SMC rules do not beat no-trade net of cost  
+  紀錄：`training_runs/20261219T141636Z_research_e046_exp_smc_structure_v1`
+- **E-047**（H-028）`refuted` / `development`：SMC H-028_fvg_continuation: 3610 trades, mean -1.16 bp CI [-2.3, -0.02], -2.03 bp/day, R -0.111, PF 0.90 -> refuted; no-trade 0 bp/day  
+  下一個問題：these fixed SMC rules do not beat no-trade net of cost  
+  紀錄：`training_runs/20261219T141659Z_research_e047_exp_smc_structure_v1`
+- **E-049**（H-029）`inconclusive` / `development`：H-029 inconclusive: cost/risk gate 0.1: base 4922 trades mean -0.156R -0.370R/day; gated 2538 mean -0.093R -0.113R/day; delta 0.063R CI [0.011, 0.114]; no-trade 0R/day  
+  下一個問題：evidence insufficient either way; no rule change from this result  
+  紀錄：`training_runs/20261219T141753Z_research_e049_exp_cost_aware_v1`
 
 ## 7. 決策紀錄
 
@@ -287,6 +399,40 @@
 - **D-022** E-015 依預先登記判定 supported（推薦進場上界 C95、出場上界 E95x）。H-023 的狀態變更屬於研究結論，留待使用者核准（系統建議 supported），本決策不設定。H-013 的 cost_upper_bound 前置條件依 D-021 的 met_by 規則機械性成立；H-013 仍因核准層級 design_only、新版預先登記未審查、交易樣本不足而不可正式執行，cost_input_unreliable 條件維持開放，待使用者核准 E-015 結論後再以附證據的決策關閉。H-013 成本規則（綁定，依 E-015 規則）：進場成本 = C95；因 spikes_covered=false，回測與實盤都必須跳過即時報價高於 C95 的進場；出場成本 = E95x × 2（出場尖峰未覆蓋，2 為未驗證的壓力值）；不持倉過週末；一筆來回只計一次點差。限制：C95 在 2026-03 單月覆蓋只有 0.76，gemini 成交分鐘的覆蓋 0.91，代表成本上界在部分月份與實際交易時刻偏低，H-013 必須另報 ×1.5、×2 壓力結果；1.21 係數逐年下降（2026 1.178），不得當作固定常數延用到未來，A 規則不得作為上界：研究結果自動進入排序與前置條件；研究結論與正式核准分開
 - **D-023** E-016 is withdrawn (Codex review r2: revise 5 items) and replaced by E-017 with the same hypothesis and decision order; code and draft v7 fix the five items before any H-012 result was computed.：registered code changed (hash), so the runner requires a new preregistration; E-016 stays in the ledger as history
 - **D-024** E-017 is withdrawn (Codex review r3: revise 1 item, descriptive path calendar) and replaced by E-018; decision rule, sample and costs unchanged.：registered code and draft changed (hash); no H-012 result has been computed
+- **D-025** 使用者核准 H-012 以 E-018 正式執行（formal），接受登記中的假設：開發期 2018-11-01..2023-01-01；2018–2022 的點差用估計成本（近期 tick 急動倍數 × 歷史 bar 點差）；swap 用今日費率的假設（O-016 顯示 demo 帳戶當時 swap 停用，S4 情境為不收 swap 的對照）；原始 M1 CSV 未耐久保存，已在 manifest 如實揭露。：使用者 2026-12-18「XM 自主研發決策與執行授權」第 4 項：正式授權 Agent 自行完成 E-018 的核准登記、實驗執行、結果分析、獨立交叉驗證及 Git Push。E-018 已通過 research_critic 機械審查與 Codex 獨立確認（approve）。
+- **D-026** S4 協定 v5 的平行前推模擬（parallel_shadow_v1，9 個虛擬帳戶）已凍結並核准：凍結 2026-12-18T15:56:35Z，前推窗口為伺服器時間 2026-12-21 00:00 至 2027-06-21 00:00（26 週，由 first_monday_after 唯一決定）。窗口結束前不計算任何策略結果；期間只做資料健康監控。結果只在截止後以一次 run 加一次 evaluate 產生，屆時證據等級只有在候選完全未變更時才可標為 clean_forward，且仍是模擬證據。：使用者 2026-12-18「XM 下一階段執行授權」第 1 項：授權 Codex 對最後兩項修正做限定確認，通過後由 Agent 凍結、建立核准檔、確認無真實下單能力、依協定計算起點、啟動模擬並建立健康檢查。限定確認 PASS（research_evidence/s4_protocol_v5/codex_review_confirm.md，commit 9c2d35f）。凍結清單 12 個模組不含 order_send/order_check；selftest 通過；guard 實測：2026-12-20 23:59 以前的開發窗口放行，跨過 2026-12-21 的窗口拒絕。
+- **D-027** 核准 H-024 以 E-020 正式執行（formal）：v2 參數選擇方法的逐月前推比較，開發期證據。：使用者 2026-12-18「XM 下一階段執行授權」第 3 項：不要直接放棄 v2，優先改善參數選擇方法（最低有效樣本數、時間區段穩健性、多種子、選擇不確定性、與簡單基準公平比較），並在事前登記後自主執行必要的研究訓練；已看過的資料只能用於開發診斷，不得使用新 S4 資料。
+- **D-028** 撤回 E-020：機械審查指出缺少 spec.cost_accounting（BLOCK）。E-020 未執行、未看任何結果；以 E-021 重新登記，只補上成本計算說明。：帳本 id 不可重用；修正前置欄位需要新的預先登記（同 E-018→E-019 的做法）。
+- **D-029** 核准 D-022 的點差記帳與標籤公式（只限點差部分）：gemini 多單回放的點差成本 = 進場 C95；不分方向的標籤成本 = max(C95, E95x×2)；上界缺失時為『不可評估』，不補 0 或常數。滑價、佣金另計；E95x×2 是未驗證的壓力值，取最大值是標籤的設計選擇，不是已證明的完整上界。一旦用此公式產生結果，改公式需重新登記，舊結果保留。：H013_DECISIONS_FOR_USER.md 決策 1：Claude 與 Codex（T-012）各自獨立建議核准（Codex 加上只限點差的限定）。一筆來回只付一次點差已由手算與測試 test_cost_contract_is_one_spread_and_matches_by_hand 驗證；E-015 581 個來回的損益 100% 等於成交價差。依使用者 2026-12-18 的兩次授權，研究決策由 Agent 自主完成，不再列為人工待辦。
+- **D-030** H-023 設為 supported（限定範圍）：E-015 推薦的進場上界 C95、出場上界 E95x。限制：證據等級 development（登錄前 14 次使用重疊）；尖峰未覆蓋（spikes_covered 進出場皆 false）；2026-03 單月覆蓋 0.76、gemini 成交分鐘 0.91；tick／bar 係數逐年下降（2026 年 1.178），不得當固定常數沿用。cost_input_unreliable 只在『E-015 原定義下已有合格的替代上界』範圍內解除；每日抽樣、排定出場、實際成交三項資格仍是各自的阻擋條件。後續研究須報告 ×1.5 與 ×2 壓力。：H013_DECISIONS_FOR_USER.md 決策 4：Claude 與 Codex 各自建議限定範圍核准；E-015 依預先登記所有門檻通過（C95 覆蓋 0.957，CI 0.923–0.979；E95x 0.955）。依使用者 2026-12-18 授權由 Agent 自主決定。
+- **D-031** H-013 擱置（維持 open／design_only，不是推翻）：方案 1 能判定的 AUC 子題資訊量低，經濟條款兩個方案都檢定力不足（約需 10,684 筆，可歸屬約 68 筆）。重新啟動條件：有執行語義一致的證據支持『留下來的交易』成本後為正期望，並事前界定濾網的經濟效果與損失的交易頻率。O-028『不能再調時機』的措辭不延伸到排除所有條件式濾網。：H013_DECISIONS_FOR_USER.md 決策 3：Claude 建議暫緩、Codex 獨立建議擱置並註明不是推翻；E-021 等 v2 研究與新訊號探索的資訊價值較高。依使用者 2026-12-18 授權由 Agent 自主決定。
+- **D-032** 撤回 E-021：Codex 獨立審查判 revise（跨月執行不連續、模型未保存、讀取邊界與依賴鎖定不足、月份 bootstrap 相依性）。E-021 未執行、未看任何結果；程式修正後以 E-022 重新登記。：帳本 id 不可重用；修正會改變判定輸入與程式，需要新的預先登記（同 E-018→E-019、E-020→E-021）。
+- **D-033** 核准 H-025 以 E-023 正式執行（formal）：日內動能單一規則，開發期證據。：使用者 2026-12-18「XM 下一階段執行授權」第 4 項：H-012 已依事前規則否定，繼續探索其他具經濟價值的交易訊號，允許重新設計模型、Reward、特徵、交易決策與部位管理，不必局限於現有方法；第 5 項：研究、訓練、測試依既有授權自行完成。
+- **D-034** 撤回 E-023：機械審查 BLOCK（缺 cost_multipliers 的 2x 壓力、cost_note 未說明 swap、metrics 缺 net_mean）。E-023 未執行、未看任何結果；以 E-024 重新登記，只補上這三項。：帳本 id 不可重用；修正前置欄位需要新的預先登記（同 E-020→E-021）。
+- **D-035** E-022 已在載入資料時中止（aborted，run 20261218T163058Z_research_e022_exp_v2_selection_v1，未產生任何結果）：新加的讀取檢查比預先登記的語意更嚴，拒絕了 v2 高週期檔中 2026-12-16 00:00 的一根形成中 bar。E-022 保留 aborted 結果（不撤回）；修正檢查後以 E-025 重新登記。：帳本 id 不可重用；E-022 已有 aborted 結果，修正程式需要新的預先登記。
+- **D-036** 撤回 E-024：Codex 獨立審查 revise（訊號與進場可能共用同一根 bar、CSV 雜湊未在讀前核對且未檢查分鐘唯一、缺出場 bar 的日子事後排除、CSV 未耐久保存、D 與 inconclusive 的措辭過度）。E-024 未執行、未看任何結果；修正後以 E-026 重新登記。：帳本 id 不可重用；程式與判定的執行語意改變，需要新的預先登記。
+- **D-037** 撤回 E-026：Codex 第 2 輪 revise（提早收盤日的出場由事後缺 bar 推導、進場後仍會排除無出場 bar 的日子、保存範圍不足以重算跳過日）。E-026 未執行、未看任何結果；修正後以 E-027 重新登記。：帳本 id 不可重用；出場與樣本納入規則改變，需要新的預先登記。
+- **D-038** 撤回 E-027：Codex 第 3 輪 revise（已進場交易可能因非有限值被靜默刪除、對照未配對主統計日、整天無 bar 的平日沒有紀錄、swap 敘述矛盾）。E-027 未執行、未看任何結果；修正後以 E-028 重新登記。同一任務的三輪審查已用完：E-028 只請 Codex 限定確認這四項修正，不擴大範圍，此超出 AGENTS.md 第 31 節三輪原則的情形記錄於此。：帳本 id 不可重用；四項都是不改變假設與判定的機械修正，限定確認比放棄已投入的事前設計更符合研究授權，並保留完整審查紀錄。
+- **D-039** 核准 H-026 以 E-029 正式執行（formal）：跨資產資訊研究，開發期證據。：使用者 2026-12-18「XM 下一階段執行授權」第 4、5 項：探索其他具經濟價值的交易訊號，允許重新設計模型與特徵；研究、訓練依既有授權自行完成。
+- **D-040** 撤回 E-029：Codex 第 1 輪 revise（持倉期 bar 存在性屬事後篩選、跨資產既有使用與多重比較揭露錯誤、年化與頻率口徑、缺逐月績效、抓取終點未防護、成本校準證據不足）。E-029 未執行、未看任何結果；修正後以 E-030 重新登記。H-026 的 novelty 敘述「第一次使用其他市場的價格資訊」有誤，更正為：跨資產資訊在本專案已有其他嘗試（cross_asset_combo_v1、ratio_lab_v1、Gen21 的 XAG），本次是這個固定設計的第一次測試。：帳本 id 不可重用；程式與判定的執行語意改變，需要新的預先登記；假設事件不可修改，所以在這裡更正。
+- **D-041** 撤回 E-030：Codex 第 2 輪 revise（M1 點差取未來 5 分鐘內第一根而非精確分鐘、未核對新抓 H1 與既有 M1 同源同時鐘、OWN 月度 ×1.5 壓力漏算且缺月不列、報告與模型 metadata 殘留 H1 ×1.30／無 swap／固定 t+5 的舊語意）。E-030 未執行、未看任何報酬。更正 E-030 的 time_note：其他四個商品的價格在本專案已有其他跨資產研究使用，不是「沒有用過」。以 E-031 重新登記；這是 H-026 的第 3 輪（最後一輪）審查。：帳本 id 不可重用；成本定義與中止條件改變，需要新的預先登記。登記前只做了不含報酬的同源核對探測：10,127 組配對，最大差 0，H1 分鐘無 M1 的 100 次。
+- **D-042** 依已審查的結果更新假設狀態：H-024（E-025，Codex agree，O-055）inconclusive；H-025（E-028，Codex agree，O-056）inconclusive；H-026（E-031，Codex agree，O-057）refuted（範圍限於該固定設計）。三者都是 development 證據。依使用者指示不為取得正面結果而反覆修改這些假設；H-024／H-025 若要取得獨立證據，只能凍結後在新資料上進行，須另行登記。：結果事件不會自動更新假設狀態；三個結果都已由另一個 Agent 獨立審查。
+- **D-043** 依使用者 2026-12-19「XM 下一階段：交易機會品質與成本感知決策」第 1 項（優先推進 H-007 與 H-013，依既有研究治理完成預先登記、獨立審查及實驗），把 H-007、H-013 的核准層級設為 formal。H-013 的成本輸入條件以 E-015／D-022 結案（成本規則照 D-022 綁定執行）。H-013 其餘兩個前置條件（prereg_v2_reviewed、trade_sample）不在此結案，待 E-033 通過機械與獨立審查後另以決策記錄。：使用者明確授權；核准不代表任何結論。
+- **D-044** 撤回 E-032、E-033：Codex 第 1 輪 revise（壓力結果用錯 R、P2 等待與占用、時段依進場分鐘、E-033 推翻規則變更未揭露）。兩者未執行、未看任何報酬；修正後以 E-034（H-007）、E-035（H-013）重新登記。：帳本 id 不可重用；程式與判定文字改變，需要新的預先登記。
+- **D-045** 撤回 E-034、E-035：Codex 第 2 輪 revise（缺口時決策／進場時間與 P2 截止不一致、P2 未進場基準交易統計不完整）。兩者未執行、未看任何報酬；修正後以 E-036（H-007）、E-037（H-013）重新登記，這是第 3 輪（最後一輪）審查。：帳本 id 不可重用；進場語意改變，需要新的預先登記。
+- **D-046** 撤回 E-036（未執行），以 E-038 重新登記 H-007：程式不變，只把 P2 門檻文字對齊程式（固定決策小時）。審查已用滿 3 輪，這次只是文字對齊程式、P2 不參與判定，另請 Codex 做一次有限確認，超出原因記錄於此。H-013 前置條件依 Codex 第 3 輪意見結案，範圍如下：prereg_v2_reviewed——接受 E-037 取代舊草案（H013_PREREG_DRAFT_V2.md）的範圍：問題 B（決策時點預測）以 E-037 執行，問題 A（事後診斷）不另做；可交易性標籤成本由舊草案的 max(C95, E95x×2) 改為進場 C95（gemini 只做多，bid 路徑不付出場點差）；交易條款沿用 gemini 實際出場規則（60 分鐘標籤長於 gemini 中位持倉）；推翻條件改用信賴區間（已在 E-037 揭露）。這不是完整實作舊草案。trade_sample——結案只代表接受預先登記的歷史回放（2026-06..12，模型樣本外但已看過）作為替代；樣本仍不足以辨識 0.05R 的差，E-037 已預先宣告檢定力不足，不顯著不得解讀為沒有差異；不代表 H-013 supported，也不准許替換正式模型或改變 gemini。：Codex 第 3 輪：E-037 approve，並明示前置條件可在寫明範圍的前提下結案；E-036 只差 P2 文字。
+- **D-047** 撤回 E-037（已執行但未 finalize、無 result）與 E-038（未執行）：兩者共用的 exp_gemini_cost_gate_v1.py 為修正 manifest provenance 而改變雜湊。以 E-039（H-013）與 E-040（H-007）重新登記，分析、規格、判定規則完全不變。：O-058：E-037 的計算有效但歸檔驗證失敗。修正只動 load_replay 記錄的終端／帳戶伺服器／抓取時間／回傳列數，以及 finish() 的 manifest 欄位與 replay_m1.csv.gz 的實際 sha256；不改任何計算。E-037 結果已看過，E-039 不是盲測：預先宣告重跑的指標必須與 O-058 的失敗 run 完全相同（終端與時間欄位除外），不同時報告差異並另請審查，不得擇優。審查輪數已超過 3 輪（D-046 已記錄），本次只請 Codex 確認差異僅限 provenance。
+- **D-048** H-007 設為 inconclusive（E-040、O-060），H-013 設為 inconclusive（E-039、O-058、O-059），補設 H-012 為 refuted（E-019 已判 refuted、O-049 Codex 交叉驗證，當時漏了狀態決定）。依使用者指示，不對 H-007／H-013 已看過的回放再調整門檻或時段。：H-007：便宜時段規則的平均 R 差在 CI 內跨 0 與 0.03；改善主要來自已看過期間的交易集合，不是同筆交易的成本降低，而且仍劣於不交易。H-013：波動排序能力存在（逐月 AUC 0.80–0.98），但 gemini 的進場時點全部被預測為可交易，固定門檻在本期沒有形成可檢定的分組，交易優勢未被檢驗。兩者共同的開發期描述：gemini 在 2026-06..12 回放，各成本模型下每日淨 R 都為負（bar SPREAD −0.235、tick + 0.085 −0.275、C95 −0.283），不交易較好。這是已看過期間的描述；S4 v5 已凍結的 Gemini 帳戶淨損益檢定（2026-12-21 起）才是前推證據，在那之前不另做檢定、不調整模型。
+- **D-049** 核准 H-027、H-028 以 E-041、E-042 正式執行（formal）：SMC／ICT 兩條固定規則，開發期證據。：使用者 2026-12-19「新增 SMC／ICT 研究方向」：P2 市場結構研究，要求實際執行並交付結果；研究與實驗依 2026-12-18 授權自主完成。D-001 的範圍（同一組價格特徵的方向預測變體）已縮小（D-006）；這兩條是以市場結構事件為條件的新規則，從未計算過，仍只是開發期證據，並以 Bonferroni 處理兩條規則的多重比較。
+- **D-050** 撤回 E-041、E-042（Codex 預先登記審查 revise 7 項），程式修正後以 E-043（H-027）、E-044（H-028）重新登記；判定規則只增加『多空兩側都 > 0』一項，較嚴格。：E-043／E-044 依 Codex 對 E-041／E-042 的審查修正（research_evidence/agent_tasks/H-027_H-028_E041_E042_codex_critic.md）：限價盤中成交當根只計停損、不計目標；開盤越過停損（含首根）以開盤出場；H-027 不再以未來 20:00 bar 是否存在篩選，提早收盤日以當日最後一根收盤出場；鏡像改為依原策略成交清單配對、買賣價正確轉換、不占用的反事實診斷；FVG 以 M15 收盤時間掛單、以實際失效時間占用；0.085 不隨點差壓力放大；supported 另需多空兩側平均都 > 0。E-041／E-042 未執行即撤回，沒有看過任何報酬。
+- **D-051** 核准 H-029 以 E-045 正式執行（formal）：成本比門檻，開發期證據。：使用者 2026-12-19 第 P1 項（成本感知模型及新交易優勢探索），研究依 2026-12-18 授權自主完成。
+- **D-052** 撤回 E-043、E-044、E-045（Codex 第 2 輪 revise），以 E-046（H-027）、E-047（H-028）、E-048（H-029）重新登記；判定規則不變。：依 Codex 第 2 輪（research_evidence/agent_tasks/H-027_H-028_H-029_E043_E045_codex_critic.md）修正：H-027 不再回填當日最後一根收盤，一律在 20:00 或之後第一個可取得報價的開盤出場（提早收盤日即下一交易時段，計 swap；資料在逾時前結束則中止，不回填）；H-028 逐筆保存鏡像配對 h028_mirror_pairs.csv（含事件時間 t）；H-029 補淨 R Spearman 的週區塊 CI，壓力 ×1.5／×2 一律只報告，方向曝險說明更正。E-043～E-045 未執行即撤回，沒有看過任何報酬。
+- **D-053** 撤回 E-048，以 E-049 重新登記 H-029：只補上多空分列的報告輸出，判定規則與門檻不變。審查已用滿 3 輪，這次只是補上已承諾的報告欄位，另請 Codex 做一次有限確認，超出原因記錄於此。：Codex 第 3 輪：E-046、E-047 approve；E-048 只差多空分列輸出。
+- **D-054** H-027、H-028 設為 refuted（E-046、E-047、O-061，範圍限這兩個固定定義與登記成本）；H-029 設為 inconclusive（E-049、O-062：門檻少虧，但未勝過不交易）。：依登記判定，經 Codex 結果審查 agree。不對這三條規則在同一份資料上再調參。H-027 的『延續方向』是事後觀察，若要研究，只能另立假設，並以從未用來計算這條規則的資料或前瞻資料檢驗。
+- **D-055** 核准 H-030 以 E-050 正式執行（formal）：事後假設，以 2014-01..2018-10 的獨立資料品質條件檢驗；開發期證據。：使用者 2026-12-19：完成一項研究後自主選擇下一項。D-016 允許 2019 年前的期間在預先登記中說明理由，並當成獨立的資料品質條件使用：這段資料從未用來計算這條規則；倫敦時段（伺服器 09–20 時）遠離受影響的換日時段，但 M1 品質仍未獨立驗證。
+- **D-056** 撤回 E-050（Codex revise 5 項），以 E-051 重新登記 H-030。：同 E-051 claim_scope 附註；未計算任何報酬。另記：E-046（H-027）使用的寬鬆事件定義（只要求收盤回到被刺穿邊界之內、接受不完整 5 分鐘塊），在 2019–2026 的 1,324 個事件中，收盤落在區間外與事件塊不完整的都是 0 筆，不影響 H-027 的判定（較早的不完整塊可能讓少數日子的事件提前或延後，未計數）。
+- **D-057** 撤回 E-051（Codex 第 2 輪 revise 4 項），以 E-052 重新登記 H-030（第 3 輪）。更正 D-056：H-027 寬鬆定義的計數（事件收盤在區間外 0、事件塊不完整 0）只說明目前計數未證明判定受影響，不能推出『不影響判定』，因為較早的不完整塊可能改變事件時間、尚未計數。：Codex 第 2 輪：OHLC 排除使用事件後資訊、5 分鐘塊只檢查筆數、缺兩段每日筆數、缺亞洲窗口缺分鐘統計；均已修正，未計算任何報酬。
+- **D-058** 撤回 E-052（Codex 第 3 輪 revise 2 項，都只影響報告），以 E-053 重新登記 H-030（第 4 輪審查）。超過 AGENTS.md 每項任務最多 3 輪審查的上限，在此記錄：第 4 輪只做限定範圍確認（兩項修正與雜湊），不再接受新的範圍外意見；若仍未通過，H-030 改列 inconclusive 並停止。：兩項都是報告欄位：亞洲窗口起始缺口少算 1 分鐘、零交易分段缺分母與 null 指標。判定規則、事件定義、成本都沒有改。未計算任何 H-030 報酬。
 
 ## 8. 資料區間使用帳（越多次越不能當獨立驗證）
 
@@ -320,6 +466,41 @@
 | 2018-11-01 → 2023-01-01 | E-016 |
 | 2018-11-01 → 2023-01-01 | E-017 |
 | 2018-11-01 → 2023-01-01 | E-018 |
+| 2018-11-01 → 2023-01-01 | E-019 |
+| 2025-04-01 → 2026-12-12 | E-020 |
+| 2025-04-01 → 2026-12-12 | E-021 |
+| 2025-04-01 → 2026-12-12 | E-022 |
+| 2019-01-01 → 2026-12-12 | E-023 |
+| 2019-01-01 → 2026-12-12 | E-024 |
+| 2025-04-01 → 2026-12-12 | E-025 |
+| 2019-01-01 → 2026-12-12 | E-026 |
+| 2019-01-01 → 2026-12-12 | E-027 |
+| 2019-01-01 → 2026-12-12 | E-028 |
+| 2021-01-01 → 2026-10-31 | E-029 |
+| 2021-01-01 → 2026-10-31 | E-030 |
+| 2021-01-01 → 2026-10-31 | E-031 |
+| 2026-06-01 → 2026-12-12 | E-032 |
+| 2025-01-01 → 2026-12-12 | E-033 |
+| 2026-06-01 → 2026-12-12 | E-034 |
+| 2025-01-01 → 2026-12-12 | E-035 |
+| 2026-06-01 → 2026-12-12 | E-036 |
+| 2025-01-01 → 2026-12-12 | E-037 |
+| 2026-06-01 → 2026-12-12 | E-038 |
+| 2025-01-01 → 2026-12-12 | E-039 |
+| 2026-06-01 → 2026-12-12 | E-040 |
+| 2019-01-01 → 2026-12-12 | E-041 |
+| 2019-01-01 → 2026-12-12 | E-042 |
+| 2019-01-01 → 2026-12-12 | E-043 |
+| 2019-01-01 → 2026-12-12 | E-044 |
+| 2019-01-01 → 2026-12-12 | E-045 |
+| 2019-01-01 → 2026-12-12 | E-046 |
+| 2019-01-01 → 2026-12-12 | E-047 |
+| 2019-01-01 → 2026-12-12 | E-048 |
+| 2019-01-01 → 2026-12-12 | E-049 |
+| 2014-01-02 → 2018-11-01 | E-050 |
+| 2014-01-02 → 2018-11-01 | E-051 |
+| 2014-01-02 → 2018-11-01 | E-052 |
+| 2014-01-02 → 2018-11-01 | E-053 |
 
 ## 9. 研究空間覆蓋與自動產生的候選問題
 
@@ -327,7 +508,7 @@
 
 | 資訊來源 | 取得狀態 | 漲跌方向 | 未來波動 | 報酬分布／尾部 | 值不值得交易 | 成本與執行 | 市況轉換 |
 |---|---|---|---|---|---|---|---|
-| 價格 K 線 | in_hand | 29 | 7 | 1 | 2 | 3 | 3 |
+| 價格 K 線 | in_hand | 35 | 7 | 1 | 3 | 4 | 3 |
 | Tick／點差動態 | in_hand (MT5 ticks, months of history) | 2 | 1 | 0 | 1 | 3 | 0 |
 | 經濟事件實際值／預期值 | export_needed (ExportUsdCalendarValues) | 3 | 1 | 0 | 1 | 0 | 0 |
 | 利率／總經 | in_hand (to 2024-12) | 3 | 0 | 0 | 0 | 0 | 0 |

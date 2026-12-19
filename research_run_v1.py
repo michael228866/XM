@@ -76,8 +76,10 @@ def finalize(run_dir, out, hypothesis_id, experiment_id):
     trh.write_json(run_dir / "metrics.json", {"summary": out["metrics"], "folds": []})
     manifest = trh.read_json(run_dir / "manifest.json")
     manifest["data"].update(out["manifest_data"])
-    manifest["model"]["not_applicable_reason"] = out.get("model_note", "no model trained; fixed rules or frozen model")
-    manifest["search"]["not_applicable_reason"] = "preregistered single specification; no search"
+    manifest["model"].update(out.get("model_data") or
+                             {"not_applicable_reason": out.get("model_note", "no model trained; fixed rules or frozen model")})
+    manifest["search"].update(out.get("search_data") or
+                              {"not_applicable_reason": "preregistered single specification; no search"})
     manifest["registry"].update({"parent_or_incumbent": hypothesis_id, "selected_configuration": "none (research only)",
                                  "validator_result": f"research_memory {experiment_id}: {out['outcome']}",
                                  **{k: out["metrics"].get(k, "n/a") for k in

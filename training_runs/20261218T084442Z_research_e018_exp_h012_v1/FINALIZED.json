@@ -1,0 +1,13 @@
+{
+  "run_id": "20261218T084442Z_research_e018_exp_h012_v1",
+  "finalized_at_utc": "2026-12-18T08:45:40.727586Z",
+  "file_sha256": {
+    "candidates.csv": "a8954a431a07121932d814d36fe2aa3beb0099acf3deacd8dfc34917e5830809",
+    "environment.txt": "b0c07d1b8cfeb828a31fc573483985367cbb9428e01e9712f0a2796018dfd686",
+    "manifest.json": "b9a603c260abb5b309ff985d9827b96dc0ef83a59948ca43231bb4e41b964760",
+    "metrics.json": "a5a3bece26f6242c90701ce1dfc2b4f3fe7cb51354e70d65a1e6fe4e6e9518c4",
+    "report.md": "6a985dc3edb106c6690f2bae26fa1c1ac1e518217d969acae28cb94410379828",
+    "stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "training_script.py": "63b027cae21dc5a1b0384976c546c579d0cdd453b9e2b03112f4407e7592459e"
+  }
+}

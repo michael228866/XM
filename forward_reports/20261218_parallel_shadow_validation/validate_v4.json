@@ -1,0 +1,29 @@
+{
+ "snapshot": "2026-05-08 00:00:00",
+ "window": [
+  "2026-04-01 00:00",
+  "2026-05-08 00:00"
+ ],
+ "bars_snapshot": 35847,
+ "bars_csv": 35847,
+ "bars_only_in_one": 0,
+ "feature_cells_differing_1e6": 0,
+ "feature_diff_times": [],
+ "prob_max_abs_diff": 0.0,
+ "barrier_original_same_trades": true,
+ "barrier_no_rg_same_trades": true,
+ "barrier_fixed_lot_same_trades": true,
+ "barrier_equal_risk_same_trades": true,
+ "barrier_pct_no_guards_same_trades": true,
+ "gemini_trades_execute_vs_account": [
+  106,
+  106
+ ],
+ "gemini_same_trades": true,
+ "gemini_rejects": {
+  "occupied": 294,
+  "loss_cooldown": 206,
+  "spread_limit": 9
+ },
+ "ok": true
+}

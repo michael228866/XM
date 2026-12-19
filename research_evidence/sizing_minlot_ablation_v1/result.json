@@ -1,0 +1,97 @@
+{
+ "source": "forward_reports/20261217_130439_t009_replay_v1_strict/trades.csv",
+ "n_trades": 537,
+ "median_stop_cost_usd_per_lot": 551.14,
+ "notes": [
+  "r2: exits booked at exit_time; post-loss cap only while the last closed trade is a loss; meta=current (USE_META_OVERLAY False -> 1) is primary, meta=v1 is the T-009-era counterfactual",
+  "fixed lot = max(0.01, round(balance*risk / median stop cost of the whole sample, 0.01)); one fixed-lot row per (balance, risk, RG, meta); its lot does not follow RG",
+  "daily loss lock uses realized PnL only (live also counts floating PnL)",
+  "Sharpe: every weekday of the window, zero-trade days included, PnL / initial balance"
+ ],
+ "C1_C3_meta_current": {
+  "eff_risk_share_pct": {
+   "0.0025": 52.0,
+   "0.005": 48.0
+  },
+  "rg_on_rows_pct": 52.0,
+  "status_counts": {
+   "taken": 443,
+   "skipped_min_lot": 94
+  },
+  "skip_pct_by_rg": {
+   "false": 1.6,
+   "true": 32.3
+  },
+  "skipped_min_lot": {
+   "n": 94,
+   "mean_r": -0.023,
+   "ci95_week_block": [
+    -0.273,
+    0.146
+   ],
+   "win_rate": 0.596,
+   "median_sl": 8.53
+  },
+  "taken": {
+   "n": 443,
+   "mean_r": 0.086,
+   "ci95_week_block": [
+    -0.045,
+    0.185
+   ],
+   "win_rate": 0.652,
+   "median_sl": 4.49
+  },
+  "mean_r_diff_skipped_minus_taken_ci95": [
+   -0.324,
+   0.044
+  ]
+ },
+ "C2_meta_current": "                max_dd_pct                  pnl_pct                  sharpe_weekday_ann                    taken                 \nlot_rule           current ideal_fractional current ideal_fractional            current ideal_fractional current ideal_fractional\nbalance rg_mult                                                                                                                  \n500     0.50          4.59             7.35   -1.22            14.33              -0.56             1.64    22.0            535.0\n        0.75          8.99             7.15   -1.09            18.94              -0.24             2.00    62.0            523.0\n        1.00          6.49             7.88    7.77            22.37               1.11             2.12   163.0            521.0\n1000    0.50          5.87             7.35   13.63            14.33               2.06             1.64   283.0            535.0\n        0.75          6.89             7.15   12.59            18.94               1.54             2.00   360.0            523.0\n        1.00          7.21             7.88   22.59            22.37               2.25             2.12   426.0            521.0\n1781    0.50          5.97             7.35   14.25            14.33               1.81             1.64   443.0            535.0\n        0.75          6.53             7.15   20.76            18.94               2.26             2.00   504.0            523.0\n        1.00          6.87             7.88   23.00            22.37               2.23             2.12   513.0            521.0\n2500    0.50          6.77             7.35   18.01            14.33               2.02             1.64   510.0            535.0\n        0.75          6.85             7.15   17.89            18.94               1.92             2.00   522.0            523.0\n        1.00          7.10             7.88   22.61            22.37               2.20             2.12   519.0            521.0\n5000    0.50          7.21             7.35   14.14            14.33               1.65             1.64   534.0            535.0\n        0.75          7.11             7.15   19.00            18.94               2.03             2.00   523.0            523.0\n        1.00          7.84             7.88   22.06            22.37               2.12             2.12   521.0            521.0\n10000   0.50          7.31             7.35   14.27            14.33               1.64             1.64   535.0            535.0\n        0.75          7.40             7.15   18.48            18.94               1.94             2.00   524.0            523.0\n        1.00          7.81             7.88   22.27            22.37               2.13             2.12   521.0            521.0",
+ "C4_meta_current": "risk     0.005  0.010  0.020\nbalance                     \n500      515.0  248.0   38.0\n1000     254.0   41.0    0.0\n1781      94.0    3.0    0.0\n2500      23.0    1.0    0.0\n5000       1.0    0.0    0.0\n10000      0.0    0.0    0.0",
+ "C1_C3_meta_v1": {
+  "eff_risk_share_pct": {
+   "0.005": 34.6,
+   "0.0025": 33.9,
+   "0.00362": 19.0,
+   "0.00725": 11.9,
+   "0.00825": 0.6
+  },
+  "rg_on_rows_pct": 52.9,
+  "status_counts": {
+   "taken": 462,
+   "skipped_min_lot": 71,
+   "daily_lock": 4
+  },
+  "skip_pct_by_rg": {
+   "false": 1.6,
+   "true": 23.6
+  },
+  "skipped_min_lot": {
+   "n": 71,
+   "mean_r": 0.037,
+   "ci95_week_block": [
+    -0.218,
+    0.226
+   ],
+   "win_rate": 0.634,
+   "median_sl": 9.08
+  },
+  "taken": {
+   "n": 462,
+   "mean_r": 0.073,
+   "ci95_week_block": [
+    -0.061,
+    0.177
+   ],
+   "win_rate": 0.645,
+   "median_sl": 4.74
+  },
+  "mean_r_diff_skipped_minus_taken_ci95": [
+   -0.278,
+   0.147
+  ]
+ },
+ "C2_meta_v1": "                max_dd_pct                  pnl_pct                  sharpe_weekday_ann                    taken                 \nlot_rule           current ideal_fractional current ideal_fractional            current ideal_fractional current ideal_fractional\nbalance rg_mult                                                                                                                  \n500     0.50          7.01             7.88   -1.87            17.49              -0.60             1.81    39.0            533.0\n        0.75          6.97             7.64    5.45            22.01               0.91             2.05   119.0            523.0\n        1.00          7.03             8.10   12.19            26.22               1.42             2.17   184.0            521.0\n1000    0.50          4.81             7.88   19.47            17.49               2.28             1.81   316.0            533.0\n        0.75          6.26             7.64   32.88            22.01               2.89             2.05   425.0            523.0\n        1.00          7.73             8.10   29.76            26.22               2.56             2.17   449.0            521.0\n1781    0.50          6.30             7.88   17.21            17.49               1.82             1.81   462.0            533.0\n        0.75          6.42             7.64   24.96            22.01               2.35             2.05   510.0            523.0\n        1.00          6.79             8.10   26.74            26.22               2.24             2.17   517.0            521.0\n2500    0.50          7.31             7.88   21.87            17.49               2.21             1.81   519.0            533.0\n        0.75          6.83             7.64   21.81            22.01               2.08             2.05   521.0            523.0\n        1.00          7.29             8.10   26.74            26.22               2.27             2.17   519.0            521.0\n5000    0.50          7.74             7.88   17.30            17.49               1.80             1.81   533.0            533.0\n        0.75          7.61             7.64   21.77            22.01               2.05             2.05   523.0            523.0\n        1.00          8.02             8.10   26.04            26.22               2.18             2.17   521.0            521.0\n10000   0.50          7.89             7.88   16.33            17.49               1.72             1.81   533.0            533.0\n        0.75          7.59             7.64   21.95            22.01               2.06             2.05   523.0            523.0\n        1.00          8.04             8.10   26.11            26.22               2.17             2.17   521.0            521.0",
+ "C4_meta_v1": "risk     0.005  0.010  0.020\nbalance                     \n500      498.0  209.0   12.0\n1000     221.0   30.0    0.0\n1781      71.0    1.0    0.0\n2500      14.0    0.0    0.0\n5000       0.0    0.0    0.0\n10000      0.0    0.0    0.0"
+}

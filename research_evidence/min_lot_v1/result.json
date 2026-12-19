@@ -1,0 +1,301 @@
+{
+ "source": "forward_reports/20261217_130439_t009_replay_v1_strict/trades.csv",
+ "n": 537,
+ "sl_percentiles_5_25_50_75_95": [
+  2.207,
+  3.337,
+  5.239,
+  7.179,
+  11.841
+ ],
+ "rows": [
+  {
+   "balance": 300,
+   "effective_risk": 0.0025,
+   "skip_pct": 99.6,
+   "roundup_pct": 0.4,
+   "skipped_sl_median": 5.24,
+   "kept_sl_median": 0.89,
+   "real_risk_mult_max": 1.253
+  },
+  {
+   "balance": 300,
+   "effective_risk": 0.005,
+   "skip_pct": 94.2,
+   "roundup_pct": 5.4,
+   "skipped_sl_median": 5.4,
+   "kept_sl_median": 2.15,
+   "real_risk_mult_max": 1.488
+  },
+  {
+   "balance": 300,
+   "effective_risk": 0.01,
+   "skip_pct": 58.5,
+   "roundup_pct": 22.3,
+   "skipped_sl_median": 6.88,
+   "kept_sl_median": 3.08,
+   "real_risk_mult_max": 1.498
+  },
+  {
+   "balance": 300,
+   "effective_risk": 0.02,
+   "skip_pct": 11.2,
+   "roundup_pct": 29.2,
+   "skipped_sl_median": 11.44,
+   "kept_sl_median": 4.75,
+   "real_risk_mult_max": 1.499
+  },
+  {
+   "balance": 500,
+   "effective_risk": 0.0025,
+   "skip_pct": 98.9,
+   "roundup_pct": 0.7,
+   "skipped_sl_median": 5.28,
+   "kept_sl_median": 1.59,
+   "real_risk_mult_max": 1.494
+  },
+  {
+   "balance": 500,
+   "effective_risk": 0.005,
+   "skip_pct": 66.1,
+   "roundup_pct": 24.0,
+   "skipped_sl_median": 6.43,
+   "kept_sl_median": 2.89,
+   "real_risk_mult_max": 1.494
+  },
+  {
+   "balance": 500,
+   "effective_risk": 0.01,
+   "skip_pct": 20.9,
+   "roundup_pct": 32.0,
+   "skipped_sl_median": 9.16,
+   "kept_sl_median": 4.3,
+   "real_risk_mult_max": 1.491
+  },
+  {
+   "balance": 500,
+   "effective_risk": 0.02,
+   "skip_pct": 1.3,
+   "roundup_pct": 7.1,
+   "skipped_sl_median": 19.43,
+   "kept_sl_median": 5.16,
+   "real_risk_mult_max": 1.491
+  },
+  {
+   "balance": 800,
+   "effective_risk": 0.0025,
+   "skip_pct": 80.8,
+   "roundup_pct": 17.7,
+   "skipped_sl_median": 5.99,
+   "kept_sl_median": 2.49,
+   "real_risk_mult_max": 1.498
+  },
+  {
+   "balance": 800,
+   "effective_risk": 0.005,
+   "skip_pct": 40.4,
+   "roundup_pct": 22.7,
+   "skipped_sl_median": 7.73,
+   "kept_sl_median": 3.54,
+   "real_risk_mult_max": 1.495
+  },
+  {
+   "balance": 800,
+   "effective_risk": 0.01,
+   "skip_pct": 4.7,
+   "roundup_pct": 13.4,
+   "skipped_sl_median": 14.11,
+   "kept_sl_median": 5.03,
+   "real_risk_mult_max": 1.492
+  },
+  {
+   "balance": 800,
+   "effective_risk": 0.02,
+   "skip_pct": 0.2,
+   "roundup_pct": 0.7,
+   "skipped_sl_median": 31.43,
+   "kept_sl_median": 5.23,
+   "real_risk_mult_max": 1.362
+  },
+  {
+   "balance": 1000,
+   "effective_risk": 0.0025,
+   "skip_pct": 66.1,
+   "roundup_pct": 24.0,
+   "skipped_sl_median": 6.43,
+   "kept_sl_median": 2.89,
+   "real_risk_mult_max": 1.494
+  },
+  {
+   "balance": 1000,
+   "effective_risk": 0.005,
+   "skip_pct": 20.9,
+   "roundup_pct": 32.0,
+   "skipped_sl_median": 9.16,
+   "kept_sl_median": 4.3,
+   "real_risk_mult_max": 1.491
+  },
+  {
+   "balance": 1000,
+   "effective_risk": 0.01,
+   "skip_pct": 1.3,
+   "roundup_pct": 7.1,
+   "skipped_sl_median": 19.43,
+   "kept_sl_median": 5.16,
+   "real_risk_mult_max": 1.491
+  },
+  {
+   "balance": 1000,
+   "effective_risk": 0.02,
+   "skip_pct": 0.2,
+   "roundup_pct": 0.4,
+   "skipped_sl_median": 31.43,
+   "kept_sl_median": 5.23,
+   "real_risk_mult_max": 1.089
+  },
+  {
+   "balance": 1500,
+   "effective_risk": 0.0025,
+   "skip_pct": 44.3,
+   "roundup_pct": 21.8,
+   "skipped_sl_median": 7.39,
+   "kept_sl_median": 3.46,
+   "real_risk_mult_max": 1.5
+  },
+  {
+   "balance": 1500,
+   "effective_risk": 0.005,
+   "skip_pct": 6.0,
+   "roundup_pct": 14.9,
+   "skipped_sl_median": 13.19,
+   "kept_sl_median": 4.97,
+   "real_risk_mult_max": 1.487
+  },
+  {
+   "balance": 1500,
+   "effective_risk": 0.01,
+   "skip_pct": 0.2,
+   "roundup_pct": 1.1,
+   "skipped_sl_median": 31.43,
+   "kept_sl_median": 5.23,
+   "real_risk_mult_max": 1.453
+  },
+  {
+   "balance": 1500,
+   "effective_risk": 0.02,
+   "skip_pct": 0.0,
+   "roundup_pct": 0.2,
+   "skipped_sl_median": null,
+   "kept_sl_median": 5.24,
+   "real_risk_mult_max": 1.048
+  },
+  {
+   "balance": 1781,
+   "effective_risk": 0.0025,
+   "skip_pct": 30.9,
+   "roundup_pct": 28.1,
+   "skipped_sl_median": 8.43,
+   "kept_sl_median": 3.77,
+   "real_risk_mult_max": 1.496
+  },
+  {
+   "balance": 1781,
+   "effective_risk": 0.005,
+   "skip_pct": 3.0,
+   "roundup_pct": 9.1,
+   "skipped_sl_median": 14.88,
+   "kept_sl_median": 5.07,
+   "real_risk_mult_max": 1.453
+  },
+  {
+   "balance": 1781,
+   "effective_risk": 0.01,
+   "skip_pct": 0.2,
+   "roundup_pct": 0.6,
+   "skipped_sl_median": 31.43,
+   "kept_sl_median": 5.23,
+   "real_risk_mult_max": 1.223
+  },
+  {
+   "balance": 1781,
+   "effective_risk": 0.02,
+   "skip_pct": 0.0,
+   "roundup_pct": 0.0,
+   "skipped_sl_median": null,
+   "kept_sl_median": 5.24,
+   "real_risk_mult_max": 1.0
+  },
+  {
+   "balance": 2500,
+   "effective_risk": 0.0025,
+   "skip_pct": 10.1,
+   "roundup_pct": 25.5,
+   "skipped_sl_median": 11.85,
+   "kept_sl_median": 4.8,
+   "real_risk_mult_max": 1.482
+  },
+  {
+   "balance": 2500,
+   "effective_risk": 0.005,
+   "skip_pct": 0.7,
+   "roundup_pct": 2.8,
+   "skipped_sl_median": 21.32,
+   "kept_sl_median": 5.2,
+   "real_risk_mult_max": 1.353
+  },
+  {
+   "balance": 2500,
+   "effective_risk": 0.01,
+   "skip_pct": 0.0,
+   "roundup_pct": 0.2,
+   "skipped_sl_median": null,
+   "kept_sl_median": 5.24,
+   "real_risk_mult_max": 1.257
+  },
+  {
+   "balance": 2500,
+   "effective_risk": 0.02,
+   "skip_pct": 0.0,
+   "roundup_pct": 0.0,
+   "skipped_sl_median": null,
+   "kept_sl_median": 5.24,
+   "real_risk_mult_max": 1.0
+  },
+  {
+   "balance": 5000,
+   "effective_risk": 0.0025,
+   "skip_pct": 0.7,
+   "roundup_pct": 2.8,
+   "skipped_sl_median": 21.32,
+   "kept_sl_median": 5.2,
+   "real_risk_mult_max": 1.353
+  },
+  {
+   "balance": 5000,
+   "effective_risk": 0.005,
+   "skip_pct": 0.0,
+   "roundup_pct": 0.2,
+   "skipped_sl_median": null,
+   "kept_sl_median": 5.24,
+   "real_risk_mult_max": 1.257
+  },
+  {
+   "balance": 5000,
+   "effective_risk": 0.01,
+   "skip_pct": 0.0,
+   "roundup_pct": 0.0,
+   "skipped_sl_median": null,
+   "kept_sl_median": 5.24,
+   "real_risk_mult_max": 1.0
+  },
+  {
+   "balance": 5000,
+   "effective_risk": 0.02,
+   "skip_pct": 0.0,
+   "roundup_pct": 0.0,
+   "skipped_sl_median": null,
+   "kept_sl_median": 5.24,
+   "real_risk_mult_max": 1.0
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "run_id": "20261219T113026Z_research_e039_exp_gemini_cost_gate_v1",
+  "finalized_at_utc": "2026-12-19T11:52:07.609129Z",
+  "file_sha256": {
+    "c95_by_day.csv": "ff1245a8ff1ea55575433888d3dfd49932b4f5ffff826f2a97cc09621289e258",
+    "candidates.csv": "a8954a431a07121932d814d36fe2aa3beb0099acf3deacd8dfc34917e5830809",
+    "environment.txt": "b0c07d1b8cfeb828a31fc573483985367cbb9428e01e9712f0a2796018dfd686",
+    "manifest.json": "111f559aa072e9d6d626b3fc8f88f1153fc5eb25441971cb009f06031172db85",
+    "metrics.json": "f5971b5ef631a6d97e52af6279cf975836d321af48508767ba2ae137cf4a34b9",
+    "quotes.csv.gz": "19534c46cdda75472fd4311c8bc47ee7f39cd5e3f505a9b88cdd69715a53487f",
+    "replay_m1.csv.gz": "41b27c94cbc75992641876a139e57588c811a64f70bda7a2dea24d5199f15f7b",
+    "report.md": "215e6e3d7e23f6706730d664fe46093d126f361a8e51ab18bd542ca7cf040832",
+    "scored.csv.gz": "1203407651d3bcf2260fbae3d7cbe50394e02393b500b6358da597d19bfbf63b",
+    "stdout.log": "6cc343703ad08389cc5077abbfecf311ad38ae4b597d3996a70e212644f61c45",
+    "trades.csv": "a709b153efb7c4ad7eb3d28df0a851ffd4def77dac9f6f5221761f79a3ac01cd",
+    "training_script.py": "58759c9d2e07faf8cf057c4c3027ea3d5b405016ec871374b20cb618a42f23f4",
+    "vol_eval.csv.gz": "6152d4748a64dcd38a9aa9581dea52713d41a933c8b4a4d19563f015cc177a3c"
+  }
+}

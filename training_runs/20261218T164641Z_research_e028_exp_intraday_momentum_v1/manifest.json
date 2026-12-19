@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "run_id": "20261218T164641Z_research_e028_exp_intraday_momentum_v1",
+  "experiment_name": "research_e028_exp_intraday_momentum_v1",
+  "status": "research_only",
+  "started_at_utc": "2026-12-18T16:46:41.149583Z",
+  "finished_at_utc": "2026-12-18T16:46:50.453676Z",
+  "git_commit": "50674839606c000cd82f1eeedd71f6de063cd14b",
+  "git_dirty": true,
+  "training_script": "D:\\XM\\數據_e022\\exp_intraday_momentum_v1.py",
+  "training_script_snapshot": "training_script.py",
+  "training_script_sha256": "667eac36d5dd419d31e0d097de0bb6c93a7fe84e821d6594964765323aa59688",
+  "exact_command": "D:\\XM\\數據_e022\\.venv\\Scripts\\python.exe -B research_run_v1.py E-028",
+  "arguments": [
+    "E-028"
+  ],
+  "random_seeds": {},
+  "random_seed_note": "fixed seeds inside the experiment module",
+  "data": {
+    "symbols": [
+      "GOLD#"
+    ],
+    "data_sources": [
+      "GOLD#_M1_201401020000_202605082357.csv",
+      "training_runs/20261218T085516Z_gold_long_train_v2/raw_bars/M1.csv.gz"
+    ],
+    "source_files": [
+      {
+        "path": "GOLD#_M1_201401020000_202605082357.csv",
+        "sha256": "6cd87c0c4518bc8e2ae090cef0a750fc90711e31b9d838cf9a27337cb58c49eb",
+        "retention_status": "local_only_not_durable (gitignored; identity by sha256)"
+      },
+      {
+        "path": "training_runs/20261218T085516Z_gold_long_train_v2/raw_bars/M1.csv.gz",
+        "sha256": "d6872c8987881f8833bc4b360479fa31e08d06f92de6fcc0668b2b5ab52b7e3e",
+        "retention_status": "git (tracked with the v2 run directory; sha256 checked before parsing)"
+      }
+    ],
+    "timezone": "bars in MT5 server time (UTC+2 winter / UTC+3 summer); the v2 raw file carries a UTC tag on server-clock values",
+    "data_start_utc": "2019-01-02 09:05:00 (server clock)",
+    "data_end_utc": "2026-12-15 23:58:00 (server clock)",
+    "train_start_utc": "not_applicable_no_training",
+    "train_end_utc": "not_applicable_no_training",
+    "train_rows": "not_applicable_no_training",
+    "validation_start_utc": "not_applicable_no_training",
+    "validation_end_utc": "not_applicable_no_training",
+    "validation_rows": "not_applicable_no_training",
+    "test_start_utc": "2019-01-01 (server clock)",
+    "test_end_utc": "2026-12-12 (server clock)",
+    "test_rows": 2044,
+    "purge_details": "not_applicable_no_training",
+    "embargo_details": "not_applicable_no_training",
+    "raw_snapshot_retained": true,
+    "reproducibility_claim": "day selection, skip reasons and all statistics recomputable from used_bars.csv.gz + day_decisions.csv (git); only the stitch overlap check needs the local CSV with this sha256",
+    "mt5_fetch": {
+      "used": false,
+      "not_applicable_reason": "CSV input"
+    },
+    "raw_snapshot_note": "used_bars.csv.gz: all 50866 bars inside the five rule windows ([time, time+5 min] for 01:00, 15:20, 16:30, 16:31, 22:50) on every weekday, kept or skipped, plus the overnight exit bars, from both sources; day_decisions.csv: every weekday with the bar times used, kept/skip reason and overnight flag. The full CSV (2019..2024-01-29 parsed) stays local, identified by sha256",
+    "stitch_check": {
+      "overlap_rows": 19149,
+      "max_abs_open_diff": 0.0
+    }
+  },
+  "model": {
+    "trained": false,
+    "model_type": null,
+    "parameters": {},
+    "boosted_rounds_or_estimators": null,
+    "features": [],
+    "feature_count": 0,
+    "label_definition": null,
+    "horizon": null,
+    "label_tp_sl_semantics": null,
+    "execution_tp_sl_semantics": null,
+    "calibration_method": null,
+    "artifact_path": null,
+    "artifact_sha256": null,
+    "retention_status": null,
+    "not_applicable_reason": "no model; fixed time-of-day rule"
+  },
+  "search": {
+    "performed": false,
+    "predefined_search_space": {},
+    "candidate_results_file": null,
+    "not_applicable_reason": "preregistered single specification; no search"
+  },
+  "registry": {
+    "parent_or_incumbent": "H-025",
+    "selected_configuration": "none (research only)",
+    "trades_per_day": 0.9995110024449878,
+    "realized_win_rate": 0.4916829745596869,
+    "pf": 1.0743496914909338,
+    "mean_r": "n/a (bp per trade)",
+    "pnl": "3328.2 bp",
+    "max_dd": "-2751.1 bp",
+    "validator_result": "research_memory E-028: inconclusive"
+  },
+  "promotion": {
+    "requested": false,
+    "gate_result": "not_requested",
+    "replacement_authorized": false,
+    "operational_artifact_changed": false
+  },
+  "artifacts": [],
+  "aborted_reason": null
+}

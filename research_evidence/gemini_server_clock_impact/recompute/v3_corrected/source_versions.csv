@@ -1,0 +1,5 @@
+﻿revision,MODEL_FILE,USE_META_OVERLAY,RISK_PER_TRADE,CONF_THRESHOLD,TP_ATR_MULT,SL_ATR_MULT,MAX_HOLD_MINUTES,fee_getattr_defaults,label,trade_assignment,limitation,MODEL_OUTPUT_MODE
+0e6423d,gold_barrier_final_xgb.json,True,0.028,0.525,1.1,2.0,180,[],Confirmed,Unknown,"Git content is source history, not a running-process/deal deployment receipt.",
+152b05a,gold_barrier_final_xgb.json,True,0.028,0.525,1.3,2.0,180,"[""""]",Confirmed,Unknown,"Git content is source history, not a running-process/deal deployment receipt.",
+d741caf,gold_long_recent_candidate_xgb.json,False,0.014,0.75,1.3,1.6,90,"["""", 0.0]",Confirmed,Unknown,"Git content is source history, not a running-process/deal deployment receipt.",long_binary
+003c2ff,gold_long_recent_candidate_xgb.json,False,0.014,0.7,1.3,1.6,90,"["""", 0.0]",Confirmed,Unknown,"Git content is source history, not a running-process/deal deployment receipt.",long_binary

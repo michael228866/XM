@@ -1,0 +1,2 @@
+﻿time_basis,n_days,zero_record_days,days_with_records,min_records_per_day,max_records_per_day,median_records_per_day,mean_records_per_day,limitation
+UTC,141,117,24,0,12,0,0.6312056737588653,Recorded trade exits; continuity of capture not certified

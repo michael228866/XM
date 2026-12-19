@@ -1,0 +1,14 @@
+{
+  "run_id": "20261219T141636Z_research_e046_exp_smc_structure_v1",
+  "finalized_at_utc": "2026-12-19T14:16:48.902511Z",
+  "file_sha256": {
+    "candidates.csv": "a8954a431a07121932d814d36fe2aa3beb0099acf3deacd8dfc34917e5830809",
+    "environment.txt": "b0c07d1b8cfeb828a31fc573483985367cbb9428e01e9712f0a2796018dfd686",
+    "h027_days.csv": "61d8f6715946c0493282ee71352c2c0d2ad19ed9aa6793c300cdffe0eb27269e",
+    "manifest.json": "6ce93df3f5f4da32ecce1d47c28ad353028d7234e1504aa553ba900956a8d0d5",
+    "metrics.json": "7cf2cc97a8afc8c3b3654f9d126395fabc543ac1b8bc26f2a52a31d806bcc8cf",
+    "report.md": "2533364b2619564b1f9fc554ec84eb7a0366dc3882ffbf2a1c012fac359a637d",
+    "stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "training_script.py": "b87b895b5ee60996bf8e95b11e0e544cd155c6d6f887706112cddecb291198ab"
+  }
+}
