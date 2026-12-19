@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 259；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 260；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -119,7 +119,7 @@
 | ID | 項目 | 狀態 | 原始分 | 系統自動調整（證據） | 最終分 | 執行資格 | 推翻條件 |
 |---|---|---|---|---|---|---|---|
 | H-025 | GOLD# 伺服器日內，前段（01:00→16:30，亞洲到美股開盤）報酬的方向，能預測後段（16:31→22:50，美股盤中）報酬的方向；照前段方向在後段持倉，扣點差後平均報酬為正 | inconclusive | 35.5 | — | 35.5 | 可執行 | 2019-01-01..2026-12-12 的有效交易日中，扣點差 ×1.21 + 0.085 USD/oz 後的平均淨 bp <= 0 |
-| H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | open | 35.0 | — | 35.0 | 可執行 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
+| H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | open | 33.5 | — | 33.5 | 可執行 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
 | H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | inconclusive | 32.5 | — | 32.5 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
 | H-016 | 波動調整倉位只在特定市況（如 2024 年後的高波動趨勢）改善風險調整後報酬；前瞻資料上仍成立 | open | 32.0 | — | 32.0 | 可執行 | 2026-11-12 起至少 12 個月的前瞻資料上，MANAGED 對 CONST_EQUAL_EXPOSURE 的 Sharpe 差 <= 0 |
 | H-012 | 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正 | open | 31.5 | — | 31.5 | 阻擋 1 項 | 2018-2022 以實際點差計的平均淨回補 <= 0；事件數 < 200 則判定樣本不足 |
@@ -243,6 +243,7 @@
 - 實驗 **E-028**：inconclusive（證據等級 `development`，登錄前已有 37 次使用重疊）：H-025 inconclusive: 2044 days 2019..2026-12-12, early 01:00->16:30 sign, late 16:31->22:50; net 1.628 bp CI [-1.101, 4.351]; D 6.757 bp CI [1.183, 12.291]; 2019-22 -0.718, 2023+ 4.007; spread x1.5 1.010 bp
 - 實驗 **E-025**：inconclusive（證據等級 `development`，登錄前已有 20 次使用重疊）：E-022 inconclusive: walk-forward 21 months 2025-04..2026-12-12, 5 seeds; M1 (LCB, min n) monthly R 0.001 CI [-0.729, 0.685], 394 trades/seed; M1-M0 0.689 CI [-0.875, 2.088]; M0 -0.688, M2 -2.397, B2 -168.938, B3 -28.139 R/month; selection rank corr median 0.140
 - 實驗 **E-031**：refuted（證據等級 `development`，登錄前已有 40 次使用重疊）：H-026 refuted: FULL 6014 trades 2021-01..2026-10, net -1.611 bp CI [-2.796, -0.332]; FULL-OWN 0.278 bp CI [-1.153, 1.715]; OOS R2 FULL -0.0047 OWN -0.0008; spread x1.5 -2.093 bp
+- 實驗 **E-039**：inconclusive（證據等級 `development`，登錄前已有 34 次使用重疊）：H-013 inconclusive: AUC 0.932 CI [0.922, 0.942] on 44468 rows (base rate 0.88); gemini low-minus-other None (n_low 0); skip gate 371 trades -0.283R/day vs baseline -0.283R/day
 
 ## 5. 已登錄、尚未有結果的實驗
 
@@ -265,10 +266,6 @@
 - ~~E-036~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-037~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-038~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-039** → H-013（exploratory）：`exp_gemini_cost_gate_v1`；審查：通過，可執行  
-  判定規則：決策分鐘 = 訊號 bar 開盤 + 1 分鐘；只在決策分鐘本身有 bar 時以該分鐘開盤市價進場（每日休市、週末等缺口時不進場，記為 no_fill，次數報告；這與既有 shadow_replay 在缺口後下一根 bar 進場不同，regression_check 仍以舊語意比對）。時段、月份與 p_pred 都以決策分鐘判斷。波動模型：格點 = 每個平日每 15 分鐘的 M1 bar 開盤時間 t（伺服器時間），從 2023-08-07 起到 2026-12-12。標籤 Y = 1 若開盤在 [t, t+60 分) 的 bar 的最高 HIGH − 最低 LOW > 20 × C95(t) × 0.01；t 那一分鐘必須有 bar、窗口內至少 55 根 bar、C95(t) 存在，否則沒有標籤。C95(t) = E-015 規則：每隔一個交易日抽樣的 tick 日中，t 所在日之前 90 天的每分鐘第一筆報價點差的 95 百分位，伺服器 23、0、1 時與其他時段分開，至少 20 個 tick 日、每格至少 200 分鐘。特徵（只用 t 之前開盤的 bar）：最近 30／240／1440 根 1 分鐘 log 收盤報酬的均方根（取 log）、前一根 bar 的 SPREAD（log1p）、t 的伺服器小時（23 個虛擬變數）。模型：logistic regression（C = 1，標準化），每個評估月 2025-01..2026-12 以標籤窗口結束 <= 月初 − 120 分鐘的列擴張擬合。AUC = 評估期所有有標籤、有預測的列合併計算；CI 以 ISO 週區塊 bootstrap 1000 次（seed 20261220）。交易條款：gemini 現行規則回放 2026-06-01..2026-12-12，進場成本 = 進場分鐘的 C95 × 0.01（不另加附加成本），進場分鐘第一筆 tick 報價高於 C95 時略過（quote_above_bound），沒有報價也略過；跨伺服器 00:00 的多單扣 swap（每晚 1.682 bp × 進場價，週三到週四 ×3）。每筆基準交易在其進場分鐘以當月模型算 p_pred；低可交易性 = p_pred < 0.5。差 = 低組平均 R − 其他組平均 R（固定基準交易集合），CI 以週區塊 bootstrap 2000 次（seed 20261240）。依序：1) 有標籤的評估列 < 1000 → inconclusive；2) AUC <= 0.55 → refuted；3) 基準 < 100 筆，或低組、其他組任一 < 30 筆 → inconclusive；4) 差 <= −0.05R 且差的 CI 上界 < 0 → supported；5) 差的 CI 下界 > −0.05R → refuted；6) 其餘 inconclusive。（與 H-013 原推翻條件的差異：原條款以點估計判斷『低組沒有比其他組低 0.05R 以上』即推翻；本登記要求信賴區間，差的點估計 > −0.05R 但 CI 跨 −0.05R 時記 inconclusive，不判 refuted；supported 也需要 CI 上界 < 0。這是較嚴格的證據要求，在看結果前寫定。）supported 只代表 H-013 兩個條款成立，不代表略過低可交易性能提高每日淨收益；後者由『略過策略 vs 基準』的每日淨 R 差另行報告。必報（不決定結論）：AUC 的逐月值、只用最近 30 根波動（不擬合）的 AUC、Brier、各年標籤比例、預測低於 0.5 的比例、各月模型係數；不交易基準（0 筆、每日淨 0）；基準與『略過低可交易性進場』策略（完整重跑 gemini 部位規則）的筆數、覆蓋率、每日交易數、勝率、PF、平均 R、每日淨 R、總 R、最大回撤、損益兩平勝率與優勢、平均成本 R、與基準的 Δ（平均 R 與每日淨 R，週區塊 CI）；被略過的基準交易數與其總 R；p_pred 四分位的基準交易績效；基準點差 ×1.5、×2；略過原因次數。
-  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: M1 讀取從 2018-12-29 起，只為 2019-01-02 起最初幾列的 1440 根波動特徵；格點與標籤從 2023-08-07 起，評估從 2025-01 起。；data reuse: evaluation windows overlap 34 earlier uses; evidence is development only
-  - 審查 `codex` → **approve**：有限確認：程式差異只限 provenance（load_replay 終端資訊、finish manifest 欄位與 sha256），不影響計算；登記與 E-037/E-038 一致、雜湊符合工作副本；O-058 揭露與重跑一致性宣告足夠；unittest 2/2 通過；證據：research_evidence/agent_tasks/H-013_H-007_E039_E040_codex_confirm.md
 - **E-040** → H-007（exploratory）：`exp_gemini_cost_gate_v1`；審查：通過，可執行  
   判定規則：決策分鐘 = 訊號 bar 開盤 + 1 分鐘；只在決策分鐘本身有 bar 時以該分鐘開盤市價進場（每日休市、週末等缺口時不進場，記為 no_fill，次數報告；這與既有 shadow_replay 在缺口後下一根 bar 進場不同，regression_check 仍以舊語意比對）。時段、月份與 p_pred 都以決策分鐘判斷。基準 = gemini 現行規則，進場成本 = 進場分鐘第一筆 tick 報價的點差 × 0.01 + 0.085 USD/oz（點差上限也看這個值），以 bid 出場，一筆來回一次點差；沒有報價的分鐘不進場（no_quote，次數報告）。P1（主要）= 以進場分鐘（訊號 bar 的下一分鐘，即決策時間）的小時與月份判斷：每月月初以前 90 天，對 gemini 可能進場的小時（允許時段及其下一小時，訊號在 :59 時於下一小時進場）計算平日每分鐘第一筆報價點差的中位數，只在中位數 <= 這些小時中位數之中位數的小時進場；回看期沒有報價的小時不算便宜。P1 以 gemini 部位規則完整重跑（移除的交易會釋放持倉）。Δ = P1 平均 R − 基準平均 R；95% CI 以 ISO 週區塊 bootstrap 2000 次（seed 20261220，兩策略同週一起抽）。每日淨 R = 總 R ÷ 評估期全部平日（136 天）。依序：1) 基準 < 100 筆或 P1 < 30 筆 → inconclusive；2) Δ > 0.03R、Δ 的 CI 下界 > 0、且每日淨 R 差 >= 0 → supported；3) Δ 的 CI 上界 < 0.03R → refuted；4) 其餘 inconclusive。（H-007 原推翻條件只看點估計『沒有提高 0.03R 以上』；本登記改為需要信賴區間，較嚴格，且點估計 ≤ 0.03 但區間跨 0.03 時記 inconclusive，不判 refuted。）必報（不決定結論）：不交易基準（0 筆、每日淨 0）；基準與 P1 的筆數、覆蓋率、每日交易數、勝率、PF、平均 R、每日淨 R、總 R、最大回撤、損益兩平勝率與優勢、平均成本 R；點差 ×1.5、×2；分解：只看基準交易集合時，便宜時段的交易集合效果（= 毛結果變化 − 成本降低）、移除交易的總 R 與每日錯失機會、重跑時因持倉釋放而新增的交易（路徑效果）、成交機率（P1 為市價，無變化）；P2：從決策分鐘起的 3 分鐘實際時間內（[決策, 決策 + 3 分)，休市或缺 bar 不延長），第一筆報價點差 <= 決策分鐘所在小時的中位數（等待跨到下一小時也不更新門檻）才嘗試進場，否則不成交；等待中的訊號占用到找到報價的那一分鐘（之後進場或因點差上限被拒）或等待結束；報告找到報價、通過限制、實際進場的筆數、各略過原因、沒找到報價的基準交易數與總 R、基準交易中 P2 實際沒有進場者（差集）的筆數與總 R、P2 新增的非基準交易數、同訊號的成本與 R 變化、平均等待分鐘、P2 的 ×1.5／×2。所有點差壓力（基準、P1、P2）都以該倍數完整重跑，用該次自己的交易與 R。
   - 審查 `mechanical` → **approve**：data reuse: evaluation windows overlap 35 earlier uses; evidence is development only
@@ -333,6 +330,9 @@
 - **E-031**（H-026）`refuted` / `development`：H-026 refuted: FULL 6014 trades 2021-01..2026-10, net -1.611 bp CI [-2.796, -0.332]; FULL-OWN 0.278 bp CI [-1.153, 1.715]; OOS R2 FULL -0.0047 OWN -0.0008; spread x1.5 -2.093 bp  
   下一個問題：this fixed Ridge design on these cross-asset returns did not pay net of the estimated cost; other designs are not ruled out  
   紀錄：`training_runs/20261218T171534Z_research_e031_exp_cross_asset_v1`
+- **E-039**（H-013）`inconclusive` / `development`：H-013 inconclusive: AUC 0.932 CI [0.922, 0.942] on 44468 rows (base rate 0.88); gemini low-minus-other None (n_low 0); skip gate 371 trades -0.283R/day vs baseline -0.283R/day  
+  下一個問題：evidence insufficient either way (few trades); no rule change from this result  
+  紀錄：`training_runs/20261219T113026Z_research_e039_exp_gemini_cost_gate_v1`
 
 ## 7. 決策紀錄
 
