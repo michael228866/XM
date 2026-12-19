@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 307；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 310；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -292,9 +292,10 @@
 - ~~E-045~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-048~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-050~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-051** → H-030（exploratory）：`exp_london_continuation_v1`；審查：未通過：no approving independent critic review  
-  判定規則：主要統計：每筆平均淨 bp，未調整的 95% 雙尾探索性 CI（ISO 週區塊 bootstrap 5000 次，seed 20261222；不宣稱控制家族錯誤率，另以 runner 的家族試驗次數算 Sidak 區間只報告）。依序：1) 交易 < 200 筆 → inconclusive；2) CI 下界 > 0、2014–2016 與 2017–2018-10 兩段平均都 > 0、點差 ×1.5 重跑平均 > 0、多單與空單平均各自 > 0 → supported；3) 點估計 <= 0 → refuted；4) 其餘 inconclusive。必報：不交易基準、每日淨 bp、勝率、PF、最大回撤、逐年、多空、平均成本 bp、×1.5／×2。 兩段報告完整指標（筆數、每日筆數、勝率、PF、總淨 bp、最大回撤）。refuted 的失敗原因記為 method：負的淨結果無法區分資訊、估計成本與資料品質。
-  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: D-016：2019 年前的 M1 只在預先登記中說明理由並當成獨立的資料品質條件使用。理由：這段資料從未用來計算這條規則，是檢驗事後假設唯一可用的歷史資料；倫敦時段遠離受影響的換日時段；點差缺失以固定估計取代並做壓力測試。；data reuse: evaluation windows overlap 13 earlier uses; evidence is development only；family 'market_structure_smc' already has 2 result(s); the runner widens the Sidak count
+- ~~E-051~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- **E-052** → H-030（exploratory）：`exp_london_continuation_v1`；審查：未通過：no approving independent critic review  
+  判定規則：主要統計：每筆平均淨 bp，未調整的 95% 雙尾探索性 CI（ISO 週區塊 bootstrap 5000 次，seed 20261222；不宣稱控制家族錯誤率，另以 runner 的家族試驗次數算 Sidak 區間只報告）。依序：1) 交易 < 200 筆 → inconclusive；2) CI 下界 > 0、2014–2016 與 2017–2018-10 兩段平均都 > 0、點差 ×1.5 重跑平均 > 0、多單與空單平均各自 > 0 → supported；3) 點估計 <= 0 → refuted；4) 其餘 inconclusive。必報：不交易基準、每日淨 bp、勝率、PF、最大回撤、逐年、多空、平均成本 bp、×1.5／×2。 兩段報告完整指標（筆數、各段有效平日分母與每日筆數、勝率、PF、總淨 bp、最大回撤）。refuted 的失敗原因記為 method：負的淨結果無法區分資訊、估計成本與資料品質。
+  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: D-016：2019 年前的 M1 只在預先登記中說明理由並當成獨立的資料品質條件使用。理由：這段資料從未用來計算這條規則，是檢驗事後假設唯一可用的歷史資料；倫敦時段遠離受影響的換日時段；點差缺失以固定估計取代並做壓力測試。；data reuse: evaluation windows overlap 14 earlier uses; evidence is development only；family 'market_structure_smc' already has 2 result(s); the runner widens the Sidak count
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -429,6 +430,7 @@
 - **D-054** H-027、H-028 設為 refuted（E-046、E-047、O-061，範圍限這兩個固定定義與登記成本）；H-029 設為 inconclusive（E-049、O-062：門檻少虧，但未勝過不交易）。：依登記判定，經 Codex 結果審查 agree。不對這三條規則在同一份資料上再調參。H-027 的『延續方向』是事後觀察，若要研究，只能另立假設，並以從未用來計算這條規則的資料或前瞻資料檢驗。
 - **D-055** 核准 H-030 以 E-050 正式執行（formal）：事後假設，以 2014-01..2018-10 的獨立資料品質條件檢驗；開發期證據。：使用者 2026-12-19：完成一項研究後自主選擇下一項。D-016 允許 2019 年前的期間在預先登記中說明理由，並當成獨立的資料品質條件使用：這段資料從未用來計算這條規則；倫敦時段（伺服器 09–20 時）遠離受影響的換日時段，但 M1 品質仍未獨立驗證。
 - **D-056** 撤回 E-050（Codex revise 5 項），以 E-051 重新登記 H-030。：同 E-051 claim_scope 附註；未計算任何報酬。另記：E-046（H-027）使用的寬鬆事件定義（只要求收盤回到被刺穿邊界之內、接受不完整 5 分鐘塊），在 2019–2026 的 1,324 個事件中，收盤落在區間外與事件塊不完整的都是 0 筆，不影響 H-027 的判定（較早的不完整塊可能讓少數日子的事件提前或延後，未計數）。
+- **D-057** 撤回 E-051（Codex 第 2 輪 revise 4 項），以 E-052 重新登記 H-030（第 3 輪）。更正 D-056：H-027 寬鬆定義的計數（事件收盤在區間外 0、事件塊不完整 0）只說明目前計數未證明判定受影響，不能推出『不影響判定』，因為較早的不完整塊可能改變事件時間、尚未計數。：Codex 第 2 輪：OHLC 排除使用事件後資訊、5 分鐘塊只檢查筆數、缺兩段每日筆數、缺亞洲窗口缺分鐘統計；均已修正，未計算任何報酬。
 
 ## 8. 資料區間使用帳（越多次越不能當獨立驗證）
 
@@ -495,6 +497,7 @@
 | 2019-01-01 → 2026-12-12 | E-049 |
 | 2014-01-02 → 2018-11-01 | E-050 |
 | 2014-01-02 → 2018-11-01 | E-051 |
+| 2014-01-02 → 2018-11-01 | E-052 |
 
 ## 9. 研究空間覆蓋與自動產生的候選問題
 

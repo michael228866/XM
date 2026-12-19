@@ -24,11 +24,18 @@ SPEC_DEFAULT = {**{k: v for k, v in smc.SPEC_DEFAULT.items() if k != "part"},
                 "min_trades": 200, "effective_start": "2014-06-13"}  # first M1 day; before it the CSV is H1
 
 
+def ohlc_ok(b, w):
+    o, h, l, c = b.O[w], b.H[w], b.L[w], b.C[w]
+    return bool(np.isfinite([o, h, l, c]).all() and (l > 0).all() and (h >= np.maximum(o, c)).all()
+                and (l <= np.minimum(o, c)).all())
+
+
 def sweep_events_strict(b, spec, lo_day, hi_day):
     """H-027's events with the definition made exact (Codex E-050 review): the sweep block must close strictly
     inside the Asian range; a block touching both sides is skipped; every London 5-minute block up to the event must
-    hold all 5 minutes, else the day is skipped (incomplete_london_block) because the block cannot be judged; a day
-    with any non-finite, non-positive or inconsistent OHLC bar in the Asian or London window is skipped."""
+    hold exactly the 5 expected minute timestamps, else the day is skipped (incomplete_london_block) because the
+    block cannot be judged; a non-finite, non-positive or inconsistent OHLC bar skips the day only if it is in the
+    Asian window or in a London block examined up to and including the event block (never a later bar)."""
     days, st, en = smc.day_index(b)
     out = []
     a0, a1, l0, l1 = (smc.hm(x) for x in (*spec["asia"], *spec["london"]))
@@ -47,18 +54,18 @@ def sweep_events_strict(b, spec, lo_day, hi_day):
         lon = np.flatnonzero((tod >= l0) & (tod < l1)) + s0
         if not len(lon):
             out.append({**row, "skip": "no_london_bars"}); continue
-        w = np.r_[asia, lon]
-        o, h, l, c = b.O[w], b.H[w], b.L[w], b.C[w]
-        if not (np.isfinite([o, h, l, c]).all() and (l > 0).all() and (h >= np.maximum(o, c)).all()
-                and (l <= np.minimum(o, c)).all()):
+        if not ohlc_ok(b, asia):
             out.append({**row, "skip": "ohlc_inconsistent"}); continue
         ah, al = b.H[asia].max(), b.L[asia].min()
         found = None
         for g in range(n_slots):
             t0 = d_ns + l0 + g * step
             idx = lon[(b.T[lon] >= t0) & (b.T[lon] < t0 + step)]
-            if len(idx) != spec["sweep_bar_min"]:
+            expected = t0 + np.arange(spec["sweep_bar_min"]) * np.timedelta64(1, "m")
+            if len(idx) != len(expected) or not np.array_equal(b.T[idx], expected):
                 found = {**row, "skip": "incomplete_london_block"}; break
+            if not ohlc_ok(b, idx):
+                found = {**row, "skip": "ohlc_inconsistent"}; break
             hi, lo, cl = b.H[idx].max(), b.L[idx].min(), b.C[idx[-1]]
             if hi > ah and lo < al:
                 found = {**row, "skip": "both_sides_one_bar"}; break
@@ -72,6 +79,32 @@ def sweep_events_strict(b, spec, lo_day, hi_day):
                 break
         out.append(found or {**row, "skip": "no_sweep"})
     return out
+
+
+def day_counts(events):
+    f = pd.DataFrame(events)
+    col = f["skip"] if "skip" in f else pd.Series(index=f.index, dtype=object)
+    return {str(k): int(v) for k, v in col.fillna("event").value_counts().items()}
+
+
+def asia_gaps(b, events, spec):
+    """Per weekday that passed the Asian bar minimum: missing minutes and the longest gap inside [01:00, 08:00)."""
+    a0, a1 = smc.hm(spec["asia"][0]), smc.hm(spec["asia"][1])
+    span = int((a1 - a0) // np.timedelta64(1, "m"))
+    miss, longest = [], []
+    for e in events:
+        if e.get("skip") == "asia_bars":
+            continue
+        d = np.datetime64(e["day"], "ns")
+        i0, i1 = smc.first_at_or_after(b, d + a0), smc.first_at_or_after(b, d + a1)
+        tt = b.T[i0:i1]
+        miss.append(span - len(tt))
+        edges = np.r_[d + a0, tt, d + a1]
+        longest.append(int((np.diff(edges) // np.timedelta64(1, "m")).max()) - 1 if len(edges) > 1 else span)
+    m, g = np.array(miss), np.array(longest)
+    return {"days": int(len(m)), "missing_minutes_median": float(np.median(m)) if len(m) else None,
+            "missing_minutes_p95": float(np.percentile(m, 95)) if len(m) else None,
+            "days_missing_over_30": int((m > 30).sum()), "days_longest_gap_over_15": int((g > 15).sum())}
 
 
 def data_checks(b, events, t, spec, lo_day, hi_day):
@@ -92,7 +125,8 @@ def data_checks(b, events, t, spec, lo_day, hi_day):
             "zero_range_bar_share": float((rng == 0).mean()), "spike_bars_over_20x_median_range": int((rng > 20 * med).sum()),
             "median_range_hour01_vs_others": [float(np.median(rng[hour == 1])) if (hour == 1).any() else None,
                                               float(np.median(rng[hour != 1]))],
-            "event_day_counts": {str(k): int(v) for k, v in pd.DataFrame(events)["skip"].fillna("event").value_counts().items()},
+            "event_day_counts": day_counts(events),
+            "asia_window": asia_gaps(b, events, spec),
             "exit_delay_min_after_20": {"max": float(delay.max()) if len(delay) else None,
                                         "over_60": int((delay > 60).sum()), "next_day_exits": int((tr["nights"] > 0).sum()) if len(tr) else 0},
             "exits_after_test_end": int((tr["t_exit"] >= pd.Timestamp(spec["test_end"])).sum()) if len(tr) else 0,
@@ -122,16 +156,19 @@ def continuation(b, events, spec, k_mult=1.0):
     return pd.DataFrame(rows)
 
 
-def stats(t, n_days, spec, split):
+def stats(t, n_days, spec, split, start=None, end=None):
     t = t[t["status"] == "trade"] if len(t) else t
     if not len(t):
         return {"n": 0}
     bp = t["bp"].to_numpy()
     w = week_ids(t["t_entry"])
     early = (t["t_entry"] < pd.Timestamp(split)).to_numpy()
-    part = lambda x: {**describe(bp[x]), "n": int(x.sum())} if x.any() else {"n": 0}
+    nd = {"early": len(pd.bdate_range(start, pd.Timestamp(split) - pd.Timedelta(days=1))) if start else None,
+          "late": len(pd.bdate_range(split, pd.Timestamp(end) - pd.Timedelta(days=1))) if end else None}
+    part = lambda x, k: ({**describe(bp[x]), "n": int(x.sum()), "weekdays": nd[k],
+                          "trades_per_day": int(x.sum()) / nd[k] if nd[k] else None} if x.any() else {"n": 0})
     return {"n": int(len(t)), "trades_per_day": len(t) / n_days, "net_bp_per_day": float(bp.sum() / n_days),
-            "halves_full": {"early": part(early), "late": part(~early)},
+            "halves_full": {"early": part(early, "early"), "late": part(~early, "late")},
             "bp": describe(bp), "ci_bp": smc.boot(lambda i: bp[i].mean(), w, spec["bootstrap_draws"], spec["seed"], spec["ci_level"]),
             "halves_bp": {"early": float(bp[early].mean()) if early.any() else None,
                           "late": float(bp[~early].mean()) if (~early).any() else None},
@@ -169,7 +206,7 @@ def run(run_dir, spec, trials):
     n_days = len(pd.bdate_range(spec["effective_start"], pd.Timestamp(spec["test_end"]) - pd.Timedelta(days=1)))
     ev = sweep_events_strict(b, spec, lo, hi)
     t = continuation(b, ev, spec)
-    s = stats(t, n_days, spec, spec["test_split"])
+    s = stats(t, n_days, spec, spec["test_split"], spec["effective_start"], spec["test_end"])
     s["per_day_denominator"] = f"effective weekdays {n_days} from {spec['effective_start']} (nominal {nominal_days})"
     s["net_bp_per_nominal_day"] = float(t.loc[t["status"] == "trade", "bp"].sum() / nominal_days) if len(t) else 0.0
     if s["n"]:  # report only: unadjusted 95% is the registered exploratory CI; Sidak over the family's trials for reference
@@ -182,7 +219,7 @@ def run(run_dir, spec, trials):
     s["stress"] = {k: {"mean_bp": v["bp"]["net_mean"] if v["n"] else None, "net_bp_per_day": v.get("net_bp_per_day")}
                    for k, v in stress.items()}
     s["outcome"] = decide(s, s["stress"]["x1.5"]["mean_bp"] or -1.0, spec)
-    s["day_counts"] = {str(k): int(v) for k, v in pd.DataFrame(ev)["skip"].fillna("event").value_counts().items()}
+    s["day_counts"] = day_counts(ev)
     t.to_csv(run_dir / "h030_test_days.csv", index=False)
     # descriptive only (the period that generated the idea), real SPREAD
     bars, check = smc.load_bars(spec)
@@ -192,7 +229,7 @@ def run(run_dir, spec, trials):
     t2.to_csv(run_dir / "h030_posthoc_2019_2026.csv", index=False)
     res = {"test_window": [spec["test_start"], spec["test_end"]], "weekdays": n_days,
            "no_trade": {"n": 0, "net_bp_per_day": 0.0}, "test": s,
-           "posthoc_2019_2026_descriptive_not_evidence": stats(t2, n2, spec, spec["split"]),
+           "posthoc_2019_2026_descriptive_not_evidence": stats(t2, n2, spec, spec["split"], spec["start"], spec["end"]),
            "stitch_check": check, "outcome": s["outcome"]}
     outcome = s["outcome"]
     summary = (f"H-030 {outcome}: London sweep continuation, 2014-01..2018-10 (fixed est. cost): {s['n']} trades, mean "
@@ -265,7 +302,18 @@ def selftest():
     g = f.drop(index=i + 2).reset_index(drop=True)  # 10:02 missing -> block incomplete
     ev_g = sweep_events_strict(smc.Bars(g), spec, np.datetime64("2016-03-08"), np.datetime64("2016-03-09"))
     assert ev_g[0]["skip"] == "incomplete_london_block", ev_g
+    g = f.drop(index=i + 2).reset_index(drop=True)  # 10:02 missing and 10:01 duplicated: still 5 rows, not 5 minutes
+    g = pd.concat([g, g.iloc[[i + 1]]]).sort_values("TIME_DT", kind="stable").reset_index(drop=True)
+    assert sweep_events_strict(smc.Bars(g), spec, np.datetime64("2016-03-08"), np.datetime64("2016-03-09"))[0]["skip"] == "incomplete_london_block"
+    g = f.copy()
+    j = int(np.flatnonzero(tod == 690)[0])  # 11:30, after the 10:00 event: must not cancel it
+    g.loc[j, "HIGH"] = g.loc[j, "LOW"] - 1.0
+    assert sweep_events_strict(smc.Bars(g), spec, np.datetime64("2016-03-08"), np.datetime64("2016-03-09"))[0].get("side") == -1
+    g = f.copy()
+    g.loc[i - 3, "HIGH"] = g.loc[i - 3, "LOW"] - 1.0  # 09:57, before the event: skips the day
+    assert sweep_events_strict(smc.Bars(g), spec, np.datetime64("2016-03-08"), np.datetime64("2016-03-09"))[0]["skip"] == "ohlc_inconsistent"
     ev_s = sweep_events_strict(b, spec, np.datetime64("2016-03-08"), np.datetime64("2016-03-09"))
+    assert day_counts(ev_s) == {"event": 1} and asia_gaps(b, ev_s, spec)["days"] == 1
     assert ev_s[0]["side"] == -1 and ev_s[0]["i_sweep_end"] == ev[0]["i_sweep_end"]
     print("selftest OK")
 
