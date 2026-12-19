@@ -1,0 +1,15 @@
+{
+  "run_id": "20261219T141659Z_research_e047_exp_smc_structure_v1",
+  "finalized_at_utc": "2026-12-19T14:17:15.014126Z",
+  "file_sha256": {
+    "candidates.csv": "a8954a431a07121932d814d36fe2aa3beb0099acf3deacd8dfc34917e5830809",
+    "environment.txt": "b0c07d1b8cfeb828a31fc573483985367cbb9428e01e9712f0a2796018dfd686",
+    "h028_events.csv": "799e856432717198bff206212548068fb7b8837dcce2e57ce5f09dce8c8ac642",
+    "h028_mirror_pairs.csv": "d2391895ab2ed36fe7bc61123f4678f44103b324a74fb672fcc4a7d1922dc23b",
+    "manifest.json": "4c2c40c31a0fcb37c87f6c4bc2cab00f7de61618d6c7592f5c088b954be6e6a9",
+    "metrics.json": "d3812f668448cf67fd25d96d31d931bcf89b27f75739b08675a3bb0b82db89d0",
+    "report.md": "3ab1a76fe821fdd56c0eb3d8976127a9e02535a9f5ced4cbb9344573d9442673",
+    "stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "training_script.py": "b87b895b5ee60996bf8e95b11e0e544cd155c6d6f887706112cddecb291198ab"
+  }
+}
