@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 287；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 293；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -277,15 +277,18 @@
 - ~~E-043~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-044~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-045~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-046** → H-027（exploratory）：`exp_smc_structure_v1`；審查：未通過：no approving independent critic review  
+- **E-046** → H-027（exploratory）：`exp_smc_structure_v1`；審查：通過，可執行  
   判定規則：主要統計：每筆平均淨 bp；97.5% 雙尾 CI（兩條規則 Bonferroni），ISO 週區塊 bootstrap 5000 次（seed 20261220）。依序：1) 交易 < 200 筆 → inconclusive；2) CI 下界 > 0、2019–2022 與 2023–2026 兩段平均都 > 0、點差 ×1.5 重跑平均 > 0、而且多單與空單各自的平均都 > 0（否則可能只是黃金上漲漂移）→ supported；3) 點估計 <= 0 → refuted；4) 其餘 inconclusive。必報（不決定結論）：不交易基準（0 筆、每日 0 bp）、交易數、每日交易數、覆蓋率（有交易的平日比例）、每日淨 bp 與每日淨 R、勝率、PF、平均盈虧、損益兩平勝率、最大回撤、出場原因、逐年、多空分列、點差 ×1.5／×2。
   - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: M1 從 2018-12-29 讀起，只為 H-028 的 ATR14（M15）暖機與 2019-01-02 的第一個亞洲區間；所有事件與統計從 2019-01-01 起。；data reuse: evaluation windows overlap 55 earlier uses; evidence is development only
-- **E-047** → H-028（exploratory）：`exp_smc_structure_v1`；審查：未通過：no approving independent critic review  
+  - 審查 `codex` → **approve**：第 3 輪：上一輪必修已修正（不回填出場、等待逾時後首個報價並計 swap、缺報價中止）；code_files 4/4 相符；selftest 與合成測試通過；證據：research_evidence/agent_tasks/H-027_H-028_H-029_E046_E048_codex_confirm.md
+- **E-047** → H-028（exploratory）：`exp_smc_structure_v1`；審查：通過，可執行  
   判定規則：主要統計：每筆平均淨 bp；97.5% 雙尾 CI（兩條規則 Bonferroni），ISO 週區塊 bootstrap 5000 次（seed 20261220）。依序：1) 交易 < 200 筆 → inconclusive；2) CI 下界 > 0、2019–2022 與 2023–2026 兩段平均都 > 0、點差 ×1.5 重跑平均 > 0、而且多單與空單各自的平均都 > 0（否則可能只是黃金上漲漂移）→ supported；3) 點估計 <= 0 → refuted；4) 其餘 inconclusive。必報（不決定結論）：不交易基準（0 筆、每日 0 bp）、交易數、每日交易數、覆蓋率（有交易的平日比例）、每日淨 bp 與每日淨 R、勝率、PF、平均盈虧、損益兩平勝率、最大回撤、出場原因、逐年、多空分列、點差 ×1.5／×2。
   - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: M1 從 2018-12-29 讀起，只為 H-028 的 ATR14（M15）暖機與 2019-01-02 的第一個亞洲區間；所有事件與統計從 2019-01-01 起。；data reuse: evaluation windows overlap 56 earlier uses; evidence is development only
-- **E-048** → H-029（exploratory）：`exp_cost_aware_v1`；審查：未通過：no approving independent critic review  
+  - 審查 `codex` → **approve**：第 3 輪：逐筆鏡像 CSV 以事件時間 t 連接、登記補入留存；code_files 4/4 相符；證據：research_evidence/agent_tasks/H-027_H-028_H-029_E046_E048_codex_confirm.md
+- ~~E-048~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- **E-049** → H-029（exploratory）：`exp_cost_aware_v1`；審查：未通過：no approving independent critic review  
   判定規則：Δ = 門檻後合併平均淨 R − 門檻前合併平均淨 R；95% CI 以 ISO 週區塊 bootstrap 5000 次（seed 20261221，兩版本同週一起抽）。依序：1) 門檻前 < 200 筆或門檻後 < 100 筆 → inconclusive；2) Δ 的 CI 下界 > 0、每日淨 R 差 >= 0、而且門檻後每日淨 R > 0（勝過不交易）→ supported；3) Δ 的 CI 上界 < 0 → refuted；4) 其餘 inconclusive（包括 Δ 顯著為正但門檻後仍虧損：只代表少虧，不代表改善策略）。必報：不交易、交易數、每日交易數、覆蓋率、每日淨 R 與 bp、平均毛 R 與成本 R、依規則與成本比四分位分列。
-  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: M1 從 2018-12-29 讀起，只為 H-028 的 ATR14（M15）暖機與 2019-01-02 的第一個亞洲區間；所有事件與統計從 2019-01-01 起。；data reuse: evaluation windows overlap 57 earlier uses; evidence is development only
+  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: M1 從 2018-12-29 讀起，只為 H-028 的 ATR14（M15）暖機與 2019-01-02 的第一個亞洲區間；所有事件與統計從 2019-01-01 起。；data reuse: evaluation windows overlap 58 earlier uses; evidence is development only
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -407,6 +410,7 @@
 - **D-050** 撤回 E-041、E-042（Codex 預先登記審查 revise 7 項），程式修正後以 E-043（H-027）、E-044（H-028）重新登記；判定規則只增加『多空兩側都 > 0』一項，較嚴格。：E-043／E-044 依 Codex 對 E-041／E-042 的審查修正（research_evidence/agent_tasks/H-027_H-028_E041_E042_codex_critic.md）：限價盤中成交當根只計停損、不計目標；開盤越過停損（含首根）以開盤出場；H-027 不再以未來 20:00 bar 是否存在篩選，提早收盤日以當日最後一根收盤出場；鏡像改為依原策略成交清單配對、買賣價正確轉換、不占用的反事實診斷；FVG 以 M15 收盤時間掛單、以實際失效時間占用；0.085 不隨點差壓力放大；supported 另需多空兩側平均都 > 0。E-041／E-042 未執行即撤回，沒有看過任何報酬。
 - **D-051** 核准 H-029 以 E-045 正式執行（formal）：成本比門檻，開發期證據。：使用者 2026-12-19 第 P1 項（成本感知模型及新交易優勢探索），研究依 2026-12-18 授權自主完成。
 - **D-052** 撤回 E-043、E-044、E-045（Codex 第 2 輪 revise），以 E-046（H-027）、E-047（H-028）、E-048（H-029）重新登記；判定規則不變。：依 Codex 第 2 輪（research_evidence/agent_tasks/H-027_H-028_H-029_E043_E045_codex_critic.md）修正：H-027 不再回填當日最後一根收盤，一律在 20:00 或之後第一個可取得報價的開盤出場（提早收盤日即下一交易時段，計 swap；資料在逾時前結束則中止，不回填）；H-028 逐筆保存鏡像配對 h028_mirror_pairs.csv（含事件時間 t）；H-029 補淨 R Spearman 的週區塊 CI，壓力 ×1.5／×2 一律只報告，方向曝險說明更正。E-043～E-045 未執行即撤回，沒有看過任何報酬。
+- **D-053** 撤回 E-048，以 E-049 重新登記 H-029：只補上多空分列的報告輸出，判定規則與門檻不變。審查已用滿 3 輪，這次只是補上已承諾的報告欄位，另請 Codex 做一次有限確認，超出原因記錄於此。：Codex 第 3 輪：E-046、E-047 approve；E-048 只差多空分列輸出。
 
 ## 8. 資料區間使用帳（越多次越不能當獨立驗證）
 
@@ -470,6 +474,7 @@
 | 2019-01-01 → 2026-12-12 | E-046 |
 | 2019-01-01 → 2026-12-12 | E-047 |
 | 2019-01-01 → 2026-12-12 | E-048 |
+| 2019-01-01 → 2026-12-12 | E-049 |
 
 ## 9. 研究空間覆蓋與自動產生的候選問題
 

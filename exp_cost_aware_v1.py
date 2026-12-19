@@ -125,6 +125,11 @@ def run(run_dir, spec, trials):
            "delta_mean_net_r": d_mean, "delta_ci95": d_ci, "delta_net_r_per_day": d_day,
            "by_rule": {name: {"base": side_stats(base[base["rule"] == name], n_days),
                               "gated": side_stats(gated[gated["rule"] == name], n_days)} for name in ("H-027", "H-028")},
+           "by_side": {nm: {"base": side_stats(base[base["side"] == sd], n_days),
+                            "gated": side_stats(gated[gated["side"] == sd], n_days)} for nm, sd in (("long", 1), ("short", -1))},
+           "by_rule_side": {f"{rule}_{nm}": {"base": side_stats(base[(base["rule"] == rule) & (base["side"] == sd)], n_days),
+                                             "gated": side_stats(gated[(gated["rule"] == rule) & (gated["side"] == sd)], n_days)}
+                            for rule in ("H-027", "H-028") for nm, sd in (("long", 1), ("short", -1))},
            "ratio_quantiles": [float(x) for x in q], "share_above_gate": float((base["ratio"] > spec["max_cost_ratio"]).mean()),
            "spearman_ratio_gross_r": sp(rr, gr), "spearman_ratio_gross_r_ci95": [float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))],
            "spearman_ratio_net_r": sp(rr, nr),
