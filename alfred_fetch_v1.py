@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 API = "https://api.stlouisfed.org/fred/series/observations"
+KEY_FILE = Path.home() / ".config" / "fred_api_key.txt"  # fallback when the environment variable is not set
 # MT5 calendar events these map to (USD): nonfarm payrolls, unemployment rate, CPI, core CPI, core PCE,
 # retail sales, initial jobless claims, real GDP.
 SERIES = ["PAYEMS", "UNRATE", "CPIAUCSL", "CPILFESL", "PCEPILFE", "RSAFS", "ICSA", "GDPC1"]
@@ -95,9 +96,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="research_data/alfred_v1")
     a = ap.parse_args()
-    key = os.environ.get("FRED_API_KEY")
+    key = os.environ.get("FRED_API_KEY") or (KEY_FILE.read_text(encoding="utf-8-sig").strip() if KEY_FILE.exists() else "")
     if not key:
-        sys.exit("FRED_API_KEY is not set: request a free key at https://fred.stlouisfed.org/docs/api/api_key.html")
+        sys.exit(f"No FRED key: set FRED_API_KEY or put the key alone in {KEY_FILE} (outside the repo, never committed)")
     m = fetch(Path(a.out), key)
     for s, v in m["series"].items():
         print(s, v["rows"], v["first_vintage"], v["last_vintage"])

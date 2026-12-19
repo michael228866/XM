@@ -1,0 +1,134 @@
+{
+ "inputs": {
+  "e039_dir": "20261219T113026Z_research_e039_exp_gemini_cost_gate_v1",
+  "bars_scored": 116710,
+  "signal_bars": 2044,
+  "window_server": [
+   "2026-06-01 01:00:00+00:00",
+   "2026-12-11 23:57:00+00:00"
+  ],
+  "weekdays": 140,
+  "gemini_sha256": "4fbab690720d46921d7e7f18822f62f6844080d19aec80072c11bfea126b5eb1",
+  "model_sha256": "2dc32e3b3c0ea6ca8fa2e30187bebf8ff3f7e7e03109b39b3f70f013e3a755f2",
+  "risk": 0.005,
+  "threshold": 0.65
+ },
+ "POST": {
+  "trades": 381,
+  "win_rate": 0.49868766404199477,
+  "pf": 0.7861956668810124,
+  "net_usd": -1057.8977071427057,
+  "net_pct": -10.578977071427056,
+  "max_dd_pct": -12.246065342681176,
+  "mean_r": -0.10803621666842915,
+  "net_usd_per_day": -7.5564121938764695,
+  "exit_reasons": {
+   "sl": 191,
+   "tp": 189,
+   "timeout": 1
+  },
+  "rg_half_risk_trades": 327,
+  "rejects": {
+   "occupied": 951,
+   "loss_cooldown": 701,
+   "spread_limit": 11
+  }
+ },
+ "PRE": {
+  "trades": 555,
+  "win_rate": 0.4756756756756757,
+  "pf": 0.7131294483513372,
+  "net_usd": -1994.1092499997658,
+  "net_pct": -19.94109249999766,
+  "max_dd_pct": -21.140321141018543,
+  "mean_r": -0.1492280131396641,
+  "net_usd_per_day": -14.243637499998327,
+  "exit_reasons": {
+   "sl": 291,
+   "tp": 264
+  },
+  "rg_half_risk_trades": 507,
+  "rejects": {
+   "occupied": 1468,
+   "loss_cooldown": 10,
+   "spread_limit": 11
+  }
+ },
+ "POST_no_slippage": {
+  "trades": 381,
+  "win_rate": 0.49868766404199477,
+  "pf": 0.803763934535964,
+  "net_usd": -960.5637214285714,
+  "net_pct": -9.605637214285714,
+  "max_dd_pct": -11.37380671820533,
+  "mean_r": -0.09704862980687723,
+  "net_usd_per_day": -6.8611694387755096,
+  "exit_reasons": {
+   "sl": 191,
+   "tp": 189,
+   "timeout": 1
+  },
+  "rg_half_risk_trades": 325,
+  "rejects": {
+   "occupied": 951,
+   "loss_cooldown": 701,
+   "spread_limit": 11
+  }
+ },
+ "POST_spread_x1.5": {
+  "trades": 373,
+  "win_rate": 0.47989276139410186,
+  "pf": 0.7353622726785995,
+  "net_usd": -1268.0535928569989,
+  "net_pct": -12.680535928569988,
+  "max_dd_pct": -14.30259857358844,
+  "mean_r": -0.1426625603191301,
+  "net_usd_per_day": -9.057525663264277,
+  "exit_reasons": {
+   "sl": 194,
+   "tp": 178,
+   "timeout": 1
+  },
+  "rg_half_risk_trades": 323,
+  "rejects": {
+   "spread_limit": 22,
+   "occupied": 910,
+   "loss_cooldown": 739
+  }
+ },
+ "PRE_spread_x1.5": {
+  "trades": 555,
+  "win_rate": 0.4540540540540541,
+  "pf": 0.65301891546655,
+  "net_usd": -2349.7934428569247,
+  "net_pct": -23.49793442856925,
+  "max_dd_pct": -24.356783645729568,
+  "mean_r": -0.1888274699661053,
+  "net_usd_per_day": -16.784238877549463,
+  "exit_reasons": {
+   "sl": 303,
+   "tp": 252
+  },
+  "rg_half_risk_trades": 516,
+  "rejects": {
+   "spread_limit": 33,
+   "occupied": 1436,
+   "loss_cooldown": 20
+  }
+ },
+ "POST_minus_PRE": {
+  "net_usd": 936.2115428570598,
+  "ci95_week_block": [
+   387.6478117856688,
+   1590.2953128570014
+  ],
+  "same_entries": 330,
+  "only_post": 51,
+  "only_pre": 225
+ },
+ "no_trade": {
+  "trades": 0,
+  "net_usd": 0.0,
+  "max_dd_pct": 0.0
+ }
+}
