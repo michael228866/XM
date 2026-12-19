@@ -203,3 +203,29 @@ rem 2. 核對 sha256 與上表一致後，照平常方式重新啟動 gemini.py
 - Codex 對 b8d239c 的最終審查狀態：第二次限定確認 **PASS**（`codex_review_confirm2.md`）；之後未再修改程式。
 - 結論：部署條件成立；上面的「部署步驟」與「回復方案」照原樣可用。部署與重啟需要使用者授權並執行（Agent 不停止、不啟動正式程序）。
 - 一次授權即可執行的完整順序：備份 6 檔並記錄 sha256 → `git apply --check` → `git apply` → Python310 跑 `test_gemini_server_clock_v1`（OK）→ 確認無持倉 → 停 PID 22344 → 照平常方式啟動 gemini.py → 10 分鐘內檢查日誌與 `parallel_shadow_v1.py check`（gates OK）→ 異常時照回復方案還原並核對 sha256。
+
+## 已部署（2026-12-20 00:50–01:15 台灣時間，週六休市；使用者 2026-12-20 授權 Demo 環境操作）
+
+- 帳戶唯讀確認：`trade_mode=0`（DEMO），XMGlobal-MT5 6，0 持倉、0 掛單。
+- 部署前 6 檔 sha256 與上表一致；備份在 `D:\XM\數據\backup_p0_20261220\`（含部署前的 gemini stdout／stderr／launcher 日誌）。
+- `git apply --check` OK → `git apply`；RISK 仍為 0.005。Python310 `test_gemini_server_clock_v1` OK；.venv 三組測試 OK。
+- 停 PID 22344，以 `start_gemini_background.ps1` 啟動：新 run `20261219T165125008191Z_…`，無 `server clock` 例外，stderr 空。
+- `parallel_shadow_v1.py check`：gates OK（觀察期 2026-12-21..2027-06-21 伺服器時間）。
+- 正式工作副本與本分支的 7 個檔案，除了 gemini.py 的 RISK 一行外完全相同（忽略 CRLF）。
+
+## 斷線重連：看門狗（`gemini_watchdog_v1.ps1`）
+
+- 實測發現：MT5 終端重啟後，執行中的 gemini.py 會卡在 `Error: account_info failed`，因為它從不重新 `mt5.initialize()`。另外 `codex.py --paper` 在終端不存在時會自己把終端拉起來（不帶任何參數）。
+- 看門狗每 60 秒檢查一次，以下情況會重啟 gemini.py（經由 `start_gemini_background.ps1`）：終端不在、gemini 不在、終端比 gemini 晚啟動、stdout 最後 36 行全是 `Error:`（約 3 分鐘；部署前 5,202 行日誌中 0 行 Error）。兩次重啟至少間隔 10 分鐘；重啟前把 stdout／stderr 改名保留。
+- 不改策略、風險參數或帳戶；gemini.py 本身的 `require_demo_account` 照舊拒絕非 Demo 帳戶。
+- 工作排程 `XM_gemini_demo_watchdog`（登入時啟動；不是訓練工作）。日誌 `runtime_logs/gemini_watchdog.log`。
+- 實測：沙盒三種路徑（缺程序、健康、錯誤循環）都正確；正式環境終端重啟 3 次，gemini 都被重新啟動並寫出新的 `Demo research run`。
+
+## 經濟日曆與點差收集（`CalendarCaptureV1.mq5`，EA，無任何交易函式）
+
+- 評估：MT5 Python API 沒有日曆介面，只能用 MQL5。EA 掛在現有 Demo 終端的 GOLD# H1 圖表，不呼叫交易函式（`expertmode=0`），不影響 gemini 的 Python 連線，所以不另建終端。
+- 用啟動設定檔 `/config` 掛上的 EA，在終端關閉時會被移除，而且 codex.py 會不帶參數重新拉起終端，所以改為把圖表寫入 Default 設定檔（`research_evidence/demo_ops_v1/chart05_calendar_capture.chr`）。實測：終端經 codex.py 重新啟動兩次，EA 都自動恢復。
+- 日曆：每 5 分鐘讀取 USD 日曆 [現在 − 3 天, 現在 + 10 天]，第一次看到或任何欄位改變時寫一列，附 `capture_utc` 與 `capture_server`，所以能保留「公布前的預測值」與修正版本。輸出 `Common\Files\calendar_capture_v1\usd_YYYYMMDD.csv`。首次擷取 127 筆（高重要性 12 筆）。
+- 點差（v1.01）：每筆 GOLD# 報價累計，每分鐘寫一列：報價筆數、點差 min／mean／max（points）、最後 bid／ask。輸出 `spread_GOLD#_YYYYMMDD.csv`。週末休市，開盤後才能驗證。
+- 成交與執行資料：gemini 原本就寫入 `runtime_logs/demo_foundation_v1/<run>/`（deals：成交價、時間、損益、swap；orders：請求價、成交價、成交當下 bid／ask、retcode）。
+- 使用限制：S4 v5 只保護凍結候選的結果，正式 gemini 照常執行與監控（協定第 13、33 行）。但依使用者指示，2026-12-21 起收集的資料在觀察期內不用於模型或參數開發。
