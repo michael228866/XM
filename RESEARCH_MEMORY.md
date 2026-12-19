@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 293；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 294；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -122,10 +122,10 @@
 
 | ID | 項目 | 狀態 | 原始分 | 系統自動調整（證據） | 最終分 | 執行資格 | 推翻條件 |
 |---|---|---|---|---|---|---|---|
-| H-027 | SMC／ICT 掃流動性反轉：倫敦時段（伺服器 09:00–12:00）刺穿亞洲盤（01:00–08:00）高點或低點、5 分鐘 K 收回區間內後，反向交易到區間另一側，扣成本後平均報酬為正 | open | 36.0 | — | 36.0 | 可執行 | 2019-01-01..2026-12-12，扣點差 ×1.21 + 0.085 USD/oz 與多單 swap 後，每筆平均淨 bp <= 0 |
-| H-028 | SMC／ICT 公平價值缺口（FVG）延續：M15 位移 K（實體 > 1 ATR14）留下的三根 K 缺口，價格回到缺口中點時順位移方向進場（停損在第一根 K 外、目標 2R），扣成本後平均報酬為正 | open | 36.0 | — | 36.0 | 可執行 | 2019-01-01..2026-12-12，扣點差 ×1.21 + 0.085 USD/oz 與多單 swap 後，每筆平均淨 bp <= 0 |
 | H-025 | GOLD# 伺服器日內，前段（01:00→16:30，亞洲到美股開盤）報酬的方向，能預測後段（16:31→22:50，美股盤中）報酬的方向；照前段方向在後段持倉，扣點差後平均報酬為正 | inconclusive | 35.5 | — | 35.5 | 可執行 | 2019-01-01..2026-12-12 的有效交易日中，扣點差 ×1.21 + 0.085 USD/oz 後的平均淨 bp <= 0 |
 | H-029 | 成本感知的不交易決策：每筆來回成本占計畫風險（停損距離）的比例在進場前可知；略過成本比 > 0.10 的交易，可在不降低每日淨 R 的情況下提高每筆淨 R，並勝過不交易 | open | 35.0 | — | 35.0 | 可執行 | 在 H-027 與 H-028 的合併交易上，門檻後平均淨 R 減去門檻前平均淨 R 的週區塊 95% CI 上界 < 0 |
+| H-027 | SMC／ICT 掃流動性反轉：倫敦時段（伺服器 09:00–12:00）刺穿亞洲盤（01:00–08:00）高點或低點、5 分鐘 K 收回區間內後，反向交易到區間另一側，扣成本後平均報酬為正 | open | 34.5 | — | 34.5 | 阻擋 1 項 | 2019-01-01..2026-12-12，扣點差 ×1.21 + 0.085 USD/oz 與多單 swap 後，每筆平均淨 bp <= 0 |
+| H-028 | SMC／ICT 公平價值缺口（FVG）延續：M15 位移 K（實體 > 1 ATR14）留下的三根 K 缺口，價格回到缺口中點時順位移方向進場（停損在第一根 K 外、目標 2R），扣成本後平均報酬為正 | open | 34.5 | — | 34.5 | 可執行 | 2019-01-01..2026-12-12，扣點差 ×1.21 + 0.085 USD/oz 與多單 swap 後，每筆平均淨 bp <= 0 |
 | H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | inconclusive | 33.5 | — | 33.5 | 可執行 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
 | H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | inconclusive | 32.5 | — | 32.5 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
 | H-016 | 波動調整倉位只在特定市況（如 2024 年後的高波動趨勢）改善風險調整後報酬；前瞻資料上仍成立 | open | 32.0 | — | 32.0 | 可執行 | 2026-11-12 起至少 12 個月的前瞻資料上，MANAGED 對 CONST_EQUAL_EXPOSURE 的 Sharpe 差 <= 0 |
@@ -145,6 +145,8 @@
 
 ## 2e. 執行前置條件（硬性；research_run_v1 在任何阻擋存在時拒絕正式執行）
 
+- **H-027**（排名分 34.5，核准層級 formal）：
+  - 阻擋：已有判定結果 E-046（refuted），狀態待使用者核准 → 解除需要：使用者以決策 set_status 核准（系統建議 refuted）（E-046）
 - **H-006**（排名分 20.0，核准層級 unrecorded）：
   - 阻擋：生命週期狀態 parked 不可正式執行 → 解除需要：以決策變更狀態（需核准）
 - **H-015**（排名分 5.0，核准層級 unrecorded）：
@@ -159,6 +161,7 @@
 
 | 節點 | 核准狀態 | 系統建議 | 原因（依賴路徑） | 證據 |
 |---|---|---|---|---|
+| H-027 | open | refuted | 實驗 E-046 依預先登記判定 refuted | E-046 |
 | E-001 | — | annotate_only | E-001 → model:h1_c → data:gold_h1_2014_2017（defective：換日時段型態放大 H1 實現波動（VR_day 0.43，0/1 時占 58%） / 擬合 2014-2022；2023 門檻與 2024+ 測試不受影響，保留）；E-001 → model:h1_c → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起）；E-001 → model:h1_c → data:gold_spread_field_pre_2018_10（defective：SPREAD 欄位一半以上為 0 / 以 0.008% 成本下限代替） | D-017, E-013, O-018 |
 | E-005 | — | annotate_only | E-005 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 時段報酬以 H1 計算，開發期 2018-2022） | D-017, O-018 |
 | E-006 | — | annotate_only | E-006 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 盤中／持有比較以 H1 計算，開發期 2018-2022） | D-017, O-018 |
@@ -226,6 +229,8 @@
   失敗原因：`method`；學到：see stdout.log
 - 實驗 **E-031**（H-026）：H-026 refuted: FULL 6014 trades 2021-01..2026-10, net -1.611 bp CI [-2.796, -0.332]; FULL-OWN 0.278 bp CI [-1.153, 1.715]; OOS R2 FULL -0.0047 OWN -0.0008; spread x1.5 -2.093 bp  
   失敗原因：`information`；學到：cross-asset 1h/4h returns -> gold next 4h: refuted
+- 實驗 **E-046**（H-027）：SMC H-027_sweep_reversal: 1312 trades, mean -2.22 bp CI [-3.99, -0.32], -1.40 bp/day, R -0.279, PF 0.77 -> refuted; no-trade 0 bp/day  
+  失敗原因：`information`；學到：SMC H-027_sweep_reversal: refuted
 
 ## 4. 受資料重複使用影響的結論
 
@@ -250,6 +255,7 @@
 - 實驗 **E-031**：refuted（證據等級 `development`，登錄前已有 40 次使用重疊）：H-026 refuted: FULL 6014 trades 2021-01..2026-10, net -1.611 bp CI [-2.796, -0.332]; FULL-OWN 0.278 bp CI [-1.153, 1.715]; OOS R2 FULL -0.0047 OWN -0.0008; spread x1.5 -2.093 bp
 - 實驗 **E-039**：inconclusive（證據等級 `development`，登錄前已有 34 次使用重疊）：H-013 inconclusive: AUC 0.932 CI [0.922, 0.942] on 44468 rows (base rate 0.88); gemini low-minus-other None (n_low 0); skip gate 371 trades -0.283R/day vs baseline -0.283R/day
 - 實驗 **E-040**：inconclusive（證據等級 `development`，登錄前已有 35 次使用重疊）：H-007 inconclusive: gemini replay 2026-06-01..2026-12-12, baseline 377 trades mean -0.102R, -0.275R/day; cheapest hours 172 trades mean -0.075R; delta mean 0.027R CI [-0.043, 0.117], delta per day 0.183R
+- 實驗 **E-046**：refuted（證據等級 `development`，登錄前已有 55 次使用重疊）：SMC H-027_sweep_reversal: 1312 trades, mean -2.22 bp CI [-3.99, -0.32], -1.40 bp/day, R -0.279, PF 0.77 -> refuted; no-trade 0 bp/day
 
 ## 5. 已登錄、尚未有結果的實驗
 
@@ -277,10 +283,6 @@
 - ~~E-043~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-044~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-045~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-046** → H-027（exploratory）：`exp_smc_structure_v1`；審查：通過，可執行  
-  判定規則：主要統計：每筆平均淨 bp；97.5% 雙尾 CI（兩條規則 Bonferroni），ISO 週區塊 bootstrap 5000 次（seed 20261220）。依序：1) 交易 < 200 筆 → inconclusive；2) CI 下界 > 0、2019–2022 與 2023–2026 兩段平均都 > 0、點差 ×1.5 重跑平均 > 0、而且多單與空單各自的平均都 > 0（否則可能只是黃金上漲漂移）→ supported；3) 點估計 <= 0 → refuted；4) 其餘 inconclusive。必報（不決定結論）：不交易基準（0 筆、每日 0 bp）、交易數、每日交易數、覆蓋率（有交易的平日比例）、每日淨 bp 與每日淨 R、勝率、PF、平均盈虧、損益兩平勝率、最大回撤、出場原因、逐年、多空分列、點差 ×1.5／×2。
-  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: M1 從 2018-12-29 讀起，只為 H-028 的 ATR14（M15）暖機與 2019-01-02 的第一個亞洲區間；所有事件與統計從 2019-01-01 起。；data reuse: evaluation windows overlap 55 earlier uses; evidence is development only
-  - 審查 `codex` → **approve**：第 3 輪：上一輪必修已修正（不回填出場、等待逾時後首個報價並計 swap、缺報價中止）；code_files 4/4 相符；selftest 與合成測試通過；證據：research_evidence/agent_tasks/H-027_H-028_H-029_E046_E048_codex_confirm.md
 - **E-047** → H-028（exploratory）：`exp_smc_structure_v1`；審查：通過，可執行  
   判定規則：主要統計：每筆平均淨 bp；97.5% 雙尾 CI（兩條規則 Bonferroni），ISO 週區塊 bootstrap 5000 次（seed 20261220）。依序：1) 交易 < 200 筆 → inconclusive；2) CI 下界 > 0、2019–2022 與 2023–2026 兩段平均都 > 0、點差 ×1.5 重跑平均 > 0、而且多單與空單各自的平均都 > 0（否則可能只是黃金上漲漂移）→ supported；3) 點估計 <= 0 → refuted；4) 其餘 inconclusive。必報（不決定結論）：不交易基準（0 筆、每日 0 bp）、交易數、每日交易數、覆蓋率（有交易的平日比例）、每日淨 bp 與每日淨 R、勝率、PF、平均盈虧、損益兩平勝率、最大回撤、出場原因、逐年、多空分列、點差 ×1.5／×2。
   - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: M1 從 2018-12-29 讀起，只為 H-028 的 ATR14（M15）暖機與 2019-01-02 的第一個亞洲區間；所有事件與統計從 2019-01-01 起。；data reuse: evaluation windows overlap 56 earlier uses; evidence is development only
@@ -355,6 +357,9 @@
 - **E-040**（H-007）`inconclusive` / `development`：H-007 inconclusive: gemini replay 2026-06-01..2026-12-12, baseline 377 trades mean -0.102R, -0.275R/day; cheapest hours 172 trades mean -0.075R; delta mean 0.027R CI [-0.043, 0.117], delta per day 0.183R  
   下一個問題：evidence insufficient either way (few trades); no rule change from this result  
   紀錄：`training_runs/20261219T115240Z_research_e040_exp_gemini_cost_gate_v1`
+- **E-046**（H-027）`refuted` / `development`：SMC H-027_sweep_reversal: 1312 trades, mean -2.22 bp CI [-3.99, -0.32], -1.40 bp/day, R -0.279, PF 0.77 -> refuted; no-trade 0 bp/day  
+  下一個問題：these fixed SMC rules do not beat no-trade net of cost  
+  紀錄：`training_runs/20261219T141636Z_research_e046_exp_smc_structure_v1`
 
 ## 7. 決策紀錄
 
