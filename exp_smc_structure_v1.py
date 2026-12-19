@@ -150,7 +150,8 @@ def sweep_events(b, spec, lo_day, hi_day):
 
 def run_sweeps(b, events, spec, k_mult=1.0):
     """Entry needs only what is known at the sweep close: the next minute must exist before 12:00. Exit: stop, target
-    or 20:00 (open of the first bar at or after it); on a day that ends before 20:00 the close of its last bar."""
+    or the open of the first quote at or after 20:00 (on a day that closes early this is the next session, with
+    swap); the last bar of a day is never known in advance, so no exit is backdated to it."""
     k = spec["k"] * k_mult
     rows = []
     for ev in events:
@@ -160,21 +161,19 @@ def run_sweeps(b, events, spec, k_mult=1.0):
         d = np.datetime64(ev["day"], "ns")
         if i >= len(b.T) or b.T[i] - b.T[i - 1] > np.timedelta64(1, "m") or b.T[i] >= d + hm(spec["london"][1]):
             rows.append({**ev, "status": "no_entry_bar"}); continue
-        day_end = first_at_or_after(b, d + np.timedelta64(1, "D"))  # exclusive
         i_end = first_at_or_after(b, d + hm(spec["sweep_exit"]))
-        close_exit = i_end >= day_end
-        if close_exit:
-            i_end = day_end
         side = ev["side"]
         entry = b.O[i] + (b.S[i] * k if side > 0 else 0.0)
         sl, tp = ev["extreme"], ev["target"]
         risk = (entry - sl) if side > 0 else (sl - entry)
         if risk <= 0 or ((tp - entry) * side) <= 0:
             rows.append({**ev, "status": "entry_beyond_stop_or_target"}); continue
-        px, ix, why = bracket(b, i, side, sl, tp, i_end, k, timeout_close=close_exit)
+        if i_end >= len(b.T):
+            raise ValueError("data end before timeout quote; extend input, do not backdate an exit")
+        px, ix, why = bracket(b, i, side, sl, tp, i_end, k)
         res = settle(b, side, entry, px, i, ix, risk, spec, k)
         # same entry, held to the timeout without stop or target (exit mechanism diagnostic)
-        tpx, tix, _ = bracket(b, i, side, -np.inf * side, np.inf * side, i_end, k, timeout_close=close_exit)
+        tpx, tix, _ = bracket(b, i, side, -np.inf * side, np.inf * side, i_end, k)
         plain = settle(b, side, entry, tpx, i, tix, risk, spec, k)
         j = ev["i_sweep_end"]  # known at the decision: spread and close of the sweep bar's last minute
         rows.append({**ev, "status": "trade", "t_entry": pd.Timestamp(b.T[i]), "t_exit": pd.Timestamp(b.T[ix]),
@@ -283,7 +282,9 @@ def mirror_fvg(b, t, spec, k_mult=1.0):
         if px is None:
             continue
         res = settle(b, side, entry, px, i, ix, r.risk, spec, k)
-        rows.append({"side": side, "status": "trade", "t_entry": r.t_entry, "reason": why, **res})
+        rows.append({"t": r.t, "side": side, "status": "trade", "t_entry": r.t_entry,
+                     "t_exit": pd.Timestamp(b.T[ix]), "entry": entry, "sl": sl, "tp": tp,
+                     "risk": r.risk, "exit": px, "reason": why, **res})
     return pd.DataFrame(rows)
 
 
@@ -383,7 +384,9 @@ def run(run_dir, spec, trials):
         t.to_csv(run_dir / "h027_days.csv", index=False)
     else:
         res[name]["events"] = int(len(fv_ev))
-        res[name]["mirror_paired_diagnostic"] = summarize(mirror_fvg(b, t, spec), n_days, spec, spec["seed"])
+        paired = mirror_fvg(b, t, spec)
+        paired.to_csv(run_dir / "h028_mirror_pairs.csv", index=False)
+        res[name]["mirror_paired_diagnostic"] = summarize(paired, n_days, spec, spec["seed"])
         ft = t[t["status"] == "trade"]
         if len(ft):
             res[name]["risk_atr_quartiles"] = [float(x) for x in ft["risk_atr"].quantile([.25, .5, .75])]
@@ -504,12 +507,16 @@ def selftest():
     assert bracket(b5, 0, 1, 99.0, 102.0, 5, 1.21, timeout_close=False, intrabar_fill=True)[0] == 99.0
     st = settle(b5, -1, 100.0, 100.0, 1, 2, 1.0, spec, 1.21 * 1.5)
     assert abs(st["usd"] + 0.085) < 1e-12  # the 0.085 extra cost is not scaled by the spread stress
-    # H-027: a day that ends before 20:00 exits at the close of its last bar, without looking ahead
+    # H-027: no hindsight close; wait for the next available quote and charge swap
     early = f[f["TIME_DT"] < day + pd.Timedelta(hours=11)].copy()
     early.loc[early.index[-1], "CLOSE"] = 100.3
-    b6 = Bars(early)
+    tail = pd.DataFrame({"TIME_DT": [day + pd.Timedelta(days=1, hours=1)],
+                         "OPEN": [100.0], "HIGH": [100.0], "LOW": [100.0],
+                         "CLOSE": [100.0], "SPREAD": [10]})
+    b6 = Bars(pd.concat([early, tail], ignore_index=True))
     tr6 = run_sweeps(b6, sweep_events(b6, spec, np.datetime64("2024-03-05"), np.datetime64("2024-03-06")), spec)
-    assert tr6.iloc[0]["reason"] == "time_close" and abs(tr6.iloc[0]["exit"] - (100.3 + 0.121)) < 1e-9, tr6.iloc[0]
+    assert tr6.iloc[0]["reason"] == "time" and tr6.iloc[0]["nights"] == 1, tr6.iloc[0]
+    assert tr6.iloc[0]["t_exit"] == day + pd.Timedelta(days=1, hours=1)
     print("selftest OK")
 
 

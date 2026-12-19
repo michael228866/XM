@@ -102,10 +102,11 @@ def run(run_dir, spec, trials):
     uw, inv = np.unique(wa, return_inverse=True)
     groups = [np.flatnonzero(inv == k) for k in range(len(uw))]
     rng = np.random.default_rng(S)
-    boots = []
+    boots, boots_net = [], []
     for _ in range(1000):
         ix = np.concatenate([groups[p] for p in rng.integers(0, len(uw), len(uw))])
         boots.append(sp(rr[ix], gr[ix]))
+        boots_net.append(sp(rr[ix], nr[ix]))
     q = np.quantile(base["ratio"], [0.25, 0.5, 0.75, 0.9])
     by_q = {str(k): side_stats(v, n_days) for k, v in base.groupby(pd.qcut(base["ratio"], 4, labels=False))}
     removed = base[(base["rule"] == "H-027") & (base["ratio"] > spec["max_cost_ratio"])]
@@ -126,7 +127,9 @@ def run(run_dir, spec, trials):
                               "gated": side_stats(gated[gated["rule"] == name], n_days)} for name in ("H-027", "H-028")},
            "ratio_quantiles": [float(x) for x in q], "share_above_gate": float((base["ratio"] > spec["max_cost_ratio"]).mean()),
            "spearman_ratio_gross_r": sp(rr, gr), "spearman_ratio_gross_r_ci95": [float(np.percentile(boots, 2.5)), float(np.percentile(boots, 97.5))],
-           "spearman_ratio_net_r": sp(rr, nr), "by_ratio_quartile": by_q,
+           "spearman_ratio_net_r": sp(rr, nr),
+           "spearman_ratio_net_r_ci95": [float(np.percentile(boots_net, 2.5)), float(np.percentile(boots_net, 97.5))],
+           "by_ratio_quartile": by_q,
            "h027_removed": side_stats(removed, n_days),
            "h028_gate_status": {str(k): int(v) for k, v in fv_g["status"].value_counts().items()},
            "h028_trades_only_with_gate": int(len(set(fv_g.loc[fv_g["status"] == "trade", "t"]) - set(fv.loc[fv["status"] == "trade", "t"]))),
