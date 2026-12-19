@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 261；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 262；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -108,6 +108,8 @@
   證據：research_evidence/agent_tasks/H-026_E031_codex_result_review.md
 - **O-058** E-037（H-013）已以 research_run_v1 正式執行（run 20261219T110447Z_research_e037_exp_gemini_cost_gate_v1），計算完成，Claude 已看到結果；但 training_run_history 驗證失敗、未 finalize，也沒有寫入 result 事件。失敗原因只在 manifest provenance：實驗程式 finish() 沒填 reproducibility_claim 與 mt5_fetch 的 terminal_path、terminal_info、broker_info、fetch_start_utc、fetch_end_utc、retrieved_at_utc、returned_rows，且 source_files[0] 的 sha256 寫成說明文字。已看到的結果（照實保留）：判定 inconclusive；波動模型 AUC 0.932（週區塊 CI 0.922–0.942，44468 列，基準率 0.88；只用 rv30 不擬合 0.829；基準率逐年 2023 0.24、2024 0.40、2025 0.82、2026 0.95）；gemini 371 筆中預測低可交易性 0 筆（n_low 0），略過門檻只擋掉 1 個訊號、0 筆基準交易，與基準完全相同（Δ 0）。基準 gemini 在 C95 成本下：371 筆、每日 2.65 筆、勝率 49.3%、PF 0.79、平均 −0.107R、每日淨 −0.283R、總 −39.7R、最大回撤 −44.0R；×1.5 每日 −0.388R、×2 每日 −0.431R；不交易基準每日 0R。解讀限制：開發期資料（已看過）；n_low 0 代表這個門檻在 2026 的價格水準下幾乎不會觸發，不是『可交易性預測對交易沒有幫助』的證據；AUC 高部分反映基準率隨金價上升的年度漂移。失敗 run 目錄原樣 commit 保存。  
   證據：training_runs/20261219T110447Z_research_e037_exp_gemini_cost_gate_v1/report.md
+- **O-059** E-039（H-013）結果經 Codex 審查 agree，並限縮如下（finalized 產物保留不改）：(1) 判定 inconclusive 停在第三關：評估 44,468 列、AUC 0.932 > 0.55、基準 371 筆，但低組 0 筆。result 中的『few trades』應讀作『低組為零，無法估計組間差異』；低組差值與 CI 為 null，不等於 0。(2) 波動預測能力：逐月 AUC 0.796–0.980（2026-02 全為正類，無法定義）；同月配對 AUC 0.880、跨月 0.934；只用 rv30 不擬合 0.829。月內也有排序能力，所以更正 O-058：『AUC 高部分反映基準率年度漂移』只是機制假說，未分離金價、波動與成本。這只是波動排序能力，不是方向預測，也不是可獲利訊號。(3) 交易優勢：gemini 371 筆進場時的預測值最低 0.757（中位 0.989），全都高於門檻 0.5，所以門檻沒有擋掉任何基準交易（只擋 1 個候選訊號）。本期無法估計過濾效果，不能說『過濾沒有幫助』。全評估格點仍有 22.05% 預測低於 0.5。p_pred 四分位的平均 R：−0.181、−0.088、−0.035、−0.123，不單調而且全為負，不構成有效門檻。(4) 不交易基準：bar SPREAD 384 筆 PF 0.827、每日 −0.235R；C95 371 筆 PF 0.789、每日 −0.283R；×1.5 −0.388R；×2 −0.431R；不交易 0R。不同情境的交易集合不同。限制：已看過期間、demo 報價、未模擬日損上限、手數與資金路徑。這只描述 gemini 在 2026-06..12 回放中扣成本後為負，不能外推實盤，也不能據此要求停用正式策略。(5) E-039 是看過 E-037 結果後的 provenance 重跑（指標逐項相同），不是新增獨立證據。trades.csv 的 baseline 列 p_pred 空白；因為兩個策略的交易集合相同，可以從略過策略列核對。  
+  證據：research_evidence/agent_tasks/H-013_E039_codex_result_review.md
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
