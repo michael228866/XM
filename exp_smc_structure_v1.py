@@ -54,37 +54,48 @@ def first_at_or_after(b, when):
     return int(np.searchsorted(b.T, np.datetime64(when, "ns")))
 
 
-def bracket(b, i0, side, entry, sl, tp, i_end, k, entry_is_ask_or_bid=True):
+def bracket(b, i0, side, sl, tp, i_end, k, intrabar_fill=False, timeout_close=False):
     """First touch from bar i0 (included) to i_end (excluded) on bid bars; shorts trigger on ask = bid + spread x k.
-    Same bar SL and TP -> SL. A bar opening beyond the stop exits at that open. Returns (exit_price_side_units,
-    exit_index, reason): for a long the bid received, for a short the ask paid."""
+    Same bar SL and TP -> SL. A bar opening beyond the stop exits at that open (also the entry bar), except a limit
+    order filled inside bar i0 (intrabar_fill): that bar's open came before the fill, so it can only stop at the stop
+    price and cannot reach the target. Timeout: open of bar i_end, or with timeout_close the close of bar i_end - 1.
+    Returns (exit price: bid for a long, ask for a short; exit index; reason)."""
     sp = b.S[i0:i_end] * k
     if side > 0:
         hit_sl, hit_tp = b.L[i0:i_end] <= sl, b.H[i0:i_end] >= tp
     else:
         hit_sl, hit_tp = b.H[i0:i_end] + sp >= sl, b.L[i0:i_end] + sp <= tp
+    if intrabar_fill and len(hit_tp):
+        hit_tp = hit_tp.copy()
+        hit_tp[0] = False
     any_hit = hit_sl | hit_tp
     if any_hit.any():
         j = int(np.argmax(any_hit))
         i = i0 + j
         if hit_sl[j]:
+            if intrabar_fill and j == 0:
+                return sl, i, "sl"
             op = b.O[i] + (sp[j] if side < 0 else 0.0)
-            px = min(op, sl) if side > 0 else max(op, sl)
-            return (px if i > i0 else sl), i, "sl"
+            return (min(op, sl) if side > 0 else max(op, sl)), i, "sl"
         return tp, i, "tp"
+    if timeout_close:
+        i = i_end - 1
+        return b.C[i] + (b.S[i] * k if side < 0 else 0.0), i, "time_close"
     if i_end >= len(b.T):
         return None, None, "no_exit_bar"
-    px = b.O[i_end] + (b.S[i_end] * k if side < 0 else 0.0)
-    return px, i_end, "time"
+    return b.O[i_end] + (b.S[i_end] * k if side < 0 else 0.0), i_end, "time"
 
 
-def settle(b, side, entry, exit_px, i_entry, i_exit, risk, spec, k_mult):
-    """Net USD/oz, R and bp. entry: ask paid (long) or bid received (short); exit_px: bid (long) or ask (short)."""
-    usd = (exit_px - entry if side > 0 else entry - exit_px) - spec["extra_cost"] * k_mult
+def settle(b, side, entry, exit_px, i_entry, i_exit, risk, spec, k):
+    """Net USD/oz, R and bp. entry: ask paid (long) or bid received (short); exit_px: bid (long) or ask (short).
+    The 0.085 extra cost is never scaled by the spread stress. spread_usd: the one spread of the round trip."""
+    usd = (exit_px - entry if side > 0 else entry - exit_px) - spec["extra_cost"]
     n = int(nights(pd.Series([pd.Timestamp(b.T[i_entry])]), pd.Series([pd.Timestamp(b.T[i_exit])]))[0])
     swap = n * spec["swap_long_bp"] * 1e-4 * entry if side > 0 else 0.0
     usd -= swap
-    return {"usd": usd, "r": usd / risk, "bp": usd / entry * 1e4, "nights": n, "swap_usd": swap}
+    spread = b.S[i_entry] * k if side > 0 else b.S[i_exit] * k
+    return {"usd": usd, "r": usd / risk, "bp": usd / entry * 1e4, "nights": n, "swap_usd": swap,
+            "spread_usd": spread, "cost_usd": spread + spec["extra_cost"] + swap}
 
 
 # ---------------------------------------------------------------- H-027
@@ -138,6 +149,8 @@ def sweep_events(b, spec, lo_day, hi_day):
 
 
 def run_sweeps(b, events, spec, k_mult=1.0):
+    """Entry needs only what is known at the sweep close: the next minute must exist before 12:00. Exit: stop, target
+    or 20:00 (open of the first bar at or after it); on a day that ends before 20:00 the close of its last bar."""
     k = spec["k"] * k_mult
     rows = []
     for ev in events:
@@ -147,25 +160,27 @@ def run_sweeps(b, events, spec, k_mult=1.0):
         d = np.datetime64(ev["day"], "ns")
         if i >= len(b.T) or b.T[i] - b.T[i - 1] > np.timedelta64(1, "m") or b.T[i] >= d + hm(spec["london"][1]):
             rows.append({**ev, "status": "no_entry_bar"}); continue
+        day_end = first_at_or_after(b, d + np.timedelta64(1, "D"))  # exclusive
         i_end = first_at_or_after(b, d + hm(spec["sweep_exit"]))
-        if i_end >= len(b.T) or b.T[i_end].astype("datetime64[D]") != d.astype("datetime64[D]"):
-            rows.append({**ev, "status": "no_exit_bar_same_day"}); continue
+        close_exit = i_end >= day_end
+        if close_exit:
+            i_end = day_end
         side = ev["side"]
         entry = b.O[i] + (b.S[i] * k if side > 0 else 0.0)
         sl, tp = ev["extreme"], ev["target"]
         risk = (entry - sl) if side > 0 else (sl - entry)
         if risk <= 0 or ((tp - entry) * side) <= 0:
             rows.append({**ev, "status": "entry_beyond_stop_or_target"}); continue
-        px, ix, why = bracket(b, i, side, entry, sl, tp, i_end, k)
-        if px is None:
-            rows.append({**ev, "status": why}); continue
-        res = settle(b, side, entry, px, i, ix, risk, spec, k_mult)
-        # time-exit only, same entry and exit time as a plain direction check (no stop, no target)
-        tx = b.O[i_end] + (b.S[i_end] * k if side < 0 else 0.0)
-        plain = settle(b, side, entry, tx, i, i_end, risk, spec, k_mult)
+        px, ix, why = bracket(b, i, side, sl, tp, i_end, k, timeout_close=close_exit)
+        res = settle(b, side, entry, px, i, ix, risk, spec, k)
+        # same entry, held to the timeout without stop or target (exit mechanism diagnostic)
+        tpx, tix, _ = bracket(b, i, side, -np.inf * side, np.inf * side, i_end, k, timeout_close=close_exit)
+        plain = settle(b, side, entry, tpx, i, tix, risk, spec, k)
+        j = ev["i_sweep_end"]  # known at the decision: spread and close of the sweep bar's last minute
         rows.append({**ev, "status": "trade", "t_entry": pd.Timestamp(b.T[i]), "t_exit": pd.Timestamp(b.T[ix]),
                      "entry": entry, "sl": sl, "tp": tp, "risk": risk, "exit": px, "reason": why, **res,
-                     "plain_time_exit_bp": plain["bp"]})
+                     "plain_time_exit_bp": plain["bp"],
+                     "cost_ex_ante_usd": b.S[j] * k + spec["extra_cost"], "risk_ex_ante": abs(b.C[j] - sl)})
     return pd.DataFrame(rows)
 
 
@@ -204,18 +219,25 @@ def fvg_events(b, spec, lo_day, hi_day):
     return ev.reset_index(drop=True)
 
 
-def run_fvg(b, ev, spec, k_mult=1.0, mirror=False):
-    """Chronological, one order or position at a time. mirror=True trades the opposite side at the same fill with a
-    mirrored bracket (direction check)."""
+def run_fvg(b, ev, spec, k_mult=1.0, max_cost_ratio=None):
+    """Chronological, one order or position at a time. The order is placed at the M15 close (t + 15 min) and
+    expires 240 minutes later; an unfilled order occupies until expiry, a position until its exit (the exit minute
+    itself when stopped or targeted inside a bar). A fill counts when the ask (long) or bid (short) reaches the
+    midpoint; it fills at the midpoint (no positive slippage), also when the bar opens through it.
+    max_cost_ratio (H-029): skip the order before placing it when (spread of the pattern's last minute x k + extra
+    cost) / planned risk exceeds it; a skipped order does not occupy."""
     k = spec["k"] * k_mult
     rows, busy = [], np.datetime64("1970-01-01", "ns")
+    step = np.timedelta64(spec["fvg_bar_min"], "m")
     wait, tout = np.timedelta64(spec["fvg_wait_min"], "m"), np.timedelta64(spec["fvg_timeout_min"], "m")
     for e in ev.itertuples():
-        t_ready = b.T[e.i_last] + np.timedelta64(1, "m")
-        if t_ready <= busy:
+        t_ready = np.datetime64(e.t, "ns") + step
+        if t_ready < busy:
             rows.append({"t": e.t, "side": e.side, "status": "busy"}); continue
-        i0 = e.i_last + 1
-        i1 = first_at_or_after(b, t_ready + wait)
+        if max_cost_ratio is not None and e.stop != e.mid and \
+                (b.S[e.i_last] * k + spec["extra_cost"]) / abs(e.mid - e.stop) > max_cost_ratio:
+            rows.append({"t": e.t, "side": e.side, "status": "cost_gate"}); continue
+        i0, i1 = first_at_or_after(b, t_ready), first_at_or_after(b, t_ready + wait)
         if i0 >= len(b.T):
             break
         if e.side > 0:
@@ -224,24 +246,44 @@ def run_fvg(b, ev, spec, k_mult=1.0, mirror=False):
             touch = b.H[i0:i1] >= e.mid
         if not touch.any():
             rows.append({"t": e.t, "side": e.side, "status": "not_filled"})
-            busy = b.T[min(i1, len(b.T) - 1)]
+            busy = t_ready + wait
             continue
         i = i0 + int(np.argmax(touch))
-        side = -e.side if mirror else e.side
-        entry, risk = e.mid, abs(e.mid - e.stop)
+        opened_through = (b.O[i] + b.S[i] * k <= e.mid) if e.side > 0 else (b.O[i] >= e.mid)
+        side, entry, risk = e.side, e.mid, abs(e.mid - e.stop)
         if risk <= 0:
             rows.append({"t": e.t, "side": e.side, "status": "zero_risk"}); continue
-        sl = entry - side * risk
-        tp = entry + side * spec["fvg_rr"] * risk
+        sl, tp = entry - side * risk, entry + side * spec["fvg_rr"] * risk
         i_end = first_at_or_after(b, b.T[i] + tout)
-        px, ix, why = bracket(b, i, side, entry, sl, tp, i_end, k)
+        px, ix, why = bracket(b, i, side, sl, tp, i_end, k, intrabar_fill=not opened_through)
         if px is None:
             rows.append({"t": e.t, "side": e.side, "status": why}); break
-        res = settle(b, side, entry, px, i, ix, risk, spec, k_mult)
-        busy = b.T[ix]
-        rows.append({"t": e.t, "side": side, "status": "trade", "t_entry": pd.Timestamp(b.T[i]),
+        res = settle(b, side, entry, px, i, ix, risk, spec, k)
+        busy = b.T[ix] + (np.timedelta64(1, "m") if why in ("sl", "tp") else np.timedelta64(0, "m"))
+        rows.append({"t": e.t, "side": side, "status": "trade", "t_entry": pd.Timestamp(b.T[i]), "i_fill": i,
+                     "intrabar_fill": not opened_through, "i_end": i_end,
                      "t_exit": pd.Timestamp(b.T[ix]), "entry": entry, "sl": sl, "tp": tp, "risk": risk,
-                     "risk_atr": risk / e.atr, "exit": px, "reason": why, **res})
+                     "risk_atr": risk / e.atr, "exit": px, "reason": why, **res,
+                     "cost_ex_ante_usd": b.S[e.i_last] * k + spec["extra_cost"], "risk_ex_ante": risk})
+    return pd.DataFrame(rows)
+
+
+def mirror_fvg(b, t, spec, k_mult=1.0):
+    """Paired counterfactual diagnostic, not a strategy: for every filled FVG trade, the opposite side at the same
+    minute and planned risk, mirrored bracket, same timeout. The ask at a long fill is the midpoint, so the mirror
+    short sells at the bid (midpoint - spread); a short filled at the bid makes the mirror long buy at the ask.
+    No occupancy: mirrored trades may overlap."""
+    k = spec["k"] * k_mult
+    rows = []
+    for r in t[t["status"] == "trade"].itertuples():
+        i, side = int(r.i_fill), -int(r.side)
+        entry = r.entry - b.S[i] * k if side < 0 else r.entry + b.S[i] * k
+        sl, tp = entry - side * r.risk, entry + side * spec["fvg_rr"] * r.risk
+        px, ix, why = bracket(b, i, side, sl, tp, int(r.i_end), k, intrabar_fill=bool(r.intrabar_fill))
+        if px is None:
+            continue
+        res = settle(b, side, entry, px, i, ix, r.risk, spec, k)
+        rows.append({"side": side, "status": "trade", "t_entry": r.t_entry, "reason": why, **res})
     return pd.DataFrame(rows)
 
 
@@ -277,13 +319,16 @@ def summarize(t, n_days, spec, seed):
 
 
 def decide(s, stress15, spec):
-    """bp per trade. n < min -> inconclusive; CI (Bonferroni over 2 rules) lower > 0, both halves > 0 and spread
-    x1.5 mean > 0 -> supported; point mean <= 0 -> refuted; else inconclusive."""
+    """bp per trade. n < min -> inconclusive; CI (Bonferroni over 2 rules) lower > 0, both halves > 0, spread x1.5
+    mean > 0 and both the long and the short side mean > 0 (else the gain may be the gold drift) -> supported;
+    point mean <= 0 -> refuted; else inconclusive."""
     if s["n"] < spec["min_trades"]:
         return "inconclusive"
     mean = s["bp"]["net_mean"]
     halves = [v for v in s["halves_bp"].values() if v is not None]
-    if s["ci_bp"][0] > 0 and len(halves) == 2 and min(halves) > 0 and stress15 > 0:
+    sides = [s["by_side_bp"].get(x, {}).get("net_mean") for x in ("long", "short")]
+    both_sides = all(v is not None and v > 0 for v in sides)
+    if s["ci_bp"][0] > 0 and len(halves) == 2 and min(halves) > 0 and stress15 > 0 and both_sides:
         return "supported"
     if mean <= 0:
         return "refuted"
@@ -338,7 +383,7 @@ def run(run_dir, spec, trials):
         t.to_csv(run_dir / "h027_days.csv", index=False)
     else:
         res[name]["events"] = int(len(fv_ev))
-        res[name]["mirror_opposite_side"] = summarize(run_fvg(b, fv_ev, spec, mirror=True), n_days, spec, spec["seed"])
+        res[name]["mirror_paired_diagnostic"] = summarize(mirror_fvg(b, t, spec), n_days, spec, spec["seed"])
         ft = t[t["status"] == "trade"]
         if len(ft):
             res[name]["risk_atr_quartiles"] = [float(x) for x in ft["risk_atr"].quantile([.25, .5, .75])]
@@ -412,15 +457,15 @@ def selftest():
     exp = row["entry"] - row["tp"] - 0.085  # short: entry bid 100.0, target hit when ask <= Asian low
     assert abs(row["usd"] - exp) < 1e-9 and row["nights"] == 0, (row["usd"], exp)
     # stop first when one bar touches both
-    px, ix, why = bracket(b, i_drop - 5, -1, 100.0, 100.02, 98.5, i_drop + 10, 1.21)
+    px, ix, why = bracket(b, i_drop - 5, -1, 100.02, 98.5, i_drop + 10, 1.21)
     assert why == "sl", why
     # long bracket and swap across midnight
     t2 = pd.date_range("2024-03-06 23:00", "2024-03-07 02:00", freq="1min")
     g = pd.DataFrame({"TIME_DT": t2, "OPEN": 100.0, "HIGH": 100.05, "LOW": 99.95, "CLOSE": 100.0, "SPREAD": 10})
     g.loc[len(g) - 5:, ["OPEN", "HIGH", "LOW", "CLOSE"]] = [102.0, 102.1, 101.9, 102.0]
     b2 = Bars(g)
-    px, ix, why = bracket(b2, 1, 1, 100.121, 99.0, 102.05, len(t2) - 1, 1.21)
-    s = settle(b2, 1, 100.121, px, 1, ix, 1.121, spec, 1.0)
+    px, ix, why = bracket(b2, 1, 1, 99.0, 102.05, len(t2) - 1, 1.21)
+    s = settle(b2, 1, 100.121, px, 1, ix, 1.121, spec, 1.21)
     assert why == "tp" and s["nights"] == 3 and s["swap_usd"] > 0, (why, s)  # Wed -> Thu counts 3
     # FVG: three contiguous M15 bars, displacement body > ATR
     t3 = pd.date_range("2024-03-04 04:00", "2024-03-04 14:00", freq="1min")
@@ -445,8 +490,26 @@ def selftest():
     r0 = out[out["status"] == "trade"].iloc[0]
     assert r0["t_entry"] == pd.Timestamp("2024-03-04 10:00") and r0["reason"] == "tp", r0
     assert abs(r0["usd"] - (2 * (101.5 - 99.9) - 0.085)) < 1e-9, r0["usd"]  # entry 101.5, risk 1.6, 2R target
-    mir = run_fvg(b4, fvg_events(b4, spec, np.datetime64("2024-03-04"), np.datetime64("2024-03-05")), spec, mirror=True)
-    assert mir[mir["status"] == "trade"].iloc[0]["reason"] == "sl"
+    mir = mirror_fvg(b4, out, spec)
+    assert mir.iloc[0]["reason"] == "sl" and mir.iloc[0]["side"] == -1
+    # Codex r1 cases
+    t5 = pd.date_range("2024-03-05 10:00", periods=6, freq="1min")
+    c = pd.DataFrame({"TIME_DT": t5, "OPEN": 102.0, "HIGH": 103.0, "LOW": 99.5, "CLOSE": 100.0, "SPREAD": 0})
+    c.loc[1:, ["OPEN", "HIGH", "LOW", "CLOSE"]] = 100.0
+    b5 = Bars(c)
+    assert bracket(b5, 0, 1, 99.0, 102.0, 5, 1.21, intrabar_fill=True)[2] == "time"  # pre-fill high cannot target
+    c.loc[0, ["OPEN", "LOW"]] = [95.0, 95.0]
+    b5 = Bars(c)
+    assert bracket(b5, 0, 1, 99.0, 102.0, 5, 1.21)[:3] == (95.0, 0, "sl")  # gap through the stop on the first bar
+    assert bracket(b5, 0, 1, 99.0, 102.0, 5, 1.21, timeout_close=False, intrabar_fill=True)[0] == 99.0
+    st = settle(b5, -1, 100.0, 100.0, 1, 2, 1.0, spec, 1.21 * 1.5)
+    assert abs(st["usd"] + 0.085) < 1e-12  # the 0.085 extra cost is not scaled by the spread stress
+    # H-027: a day that ends before 20:00 exits at the close of its last bar, without looking ahead
+    early = f[f["TIME_DT"] < day + pd.Timedelta(hours=11)].copy()
+    early.loc[early.index[-1], "CLOSE"] = 100.3
+    b6 = Bars(early)
+    tr6 = run_sweeps(b6, sweep_events(b6, spec, np.datetime64("2024-03-05"), np.datetime64("2024-03-06")), spec)
+    assert tr6.iloc[0]["reason"] == "time_close" and abs(tr6.iloc[0]["exit"] - (100.3 + 0.121)) < 1e-9, tr6.iloc[0]
     print("selftest OK")
 
 
