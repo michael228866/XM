@@ -1,0 +1,18 @@
+release minutes: 365 2025-08-29 14:30:00 2026-11-19 15:30:00
+vol ratio post/pre: median 1.04 p25 0.90 p75 1.24; first-5-min ratio median 1.13
+spread pts median pre 24.0 post 24.0, post max median 26.0 p90 30.0
+                       n  vol_ratio  first5  sp_max
+k                                                  
+美联储利率决议               10       1.71    1.85    26.0
+失业率                   12       1.17    1.17    26.0
+ADP非农就业变化             15       1.15    1.17    26.0
+联邦公开市场委员会(FOMC)新闻发布会  10       1.12    1.12    26.5
+核心零售销售指数月率 m/m         8       1.10    1.30    27.0
+GDP销售季率q/q            13       1.08    1.28    27.0
+新屋销售量                  8       1.08    1.41    26.0
+S&P全球服务业PMI           14       1.08    1.12    26.0
+30年期国债拍卖              15       1.07    1.09    24.0
+成品房销售额                14       1.07    1.26    26.5
+初领失业金人数               43       1.06    1.14    27.0
+CPI                   14       1.05    1.04    27.0
+spearman(|surprise| scaled, vol_ratio) = -0.058 p=0.3287 n=287 (forecast unqualified; descriptive only)
