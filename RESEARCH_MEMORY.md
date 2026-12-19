@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 296；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 297；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -123,8 +123,8 @@
 | ID | 項目 | 狀態 | 原始分 | 系統自動調整（證據） | 最終分 | 執行資格 | 推翻條件 |
 |---|---|---|---|---|---|---|---|
 | H-025 | GOLD# 伺服器日內，前段（01:00→16:30，亞洲到美股開盤）報酬的方向，能預測後段（16:31→22:50，美股盤中）報酬的方向；照前段方向在後段持倉，扣點差後平均報酬為正 | inconclusive | 35.5 | — | 35.5 | 可執行 | 2019-01-01..2026-12-12 的有效交易日中，扣點差 ×1.21 + 0.085 USD/oz 後的平均淨 bp <= 0 |
-| H-029 | 成本感知的不交易決策：每筆來回成本占計畫風險（停損距離）的比例在進場前可知；略過成本比 > 0.10 的交易，可在不降低每日淨 R 的情況下提高每筆淨 R，並勝過不交易 | open | 35.0 | — | 35.0 | 可執行 | 在 H-027 與 H-028 的合併交易上，門檻後平均淨 R 減去門檻前平均淨 R 的週區塊 95% CI 上界 < 0 |
 | H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | inconclusive | 33.5 | — | 33.5 | 可執行 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
+| H-029 | 成本感知的不交易決策：每筆來回成本占計畫風險（停損距離）的比例在進場前可知；略過成本比 > 0.10 的交易，可在不降低每日淨 R 的情況下提高每筆淨 R，並勝過不交易 | open | 33.5 | — | 33.5 | 可執行 | 在 H-027 與 H-028 的合併交易上，門檻後平均淨 R 減去門檻前平均淨 R 的週區塊 95% CI 上界 < 0 |
 | H-027 | SMC／ICT 掃流動性反轉：倫敦時段（伺服器 09:00–12:00）刺穿亞洲盤（01:00–08:00）高點或低點、5 分鐘 K 收回區間內後，反向交易到區間另一側，扣成本後平均報酬為正 | open | 33.0 | — | 33.0 | 阻擋 1 項 | 2019-01-01..2026-12-12，扣點差 ×1.21 + 0.085 USD/oz 與多單 swap 後，每筆平均淨 bp <= 0 |
 | H-028 | SMC／ICT 公平價值缺口（FVG）延續：M15 位移 K（實體 > 1 ATR14）留下的三根 K 缺口，價格回到缺口中點時順位移方向進場（停損在第一根 K 外、目標 2R），扣成本後平均報酬為正 | open | 33.0 | — | 33.0 | 阻擋 1 項 | 2019-01-01..2026-12-12，扣點差 ×1.21 + 0.085 USD/oz 與多單 swap 後，每筆平均淨 bp <= 0 |
 | H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | inconclusive | 32.5 | — | 32.5 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
@@ -262,6 +262,7 @@
 - 實驗 **E-040**：inconclusive（證據等級 `development`，登錄前已有 35 次使用重疊）：H-007 inconclusive: gemini replay 2026-06-01..2026-12-12, baseline 377 trades mean -0.102R, -0.275R/day; cheapest hours 172 trades mean -0.075R; delta mean 0.027R CI [-0.043, 0.117], delta per day 0.183R
 - 實驗 **E-046**：refuted（證據等級 `development`，登錄前已有 55 次使用重疊）：SMC H-027_sweep_reversal: 1312 trades, mean -2.22 bp CI [-3.99, -0.32], -1.40 bp/day, R -0.279, PF 0.77 -> refuted; no-trade 0 bp/day
 - 實驗 **E-047**：refuted（證據等級 `development`，登錄前已有 56 次使用重疊）：SMC H-028_fvg_continuation: 3610 trades, mean -1.16 bp CI [-2.3, -0.02], -2.03 bp/day, R -0.111, PF 0.90 -> refuted; no-trade 0 bp/day
+- 實驗 **E-049**：inconclusive（證據等級 `development`，登錄前已有 58 次使用重疊）：H-029 inconclusive: cost/risk gate 0.1: base 4922 trades mean -0.156R -0.370R/day; gated 2538 mean -0.093R -0.113R/day; delta 0.063R CI [0.011, 0.114]; no-trade 0R/day
 
 ## 5. 已登錄、尚未有結果的實驗
 
@@ -290,10 +291,6 @@
 - ~~E-044~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-045~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-048~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-049** → H-029（exploratory）：`exp_cost_aware_v1`；審查：通過，可執行  
-  判定規則：Δ = 門檻後合併平均淨 R − 門檻前合併平均淨 R；95% CI 以 ISO 週區塊 bootstrap 5000 次（seed 20261221，兩版本同週一起抽）。依序：1) 門檻前 < 200 筆或門檻後 < 100 筆 → inconclusive；2) Δ 的 CI 下界 > 0、每日淨 R 差 >= 0、而且門檻後每日淨 R > 0（勝過不交易）→ supported；3) Δ 的 CI 上界 < 0 → refuted；4) 其餘 inconclusive（包括 Δ 顯著為正但門檻後仍虧損：只代表少虧，不代表改善策略）。必報：不交易、交易數、每日交易數、覆蓋率、每日淨 R 與 bp、平均毛 R 與成本 R、依規則與成本比四分位分列。
-  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: M1 從 2018-12-29 讀起，只為 H-028 的 ATR14（M15）暖機與 2019-01-02 的第一個亞洲區間；所有事件與統計從 2019-01-01 起。；data reuse: evaluation windows overlap 58 earlier uses; evidence is development only
-  - 審查 `codex` → **approve**：有限確認：只新增 by_side、by_rule_side 報告欄位（移除後 AST 相同），不影響判定；E-049 與 E-048 差異符合；5 個雜湊相符；selftest OK；證據：research_evidence/agent_tasks/H-029_E049_codex_confirm.md
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -366,6 +363,9 @@
 - **E-047**（H-028）`refuted` / `development`：SMC H-028_fvg_continuation: 3610 trades, mean -1.16 bp CI [-2.3, -0.02], -2.03 bp/day, R -0.111, PF 0.90 -> refuted; no-trade 0 bp/day  
   下一個問題：these fixed SMC rules do not beat no-trade net of cost  
   紀錄：`training_runs/20261219T141659Z_research_e047_exp_smc_structure_v1`
+- **E-049**（H-029）`inconclusive` / `development`：H-029 inconclusive: cost/risk gate 0.1: base 4922 trades mean -0.156R -0.370R/day; gated 2538 mean -0.093R -0.113R/day; delta 0.063R CI [0.011, 0.114]; no-trade 0R/day  
+  下一個問題：evidence insufficient either way; no rule change from this result  
+  紀錄：`training_runs/20261219T141753Z_research_e049_exp_cost_aware_v1`
 
 ## 7. 決策紀錄
 
