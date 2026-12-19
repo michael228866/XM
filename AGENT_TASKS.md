@@ -2273,3 +2273,51 @@ S4 v5 限定確認後自行凍結與啟動；P0 第二次限定確認、部署�
 - E-050 Codex 預先登記審查中；若 supported，也只代表值得在前瞻資料上確認。
 - 審查經過：E-050 → E-051 → E-052 → E-053，各輪 Codex revise（5、4、2、1 項，後兩輪都只涉及報告欄位）。D-058 記錄超過 3 輪上限並預先寫下停止條件；E-053 第 4 輪仍未通過，D-059 依條件撤回並設 H-030 為 inconclusive。
 - 從未計算任何 H-030 報酬；2014–2018 資料對這條規則仍未使用。若要重啟，須以新假設編號重新登記與審查。
+
+## 現行策略驗證與新資訊探索（2026-12-20，使用者）
+
+### T-052 運行中策略盤點（Claude，DONE）
+- 證據 `research_evidence/strategy_inventory_2026_12_20.md`，以實際運行配置為準。
+- gemini（magic 20260514）是 Demo 帳戶。實盤 216 筆，勝率 57.4%，PF 0.921，淨 −159.23 USD，最大回撤 −447.42 USD。
+- codex paper 共 106 筆，PF 0.554，−32.42R。
+- GOLD# 跑的是 short 模型，其自身測試未通過（promotion_pass false，test PF 0.82）。這是 d741caf 引入的，沒有寫明原因。是否保留由使用者決定。
+
+### T-053 貴金屬 paper 組合稽核（Codex 主導，Claude 審查；DONE）
+- 證據 `research_evidence/agent_tasks/precious_metals_paper_audit_v1_codex.md`。
+- 4 個商品都不一致，問題包括：
+  - 訓練與推論的特徵時間錯一根 bar；
+  - SILVER、XPT、XPD 的標籤跨越 train/test，沒有 purge；
+  - XPT 的 PF 251.65 是各 fold PF 的平均；
+  - 晉級門檻事後放寬；
+  - paper 以收盤價成交、點差只算 1 倍。
+
+### T-054 gemini 帳戶層級基準回放（Claude 主導，Codex 審查；DONE，r3 見下）
+- 程式 `gemini_replay_baseline_v1.py`，run 20261219T184333Z（research_only，development；與 183601Z 結果逐筆相同）。
+
+  | 情境 | 筆數 | PF | 淨損益 USD（起始 10,000） | 最大回撤 |
+  |---|---:|---:|---:|---:|
+  | POST | 384 | 0.764 | −1,177 | −12.93% |
+  | PRE | 555 | 0.689 | −2,184 | −22.98% |
+
+- POST − PRE = +1,007，週區塊 CI [533, 1509]。兩者都低於不交易。
+- 結論只能說時鐘修正讓帳戶「少虧」，不能說帶來可持續的獲利。
+- 審查：r1 revise → r2 限定確認，(a)(b) 正確、數字重算相符，(c)(d) 補齊 → r3 限定確認。
+
+### T-055 FRED/ALFRED 資料資格（Claude，DONE）
+- `alfred_fetch_v1.py` 抓取 8 個序列；`calendar_alfred_check_v1.py` 比對 MT5 歷史行事曆的 actual 和 ALFRED 首次發布值。
+- 2016 年起，NFP、UNRATE、ICSA、零售銷售各年相符率 98–100%，首次發布日 = MT5 排定日。
+- 2014–2015 年不合格。
+- MT5 的 forecast 欄位沒有 vintage，不能當作事前預期值。
+
+### T-056 事件波動與點差描述（Claude，DONE）
+- 程式 `event_vol_diag_v1.py`，輸出 `research_evidence/event_vol_diag_v1.txt`（development）。
+- 365 個高影響發布分鐘：
+  - 發布後／發布前波動比，中位數 1.04；發布後前 5 分鐘 1.13；Fed 利率決議 1.71。
+  - M1 SPREAD 看不到事件時的點差尖峰：發布後最大值中位數 26 點；同一時段的 tick 是 200–305 點。
+- |surprise| 與波動比的 Spearman = −0.058，p = 0.33。forecast 未經資格認證，這個數字只是描述。
+- gemini 允許交易的時段避開美國發布時間：POST 只有 7 筆落在事件 ±30 分鐘內。
+
+### T-057 H-016 前瞻確認（Claude，REGISTERED）
+- 帳本 E-055，critic approve。
+- 程式 `exp_h016_forward_v1.py`，視窗 2026-12-21..2027-12-21，2027-12-22 UTC 之前拒絕執行。
+- 因為 E-003..E-005 的視窗開放到 2099，依 D-060 改以 exploratory 角色登記；門檻沒有放寬。
