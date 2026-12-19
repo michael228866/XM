@@ -26,3 +26,15 @@ Git 確認修正為 `3d9d863`、`3d675f8`，封存為 `4ffc349`；本地遠端�
 - (c) 新增 rolling_mult 純函式測試：17/18 筆門檻、30 筆窗口、PF 恰為 1.15 不降倉、1.14 降倉、無虧損；新增日損隔日解除整合測試。
 - (d) create_run 移到計算前；finalize 後 register_run；manifest 記錄 git_dirty_paths_before_run 與 git_dirty_reason。
 - 重跑 run 20261219T184333Z：所有情境 metrics 與 183601Z 完全相同，已登錄 TRAINING_RUNS.md。
+
+## 第 3 輪限定確認（Codex，最後一輪）
+
+已確認分支 `exp/e022`、HEAD `c83e1a5`，僅審查 (c)、(d)。
+
+- **(c) 通過**：指定 selftest 實跑回傳 `selftest OK`。涵蓋最近 30 筆窗口、PF 1.14／1.15／1.20、17／18 筆邊界、日損鎖定及隔日解除。證據：[selftest](/D:/XM/數據_e022/gemini_replay_baseline_v1.py:315)。
+- **(d) 通過**：執行快照確認 `create_run` 在載入及計算前，finalize 成功後呼叫 `register_run`；[登錄表](/D:/XM/數據_e022/TRAINING_RUNS.md:111) 已包含 `20261219T184333Z`，[manifest](/D:/XM/數據_e022/training_runs/20261219T184333Z_gemini_replay_baseline_v1/manifest.json:109) 已記錄 dirty 路徑與原因。指定 validate 實跑回傳 `TRAINING_RUN_PROVENANCE_PASS`。
+- 兩個 run 的 `metrics.json` 排除 `inputs` 後，全部內容完全相同。
+
+未修改檔案、未連線 MT5；未擴大審查範圍。
+
+結論：approve

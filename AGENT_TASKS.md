@@ -2291,7 +2291,7 @@ S4 v5 限定確認後自行凍結與啟動；P0 第二次限定確認、部署�
   - 晉級門檻事後放寬；
   - paper 以收盤價成交、點差只算 1 倍。
 
-### T-054 gemini 帳戶層級基準回放（Claude 主導，Codex 審查；DONE，r3 見下）
+### T-054 gemini 帳戶層級基準回放（Claude 主導，Codex 審查；DONE，Codex r3 approve）
 - 程式 `gemini_replay_baseline_v1.py`，run 20261219T184333Z（research_only，development；與 183601Z 結果逐筆相同）。
 
   | 情境 | 筆數 | PF | 淨損益 USD（起始 10,000） | 最大回撤 |
@@ -2301,7 +2301,7 @@ S4 v5 限定確認後自行凍結與啟動；P0 第二次限定確認、部署�
 
 - POST − PRE = +1,007，週區塊 CI [533, 1509]。兩者都低於不交易。
 - 結論只能說時鐘修正讓帳戶「少虧」，不能說帶來可持續的獲利。
-- 審查：r1 revise → r2 限定確認，(a)(b) 正確、數字重算相符，(c)(d) 補齊 → r3 限定確認。
+- 審查：r1 revise → r2 限定確認（(a)(b) 正確、數字重算相符；(c)(d) 補齊）→ **r3 approve**。
 
 ### T-055 FRED/ALFRED 資料資格（Claude，DONE）
 - `alfred_fetch_v1.py` 抓取 8 個序列；`calendar_alfred_check_v1.py` 比對 MT5 歷史行事曆的 actual 和 ALFRED 首次發布值。
