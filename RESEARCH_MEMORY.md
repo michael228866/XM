@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 295；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 296；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -290,9 +290,10 @@
 - ~~E-044~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-045~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-048~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-049** → H-029（exploratory）：`exp_cost_aware_v1`；審查：未通過：no approving independent critic review  
+- **E-049** → H-029（exploratory）：`exp_cost_aware_v1`；審查：通過，可執行  
   判定規則：Δ = 門檻後合併平均淨 R − 門檻前合併平均淨 R；95% CI 以 ISO 週區塊 bootstrap 5000 次（seed 20261221，兩版本同週一起抽）。依序：1) 門檻前 < 200 筆或門檻後 < 100 筆 → inconclusive；2) Δ 的 CI 下界 > 0、每日淨 R 差 >= 0、而且門檻後每日淨 R > 0（勝過不交易）→ supported；3) Δ 的 CI 上界 < 0 → refuted；4) 其餘 inconclusive（包括 Δ 顯著為正但門檻後仍虧損：只代表少虧，不代表改善策略）。必報：不交易、交易數、每日交易數、覆蓋率、每日淨 R 與 bp、平均毛 R 與成本 R、依規則與成本比四分位分列。
   - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: M1 從 2018-12-29 讀起，只為 H-028 的 ATR14（M15）暖機與 2019-01-02 的第一個亞洲區間；所有事件與統計從 2019-01-01 起。；data reuse: evaluation windows overlap 58 earlier uses; evidence is development only
+  - 審查 `codex` → **approve**：有限確認：只新增 by_side、by_rule_side 報告欄位（移除後 AST 相同），不影響判定；E-049 與 E-048 差異符合；5 個雜湊相符；selftest OK；證據：research_evidence/agent_tasks/H-029_E049_codex_confirm.md
 
 ## 6. 所有實驗結果與下一個問題
 
