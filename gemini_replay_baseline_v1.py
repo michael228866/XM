@@ -12,9 +12,11 @@ never new out-of-sample evidence. No parameter is searched.
 
 Account (both variants): balance 10,000, risk 0.5% of balance x rolling-PF multiplier (30 trades / min 18 / PF 1.15
 -> x0.5), broker lots (min 0.01, step 0.001, floor; below min allowed up to 1.5x risk), one position, spread limit,
-daily-loss lock at -5% of balance, 15-min loss cooldown. Entry at next bar open + bar SPREAD (ask) + 0.085 USD/oz +
-measured entry slippage 0.035; long exits on bid bars, stop first when a bar touches both; stop exits a further
-0.133 worse (gemini live orders before 2026-12-21: 90 entries, 42 stop exits). Positive target slippage is ignored.
+daily-loss lock at -5% of balance, 15-min loss cooldown. As in gemini.py the spread gate and the lot size use the
+quoted spread only (bar SPREAD), and SL/TP are placed from the requested ask (next bar open + SPREAD). The fill is
+that ask + measured entry slippage 0.035; long exits on bid bars, stop first when a bar touches both; stop exits a
+further 0.133 worse (gemini live orders before 2026-12-21: 90 entries, 42 stop exits); positive target slippage is
+ignored. 0.085 USD/oz per round trip (project cost convention, not seen by gemini's gates) is charged in P&L only.
 POST: daily window = server day 00:00 .. now; cooldown and rolling PF see a trade at its exit; timeout 90 minutes.
 PRE: daily window = parallel_shadow_v1.live_daily_window (host UTC+8 naive query); cooldown and rolling PF see a
 trade only when gemini's history sync wrote it, i.e. server-clock offset (2-3 h) after the exit, and the cooldown
@@ -95,7 +97,7 @@ def run_account(m1, scored, signal, variant, g, simulate_exit, spread_mult=1.0, 
         sp = np.nan
         if why is None:
             sp = float(m1["SPREAD"].iloc[row.i + 1]) * spread_mult
-            if sp + EXTRA / g.PRICE_PER_POINT > g.get_spread_limit_points(tp):
+            if sp > g.get_spread_limit_points(tp):
                 why = "spread_limit"
         if why is None:
             if variant == "PRE":
@@ -120,16 +122,17 @@ def run_account(m1, scored, signal, variant, g, simulate_exit, spread_mult=1.0, 
         if why is not None:
             rejects[why] = rejects.get(why, 0) + 1
             continue
-        entry = m1["OPEN"].iloc[row.i + 1] + sp * g.PRICE_PER_POINT + EXTRA + (SLIP_ENTRY if slip else 0.0)
+        ask = m1["OPEN"].iloc[row.i + 1] + sp * g.PRICE_PER_POINT          # request price; SL/TP placed from it
+        entry = ask + (SLIP_ENTRY if slip else 0.0)                       # fill
         limit = hold + (offset(dt).total_seconds() / 60 if variant == "PRE" else 0)
-        x = simulate_exit(m1.iloc[row.i + 1:row.i + 1 + int(limit) + 60], entry, sl, tp, limit)
+        x = simulate_exit(m1.iloc[row.i + 1:row.i + 1 + int(limit) + 60], ask, sl, tp, limit)
         if x["exit_reason"] == "data_end":
             rejects["data_end"] = rejects.get("data_end", 0) + 1
             continue
         px = x["exit_price"] - (SLIP_STOP if slip and x["exit_reason"] == "sl" else 0.0)
         pending = {"bar_time": row.bar_time, "entry": entry, "sl": sl, "tp": tp, "lot": lot, "rg_mult": mult, "bal_before": bal,
                    "exit_time": x["exit_time"], "exit_reason": x["exit_reason"], "exit_price": px,
-                   "pnl": (px - entry) * 100.0 * lot, "r": (px - entry) / sl}
+                   "pnl": (px - entry - EXTRA) * 100.0 * lot, "r": (px - entry - EXTRA) / sl}
         trades.append(pending)
     return pd.DataFrame(trades), rejects
 
@@ -212,13 +215,14 @@ def main():
                              "only_post": int(len(set(tr["POST"]["bar_time"]) - set(tr["PRE"]["bar_time"]))),
                              "only_pre": int(len(set(tr["PRE"]["bar_time"]) - set(tr["POST"]["bar_time"])))}
     out["no_trade"] = {"trades": 0, "net_usd": 0.0, "max_dd_pct": 0.0}
-    run = ROOT / "training_runs" / f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}_gemini_replay_baseline_v1"
-    run.mkdir(parents=True)
+    import training_run_history as history
+    run = history.create_run("gemini_replay_baseline_v1", Path(__file__), "python -B gemini_replay_baseline_v1.py")
     for k, t in tr.items():
         t.to_csv(run / f"trades_{k}.csv", index=False)
     (run / "metrics.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
-    (run / "training_script.py").write_bytes(Path(__file__).read_bytes())
     print(json.dumps(out, indent=1, default=str))
+    errors = history.finalize_run(run, "completed")
+    print("finalize errors:", errors)
     print("run dir:", run)
 
 
@@ -247,10 +251,40 @@ def selftest():
     assert pre.iloc[-1]["exit_time"] - pre.iloc[-1]["bar_time"] >= pd.Timedelta(minutes=200), pre
     # stop slippage and entry costs
     e = post.iloc[0]
-    assert abs(e["entry"] - (100.0 + 0.2 + EXTRA + SLIP_ENTRY)) < 1e-9 and abs(e["exit_price"] - (e["entry"] - e["sl"] - SLIP_STOP)) < 1e-9
+    ask = 100.0 + 0.2   # SL placed from the request ask, not from the slipped fill
+    assert abs(e["entry"] - (ask + SLIP_ENTRY)) < 1e-9 and abs(e["exit_price"] - (ask - e["sl"] - SLIP_STOP)) < 1e-9
+    assert abs(e["pnl"] - (e["exit_price"] - e["entry"] - EXTRA) * 100 * e["lot"]) < 1e-9
+    # PRE: the loss becomes visible 2 h after the stop; a signal 2 h 5 min after the stop is blocked by the cooldown
+    sc2 = pd.DataFrame({"i": [0, 5 + 125], "bar_time": [tt[0], tt[5 + 125]], "atr": 1.0})
+    pre2, rj2 = run_account(m1, sc2, np.ones(2, bool), "PRE", g, sim)
+    assert rj2 == {"loss_cooldown": 1} and len(pre2) == 1, rj2
+    # daily loss: a big loss (> 5% of balance) locks the rest of the server day in POST, not the next day
+    g2 = types.SimpleNamespace(**{**vars(g), "MIN_LOT_MAX_RISK_MULT": 1.5, "LOSS_COOLDOWN_MINUTES": 0})
+    big = m1.copy(); big.loc[5, "LOW"] = 0.0; big.loc[5, "OPEN"] = 40.0   # gap far below the stop
+    sc3 = pd.DataFrame({"i": [0, 20], "bar_time": [tt[0], tt[20]], "atr": 1.0})
+    tr3, rj3 = run_account(big, sc3, np.ones(2, bool), "POST", g2, sim)
+    assert tr3.iloc[0]["pnl"] < -0.05 * INIT and rj3 == {"daily_loss_lock": 1}, (tr3, rj3)
+    # rolling PF: after 18 losing trades the risk multiplier halves
+    m4 = pd.DataFrame({"TIME_DT": [t0 + pd.Timedelta(minutes=k) for k in range(2000)], "OPEN": 100.0, "HIGH": 100.2,
+                       "LOW": 99.8, "CLOSE": 100.0, "SPREAD": 20})
+    for k in range(19):
+        m4.loc[50 * k + 3, "LOW"] = 98.0
+    sc4 = pd.DataFrame({"i": [50 * k for k in range(19)], "bar_time": [m4["TIME_DT"][50 * k] for k in range(19)], "atr": 1.0})
+    g4 = types.SimpleNamespace(**{**vars(g2), "MAX_DAILY_LOSS_PCT": 1.0})   # isolate the rolling-PF rule
+    tr4, _ = run_account(m4, sc4, np.ones(19, bool), "POST", g4, sim)
+    assert len(tr4) == 19 and (tr4["rg_mult"].iloc[:18] == 1).all() and tr4["rg_mult"].iloc[18] == 0.5, tr4["rg_mult"].tolist()
     assert normalize_lot(0.0071) == 0.01 and normalize_lot(0.006) is None and normalize_lot(0.12345) == 0.123
     lo, hi = live_daily_window(pd.Timestamp("2026-12-01 10:00"))
     assert (lo, hi) == (pd.Timestamp("2026-11-30 16:00"), pd.Timestamp("2026-12-01 08:00"))
+    global READ_UNTIL
+    saved, READ_UNTIL = READ_UNTIL, pd.Timestamp("2026-12-01", tz="UTC")   # archived data reaches past this
+    try:
+        load()
+        raise AssertionError("data past read_until accepted")
+    except SystemExit as exc:
+        assert "read_until" in str(exc), exc
+    finally:
+        READ_UNTIL = saved
     print("selftest OK")
 
 
