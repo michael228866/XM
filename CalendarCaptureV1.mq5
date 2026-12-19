@@ -7,18 +7,27 @@
 // Also (v1.01) per-minute spread statistics of the chart symbol from every tick: tick count, min/mean/max spread in
 // points, last bid/ask -> Common\Files\calendar_capture_v1\spread_<symbol>_YYYYMMDD.csv. History M1 keeps only the
 // minute's minimum spread. The file name stays CalendarCaptureV1 because the profile chart refers to it.
+// v1.02 adaptive: calendar every InpIntervalSeconds normally, every InpHotSeconds from 10 min before to 30 min after
+// a USD event of importance >= 2. Around importance-3 events [-30 min, +60 min] every tick is saved with
+// CopyTicksRange (continuing from the last saved time_msc, so none are skipped) to event_ticks_<symbol>_YYYYMMDD.csv;
+// copied_utc is when this terminal copied the tick, so ticks recovered after a disconnect show a large lag
+// and must not be treated as captured live.
 #property strict
-#property version "1.01"
+#property version "1.02"
 
 input int InpIntervalSeconds = 300;
 input int InpBackDays = 3;
 input int InpAheadDays = 10;
+input int InpHotSeconds = 10;
 
 string g_keys[];
 datetime g_min = 0;          // current minute (server time) being aggregated
 int g_n = 0;
 double g_smin = 0, g_smax = 0, g_ssum = 0, g_bid = 0, g_ask = 0;
-int g_timer_ticks = 0;
+datetime g_last_capture = 0;
+datetime g_ev_time[];        // scheduled server times of USD events with importance >= 2
+int g_ev_imp[];
+long g_tick_msc = 0;         // last tick time_msc written to the event tick file
 string g_sigs[];
 
 string Val(long v) { return v == LONG_MIN ? "" : DoubleToString(v / 1000000.0, 6); }
@@ -33,7 +42,7 @@ int FindKey(const string key)
 int OnInit()
 {
    FolderCreate("calendar_capture_v1", FILE_COMMON);
-   EventSetTimer(60);
+   EventSetTimer(5);
    Capture();
    return INIT_SUCCEEDED;
 }
@@ -42,9 +51,47 @@ void OnDeinit(const int reason) { FlushSpread(); EventKillTimer(); }
 
 void OnTimer()
 {
-   if(g_min > 0 && TimeTradeServer() - g_min >= 120) FlushSpread();   // no ticks for a while: write the last minute
-   g_timer_ticks++;
-   if(g_timer_ticks * 60 >= InpIntervalSeconds) { g_timer_ticks = 0; Capture(); }
+   datetime now = TimeTradeServer();
+   if(g_min > 0 && now - g_min >= 120) FlushSpread();   // no ticks for a while: write the last minute
+   int every = InWindow(now, 2, 600, 1800) ? InpHotSeconds : InpIntervalSeconds;
+   if(now - g_last_capture >= every) Capture();
+   if(InWindow(now, 3, 1800, 3600)) SaveEventTicks(now); else g_tick_msc = 0;
+}
+
+bool InWindow(datetime now, int min_imp, int before, int after)
+{
+   for(int i = ArraySize(g_ev_time) - 1; i >= 0; i--)
+      if(g_ev_imp[i] >= min_imp && now >= g_ev_time[i] - before && now <= g_ev_time[i] + after) return true;
+   return false;
+}
+
+datetime WindowStart(datetime now)
+{
+   datetime st = now;
+   for(int i = ArraySize(g_ev_time) - 1; i >= 0; i--)
+      if(g_ev_imp[i] >= 3 && now >= g_ev_time[i] - 1800 && now <= g_ev_time[i] + 3600) st = MathMin(st, g_ev_time[i] - 1800);
+   return st;
+}
+
+void SaveEventTicks(datetime now)
+{
+   long from = g_tick_msc > 0 ? g_tick_msc + 1 : (long)WindowStart(now) * 1000;
+   MqlTick ticks[];
+   int n = CopyTicksRange(_Symbol, ticks, COPY_TICKS_ALL, (ulong)from, 0);
+   if(n <= 0) return;
+   MqlDateTime t; TimeToStruct(TimeGMT(), t);
+   string name = StringFormat("calendar_capture_v1\\event_ticks_%s_%04d%02d%02d.csv", _Symbol, t.year, t.mon, t.day);
+   bool fresh = !FileIsExist(name, FILE_COMMON);
+   int h = FileOpen(name, FILE_READ | FILE_WRITE | FILE_CSV | FILE_ANSI | FILE_COMMON | FILE_SHARE_READ, ',', CP_UTF8);
+   if(h == INVALID_HANDLE) { Print("tick FileOpen failed: ", GetLastError()); return; }
+   FileSeek(h, 0, SEEK_END);
+   if(fresh) FileWrite(h, "time_msc_server", "bid", "ask", "flags", "copied_utc");
+   string copied = TimeToString(TimeGMT(), TIME_DATE | TIME_SECONDS);
+   for(int i = 0; i < n; i++)
+      FileWrite(h, IntegerToString(ticks[i].time_msc), DoubleToString(ticks[i].bid, _Digits),
+                DoubleToString(ticks[i].ask, _Digits), (int)ticks[i].flags, copied);
+   FileClose(h);
+   g_tick_msc = ticks[n - 1].time_msc;
 }
 
 void OnTick()
@@ -95,11 +142,20 @@ void Capture()
       FileWrite(h, "capture_utc", "capture_server", "value_id", "event_id", "importance", "scheduled_server",
                 "period", "revision", "actual", "forecast", "previous", "revised_previous", "impact_type", "name");
 
+   g_last_capture = server_now;
+   ArrayResize(g_ev_time, 0); ArrayResize(g_ev_imp, 0);
    int written = 0;
    for(int i = 0; i < n; i++)
    {
       MqlCalendarEvent ev;
       if(!CalendarEventById(values[i].event_id, ev)) continue;
+      if(ev.importance >= CALENDAR_IMPORTANCE_MODERATE)
+      {
+         int j = ArraySize(g_ev_time);
+         ArrayResize(g_ev_time, j + 1); ArrayResize(g_ev_imp, j + 1);
+         g_ev_time[j] = values[i].time;
+         g_ev_imp[j] = ev.importance == CALENDAR_IMPORTANCE_HIGH ? 3 : 2;
+      }
       string sig = StringFormat("%I64d|%d|%s|%s|%s|%s|%d", (long)values[i].time, values[i].revision,
                                 Val(values[i].actual_value), Val(values[i].forecast_value),
                                 Val(values[i].prev_value), Val(values[i].revised_prev_value), values[i].impact_type);

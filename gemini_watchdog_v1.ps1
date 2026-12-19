@@ -19,6 +19,7 @@ $Log = Join-Path $LogDir "gemini_watchdog.log"
 $Stdout = Join-Path $LogDir "gemini_stdout.log"
 $Stderr = Join-Path $LogDir "gemini_stderr.log"
 $script:lastRestart = [datetime]::MinValue
+$script:restarts = @()   # restart times; 3 within 60 minutes pause restarts (no restart loop)
 
 function Write-Log([string]$m) {
     Add-Content -LiteralPath $Log -Value ("[{0:yyyy-MM-dd HH:mm:ss}] {1}" -f (Get-Date), $m) -Encoding UTF8
@@ -58,6 +59,12 @@ function Invoke-Check {
         Write-Log "skip restart (gap < $MinRestartGapMinutes min): $reason"
         return
     }
+    $script:restarts = @($script:restarts | Where-Object { ((Get-Date) - $_).TotalMinutes -lt 60 })
+    if ($script:restarts.Count -ge 3) {
+        Write-Log "restart loop suspected (3 restarts within 60 min), not restarting: $reason"
+        return
+    }
+    $script:restarts += Get-Date
     Write-Log "restart: $reason"
     if ($s.Gemini) {
         Stop-Process -Id $s.Gemini.ProcessId -Force -Confirm:$false
