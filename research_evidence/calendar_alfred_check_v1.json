@@ -1,0 +1,171 @@
+{
+ "mt5_file": "usd_calendar_values_v2_20261120_124740.csv",
+ "results": {
+  "840140001": {
+   "series": "ICSA",
+   "n": 662,
+   "classes": {
+    "matches_first": 610,
+    "matches_neither": 46,
+    "matches_latest_only": 6
+   },
+   "first_vintage_minus_scheduled_days": {
+    "0": 661,
+    "7": 1
+   },
+   "share_matches_first_by_year": {
+    "2014": 0.226,
+    "2015": 0.808,
+    "2016": 1.0,
+    "2017": 1.0,
+    "2018": 0.981,
+    "2019": 1.0,
+    "2020": 1.0,
+    "2021": 1.0,
+    "2022": 1.0,
+    "2023": 1.0,
+    "2024": 1.0,
+    "2025": 1.0,
+    "2026": 1.0
+   },
+   "examples_neither": [
+    {
+     "year": 2014,
+     "actual": 345.0,
+     "first": 339.0,
+     "latest": 332.0
+    },
+    {
+     "year": 2014,
+     "actual": 328.0,
+     "first": 330.0,
+     "latest": 322.0
+    },
+    {
+     "year": 2014,
+     "actual": 325.0,
+     "first": 326.0,
+     "latest": 318.0
+    }
+   ]
+  },
+  "840030015": {
+   "series": "UNRATE",
+   "n": 154,
+   "classes": {
+    "matches_first": 154
+   },
+   "first_vintage_minus_scheduled_days": {
+    "0": 154
+   },
+   "share_matches_first_by_year": {
+    "2014": 1.0,
+    "2015": 1.0,
+    "2016": 1.0,
+    "2017": 1.0,
+    "2018": 1.0,
+    "2019": 1.0,
+    "2020": 1.0,
+    "2021": 1.0,
+    "2022": 1.0,
+    "2023": 1.0,
+    "2024": 1.0,
+    "2025": 1.0,
+    "2026": 1.0
+   },
+   "examples_neither": []
+  },
+  "840030016": {
+   "series": "PAYEMS",
+   "n": 154,
+   "classes": {
+    "matches_first": 139,
+    "matches_neither": 15
+   },
+   "first_vintage_minus_scheduled_days": {
+    "0": 154
+   },
+   "share_matches_first_by_year": {
+    "2014": 0.0,
+    "2015": 0.75,
+    "2016": 1.0,
+    "2017": 1.0,
+    "2018": 1.0,
+    "2019": 1.0,
+    "2020": 1.0,
+    "2021": 1.0,
+    "2022": 1.0,
+    "2023": 1.0,
+    "2024": 1.0,
+    "2025": 1.0,
+    "2026": 1.0
+   },
+   "examples_neither": [
+    {
+     "year": 2014,
+     "actual": 75.0,
+     "first": 74.0,
+     "latest": 55.0
+    },
+    {
+     "year": 2014,
+     "actual": 129.0,
+     "first": 113.0,
+     "latest": 189.0
+    },
+    {
+     "year": 2014,
+     "actual": 197.0,
+     "first": 175.0,
+     "latest": 151.0
+    }
+   ]
+  },
+  "840020010": {
+   "series": "RSAFS",
+   "n": 155,
+   "classes": {
+    "matches_first": 147,
+    "matches_neither": 8
+   },
+   "first_vintage_minus_scheduled_days": {
+    "0": 155
+   },
+   "share_matches_first_by_year": {
+    "2014": 0.417,
+    "2015": 0.917,
+    "2016": 1.0,
+    "2017": 1.0,
+    "2018": 1.0,
+    "2019": 1.0,
+    "2020": 1.0,
+    "2021": 1.0,
+    "2022": 1.0,
+    "2023": 1.0,
+    "2024": 1.0,
+    "2025": 1.0,
+    "2026": 1.0
+   },
+   "examples_neither": [
+    {
+     "year": 2014,
+     "actual": -0.6,
+     "first": -0.40969391674368083,
+     "latest": -0.7837285324436172
+    },
+    {
+     "year": 2014,
+     "actual": 0.7,
+     "first": 0.26569402000684583,
+     "latest": 1.25740777187342
+    },
+    {
+     "year": 2014,
+     "actual": 1.5,
+     "first": 1.1384005053342028,
+     "latest": 1.0783805574752447
+    }
+   ]
+  }
+ }
+}
