@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 262；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 264；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -110,6 +110,8 @@
   證據：training_runs/20261219T110447Z_research_e037_exp_gemini_cost_gate_v1/report.md
 - **O-059** E-039（H-013）結果經 Codex 審查 agree，並限縮如下（finalized 產物保留不改）：(1) 判定 inconclusive 停在第三關：評估 44,468 列、AUC 0.932 > 0.55、基準 371 筆，但低組 0 筆。result 中的『few trades』應讀作『低組為零，無法估計組間差異』；低組差值與 CI 為 null，不等於 0。(2) 波動預測能力：逐月 AUC 0.796–0.980（2026-02 全為正類，無法定義）；同月配對 AUC 0.880、跨月 0.934；只用 rv30 不擬合 0.829。月內也有排序能力，所以更正 O-058：『AUC 高部分反映基準率年度漂移』只是機制假說，未分離金價、波動與成本。這只是波動排序能力，不是方向預測，也不是可獲利訊號。(3) 交易優勢：gemini 371 筆進場時的預測值最低 0.757（中位 0.989），全都高於門檻 0.5，所以門檻沒有擋掉任何基準交易（只擋 1 個候選訊號）。本期無法估計過濾效果，不能說『過濾沒有幫助』。全評估格點仍有 22.05% 預測低於 0.5。p_pred 四分位的平均 R：−0.181、−0.088、−0.035、−0.123，不單調而且全為負，不構成有效門檻。(4) 不交易基準：bar SPREAD 384 筆 PF 0.827、每日 −0.235R；C95 371 筆 PF 0.789、每日 −0.283R；×1.5 −0.388R；×2 −0.431R；不交易 0R。不同情境的交易集合不同。限制：已看過期間、demo 報價、未模擬日損上限、手數與資金路徑。這只描述 gemini 在 2026-06..12 回放中扣成本後為負，不能外推實盤，也不能據此要求停用正式策略。(5) E-039 是看過 E-037 結果後的 provenance 重跑（指標逐項相同），不是新增獨立證據。trades.csv 的 baseline 列 p_pred 空白；因為兩個策略的交易集合相同，可以從略過策略列核對。  
   證據：research_evidence/agent_tasks/H-013_E039_codex_result_review.md
+- **O-060** E-040（H-007）結果經 Codex 審查 agree，並限縮如下（finalized 產物保留不改）：(1) 判定 inconclusive：基準 377 筆、P1 172 筆；Δ 平均 R 0.027，CI [−0.043, 0.117]。這個區間同時容許『沒有改善』和『超過 0.03R』，result 中的『few trades』應這樣讀。登記文字寫『136 個平日』，實際計算是 140 日，更正，不影響判定。(2) 不是成本優勢：兩邊共有的 170 筆交易，成本與 R 完全相同。分解中的成本降低 +0.0044R 只是交易集合不同造成的平均成本差；毛結果 +0.0229R（占集合效果 84%）是已看過期間的時段選擇效果，不是可持續的成本優勢，也不是獨立 alpha。(3) 每日結果只能說『相對基準少虧』：P1 每日 −0.092R、基準 −0.275R、不交易 0R；每日差 +0.183R，CI [0.022, 0.335]。P1 仍虧損（PF 0.847），沒有證明優於不交易；交易頻率下降 54.4%。被移除的 207 筆合計 −25.75R，其中包含 100 筆贏家、合計 +81.25R。(4) P2（只報告）：未進場的基準交易 134 筆，原總 R −20.18（避開虧損）；新增 73 筆，總 R −29.50；共有的 243 筆幾乎不變；合計每日 −0.067R，CI 跨零。no_fill 501 是 2,044 個候選訊號中沒找到合格報價的次數，不是漏掉的基準交易；75.5% 是找到報價的比例，不是成交率。(5) 與 E-039 的差異來自成本與准入規則不同（第一筆報價 + 0.085 vs C95 與超界略過），連帶改變出場、占用與之後的交易集合：兩者共有 335 筆，各自獨有 42 筆與 36 筆。M1 與評分輸入逐項相同。限制：已看過的開發期、demo 報價、未模擬日損上限與手數。  
+  證據：research_evidence/agent_tasks/H-007_E040_codex_result_review.md
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
@@ -121,13 +123,12 @@
 | ID | 項目 | 狀態 | 原始分 | 系統自動調整（證據） | 最終分 | 執行資格 | 推翻條件 |
 |---|---|---|---|---|---|---|---|
 | H-025 | GOLD# 伺服器日內，前段（01:00→16:30，亞洲到美股開盤）報酬的方向，能預測後段（16:31→22:50，美股盤中）報酬的方向；照前段方向在後段持倉，扣點差後平均報酬為正 | inconclusive | 35.5 | — | 35.5 | 可執行 | 2019-01-01..2026-12-12 的有效交易日中，扣點差 ×1.21 + 0.085 USD/oz 後的平均淨 bp <= 0 |
-| H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | open | 33.5 | — | 33.5 | 可執行 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
+| H-013 | 可以預測未來 1 小時的波動是否大於 k 倍點差（不預測方向），而 gemini 的虧損集中在預測『不值得交易』的時段 | inconclusive | 33.5 | — | 33.5 | 可執行 | 樣本外波動大小分類 AUC <= 0.55，或低可交易性組的 gemini 回放 R 沒有比其他組低 0.05R 以上 |
 | H-024 | v2 模型的參數選擇若改用最低有效樣本數與下信賴界（無合格者則不交易），逐月前推的成本後期望為正，且優於 v2 原本的加權分數選法 | inconclusive | 32.5 | — | 32.5 | 可執行 | 21 個評估月（2025-04..2026-12-12）、5 個種子平均下，M1 的月均 R <= 0；M1 平均每種子交易 < 30 筆則判定樣本不足 |
 | H-016 | 波動調整倉位只在特定市況（如 2024 年後的高波動趨勢）改善風險調整後報酬；前瞻資料上仍成立 | open | 32.0 | — | 32.0 | 可執行 | 2026-11-12 起至少 12 個月的前瞻資料上，MANAGED 對 CONST_EQUAL_EXPOSURE 的 Sharpe 差 <= 0 |
-| H-012 | 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正 | open | 31.5 | — | 31.5 | 阻擋 1 項 | 2018-2022 以實際點差計的平均淨回補 <= 0；事件數 < 200 則判定樣本不足 |
 | H-003 | US macro surprises (actual vs forecast) cause post-release gold drift | open | 31.0 | — | 31.0 | 可執行 | post-release returns in the surprise direction are not positive beyond spread at the pre-declared horizon in 2014-2022 |
 | H-010 | 重要美國數據公布前後的波動放大可由事件類型和預期差大小預測；公布前後停止進場能改善 M1 策略 | open | 31.0 | — | 31.0 | 可執行 | 公布後／公布前實現波動比與 &#124;預期差&#124; 的等級相關 <= 0，或 ±30 分鐘不交易使回放淨 R 改善 < 0.02R |
-| H-007 | For M1 trading, execution cost (hour-of-day spread, entry method) matters more than the model | open | 26.5 | — | 26.5 | 可執行 | restricting to the cheapest hours does not raise replay mean R by more than 0.03R |
+| H-007 | For M1 trading, execution cost (hour-of-day spread, entry method) matters more than the model | inconclusive | 26.5 | — | 26.5 | 可執行 | restricting to the cheapest hours does not raise replay mean R by more than 0.03R |
 | H-002 | Exogenous macro data work at their native weekly horizon | underpowered | 27.5 | -2 證據品質：樣本不足／檢定力不足（核准為樣本不足；狀態變更不會消除）（D-006） | 25.5 | 可執行 | discovery (2016-2022) IC in the wrong direction or &#124;t&#124; < 1 |
 | data:gold_h1_2014_2017 | 上游修復：處理 data:gold_h1_2014_2017 並重新驗證 H-018、H-019、H-020、H-022、model:h1_c | repair | — | +0 換日時段型態放大 H1 實現波動（VR_day 0.43，0/1 時占 58%）（D-017, O-018, E-013） | 25.5 | — | — |
 | data:gold_h1_2018 | 上游修復：處理 data:gold_h1_2018 並重新驗證 H-018、model:h1_c | repair | — | +0 過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起（D-017, O-018） | 21.0 | — | — |
@@ -141,8 +142,6 @@
 
 ## 2e. 執行前置條件（硬性；research_run_v1 在任何阻擋存在時拒絕正式執行）
 
-- **H-012**（排名分 31.5，核准層級 formal）：
-  - 阻擋：已有判定結果 E-019（refuted），狀態待使用者核准 → 解除需要：使用者以決策 set_status 核准（系統建議 refuted）（E-019）
 - **H-006**（排名分 20.0，核准層級 unrecorded）：
   - 阻擋：生命週期狀態 parked 不可正式執行 → 解除需要：以決策變更狀態（需核准）
 - **H-015**（排名分 5.0，核准層級 unrecorded）：
@@ -157,7 +156,6 @@
 
 | 節點 | 核准狀態 | 系統建議 | 原因（依賴路徑） | 證據 |
 |---|---|---|---|---|
-| H-012 | open | refuted | 實驗 E-019 依預先登記判定 refuted | E-019 |
 | E-001 | — | annotate_only | E-001 → model:h1_c → data:gold_h1_2014_2017（defective：換日時段型態放大 H1 實現波動（VR_day 0.43，0/1 時占 58%） / 擬合 2014-2022；2023 門檻與 2024+ 測試不受影響，保留）；E-001 → model:h1_c → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起）；E-001 → model:h1_c → data:gold_spread_field_pre_2018_10（defective：SPREAD 欄位一半以上為 0 / 以 0.008% 成本下限代替） | D-017, E-013, O-018 |
 | E-005 | — | annotate_only | E-005 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 時段報酬以 H1 計算，開發期 2018-2022） | D-017, O-018 |
 | E-006 | — | annotate_only | E-006 → data:gold_h1_2018（defective：過渡年（VR_day 0.69）；D-016 規定 H1 擬合與校準自 2019-01-01 起 / 盤中／持有比較以 H1 計算，開發期 2018-2022） | D-017, O-018 |
@@ -183,10 +181,11 @@
 
 - **D-030**：H-023 34.5 → 未列入（名次 2 → —）
 - **D-042**：H-026 39.5 → 未列入（名次 1 → —）
+- **D-048**：H-012 31.5 → 未列入（名次 5 → —）
 
 ## 2b. 證據狀態分類（結論不得超出這個範圍）
 
-- **證據推翻**：H-004 Gold's drift concentrates in specific sessions; intraday-only longs capture it without swap；H-005 Scaling long exposure by inverse forecast volatility improves risk-adjusted drift harvesting；H-009 點差相對同時段常態異常擴大時，接下來的波動與滑價較大，是不值得進場的時刻；H-011 HAR 實現波動模型對次日波動的預測優於 EWMA，且高波動狀態下的報酬分布（偏態、尾部）顯著不同；H-014 黃金隱含波動率（CBOE GVZ）與實現波動的差（變異數風險溢酬）預測未來 5-20 日的實現波動與報酬；H-026 EURUSD、USDJPY、US500、SILVER 最近 1 小時與 4 小時的報酬，加上黃金自己的，能預測 GOLD# 未來 4 小時報酬，且依預測方向交易扣成本後為正、並優於只用黃金自身報酬的模型
+- **證據推翻**：H-004 Gold's drift concentrates in specific sessions; intraday-only longs capture it without swap；H-005 Scaling long exposure by inverse forecast volatility improves risk-adjusted drift harvesting；H-009 點差相對同時段常態異常擴大時，接下來的波動與滑價較大，是不值得進場的時刻；H-011 HAR 實現波動模型對次日波動的預測優於 EWMA，且高波動狀態下的報酬分布（偏態、尾部）顯著不同；H-012 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正；H-014 黃金隱含波動率（CBOE GVZ）與實現波動的差（變異數風險溢酬）預測未來 5-20 日的實現波動與報酬；H-026 EURUSD、USDJPY、US500、SILVER 最近 1 小時與 4 小時的報酬，加上黃金自己的，能預測 GOLD# 未來 4 小時報酬，且依預測方向交易扣成本後為正、並優於只用黃金自身報酬的模型
 - **未找到顯著優勢（不代表不存在）**：H-001 Candidate H1 edges are drift exposure, not timing skill
 - **樣本不足，無法判定**：H-002 Exogenous macro data work at their native weekly horizon
 - **已過度研究，需要新資料才能判定**：H-015 同一組價格／技術指標特徵的方向預測變體（Gen1-21、S4、經典規則、網路策略、LSTM、組合規則）含有可交易的進場時機優勢
@@ -199,6 +198,7 @@
 - **H-005** Scaling long exposure by inverse forecast volatility improves risk-adjusted drift harvesting（refuted）
 - **H-009** 點差相對同時段常態異常擴大時，接下來的波動與滑價較大，是不值得進場的時刻（refuted）
 - **H-011** HAR 實現波動模型對次日波動的預測優於 EWMA，且高波動狀態下的報酬分布（偏態、尾部）顯著不同（refuted）
+- **H-012** 低流動時段的單根急動（> 3 倍 ATR）在 15-60 分鐘內部分回補，扣除當下實際點差後期望為正（refuted）
 - **H-014** 黃金隱含波動率（CBOE GVZ）與實現波動的差（變異數風險溢酬）預測未來 5-20 日的實現波動與報酬（refuted）
 - **H-026** EURUSD、USDJPY、US500、SILVER 最近 1 小時與 4 小時的報酬，加上黃金自己的，能預測 GOLD# 未來 4 小時報酬，且依預測方向交易扣成本後為正、並優於只用黃金自身報酬的模型（refuted）
 - 實驗 **E-001**（H-001）：timing skill beyond monthly drift (2018-2023 CI > 0 and 2024+ > 0): ['H1_C_frozen']; controls OK  
@@ -385,6 +385,7 @@
 - **D-045** 撤回 E-034、E-035：Codex 第 2 輪 revise（缺口時決策／進場時間與 P2 截止不一致、P2 未進場基準交易統計不完整）。兩者未執行、未看任何報酬；修正後以 E-036（H-007）、E-037（H-013）重新登記，這是第 3 輪（最後一輪）審查。：帳本 id 不可重用；進場語意改變，需要新的預先登記。
 - **D-046** 撤回 E-036（未執行），以 E-038 重新登記 H-007：程式不變，只把 P2 門檻文字對齊程式（固定決策小時）。審查已用滿 3 輪，這次只是文字對齊程式、P2 不參與判定，另請 Codex 做一次有限確認，超出原因記錄於此。H-013 前置條件依 Codex 第 3 輪意見結案，範圍如下：prereg_v2_reviewed——接受 E-037 取代舊草案（H013_PREREG_DRAFT_V2.md）的範圍：問題 B（決策時點預測）以 E-037 執行，問題 A（事後診斷）不另做；可交易性標籤成本由舊草案的 max(C95, E95x×2) 改為進場 C95（gemini 只做多，bid 路徑不付出場點差）；交易條款沿用 gemini 實際出場規則（60 分鐘標籤長於 gemini 中位持倉）；推翻條件改用信賴區間（已在 E-037 揭露）。這不是完整實作舊草案。trade_sample——結案只代表接受預先登記的歷史回放（2026-06..12，模型樣本外但已看過）作為替代；樣本仍不足以辨識 0.05R 的差，E-037 已預先宣告檢定力不足，不顯著不得解讀為沒有差異；不代表 H-013 supported，也不准許替換正式模型或改變 gemini。：Codex 第 3 輪：E-037 approve，並明示前置條件可在寫明範圍的前提下結案；E-036 只差 P2 文字。
 - **D-047** 撤回 E-037（已執行但未 finalize、無 result）與 E-038（未執行）：兩者共用的 exp_gemini_cost_gate_v1.py 為修正 manifest provenance 而改變雜湊。以 E-039（H-013）與 E-040（H-007）重新登記，分析、規格、判定規則完全不變。：O-058：E-037 的計算有效但歸檔驗證失敗。修正只動 load_replay 記錄的終端／帳戶伺服器／抓取時間／回傳列數，以及 finish() 的 manifest 欄位與 replay_m1.csv.gz 的實際 sha256；不改任何計算。E-037 結果已看過，E-039 不是盲測：預先宣告重跑的指標必須與 O-058 的失敗 run 完全相同（終端與時間欄位除外），不同時報告差異並另請審查，不得擇優。審查輪數已超過 3 輪（D-046 已記錄），本次只請 Codex 確認差異僅限 provenance。
+- **D-048** H-007 設為 inconclusive（E-040、O-060），H-013 設為 inconclusive（E-039、O-058、O-059），補設 H-012 為 refuted（E-019 已判 refuted、O-049 Codex 交叉驗證，當時漏了狀態決定）。依使用者指示，不對 H-007／H-013 已看過的回放再調整門檻或時段。：H-007：便宜時段規則的平均 R 差在 CI 內跨 0 與 0.03；改善主要來自已看過期間的交易集合，不是同筆交易的成本降低，而且仍劣於不交易。H-013：波動排序能力存在（逐月 AUC 0.80–0.98），但 gemini 的進場時點全部被預測為可交易，固定門檻在本期沒有形成可檢定的分組，交易優勢未被檢驗。兩者共同的開發期描述：gemini 在 2026-06..12 回放，各成本模型下每日淨 R 都為負（bar SPREAD −0.235、tick + 0.085 −0.275、C95 −0.283），不交易較好。這是已看過期間的描述；S4 v5 已凍結的 Gemini 帳戶淨損益檢定（2026-12-21 起）才是前推證據，在那之前不另做檢定、不調整模型。
 
 ## 8. 資料區間使用帳（越多次越不能當獨立驗證）
 
