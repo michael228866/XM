@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "run_id": "20261219T184333Z_gemini_replay_baseline_v1",
+  "experiment_name": "gemini_replay_baseline_v1",
+  "status": "research_only",
+  "started_at_utc": "2026-12-19T18:43:33.999505Z",
+  "finished_at_utc": "2026-12-19T18:43:37.805567Z",
+  "git_commit": "0f10502a73ffb3959886853560702f07a2bb4b42",
+  "git_dirty": true,
+  "training_script": "D:\\XM\\數據_e022\\gemini_replay_baseline_v1.py",
+  "training_script_snapshot": "training_script.py",
+  "training_script_sha256": "a34c0b13dbe3a7542b42591041fd0d014b77af4a3d5c41ab6d1f57be97526c04",
+  "exact_command": "python -B gemini_replay_baseline_v1.py",
+  "arguments": [],
+  "random_seeds": {
+    "bootstrap": "20261220"
+  },
+  "random_seed_note": "week-block bootstrap seed 20261220 (week_boot); the replay itself is deterministic",
+  "data": {
+    "symbols": [
+      "GOLD#"
+    ],
+    "data_sources": [
+      "20261219T113026Z_research_e039_exp_gemini_cost_gate_v1/replay_m1.csv.gz",
+      "20261219T113026Z_research_e039_exp_gemini_cost_gate_v1/scored.csv.gz"
+    ],
+    "source_files": [
+      {
+        "path": "20261219T113026Z_research_e039_exp_gemini_cost_gate_v1/replay_m1.csv.gz",
+        "sha256": "41b27c94cbc75992641876a139e57588c811a64f70bda7a2dea24d5199f15f7b",
+        "retention_status": "git (E-039 run directory)"
+      },
+      {
+        "path": "20261219T113026Z_research_e039_exp_gemini_cost_gate_v1/scored.csv.gz",
+        "sha256": "1203407651d3bcf2260fbae3d7cbe50394e02393b500b6358da597d19bfbf63b",
+        "retention_status": "git (E-039 run directory)"
+      }
+    ],
+    "timezone": "MT5 server clock (Europe/Athens, UTC+2/+3); timestamps carry a UTC tag on server-clock values",
+    "data_start_utc": "2025-08-29 05:47:00+00:00 (server clock)",
+    "data_end_utc": "2026-12-15 23:58:00+00:00 (server clock)",
+    "train_start_utc": "not_applicable_replay_of_archived_scores",
+    "train_end_utc": "not_applicable_replay_of_archived_scores",
+    "train_rows": "not_applicable_replay_of_archived_scores",
+    "validation_start_utc": "not_applicable_replay_of_archived_scores",
+    "validation_end_utc": "not_applicable_replay_of_archived_scores",
+    "validation_rows": "not_applicable_replay_of_archived_scores",
+    "test_start_utc": "2026-06-01 01:00:00+00:00 (server clock)",
+    "test_end_utc": "2026-12-11 23:57:00+00:00 (server clock)",
+    "test_rows": 116710,
+    "purge_details": "not_applicable_replay_of_archived_scores",
+    "embargo_details": "not_applicable_replay_of_archived_scores",
+    "raw_snapshot_retained": true,
+    "reproducibility_claim": "inputs are the hash-checked E-039 files; trades and metrics recompute exactly with this script",
+    "mt5_fetch": {
+      "used": false,
+      "terminal_path": null,
+      "terminal_info": null,
+      "broker_info": null,
+      "fetch_start_utc": null,
+      "fetch_end_utc": null,
+      "retrieved_at_utc": null,
+      "returned_rows": null,
+      "not_applicable_reason": "no MT5 access; reads only the archived E-039 M1 and scores"
+    }
+  },
+  "model": {
+    "trained": false,
+    "model_type": null,
+    "parameters": {},
+    "boosted_rounds_or_estimators": null,
+    "features": [],
+    "feature_count": 0,
+    "label_definition": null,
+    "horizon": null,
+    "label_tp_sl_semantics": null,
+    "execution_tp_sl_semantics": null,
+    "calibration_method": null,
+    "artifact_path": null,
+    "artifact_sha256": null,
+    "retention_status": null,
+    "not_applicable_reason": "no model trained; live model scores archived by E-039 (gold_long_recent_candidate_xgb.json)"
+  },
+  "search": {
+    "performed": false,
+    "predefined_search_space": {},
+    "candidate_results_file": null,
+    "not_applicable_reason": "no parameter search; gemini.py constants as deployed"
+  },
+  "registry": {
+    "parent_or_incumbent": "gemini.py (deployed 2026-12-20, P0 clock fix)",
+    "selected_configuration": "POST (deployed rules) vs PRE (pre-fix behaviour)",
+    "trades_per_day": 2.743,
+    "realized_win_rate": 0.5052,
+    "pf": 0.7637,
+    "mean_r": -0.116,
+    "pnl": "-1176.55 USD on 10,000",
+    "max_dd": "-12.93%",
+    "validator_result": "selftest OK; Codex review research_evidence/agent_tasks/gemini_replay_baseline_v1_codex_review.md"
+  },
+  "promotion": {
+    "requested": false,
+    "gate_result": "not_requested",
+    "replacement_authorized": false,
+    "operational_artifact_changed": false
+  },
+  "artifacts": [],
+  "aborted_reason": null,
+  "git_dirty_paths_before_run": [
+    " M gemini_replay_baseline_v1.py",
+    "?? research_data/alfred_v1/"
+  ],
+  "git_dirty_reason": "uncommitted paths listed in git_dirty_paths_before_run; none is read by this script (inputs are the hash-checked E-039 files, gemini.py and the model, whose sha256 are in metrics inputs)"
+}

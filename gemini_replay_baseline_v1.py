@@ -70,6 +70,15 @@ def normalize_lot(raw, mult_limit=1.5):
     return round(math.floor(min(raw, BROKER["max_lot"]) / step) * step, 3)
 
 
+def rolling_mult(pnls, g):
+    """gemini rolling-PF guard: last WINDOW closed trades, needs MIN_TRADES, PF strictly below the limit -> RISK_MULT."""
+    if len(pnls) < g.ROLLING_GUARD_MIN_TRADES:
+        return 1.0
+    r = np.asarray(pnls[-g.ROLLING_GUARD_WINDOW:])
+    gl = -r[r < 0].sum()
+    return g.ROLLING_GUARD_RISK_MULT if (r[r > 0].sum() / gl if gl > 0 else np.inf) < g.ROLLING_GUARD_MIN_PROFIT_FACTOR else 1.0
+
+
 def run_account(m1, scored, signal, variant, g, simulate_exit, spread_mult=1.0, slip=True):
     """g: the gemini module (constants, spread limit). Returns trades DataFrame and reject counts."""
     times = m1["TIME_DT"]
@@ -109,12 +118,7 @@ def run_account(m1, scored, signal, variant, g, simulate_exit, spread_mult=1.0, 
                 why = "daily_loss_lock"
         mult = 1.0
         if why is None:
-            pn = [p for e, s, p in seen]
-            if len(pn) >= g.ROLLING_GUARD_MIN_TRADES:
-                r = np.asarray(pn[-g.ROLLING_GUARD_WINDOW:])
-                gl = -r[r < 0].sum()
-                if (r[r > 0].sum() / gl if gl > 0 else np.inf) < g.ROLLING_GUARD_MIN_PROFIT_FACTOR:
-                    mult = g.ROLLING_GUARD_RISK_MULT
+            mult = rolling_mult([p for e, s, p in seen], g)
             stop_cost = sl * 100.0 + sp * g.PRICE_PER_POINT * 100.0
             lot = normalize_lot(bal * RISK * mult / stop_cost, g.MIN_LOT_MAX_RISK_MULT)
             if lot is None:
@@ -193,6 +197,10 @@ def main():
     sys.path.insert(0, str(ROOT))
     import gemini
     from shadow_replay_v1 import intrabar_evidence
+    import subprocess
+    import training_run_history as history
+    dirty = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True).stdout.splitlines()
+    run = history.create_run("gemini_replay_baseline_v1", Path(__file__), "python -B gemini_replay_baseline_v1.py")
     m1, sc = load()
     sig = sc["signal"].astype(bool).to_numpy()
     sim = make_exit(intrabar_evidence)
@@ -215,19 +223,19 @@ def main():
                              "only_post": int(len(set(tr["POST"]["bar_time"]) - set(tr["PRE"]["bar_time"]))),
                              "only_pre": int(len(set(tr["PRE"]["bar_time"]) - set(tr["POST"]["bar_time"])))}
     out["no_trade"] = {"trades": 0, "net_usd": 0.0, "max_dd_pct": 0.0}
-    import training_run_history as history
-    run = history.create_run("gemini_replay_baseline_v1", Path(__file__), "python -B gemini_replay_baseline_v1.py")
     for k, t in tr.items():
         t.to_csv(run / f"trades_{k}.csv", index=False)
     (run / "metrics.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
     print(json.dumps(out, indent=1, default=str))
-    fill_manifest(run, out, m1, sc)
+    fill_manifest(run, out, m1, sc, dirty)
     errors = history.finalize_run(run, "research_only")
     print("finalize errors:", errors)
+    if not errors:
+        history.register_run(run)
     print("run dir:", run)
 
 
-def fill_manifest(run, out, m1, sc):
+def fill_manifest(run, out, m1, sc, dirty):
     fin = json.loads((E039 / "FINALIZED.json").read_text(encoding="utf-8"))["file_sha256"]
     mp = run / "manifest.json"
     man = json.loads(mp.read_text(encoding="utf-8"))
@@ -235,6 +243,9 @@ def fill_manifest(run, out, m1, sc):
            for f in ("replay_m1.csv.gz", "scored.csv.gz")]
     man["random_seed_note"] = "week-block bootstrap seed 20261220 (week_boot); the replay itself is deterministic"
     man["random_seeds"] = {"bootstrap": "20261220"}
+    man["git_dirty_paths_before_run"] = dirty or ["(clean)"]
+    man["git_dirty_reason"] = ("uncommitted paths listed in git_dirty_paths_before_run; none is read by this script "
+                               "(inputs are the hash-checked E-039 files, gemini.py and the model, whose sha256 are in metrics inputs)")
     na = "not_applicable_replay_of_archived_scores"
     man["data"].update({
         "symbols": ["GOLD#"], "data_sources": [s["path"] for s in src], "source_files": src,
@@ -301,12 +312,24 @@ def selftest():
     sc2 = pd.DataFrame({"i": [0, 5 + 125], "bar_time": [tt[0], tt[5 + 125]], "atr": 1.0})
     pre2, rj2 = run_account(m1, sc2, np.ones(2, bool), "PRE", g, sim)
     assert rj2 == {"loss_cooldown": 1} and len(pre2) == 1, rj2
-    # daily loss: a big loss (> 5% of balance) locks the rest of the server day in POST, not the next day
+    # daily loss: a big loss (> 5% of balance) locks the rest of the server day in POST
     g2 = types.SimpleNamespace(**{**vars(g), "MIN_LOT_MAX_RISK_MULT": 1.5, "LOSS_COOLDOWN_MINUTES": 0})
     big = m1.copy(); big.loc[5, "LOW"] = 0.0; big.loc[5, "OPEN"] = 40.0   # gap far below the stop
     sc3 = pd.DataFrame({"i": [0, 20], "bar_time": [tt[0], tt[20]], "atr": 1.0})
     tr3, rj3 = run_account(big, sc3, np.ones(2, bool), "POST", g2, sim)
     assert tr3.iloc[0]["pnl"] < -0.05 * INIT and rj3 == {"daily_loss_lock": 1}, (tr3, rj3)
+    # ... and the lock is released on the next server day (signal at 10:10 the following day trades)
+    big2 = pd.concat([big, pd.DataFrame({"TIME_DT": [t0 + pd.Timedelta(minutes=k) for k in range(n, 1700)], "OPEN": 100.0,
+                                          "HIGH": 100.2, "LOW": 99.8, "CLOSE": 100.0, "SPREAD": 20})], ignore_index=True)
+    sc3b = pd.DataFrame({"i": [0, 20, 1450], "bar_time": [tt[0], tt[20], big2["TIME_DT"][1450]], "atr": 1.0})
+    tr3b, rj3b = run_account(big2, sc3b, np.ones(3, bool), "POST", g2, sim)
+    assert len(tr3b) == 2 and rj3b == {"daily_loss_lock": 1} and tr3b.iloc[1]["bar_time"] == big2["TIME_DT"][1450], (tr3b, rj3b)
+    # rolling-PF rule: min trades, last-30 window, strict PF threshold (equal -> no cut)
+    assert rolling_mult([-1.0] * 17, g) == 1.0 and rolling_mult([-1.0] * 18, g) == 0.5
+    assert rolling_mult([1.15, -1.0] * 15, g) == 1.0                       # PF exactly 1.15
+    assert rolling_mult([1.14, -1.0] * 15, g) == 0.5                       # PF 1.14
+    assert rolling_mult([-1.0] * 10 + [1.2, -1.0] * 15, g) == 1.0          # older losses fall out of the 30-trade window
+    assert rolling_mult([1.0] * 20, g) == 1.0                              # no losses -> PF infinite
     # rolling PF: after 18 losing trades the risk multiplier halves
     m4 = pd.DataFrame({"TIME_DT": [t0 + pd.Timedelta(minutes=k) for k in range(2000)], "OPEN": 100.0, "HIGH": 100.2,
                        "LOW": 99.8, "CLOSE": 100.0, "SPREAD": 20})
