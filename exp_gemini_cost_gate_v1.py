@@ -128,18 +128,15 @@ def occupy(decision, block_until, ex, cooldown_min):
     return np.array(taken, int)
 
 
-def wait_entry(m1, idx, thr, wait, col="Q"):
-    """First bar opening in [d, d + wait minutes) -- d = the open of bar idx+1, the decision minute -- whose first quote
-    spread <= thr (the threshold known at decision); -1 if none. Elapsed time, not bar count: a gap (close, weekend)
-    ends the wait."""
-    out = np.full(len(idx), -1)
+def wait_entry(m1, decision, thr, wait, col="Q"):
+    """First bar opening in [d, d + wait minutes) -- d = decision[j] (ns), the minute after the signal bar -- whose first
+    quote spread <= thr (the threshold known at decision); -1 if none. Elapsed time, not bar count: a gap (close,
+    weekend), also one starting at d itself, ends the wait."""
+    out = np.full(len(decision), -1)
     sp = m1[col].to_numpy(float)
     T = ns(m1["TIME_DT"])
-    for j, i in enumerate(idx):
-        if i + 1 >= len(m1):
-            continue
-        d = T[i + 1]
-        e = i + 1
+    for j, d in enumerate(decision):
+        e = int(np.searchsorted(T, d))
         while e < len(m1) and T[e] < d + wait * NS_MIN:
             if sp[e] <= thr[j]:
                 out[j] = e
@@ -510,8 +507,13 @@ def run(run_dir, spec, trials):
     c = scored[signal].reset_index(drop=True)
     days = days_in(spec)
     D, S = spec["bootstrap_draws"], spec["seed"]
-    nxt = c["i"].to_numpy() + 1
     dec = ns(c["bar_time"] + pd.Timedelta(minutes=1))
+    # market entry at the decision minute only: when the bar after the signal opens later (daily break, weekend),
+    # live gemini's order would meet a closed market -> no entry (skip "no_fill"); counted below
+    nxt0 = c["i"].to_numpy() + 1
+    T1 = ns(m1["TIME_DT"])
+    gap = T1[np.minimum(nxt0, len(m1) - 1)] != dec
+    nxt = np.where(gap, -1, nxt0)
     ex0, t0 = policy(gemini, m1, c, nxt, dec, spec, sr)
     r0, w0 = ex0["r"].to_numpy()[t0], week_of(c["bar_time"].iloc[t0])
     base = {**summarize(r0, days, ex0["cost_r"].to_numpy()[t0]), "coverage": 1.0}
@@ -522,7 +524,8 @@ def run(run_dir, spec, trials):
            "baseline": base, "baseline_stress": stress0, "terminal": terminal,
            "baseline_skips": {k: int(v) for k, v in ex0["skip"].value_counts().items()},
            "baseline_overnight_trades": int((ex0["nights"].to_numpy()[t0] > 0).sum()),
-           "signal_entry_minutes_without_quote": int(np.isnan(m1["Q"].to_numpy()[nxt]).sum())}
+           "signal_entry_minutes_without_quote": int(np.isnan(m1["Q"].to_numpy()[nxt[nxt >= 0]]).sum()),
+           "signals_with_gap_at_decision_minute": int(gap.sum())}
     if spec["part"] == "H007":
         outcome, res, more = part_h007(gemini, sr, m1, c, spec, days, ex0, t0, r0, w0, dec, nxt, res, D, S)
     else:
@@ -572,7 +575,7 @@ def part_h007(gemini, sr, m1, c, spec, days, ex0, t0, r0, w0, dec, nxt, res, D, 
     # P2 (report only): wait up to wait_minutes for SPREAD <= trailing hour median, else no fill
     fallback = {m: float(meds[m].loc[sorted(set(hours) & set(meds[m].index))].median()) for m in months}
     thr = np.array([meds[m].get(h, fallback[m]) for h, m in zip(et.dt.hour, mstart)], float)
-    e2 = wait_entry(m1, c["i"].to_numpy(), thr, spec["wait_minutes"])
+    e2 = wait_entry(m1, dec, thr, spec["wait_minutes"])
     # a pending wait occupies until it ends: the found minute (entered or rejected there) or the end of the wait
     T1 = ns(m1["TIME_DT"])
     block = np.where(e2 < 0, dec + spec["wait_minutes"] * NS_MIN, T1[np.maximum(e2, 0)])
@@ -586,8 +589,11 @@ def part_h007(gemini, sr, m1, c, spec, days, ex0, t0, r0, w0, dec, nxt, res, D, 
           "fill_rate_on_signals": float(filled.mean()),
           "signals_quote_found": int(filled.sum()), "signals_passed_limits": int(ex2["ok"].sum()),
           "signals_entered": int(len(t2)), "skip_reasons": {k: int(v) for k, v in ex2["skip"].value_counts().items()},
-          "baseline_trades_not_filled": int((~filled[t0]).sum()),
-          "baseline_trades_not_filled_total_r": float(r0[~filled[t0]].sum()),
+          "baseline_trades_quote_not_found": int((~filled[t0]).sum()),
+          "baseline_trades_quote_not_found_total_r": float(r0[~filled[t0]].sum()),
+          "baseline_trades_not_entered": int(len(np.setdiff1d(t0, t2))),
+          "baseline_trades_not_entered_total_r": float(r0[np.isin(t0, t2, invert=True)].sum()),
+          "new_trades_not_in_baseline": int(len(np.setdiff1d(t2, t0))),
           "same_signal_trades": int(len(both)),
           "same_signal_cost_change_r": float((ex2["cost_r"].to_numpy()[both] - ex0["cost_r"].to_numpy()[both]).mean()) if len(both) else None,
           "same_signal_r_change": float((ex2["r"].to_numpy()[both] - ex0["r"].to_numpy()[both]).mean()) if len(both) else None,
@@ -841,9 +847,13 @@ def selftest():
     assert sampled_days(mfx, SPEC_DEFAULT) == [pd.Timestamp("2023-08-07"), pd.Timestamp("2023-08-09")]
     # wait_entry and cheap hours
     m1.loc[[1, 2], "Q"] = [30.0, 15.0]
-    assert wait_entry(m1, np.array([0, 0]), np.array([16.0, 10.0]), 3).tolist() == [2, -1]
+    d1 = ns(m1["TIME_DT"].iloc[[1, 1]])
+    assert wait_entry(m1, d1, np.array([16.0, 10.0]), 3).tolist() == [2, -1]
     gap = m1.copy(); gap.loc[2:, "TIME_DT"] = gap.loc[2:, "TIME_DT"] + pd.Timedelta(days=3)
-    assert wait_entry(gap, np.array([0]), np.array([16.0]), 3).tolist() == [-1], "the wait is elapsed time, not bars"
+    assert wait_entry(gap, d1[:1], np.array([16.0]), 3).tolist() == [-1], "the wait is elapsed time, not bars"
+    gap1 = m1.copy(); gap1.loc[1:, "TIME_DT"] = gap1.loc[1:, "TIME_DT"] + pd.Timedelta(days=3)
+    dg = ns(pd.Series([m1["TIME_DT"].iloc[0] + pd.Timedelta(minutes=1)]))
+    assert wait_entry(gap1, dg, np.array([99.0]), 3).tolist() == [-1], "a gap at the decision minute itself ends the wait"
     med = pd.Series({0: 10.0, 1: 30.0, 2: 20.0, 3: 40.0})
     assert cheap_hours(med, {0, 1, 2, 3}) == {0, 2}
     assert cheap_hours(med.drop(0), {0, 1, 2, 3}) == {1, 2}, "an hour without bars is not cheap"
