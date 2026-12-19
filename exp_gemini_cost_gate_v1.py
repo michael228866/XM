@@ -129,14 +129,31 @@ def occupy(decision, block_until, ex, cooldown_min):
 
 
 def wait_entry(m1, idx, thr, wait, col="Q"):
-    """First bar among idx+1..idx+wait whose first quote spread <= thr (the threshold known at decision); -1 if none."""
+    """First bar opening in [d, d + wait minutes) -- d = the open of bar idx+1, the decision minute -- whose first quote
+    spread <= thr (the threshold known at decision); -1 if none. Elapsed time, not bar count: a gap (close, weekend)
+    ends the wait."""
     out = np.full(len(idx), -1)
     sp = m1[col].to_numpy(float)
+    T = ns(m1["TIME_DT"])
     for j, i in enumerate(idx):
-        for e in range(i + 1, min(i + 1 + wait, len(m1))):
+        if i + 1 >= len(m1):
+            continue
+        d = T[i + 1]
+        e = i + 1
+        while e < len(m1) and T[e] < d + wait * NS_MIN:
             if sp[e] <= thr[j]:
                 out[j] = e
                 break
+            e += 1
+    return out
+
+
+def stress_runs(gemini, m1, c, entry_bar, block, spec, sr, days):
+    """Each spread multiplier re-simulated in full: its own exits and its own taken trades."""
+    out = {}
+    for m in spec["stress"]:
+        ex, tk = policy(gemini, m1, c, entry_bar, block, spec, sr, m)
+        out[f"x{m}"] = summarize(ex["r"].to_numpy()[tk], days, ex["cost_r"].to_numpy()[tk])
     return out
 
 
@@ -498,8 +515,7 @@ def run(run_dir, spec, trials):
     ex0, t0 = policy(gemini, m1, c, nxt, dec, spec, sr)
     r0, w0 = ex0["r"].to_numpy()[t0], week_of(c["bar_time"].iloc[t0])
     base = {**summarize(r0, days, ex0["cost_r"].to_numpy()[t0]), "coverage": 1.0}
-    stress0 = {f"x{m}": summarize(ex0["r"].to_numpy()[policy(gemini, m1, c, nxt, dec, spec, sr, m)[1]], days)
-               for m in spec["stress"]}
+    stress0 = stress_runs(gemini, m1, c, nxt, dec, spec, sr, days)
     trades = c.iloc[t0][["bar_time", "replay_buy_prob", "rsi", "atr"]].assign(
         policy="baseline", **{k: ex0[k].to_numpy()[t0] for k in ("entry_time", "spread_points", "exit_time", "exit_reason", "r", "cost_r")})
     res = {"regression_check": reg, "days": days, "candidates": int(len(c)), "no_trade": {"n": 0, "net_r_per_day": 0.0},
@@ -517,12 +533,15 @@ def run(run_dir, spec, trials):
 
 
 def part_h007(gemini, sr, m1, c, spec, days, ex0, t0, r0, w0, dec, nxt, res, D, S):
-    hours = sorted(gemini.ALLOWED_ENTRY_HOURS)
-    months = sorted({pd.Timestamp(ts.year, ts.month, 1, tz="UTC") for ts in c["bar_time"]})
-    meds = hour_medians(m1, months, spec["cheap_lookback_days"], hours)
+    # entries happen in an allowed signal hour or, for a signal at :59, in the next hour: rank all those hours
+    hours = sorted(set(gemini.ALLOWED_ENTRY_HOURS) | {(h + 1) % 24 for h in gemini.ALLOWED_ENTRY_HOURS})
+    # hour and month of the entry minute (bar i+1's open = the decision time), not of the signal bar
+    et = c["bar_time"] + pd.Timedelta(minutes=1)
+    months = sorted({pd.Timestamp(ts.year, ts.month, 1, tz="UTC") for ts in et})
+    meds = hour_medians(m1, months, spec["cheap_lookback_days"], range(24))
     cheap = {ms: cheap_hours(meds[ms], hours) for ms in months}
-    mstart = [pd.Timestamp(ts.year, ts.month, 1, tz="UTC") for ts in c["bar_time"]]
-    in_cheap = np.array([h in cheap[m] for h, m in zip(c["bar_time"].dt.hour, mstart)])
+    mstart = [pd.Timestamp(ts.year, ts.month, 1, tz="UTC") for ts in et]
+    in_cheap = np.array([h in cheap[m] for h, m in zip(et.dt.hour, mstart)])
     # P1: cheapest hours, full re-simulation (market entry, same fills as baseline where traded)
     keep = np.flatnonzero(in_cheap)
     c1 = c.iloc[keep].reset_index(drop=True)
@@ -549,13 +568,14 @@ def part_h007(gemini, sr, m1, c, spec, days, ex0, t0, r0, w0, dec, nxt, res, D, 
               "added_trades_after_freed_position": int(len(added)),
               "added_total_r": float(ex1["r"].to_numpy()[np.searchsorted(keep, added)].sum()) if len(added) else 0.0,
               "fill_probability_change": "none: market entries at the same bar as the baseline"}
-    stress1 = {f"x{m}": summarize(ex1["r"].to_numpy()[policy(gemini, m1, c1, nxt[keep], dec[keep], spec, sr, m)[1]], days)
-               for m in spec["stress"]}
+    stress1 = stress_runs(gemini, m1, c1, nxt[keep], dec[keep], spec, sr, days)
     # P2 (report only): wait up to wait_minutes for SPREAD <= trailing hour median, else no fill
     fallback = {m: float(meds[m].loc[sorted(set(hours) & set(meds[m].index))].median()) for m in months}
-    thr = np.array([meds[m].get(h, fallback[m]) for h, m in zip(c["bar_time"].dt.hour, mstart)], float)
+    thr = np.array([meds[m].get(h, fallback[m]) for h, m in zip(et.dt.hour, mstart)], float)
     e2 = wait_entry(m1, c["i"].to_numpy(), thr, spec["wait_minutes"])
-    block = np.where(e2 < 0, dec + spec["wait_minutes"] * NS_MIN, dec)
+    # a pending wait occupies until it ends: the found minute (entered or rejected there) or the end of the wait
+    T1 = ns(m1["TIME_DT"])
+    block = np.where(e2 < 0, dec + spec["wait_minutes"] * NS_MIN, T1[np.maximum(e2, 0)])
     ex2, t2 = policy(gemini, m1, c, e2, block, spec, sr)
     r2 = ex2["r"].to_numpy()[t2]
     w2 = week_of(c["bar_time"].iloc[t2])
@@ -564,12 +584,15 @@ def part_h007(gemini, sr, m1, c, spec, days, ex0, t0, r0, w0, dec, nxt, res, D, 
     p2 = {**summarize(r2, days, ex2["cost_r"].to_numpy()[t2]), "coverage": len(t2) / max(len(t0), 1),
           "delta_vs_baseline": delta_stats(w2, r2, w0, r0, days, D, S + 10),
           "fill_rate_on_signals": float(filled.mean()),
+          "signals_quote_found": int(filled.sum()), "signals_passed_limits": int(ex2["ok"].sum()),
+          "signals_entered": int(len(t2)), "skip_reasons": {k: int(v) for k, v in ex2["skip"].value_counts().items()},
           "baseline_trades_not_filled": int((~filled[t0]).sum()),
           "baseline_trades_not_filled_total_r": float(r0[~filled[t0]].sum()),
           "same_signal_trades": int(len(both)),
           "same_signal_cost_change_r": float((ex2["cost_r"].to_numpy()[both] - ex0["cost_r"].to_numpy()[both]).mean()) if len(both) else None,
           "same_signal_r_change": float((ex2["r"].to_numpy()[both] - ex0["r"].to_numpy()[both]).mean()) if len(both) else None,
-          "mean_wait_minutes_when_filled": float((e2[filled] - c["i"].to_numpy()[filled] - 1).mean()) if filled.any() else None}
+          "mean_wait_minutes_when_filled": float(((T1[e2[filled]] - dec[filled]) / NS_MIN).mean()) if filled.any() else None,
+          "stress": stress_runs(gemini, m1, c, e2, block, spec, sr, days)}
     outcome = decide_h007(len(t0), len(t1), d1, spec)
     res.update({"P1_cheapest_hours": {**p1, "delta_vs_baseline": d1, "decomposition": decomp, "stress": stress1,
                                       "cheap_hours_by_month": {str(k.date()): sorted(v) for k, v in cheap.items()},
@@ -819,6 +842,8 @@ def selftest():
     # wait_entry and cheap hours
     m1.loc[[1, 2], "Q"] = [30.0, 15.0]
     assert wait_entry(m1, np.array([0, 0]), np.array([16.0, 10.0]), 3).tolist() == [2, -1]
+    gap = m1.copy(); gap.loc[2:, "TIME_DT"] = gap.loc[2:, "TIME_DT"] + pd.Timedelta(days=3)
+    assert wait_entry(gap, np.array([0]), np.array([16.0]), 3).tolist() == [-1], "the wait is elapsed time, not bars"
     med = pd.Series({0: 10.0, 1: 30.0, 2: 20.0, 3: 40.0})
     assert cheap_hours(med, {0, 1, 2, 3}) == {0, 2}
     assert cheap_hours(med.drop(0), {0, 1, 2, 3}) == {1, 2}, "an hour without bars is not cheap"
@@ -863,6 +888,18 @@ def selftest():
     last_train = fq.loc[fq["t"] + pd.Timedelta(minutes=60) <= pd.Timestamp("2025-02-01") - pd.Timedelta(minutes=120)]
     assert fitsq[1]["train_rows"] == int(last_train["y"].notna().sum())
     assert auc(fq.loc[pq.notna() & fq["y"].notna(), "y"].astype(bool), pq[pq.notna() & fq["y"].notna()]) > 0.6
+    # stress re-simulation reports its own R (not the nominal run's)
+    from types import SimpleNamespace
+    fg = SimpleNamespace(get_spread_limit_points=lambda tp: 1e9, SL_ATR_MULT=1.0, TP_ATR_MULT=1.0, MIN_SL_PRICE=0.0,
+                         MIN_TP_PRICE=0.0, LOSS_COOLDOWN_MINUTES=15)
+    fs = SimpleNamespace(simulate_exit=lambda bars, entry, sl, tp: {"exit_time": bars["TIME_DT"].iloc[1], "exit_reason": "tp",
+                                                                    "exit_price": 101.0, "r": (101.0 - entry) / sl})
+    ms = pd.DataFrame({"TIME_DT": pd.date_range("2026-06-02 10:00", periods=6, freq="1min"), "OPEN": 100.0, "HIGH": 100.0,
+                       "LOW": 100.0, "CLOSE": 100.0, "SPREAD": 10.0, "Q": 10.0})
+    cs = pd.DataFrame({"bar_time": ms["TIME_DT"].iloc[:1], "atr": [1.0]})
+    spst = dict(SPEC_DEFAULT, part="H007", extra_cost=0.0, stress=[2.0], swap_long_bp=0.0)
+    st = stress_runs(fg, ms, cs, np.array([1]), ns(cs["bar_time"] + pd.Timedelta(minutes=1)), spst, fs, 1)
+    assert abs(st["x2.0"]["mean_r"] - (1.0 - 0.2)) < 1e-12, st   # entry 100 + 10 x 0.01 x 2
     # decisions
     sp7 = dict(SPEC_DEFAULT)
     assert decide_h007(50, 40, {"ci95": [0.1, 0.2], "delta_mean_r": 0.15, "delta_net_r_per_day": 0.1}, sp7) == "inconclusive"
