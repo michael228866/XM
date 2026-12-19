@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "run_id": "20261219T110447Z_research_e037_exp_gemini_cost_gate_v1",
+  "experiment_name": "research_e037_exp_gemini_cost_gate_v1",
+  "status": "research_only",
+  "started_at_utc": "2026-12-19T11:04:47.149212Z",
+  "finished_at_utc": "2026-12-19T11:26:14.902785Z",
+  "git_commit": "de02a37f7234d810389ed5b44630ef5526fa48b4",
+  "git_dirty": false,
+  "training_script": "D:\\XM\\數據_e022\\exp_gemini_cost_gate_v1.py",
+  "training_script_snapshot": "training_script.py",
+  "training_script_sha256": "407a0f99ed0a3c4d9181e47fd2b6a5fe55ad8b8274fa798214ec46866545d710",
+  "exact_command": "D:\\XM\\數據_e022\\.venv\\Scripts\\python.exe -B research_run_v1.py E-037",
+  "arguments": [
+    "E-037"
+  ],
+  "random_seeds": {},
+  "random_seed_note": "fixed seeds inside the experiment module",
+  "data": {
+    "symbols": [
+      "GOLD#"
+    ],
+    "data_sources": [
+      "MT5 GOLD# M1 and gemini timeframes (copy_rates_from)",
+      "GOLD#_M1_201401020000_202605082357.csv",
+      "training_runs/20261218T085516Z_gold_long_train_v2/raw_bars/M1.csv.gz"
+    ],
+    "source_files": [
+      {
+        "path": "MT5 GOLD# M1 and gemini timeframes (copy_rates_from)",
+        "sha256": "see replay_m1.csv.gz in the run",
+        "retention_status": "git (replay_m1.csv.gz, scored.csv.gz)"
+      },
+      {
+        "path": "GOLD#_M1_201401020000_202605082357.csv",
+        "sha256": "6cd87c0c4518bc8e2ae090cef0a750fc90711e31b9d838cf9a27337cb58c49eb",
+        "retention_status": "local_only_not_durable (gitignored; identity by sha256)"
+      },
+      {
+        "path": "training_runs/20261218T085516Z_gold_long_train_v2/raw_bars/M1.csv.gz",
+        "sha256": "d6872c8987881f8833bc4b360479fa31e08d06f92de6fcc0668b2b5ab52b7e3e",
+        "retention_status": "git (v2 run directory)"
+      }
+    ],
+    "timezone": "MT5 server clock (UTC+2 winter / UTC+3 summer); MT5 times carry a UTC tag on server-clock values",
+    "data_start_utc": "2025-08-29 05:47:00+00:00 (server clock)",
+    "data_end_utc": "2026-12-15 23:58:00+00:00 (server clock)",
+    "train_start_utc": "2023-08-07 (first day with a C95 bound, about 2023-09)",
+    "train_end_utc": "expanding to each evaluation month start minus purge",
+    "train_rows": "per month in metrics fits",
+    "validation_start_utc": "not_applicable",
+    "validation_end_utc": "not_applicable",
+    "validation_rows": "not_applicable",
+    "test_start_utc": "2026-06-01 (server clock)",
+    "test_end_utc": "2026-12-12 (server clock)",
+    "test_rows": 371,
+    "purge_details": "120 min after label window end",
+    "embargo_details": "not_applicable",
+    "raw_snapshot_retained": true,
+    "reproducibility_claim": null,
+    "mt5_fetch": {
+      "used": true,
+      "terminal": {
+        "path": "D:\\XM2",
+        "company": "XM Global Limited",
+        "build": 6410,
+        "point": 0.01,
+        "tick_days_requested": 505,
+        "tick_days_with_quotes": 505,
+        "quote_minutes": 692666
+      },
+      "history_start": "2026-02-01",
+      "fetch_end": "2026-12-16 00:00:00",
+      "read_until": "2026-12-17"
+    },
+    "raw_snapshot_note": "replay_m1.csv.gz (MT5 M1 used by the replay), scored.csv.gz (every scored bar and signal), quotes.csv.gz (first tick quote spread per minute of every fetched day, sampled flag), c95_by_day.csv (H-013), trades.csv (every policy's trades)"
+  },
+  "model": {
+    "trained": false,
+    "model_type": null,
+    "parameters": {},
+    "boosted_rounds_or_estimators": null,
+    "features": [],
+    "feature_count": 0,
+    "label_definition": null,
+    "horizon": null,
+    "label_tp_sl_semantics": null,
+    "execution_tp_sl_semantics": null,
+    "calibration_method": null,
+    "artifact_path": null,
+    "artifact_sha256": null,
+    "retention_status": null,
+    "not_applicable_reason": "logistic regression per month (sklearn, C=1, standardized); features log rv_30/240/1440, log1p prev spread, 23 hour dummies; label range[t,t+60) > 20 x C95(t) x 0.01"
+  },
+  "search": {
+    "performed": false,
+    "predefined_search_space": {},
+    "candidate_results_file": null,
+    "not_applicable_reason": "preregistered single specification; no search"
+  },
+  "registry": {
+    "parent_or_incumbent": "H-013",
+    "selected_configuration": "none (research only)",
+    "trades_per_day": 2.65,
+    "realized_win_rate": 0.49326145552560646,
+    "pf": 0.7890047015982269,
+    "mean_r": -0.10691945040305482,
+    "pnl": "-39.67 R",
+    "max_dd": "-44.04 R",
+    "validator_result": "research_memory E-037: inconclusive"
+  },
+  "promotion": {
+    "requested": false,
+    "gate_result": "not_requested",
+    "replacement_authorized": false,
+    "operational_artifact_changed": false
+  },
+  "artifacts": [],
+  "aborted_reason": null
+}

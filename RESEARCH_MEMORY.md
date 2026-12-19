@@ -1,6 +1,6 @@
 # XM 研究記憶（自動產生，請勿手改）
 
-由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 251；帳本完整性：OK。
+由 `research_memory_v1.py render` 從 `research_memory/ledger.jsonl` 產生。事件數 257；帳本完整性：OK。
 
 分類規則：**已驗證觀察**＝有證據且未撤回；**假說**＝尚未有結論；**失敗**＝被推翻或中止；**資料重複使用**＝評估區間在登錄前已被看過，只能當開發證據。
 
@@ -106,6 +106,8 @@
   證據：research_evidence/agent_tasks/E025_E028_codex_result_review.md
 - **O-057** Codex 結果審查（獨立，agree）E-031：由 rows.csv.gz 獨立重算 FULL 6,014 筆、平均淨 −1.6106 bp、PF 0.9054、Δ 0.2777，週區塊 CI 以登記 seed 重現；進出場價格與保存的 H1 原始檔一致，無方向反轉、重複扣成本或錯一根；swap 影響 0.0087 bp／筆，移除後仍 −1.60 bp；成本前平均 −0.27 bp。限縮：refuted 只代表這個固定 Ridge／H1／4 小時設計在估計成本下不成立；result 的 failure_cause=information 與 lessons 不得解讀為跨資產資訊不存在；Δ CI 跨零，FULL 不優於 OWN 未被確認也未被否定。  
   證據：research_evidence/agent_tasks/H-026_E031_codex_result_review.md
+- **O-058** E-037（H-013）已以 research_run_v1 正式執行（run 20261219T110447Z_research_e037_exp_gemini_cost_gate_v1），計算完成，Claude 已看到結果；但 training_run_history 驗證失敗、未 finalize，也沒有寫入 result 事件。失敗原因只在 manifest provenance：實驗程式 finish() 沒填 reproducibility_claim 與 mt5_fetch 的 terminal_path、terminal_info、broker_info、fetch_start_utc、fetch_end_utc、retrieved_at_utc、returned_rows，且 source_files[0] 的 sha256 寫成說明文字。已看到的結果（照實保留）：判定 inconclusive；波動模型 AUC 0.932（週區塊 CI 0.922–0.942，44468 列，基準率 0.88；只用 rv30 不擬合 0.829；基準率逐年 2023 0.24、2024 0.40、2025 0.82、2026 0.95）；gemini 371 筆中預測低可交易性 0 筆（n_low 0），略過門檻只擋掉 1 個訊號、0 筆基準交易，與基準完全相同（Δ 0）。基準 gemini 在 C95 成本下：371 筆、每日 2.65 筆、勝率 49.3%、PF 0.79、平均 −0.107R、每日淨 −0.283R、總 −39.7R、最大回撤 −44.0R；×1.5 每日 −0.388R、×2 每日 −0.431R；不交易基準每日 0R。解讀限制：開發期資料（已看過）；n_low 0 代表這個門檻在 2026 的價格水準下幾乎不會觸發，不是『可交易性預測對交易沒有幫助』的證據；AUC 高部分反映基準率隨金價上升的年度漂移。失敗 run 目錄原樣 commit 保存。  
+  證據：training_runs/20261219T110447Z_research_e037_exp_gemini_cost_gate_v1/report.md
 
 ## 2. 尚未驗證的假說（依 Research Priority Engine 排序）
 
@@ -261,13 +263,14 @@
 - ~~E-034~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-035~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
 - ~~E-036~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
-- **E-037** → H-013（exploratory）：`exp_gemini_cost_gate_v1`；審查：通過，可執行  
+- ~~E-037~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- ~~E-038~~ 已作廢（執行前發現設計缺陷，見決策紀錄）
+- **E-039** → H-013（exploratory）：`exp_gemini_cost_gate_v1`；審查：未通過：no approving independent critic review  
   判定規則：決策分鐘 = 訊號 bar 開盤 + 1 分鐘；只在決策分鐘本身有 bar 時以該分鐘開盤市價進場（每日休市、週末等缺口時不進場，記為 no_fill，次數報告；這與既有 shadow_replay 在缺口後下一根 bar 進場不同，regression_check 仍以舊語意比對）。時段、月份與 p_pred 都以決策分鐘判斷。波動模型：格點 = 每個平日每 15 分鐘的 M1 bar 開盤時間 t（伺服器時間），從 2023-08-07 起到 2026-12-12。標籤 Y = 1 若開盤在 [t, t+60 分) 的 bar 的最高 HIGH − 最低 LOW > 20 × C95(t) × 0.01；t 那一分鐘必須有 bar、窗口內至少 55 根 bar、C95(t) 存在，否則沒有標籤。C95(t) = E-015 規則：每隔一個交易日抽樣的 tick 日中，t 所在日之前 90 天的每分鐘第一筆報價點差的 95 百分位，伺服器 23、0、1 時與其他時段分開，至少 20 個 tick 日、每格至少 200 分鐘。特徵（只用 t 之前開盤的 bar）：最近 30／240／1440 根 1 分鐘 log 收盤報酬的均方根（取 log）、前一根 bar 的 SPREAD（log1p）、t 的伺服器小時（23 個虛擬變數）。模型：logistic regression（C = 1，標準化），每個評估月 2025-01..2026-12 以標籤窗口結束 <= 月初 − 120 分鐘的列擴張擬合。AUC = 評估期所有有標籤、有預測的列合併計算；CI 以 ISO 週區塊 bootstrap 1000 次（seed 20261220）。交易條款：gemini 現行規則回放 2026-06-01..2026-12-12，進場成本 = 進場分鐘的 C95 × 0.01（不另加附加成本），進場分鐘第一筆 tick 報價高於 C95 時略過（quote_above_bound），沒有報價也略過；跨伺服器 00:00 的多單扣 swap（每晚 1.682 bp × 進場價，週三到週四 ×3）。每筆基準交易在其進場分鐘以當月模型算 p_pred；低可交易性 = p_pred < 0.5。差 = 低組平均 R − 其他組平均 R（固定基準交易集合），CI 以週區塊 bootstrap 2000 次（seed 20261240）。依序：1) 有標籤的評估列 < 1000 → inconclusive；2) AUC <= 0.55 → refuted；3) 基準 < 100 筆，或低組、其他組任一 < 30 筆 → inconclusive；4) 差 <= −0.05R 且差的 CI 上界 < 0 → supported；5) 差的 CI 下界 > −0.05R → refuted；6) 其餘 inconclusive。（與 H-013 原推翻條件的差異：原條款以點估計判斷『低組沒有比其他組低 0.05R 以上』即推翻；本登記要求信賴區間，差的點估計 > −0.05R 但 CI 跨 −0.05R 時記 inconclusive，不判 refuted；supported 也需要 CI 上界 < 0。這是較嚴格的證據要求，在看結果前寫定。）supported 只代表 H-013 兩個條款成立，不代表略過低可交易性能提高每日淨收益；後者由『略過策略 vs 基準』的每日淨 R 差另行報告。必報（不決定結論）：AUC 的逐月值、只用最近 30 根波動（不擬合）的 AUC、Brier、各年標籤比例、預測低於 0.5 的比例、各月模型係數；不交易基準（0 筆、每日淨 0）；基準與『略過低可交易性進場』策略（完整重跑 gemini 部位規則）的筆數、覆蓋率、每日交易數、勝率、PF、平均 R、每日淨 R、總 R、最大回撤、損益兩平勝率與優勢、平均成本 R、與基準的 Δ（平均 R 與每日淨 R，週區塊 CI）；被略過的基準交易數與其總 R；p_pred 四分位的基準交易績效；基準點差 ×1.5、×2；略過原因次數。
-  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: M1 讀取從 2018-12-29 起，只為 2019-01-02 起最初幾列的 1440 根波動特徵；格點與標籤從 2023-08-07 起，評估從 2025-01 起。；data reuse: evaluation windows overlap 32 earlier uses; evidence is development only；not ready for a formal run: 前置條件 prereg_v2_reviewed：H-013 新版預先登記（問題 A 事後診斷與問題 B 決策時點預測分開；成本用 E-015 上界；持有時間與 gemini 實際持倉一致）通過機械與獨立 Critic 審查 -> 依 H013_PREREG_DRAFT_V2.md 寫成實驗程式並預先登記 → Critic → 修正 → 鎖定；not ready for a formal run: 前置條件 trade_sample：gemini 交易樣本足以檢驗第二條款（低可交易性組回放 R 至少低 0.05R） -> 目前 demo 只有 157 筆來回（2026-05 起，全部多單，中位持倉 4.9 分鐘），差 0.05R 的標準誤約 0.17-0.18R，要約 7,000 筆才到 2 個標準誤；需改用預先登記的歷史回放（並標示模型樣本內期間）或改寫第二條款（需新版預先登記與核准）
-  - 審查 `codex` → **approve**：第 3 輪：上一輪兩項必改均已修正；7 個 code_files SHA-256 相符；判定函式與登記一致；selftest OK；E-037 可獨立通過；H-013 兩個前置條件可另以決策結案，須寫明替代範圍與檢定力限制；證據：research_evidence/agent_tasks/H-007_H-013_E036_E037_codex_critic.md
-- **E-038** → H-007（exploratory）：`exp_gemini_cost_gate_v1`；審查：未通過：no approving independent critic review  
+  - 審查 `mechanical` → **approve**：data boundary exception (D-016) declared: M1 讀取從 2018-12-29 起，只為 2019-01-02 起最初幾列的 1440 根波動特徵；格點與標籤從 2023-08-07 起，評估從 2025-01 起。；data reuse: evaluation windows overlap 34 earlier uses; evidence is development only
+- **E-040** → H-007（exploratory）：`exp_gemini_cost_gate_v1`；審查：未通過：no approving independent critic review  
   判定規則：決策分鐘 = 訊號 bar 開盤 + 1 分鐘；只在決策分鐘本身有 bar 時以該分鐘開盤市價進場（每日休市、週末等缺口時不進場，記為 no_fill，次數報告；這與既有 shadow_replay 在缺口後下一根 bar 進場不同，regression_check 仍以舊語意比對）。時段、月份與 p_pred 都以決策分鐘判斷。基準 = gemini 現行規則，進場成本 = 進場分鐘第一筆 tick 報價的點差 × 0.01 + 0.085 USD/oz（點差上限也看這個值），以 bid 出場，一筆來回一次點差；沒有報價的分鐘不進場（no_quote，次數報告）。P1（主要）= 以進場分鐘（訊號 bar 的下一分鐘，即決策時間）的小時與月份判斷：每月月初以前 90 天，對 gemini 可能進場的小時（允許時段及其下一小時，訊號在 :59 時於下一小時進場）計算平日每分鐘第一筆報價點差的中位數，只在中位數 <= 這些小時中位數之中位數的小時進場；回看期沒有報價的小時不算便宜。P1 以 gemini 部位規則完整重跑（移除的交易會釋放持倉）。Δ = P1 平均 R − 基準平均 R；95% CI 以 ISO 週區塊 bootstrap 2000 次（seed 20261220，兩策略同週一起抽）。每日淨 R = 總 R ÷ 評估期全部平日（136 天）。依序：1) 基準 < 100 筆或 P1 < 30 筆 → inconclusive；2) Δ > 0.03R、Δ 的 CI 下界 > 0、且每日淨 R 差 >= 0 → supported；3) Δ 的 CI 上界 < 0.03R → refuted；4) 其餘 inconclusive。（H-007 原推翻條件只看點估計『沒有提高 0.03R 以上』；本登記改為需要信賴區間，較嚴格，且點估計 ≤ 0.03 但區間跨 0.03 時記 inconclusive，不判 refuted。）必報（不決定結論）：不交易基準（0 筆、每日淨 0）；基準與 P1 的筆數、覆蓋率、每日交易數、勝率、PF、平均 R、每日淨 R、總 R、最大回撤、損益兩平勝率與優勢、平均成本 R；點差 ×1.5、×2；分解：只看基準交易集合時，便宜時段的交易集合效果（= 毛結果變化 − 成本降低）、移除交易的總 R 與每日錯失機會、重跑時因持倉釋放而新增的交易（路徑效果）、成交機率（P1 為市價，無變化）；P2：從決策分鐘起的 3 分鐘實際時間內（[決策, 決策 + 3 分)，休市或缺 bar 不延長），第一筆報價點差 <= 決策分鐘所在小時的中位數（等待跨到下一小時也不更新門檻）才嘗試進場，否則不成交；等待中的訊號占用到找到報價的那一分鐘（之後進場或因點差上限被拒）或等待結束；報告找到報價、通過限制、實際進場的筆數、各略過原因、沒找到報價的基準交易數與總 R、基準交易中 P2 實際沒有進場者（差集）的筆數與總 R、P2 新增的非基準交易數、同訊號的成本與 R 變化、平均等待分鐘、P2 的 ×1.5／×2。所有點差壓力（基準、P1、P2）都以該倍數完整重跑，用該次自己的交易與 R。
-  - 審查 `mechanical` → **approve**：data reuse: evaluation windows overlap 33 earlier uses; evidence is development only
+  - 審查 `mechanical` → **approve**：data reuse: evaluation windows overlap 35 earlier uses; evidence is development only
 
 ## 6. 所有實驗結果與下一個問題
 
@@ -377,6 +380,7 @@
 - **D-044** 撤回 E-032、E-033：Codex 第 1 輪 revise（壓力結果用錯 R、P2 等待與占用、時段依進場分鐘、E-033 推翻規則變更未揭露）。兩者未執行、未看任何報酬；修正後以 E-034（H-007）、E-035（H-013）重新登記。：帳本 id 不可重用；程式與判定文字改變，需要新的預先登記。
 - **D-045** 撤回 E-034、E-035：Codex 第 2 輪 revise（缺口時決策／進場時間與 P2 截止不一致、P2 未進場基準交易統計不完整）。兩者未執行、未看任何報酬；修正後以 E-036（H-007）、E-037（H-013）重新登記，這是第 3 輪（最後一輪）審查。：帳本 id 不可重用；進場語意改變，需要新的預先登記。
 - **D-046** 撤回 E-036（未執行），以 E-038 重新登記 H-007：程式不變，只把 P2 門檻文字對齊程式（固定決策小時）。審查已用滿 3 輪，這次只是文字對齊程式、P2 不參與判定，另請 Codex 做一次有限確認，超出原因記錄於此。H-013 前置條件依 Codex 第 3 輪意見結案，範圍如下：prereg_v2_reviewed——接受 E-037 取代舊草案（H013_PREREG_DRAFT_V2.md）的範圍：問題 B（決策時點預測）以 E-037 執行，問題 A（事後診斷）不另做；可交易性標籤成本由舊草案的 max(C95, E95x×2) 改為進場 C95（gemini 只做多，bid 路徑不付出場點差）；交易條款沿用 gemini 實際出場規則（60 分鐘標籤長於 gemini 中位持倉）；推翻條件改用信賴區間（已在 E-037 揭露）。這不是完整實作舊草案。trade_sample——結案只代表接受預先登記的歷史回放（2026-06..12，模型樣本外但已看過）作為替代；樣本仍不足以辨識 0.05R 的差，E-037 已預先宣告檢定力不足，不顯著不得解讀為沒有差異；不代表 H-013 supported，也不准許替換正式模型或改變 gemini。：Codex 第 3 輪：E-037 approve，並明示前置條件可在寫明範圍的前提下結案；E-036 只差 P2 文字。
+- **D-047** 撤回 E-037（已執行但未 finalize、無 result）與 E-038（未執行）：兩者共用的 exp_gemini_cost_gate_v1.py 為修正 manifest provenance 而改變雜湊。以 E-039（H-013）與 E-040（H-007）重新登記，分析、規格、判定規則完全不變。：O-058：E-037 的計算有效但歸檔驗證失敗。修正只動 load_replay 記錄的終端／帳戶伺服器／抓取時間／回傳列數，以及 finish() 的 manifest 欄位與 replay_m1.csv.gz 的實際 sha256；不改任何計算。E-037 結果已看過，E-039 不是盲測：預先宣告重跑的指標必須與 O-058 的失敗 run 完全相同（終端與時間欄位除外），不同時報告差異並另請審查，不得擇優。審查輪數已超過 3 輪（D-046 已記錄），本次只請 Codex 確認差異僅限 provenance。
 
 ## 8. 資料區間使用帳（越多次越不能當獨立驗證）
 
@@ -430,6 +434,8 @@
 | 2026-06-01 → 2026-12-12 | E-036 |
 | 2025-01-01 → 2026-12-12 | E-037 |
 | 2026-06-01 → 2026-12-12 | E-038 |
+| 2025-01-01 → 2026-12-12 | E-039 |
+| 2026-06-01 → 2026-12-12 | E-040 |
 
 ## 9. 研究空間覆蓋與自動產生的候選問題
 

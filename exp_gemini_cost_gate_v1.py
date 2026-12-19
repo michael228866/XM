@@ -414,12 +414,17 @@ def load_replay(spec, run_dir, tick_days, sampled):
     try:
         frames = sr.load_frames(pd.Timestamp(spec["history_start"], tz="UTC"), end, spec["exit_margin_days"])
         info = mt5.terminal_info()
-        terminal = {"path": info.path, "company": info.company, "build": info.build} if info else None
+        acct = mt5.account_info()
+        terminal = {"path": info.path, "company": info.company, "build": info.build, "name": info.name} if info else {}
+        terminal["server"] = acct.server if acct else None
+        terminal["retrieved_at_utc"] = pd.Timestamp.now(tz="UTC").isoformat()
         if max(tick_days) + pd.Timedelta(days=1) > pd.Timestamp(spec["read_until"]):
             raise SystemExit("window guard: a tick day reaches read_until")
         mt5.symbol_select("GOLD#", True)
         point = mt5.symbol_info("GOLD#").point
         quotes = fetch_quotes(mt5, tick_days, set(sampled), point)
+        terminal["fetch_finished_utc"] = pd.Timestamp.now(tz="UTC").isoformat()
+        terminal["returned_rows"] = {k: int(len(v)) for k, v in frames.items()}
     finally:
         mt5.shutdown()
     lim = pd.Timestamp(spec["read_until"], tz="UTC")
@@ -742,8 +747,10 @@ def finish(outcome, res, spec, days, m1, scored, run_dir):
                         "證據等級：development。gemini 模型以 2026-06-01 前資料擬合；2026-06..12 的回放已被看過（O-003、T-005），不是新的樣本外證據。",
                         "", "```json", json.dumps(res, indent=1, default=str), "```"])
     b = res["baseline"]
-    sources = [{"path": "MT5 GOLD# M1 and gemini timeframes (copy_rates_from)", "sha256": "see replay_m1.csv.gz in the run",
-                "retention_status": "git (replay_m1.csv.gz, scored.csv.gz)"}]
+    import hashlib
+    sources = [{"path": "replay_m1.csv.gz (MT5 GOLD# M1 as fetched, in the run)",
+                "sha256": hashlib.sha256((run_dir / "replay_m1.csv.gz").read_bytes()).hexdigest(),
+                "retention_status": "git (run directory)"}]
     if part == "H013":
         sources += [{"path": spec["csv"], "sha256": spec["csv_sha256"], "retention_status": "local_only_not_durable (gitignored; identity by sha256)"},
                     {"path": spec["raw_m1"], "sha256": spec["raw_m1_sha256"], "retention_status": "git (v2 run directory)"}]
@@ -758,8 +765,15 @@ def finish(outcome, res, spec, days, m1, scored, run_dir):
                 "test_rows": int(b["n"]), "purge_details": f"{spec['purge_min']} min after label window end" if part == "H013" else "not_applicable",
                 "embargo_details": "not_applicable", "raw_snapshot_retained": True,
                 "raw_snapshot_note": "replay_m1.csv.gz (MT5 M1 used by the replay), scored.csv.gz (every scored bar and signal), quotes.csv.gz (first tick quote spread per minute of every fetched day, sampled flag), c95_by_day.csv (H-013), trades.csv (every policy's trades)",
+                "reproducibility_claim": "M1 bars, scored bars and tick quotes retained in the run; statistics recomputable from them with this code",
                 "mt5_fetch": {"used": True, "terminal": res.get("terminal"), "history_start": spec["history_start"],
-                              "fetch_end": str(pd.Timestamp(spec["replay_end"]) + pd.Timedelta(days=spec["exit_margin_days"])),
+                              "terminal_path": (res.get("terminal") or {}).get("path"),
+                              "terminal_info": {k: (res.get("terminal") or {}).get(k) for k in ("name", "build", "company")},
+                              "broker_info": {k: (res.get("terminal") or {}).get(k) for k in ("server", "company")},
+                              "fetch_start_utc": spec["history_start"] + " (server clock)",
+                              "fetch_end_utc": str(pd.Timestamp(spec["replay_end"]) + pd.Timedelta(days=spec["exit_margin_days"])) + " (server clock)",
+                              "retrieved_at_utc": (res.get("terminal") or {}).get("retrieved_at_utc"),
+                              "returned_rows": (res.get("terminal") or {}).get("returned_rows"),
                               "read_until": spec["read_until"]}}
     return {"outcome": outcome, "evidence_class": "development", "summary": summary,
             "failure_cause": {"supported": "none", "refuted": "information", "inconclusive": "method"}[outcome],
