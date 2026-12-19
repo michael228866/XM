@@ -1324,7 +1324,8 @@ class H013BuildingBlockTests(unittest.TestCase):
 
     def test_h013_formal_run_is_still_blocked_on_the_real_ledger(self):
         import research_planner_v1 as rp
-        r = rp.readiness(rm.read(), "H-013")
+        # The ledger keeps growing; D-043 (seq 227) later approved H-013 formally, so check the prefix before it.
+        r = rp.readiness([e for e in rm.read() if e["seq"] < 227], "H-013")
         self.assertFalse(r["ready"])
         self.assertEqual(r["approval"], "design_only")
         self.assertTrue(any("trade_sample" in b["what"] for b in r["blockers"]))
