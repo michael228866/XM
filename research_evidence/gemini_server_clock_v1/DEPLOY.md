@@ -194,3 +194,12 @@ rem 2. 核對 sha256 與上表一致後，照平常方式重新啟動 gemini.py
 
 - 回復只會還原檔案。修正期間新寫入的 runtime 紀錄帶有 `server_utc_offset_seconds` 欄位，回復後仍會被正確讀取，不需要刪除。
 - 部署成功後，Agent 會把 `fix/gemini-server-clock-v1` 合併進 main，讓 git 的內容與正式工作目錄一致。gemini.py 中你的 RISK 0.005 不會被 commit。
+
+## 部署前重新核對（2026-12-19 18:20 台灣時間，週六休市）
+
+- 正式工作目錄 6 個既有檔案的 sha256 **全部與上表一致**（main 今天快轉合併了研究分支 exp/e022，沒有動到這 6 個檔案）。
+- `git apply --check gemini_server_clock_v1.patch` 對正式工作目錄：**OK**。
+- 正式程序未變：gemini.py PID 22344、codex.py --paper PID 6448（Python310）。
+- Codex 對 b8d239c 的最終審查狀態：第二次限定確認 **PASS**（`codex_review_confirm2.md`）；之後未再修改程式。
+- 結論：部署條件成立；上面的「部署步驟」與「回復方案」照原樣可用。部署與重啟需要使用者授權並執行（Agent 不停止、不啟動正式程序）。
+- 一次授權即可執行的完整順序：備份 6 檔並記錄 sha256 → `git apply --check` → `git apply` → Python310 跑 `test_gemini_server_clock_v1`（OK）→ 確認無持倉 → 停 PID 22344 → 照平常方式啟動 gemini.py → 10 分鐘內檢查日誌與 `parallel_shadow_v1.py check`（gates OK）→ 異常時照回復方案還原並核對 sha256。
