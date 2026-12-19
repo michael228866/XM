@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "run_id": "20261219T115240Z_research_e040_exp_gemini_cost_gate_v1",
+  "experiment_name": "research_e040_exp_gemini_cost_gate_v1",
+  "status": "research_only",
+  "started_at_utc": "2026-12-19T11:52:40.796280Z",
+  "finished_at_utc": "2026-12-19T12:13:50.758389Z",
+  "git_commit": "e8cb7c0e6e8237f136b813dbfa24294a81f5b318",
+  "git_dirty": false,
+  "training_script": "D:\\XM\\數據_e022\\exp_gemini_cost_gate_v1.py",
+  "training_script_snapshot": "training_script.py",
+  "training_script_sha256": "58759c9d2e07faf8cf057c4c3027ea3d5b405016ec871374b20cb618a42f23f4",
+  "exact_command": "D:\\XM\\數據_e022\\.venv\\Scripts\\python.exe -B research_run_v1.py E-040",
+  "arguments": [
+    "E-040"
+  ],
+  "random_seeds": {},
+  "random_seed_note": "fixed seeds inside the experiment module",
+  "data": {
+    "symbols": [
+      "GOLD#"
+    ],
+    "data_sources": [
+      "replay_m1.csv.gz (MT5 GOLD# M1 as fetched, in the run)"
+    ],
+    "source_files": [
+      {
+        "path": "replay_m1.csv.gz (MT5 GOLD# M1 as fetched, in the run)",
+        "sha256": "d0cc484c31849d19274ec3be5410f19d0ad4a616e5130b2f70d4c72a33f821fd",
+        "retention_status": "git (run directory)"
+      }
+    ],
+    "timezone": "MT5 server clock (UTC+2 winter / UTC+3 summer); MT5 times carry a UTC tag on server-clock values",
+    "data_start_utc": "2025-08-29 05:47:00+00:00 (server clock)",
+    "data_end_utc": "2026-12-15 23:58:00+00:00 (server clock)",
+    "train_start_utc": "not_applicable_no_training",
+    "train_end_utc": "not_applicable_no_training",
+    "train_rows": "not_applicable_no_training",
+    "validation_start_utc": "not_applicable",
+    "validation_end_utc": "not_applicable",
+    "validation_rows": "not_applicable",
+    "test_start_utc": "2026-06-01 (server clock)",
+    "test_end_utc": "2026-12-12 (server clock)",
+    "test_rows": 377,
+    "purge_details": "not_applicable",
+    "embargo_details": "not_applicable",
+    "raw_snapshot_retained": true,
+    "reproducibility_claim": "M1 bars, scored bars and tick quotes retained in the run; statistics recomputable from them with this code",
+    "mt5_fetch": {
+      "used": true,
+      "terminal": {
+        "path": "D:\\XM2",
+        "company": "XM Global Limited",
+        "build": 6410,
+        "name": "XM Global MT5",
+        "server": "XMGlobal-MT5 6",
+        "retrieved_at_utc": "2026-12-19T11:52:41.774320+00:00",
+        "fetch_finished_utc": "2026-12-19T11:52:51.677406+00:00",
+        "returned_rows": {
+          "M1": 458420,
+          "M2": 229460,
+          "M3": 153140,
+          "M4": 114980,
+          "M5": 92084,
+          "M6": 76820,
+          "M10": 46292,
+          "M12": 38660,
+          "M15": 31028,
+          "M20": 23396,
+          "M30": 15764,
+          "H1": 8132,
+          "H2": 4316,
+          "H3": 3044,
+          "H4": 2408,
+          "H6": 1772,
+          "H8": 1454,
+          "H12": 1136,
+          "Daily": 818,
+          "Weekly": 545,
+          "Monthly": 307
+        },
+        "point": 0.01,
+        "tick_days_requested": 207,
+        "tick_days_with_quotes": 206,
+        "quote_minutes": 282940
+      },
+      "history_start": "2026-02-01",
+      "terminal_path": "D:\\XM2",
+      "terminal_info": {
+        "name": "XM Global MT5",
+        "build": 6410,
+        "company": "XM Global Limited"
+      },
+      "broker_info": {
+        "server": "XMGlobal-MT5 6",
+        "company": "XM Global Limited"
+      },
+      "fetch_start_utc": "2026-02-01 (server clock)",
+      "fetch_end_utc": "2026-12-16 00:00:00 (server clock)",
+      "retrieved_at_utc": "2026-12-19T11:52:41.774320+00:00",
+      "returned_rows": {
+        "M1": 458420,
+        "M2": 229460,
+        "M3": 153140,
+        "M4": 114980,
+        "M5": 92084,
+        "M6": 76820,
+        "M10": 46292,
+        "M12": 38660,
+        "M15": 31028,
+        "M20": 23396,
+        "M30": 15764,
+        "H1": 8132,
+        "H2": 4316,
+        "H3": 3044,
+        "H4": 2408,
+        "H6": 1772,
+        "H8": 1454,
+        "H12": 1136,
+        "Daily": 818,
+        "Weekly": 545,
+        "Monthly": 307
+      },
+      "read_until": "2026-12-17"
+    },
+    "raw_snapshot_note": "replay_m1.csv.gz (MT5 M1 used by the replay), scored.csv.gz (every scored bar and signal), quotes.csv.gz (first tick quote spread per minute of every fetched day, sampled flag), c95_by_day.csv (H-013), trades.csv (every policy's trades)"
+  },
+  "model": {
+    "trained": false,
+    "model_type": null,
+    "parameters": {},
+    "boosted_rounds_or_estimators": null,
+    "features": [],
+    "feature_count": 0,
+    "label_definition": null,
+    "horizon": null,
+    "label_tp_sl_semantics": null,
+    "execution_tp_sl_semantics": null,
+    "calibration_method": null,
+    "artifact_path": null,
+    "artifact_sha256": null,
+    "retention_status": null,
+    "not_applicable_reason": "no model trained; archived gemini model scored"
+  },
+  "search": {
+    "performed": false,
+    "predefined_search_space": {},
+    "candidate_results_file": null,
+    "not_applicable_reason": "preregistered single specification; no search"
+  },
+  "registry": {
+    "parent_or_incumbent": "H-007",
+    "selected_configuration": "none (research only)",
+    "trades_per_day": 2.692857142857143,
+    "realized_win_rate": 0.4960212201591512,
+    "pf": 0.7977139869107351,
+    "mean_r": -0.10195030925110891,
+    "pnl": "-38.44 R",
+    "max_dd": "-46.87 R",
+    "validator_result": "research_memory E-040: inconclusive"
+  },
+  "promotion": {
+    "requested": false,
+    "gate_result": "not_requested",
+    "replacement_authorized": false,
+    "operational_artifact_changed": false
+  },
+  "artifacts": [],
+  "aborted_reason": null
+}
