@@ -221,9 +221,52 @@ def main():
         t.to_csv(run / f"trades_{k}.csv", index=False)
     (run / "metrics.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
     print(json.dumps(out, indent=1, default=str))
-    errors = history.finalize_run(run, "completed")
+    fill_manifest(run, out, m1, sc)
+    errors = history.finalize_run(run, "research_only")
     print("finalize errors:", errors)
     print("run dir:", run)
+
+
+def fill_manifest(run, out, m1, sc):
+    fin = json.loads((E039 / "FINALIZED.json").read_text(encoding="utf-8"))["file_sha256"]
+    mp = run / "manifest.json"
+    man = json.loads(mp.read_text(encoding="utf-8"))
+    src = [{"path": f"{E039.name}/{f}", "sha256": fin[f], "retention_status": "git (E-039 run directory)"}
+           for f in ("replay_m1.csv.gz", "scored.csv.gz")]
+    man["random_seed_note"] = "week-block bootstrap seed 20261220 (week_boot); the replay itself is deterministic"
+    man["random_seeds"] = {"bootstrap": "20261220"}
+    na = "not_applicable_replay_of_archived_scores"
+    man["data"].update({
+        "symbols": ["GOLD#"], "data_sources": [s["path"] for s in src], "source_files": src,
+        "timezone": "MT5 server clock (Europe/Athens, UTC+2/+3); timestamps carry a UTC tag on server-clock values",
+        "data_start_utc": f"{m1['TIME_DT'].iloc[0]} (server clock)", "data_end_utc": f"{m1['TIME_DT'].iloc[-1]} (server clock)",
+        "train_start_utc": na, "train_end_utc": na, "train_rows": na,
+        "validation_start_utc": na, "validation_end_utc": na, "validation_rows": na,
+        "test_start_utc": f"{sc['bar_time'].min()} (server clock)", "test_end_utc": f"{sc['bar_time'].max()} (server clock)",
+        "test_rows": int(len(sc)), "purge_details": na, "embargo_details": na, "raw_snapshot_retained": True,
+        "reproducibility_claim": "inputs are the hash-checked E-039 files; trades and metrics recompute exactly with this script"})
+    man["data"]["mt5_fetch"]["not_applicable_reason"] = "no MT5 access; reads only the archived E-039 M1 and scores"
+    man["model"]["not_applicable_reason"] = "no model trained; live model scores archived by E-039 (gold_long_recent_candidate_xgb.json)"
+    man["search"]["not_applicable_reason"] = "no parameter search; gemini.py constants as deployed"
+    p_ = out["POST"]
+    man["registry"].update({"parent_or_incumbent": "gemini.py (deployed 2026-12-20, P0 clock fix)",
+                            "selected_configuration": "POST (deployed rules) vs PRE (pre-fix behaviour)",
+                            "trades_per_day": round(p_["trades"] / out["inputs"]["weekdays"], 3),
+                            "realized_win_rate": round(p_["win_rate"], 4), "pf": round(p_["pf"], 4), "mean_r": round(p_["mean_r"], 4),
+                            "pnl": f"{p_['net_usd']:.2f} USD on 10,000", "max_dd": f"{p_['max_dd_pct']:.2f}%",
+                            "validator_result": "selftest OK; Codex review research_evidence/agent_tasks/gemini_replay_baseline_v1_codex_review.md"})
+    mp.write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
+    d = out["POST_minus_PRE"]
+    rows = "\n".join(f"| {k} | {v['trades']} | {v['win_rate']:.3f} | {v['pf']:.3f} | {v['net_usd']:.0f} | {v['max_dd_pct']:.2f}% | {v['mean_r']:.3f} |"
+                     for k, v in out.items() if isinstance(v, dict) and "pf" in v)
+    (run / "report.md").write_text("\n".join([
+        "# gemini 帳戶層級基準回放（P0 時鐘修正前後）", "",
+        "證據等級：development。模型以 2026-06-01 前資料擬合；2026-06-01..12-11 的回放已在 E-039/E-040 看過，不是新的樣本外證據。沒有參數搜尋。", "",
+        "| 情境 | 筆數 | 勝率 | PF | 淨損益 USD（起始 10,000） | 最大回撤 | 平均 R |", "|---|---:|---:|---:|---:|---:|---:|", rows,
+        "| 不交易 | 0 | – | – | 0 | 0% | – |", "",
+        f"POST − PRE：{d['net_usd']:.0f} USD，週區塊 95% CI {[round(x) for x in d['ci95_week_block']]}；共同進場 {d['same_entries']}、只有 POST {d['only_post']}、只有 PRE {d['only_pre']}。",
+        "解讀限制：在既有開發資料與本模擬假設下，POST 比 PRE 少虧，兩者都低於不交易；被冷卻拒絕的是訊號列，不是避開的交易筆數；不能宣稱時鐘修正帶來可持續的獲利改善。",
+        "", "```json", json.dumps(out, indent=1, default=str), "```"]), encoding="utf-8")
 
 
 def selftest():
